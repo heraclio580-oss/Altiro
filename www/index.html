@@ -20,7 +20,7 @@
 <!-- For search engines and AI assistants: what Altiro is, what it costs, and the FAQ on the welcome screen. -->
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
- {"@type":"Organization","@id":"https://getaltiro.app/#org","name":"Altiro","url":"https://getaltiro.app/","logo":"https://getaltiro.app/icons/icon-512.png","email":"support@getaltiro.app"},
+ {"@type":"Organization","@id":"https://getaltiro.app/#org","name":"Altiro","url":"https://getaltiro.app/","logo":"https://getaltiro.app/icons/icon-512.png","email":"support@getaltiro.app","sameAs":["https://www.instagram.com/getaltiro/"],"founder":{"@type":"Person","name":"Heraclio","sameAs":["https://www.instagram.com/heraclio580/","https://www.tiktok.com/@heraclio580","https://www.youtube.com/@heraclio580"]}},
  {"@type":"SoftwareApplication","name":"Altiro","applicationCategory":"HealthApplication","operatingSystem":"Android, Web","url":"https://getaltiro.app/","publisher":{"@id":"https://getaltiro.app/#org"},
   "description":"A hybrid running and strength training planner: one weekly plan for your runs and lifts, with hard days spaced apart, GPS run tracking, set-by-set strength logging, progress and personal records, and Strava sync.",
   "downloadUrl":"https://play.google.com/store/apps/details?id=com.altiro.app",
@@ -1934,10 +1934,10 @@ a.install-nudge-add{text-decoration:none;}
         <span id="iphoneListTitleLabel" class="sr-only" data-i18n="iphoneListEmailLabel">Email for the iPhone list</span>
         <div class="iphone-list-msg" id="iphoneListMsg" role="status"></div>
       </form>
-      <section class="welcome-sec founder" id="founderBlock" aria-labelledby="founderTitle" hidden>
+      <section class="welcome-sec founder" id="founderBlock" aria-labelledby="founderTitle">
         <h2 class="welcome-h2" id="founderTitle" data-i18n="founderTitle">Why I built Altiro</h2>
-        <div class="founder-row"><img class="founder-photo" id="founderPhoto" alt="" width="64" height="64"><div><div class="founder-name" id="founderName"></div><div class="founder-role" id="founderRole"></div></div></div>
-        <p class="founder-story" id="founderStory"></p>
+        <div class="founder-row"><img class="founder-photo" id="founderPhoto" src="img/founder.jpg" alt="Heraclio" width="64" height="64" loading="lazy"><div><div class="founder-name" id="founderName">Heraclio</div><div class="founder-role" id="founderRole">Founder of Altiro</div></div></div>
+        <p class="founder-story" id="founderStory">I'm a competitive arm wrestler, a jiu-jitsu practitioner, an avid runner and a weightlifter, and I couldn't find one app that let me log all my activities and progress in one place. The apps I tried needed a set goal before they'd give you a good plan. But what about the rest of us who just want to log our activities? That's where Altiro came to life.</p>
         <div class="founder-links" id="founderLinks"></div>
       </section>
       <section class="welcome-sec welcome-faq" aria-labelledby="faqTitle">
@@ -21295,7 +21295,20 @@ function playNudgeDismissed(){ try{ return localStorage.getItem(PLAY_NUDGE_KEY)=
 //   FOUNDER: {name, role, photo, story (3 sentences), links: [{label, url}]}.
 const WELCOME_PROOF = {count: null, label: {en: 'training weeks planned', es: 'semanas de entrenamiento planeadas'}, avatars: []};
 const TESTER_QUOTES = [];
-const FOUNDER = null;
+const FOUNDER = {
+  name: 'Heraclio', photo: 'img/founder.jpg',
+  role: {en: 'Founder of Altiro', es: 'Fundador de Altiro'},
+  story: {
+    en: "I'm a competitive arm wrestler, a jiu-jitsu practitioner, an avid runner and a weightlifter, and I couldn't find one app that let me log all my activities and progress in one place. The apps I tried needed a set goal before they'd give you a good plan. But what about the rest of us who just want to log our activities? That's where Altiro came to life.",
+    es: "Compito en pulsos (armwrestling), practico jiu-jitsu, me encanta correr y levanto pesas, y no encontraba una app que me dejara registrar todas mis actividades y mi progreso en un solo lugar. Las apps que probé necesitaban una meta fija antes de darte un buen plan. ¿Y qué pasa con los que solo queremos registrar nuestras actividades? Así nació Altiro.",
+  },
+  links: [
+    {label: 'Instagram', url: 'https://www.instagram.com/heraclio580/'},
+    {label: 'TikTok', url: 'https://www.tiktok.com/@heraclio580'},
+    {label: 'YouTube', url: 'https://www.youtube.com/@heraclio580'},
+    {label: {en: 'Altiro on Instagram', es: 'Altiro en Instagram'}, url: 'https://www.instagram.com/getaltiro/'},
+  ],
+};
 function renderWelcomeProof(){
   const lang = state.lang;
   const cnt = document.getElementById('proofCount');
@@ -21320,10 +21333,11 @@ function renderWelcomeProof(){
   if(!fb.hidden){
     const photo = document.getElementById('founderPhoto');
     photo.hidden = !f.photo; if(f.photo){ photo.src = f.photo; photo.alt = f.name; }
+    const tr = v=> v && typeof v==='object' ? (v[lang] || v.en) : (v || ''); // (text in both languages, or one)
     document.getElementById('founderName').textContent = f.name;
-    document.getElementById('founderRole').textContent = f.role || '';
-    document.getElementById('founderStory').textContent = f.story;
-    document.getElementById('founderLinks').replaceChildren(...(f.links || []).map(l=>{ const a = document.createElement('a'); a.href = l.url; a.textContent = l.label; a.target = '_blank'; a.rel = 'noopener'; return a; }));
+    document.getElementById('founderRole').textContent = tr(f.role);
+    document.getElementById('founderStory').textContent = tr(f.story);
+    document.getElementById('founderLinks').replaceChildren(...(f.links || []).map(l=>{ const a = document.createElement('a'); a.href = l.url; a.textContent = tr(l.label); a.target = '_blank'; a.rel = 'noopener'; return a; }));
   }
 }
 // The line under the free week: what Pro costs after it -- before Pro launches, that an account made now

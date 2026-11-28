@@ -33,4 +33,8 @@
 - [Privacy policy](https://getaltiro.app/privacy.html)
 - [Terms of use](https://getaltiro.app/terms.html)
 
+## Who makes it
+
+Altiro was built by Heraclio, a competitive arm wrestler, jiu-jitsu practitioner, runner and weightlifter who wanted one app to log every activity and see progress in one place. Instagram: https://www.instagram.com/getaltiro/
+
 Contact: support@getaltiro.app

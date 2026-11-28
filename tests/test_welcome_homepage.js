@@ -6,8 +6,8 @@ const http = require('http');
 // who it's for (hybrid running + strength), shows a sample week, has the start buttons up top (the bottom
 // ones only once those scroll away), prices under the free week (before Pro launches: free for life; in an
 // iPhone's browser: Pro free there), common questions, links to the other pages, and a list for the iPhone
-// app. The Prototype Navigator is hidden and wordless for visitors (shown, labeled, only with ?proto). Proof blocks (count, tester
-// quotes, founder) stay hidden until real content is filled in. The head has a real title, description,
+// app. The Prototype Navigator is hidden and wordless for visitors (shown, labeled, only with ?proto). The founder
+// block shows; the count and tester quotes stay hidden until real content is filled in. The head has a real title, description,
 // share tags and structured data; robots.txt, sitemap.xml, llms.txt, the hybrid-training guide and the
 // changelog exist. Skipped without Playwright.
 let chromium;
@@ -127,7 +127,14 @@ for(const f of ['hybrid-training.html', 'changelog.html']){
     }));
     check('Who it\'s for, and who it isn\'t', /run and lift in the same week/.test(await txt(page, '.welcome-fit')) && /Not for:/.test(await txt(page, '.welcome-fit')));
     check('After launch: the price line under the free week', await txt(page, '#trialPrice')==='Then Altiro Pro from $4.17/mo, billed $49.99 a year, or $7.99 month to month. First week free, no card.', await txt(page, '#trialPrice'));
-    check('No made-up proof: count, quotes and founder hidden until filled in', !(await shown(page, '#proofCount')) && !(await shown(page, '#testerQuotes')) && !(await shown(page, '#founderBlock')));
+    check('No made-up proof: count and quotes hidden until filled in', !(await shown(page, '#proofCount')) && !(await shown(page, '#testerQuotes')));
+    check('The founder: photo, name, role, story and links', await shown(page, '#founderBlock') && await page.evaluate(()=>{
+      const img = document.getElementById('founderPhoto'), links = [...document.querySelectorAll('#founderLinks a')];
+      return img.complete && img.naturalWidth > 0 && document.getElementById('founderName').textContent==='Heraclio'
+        && document.getElementById('founderRole').textContent==='Founder of Altiro'
+        && /arm wrestler/.test(document.getElementById('founderStory').textContent)
+        && links.length===4 && links.every(a=> a.target==='_blank' && /^https:\/\/www\.(instagram|tiktok|youtube)\.com\//.test(a.href));
+    }));
     check('Google Play badge labeled "Get the Android app"', await shown(page, '#welcomePlay') && await txt(page, '.play-get-t')==='Get the Android app');
     check('The iPhone list shows on the website', await shown(page, '#iphoneList') && /iPhone version coming/.test(await txt(page, '.iphone-list-t')) && !(await shown(page, '#iphoneListSub')));
     check('6 questions, the first one opens', await page.evaluate(()=>{
@@ -173,7 +180,8 @@ for(const f of ['hybrid-training.html', 'changelog.html']){
   {
     const {ctx, page} = await open('desktop', {lang: 'es', launch: '2026-01-01T00:00:00Z'});
     check('Spanish: the h1, the price line, the questions and the day names', /planificador híbrido/.test(await txt(page, '#screen-welcome h1')) && /Altiro Pro desde \$4\.17 al mes/.test(await txt(page, '#trialPrice'))
-      && await txt(page, '#faqTitle')==='Preguntas frecuentes' && await txt(page, '[data-hero-dow="0"]')==='LUN', await txt(page, '#trialPrice'));
+      && await txt(page, '#faqTitle')==='Preguntas frecuentes' && await txt(page, '[data-hero-dow="0"]')==='LUN'
+      && /Así nació Altiro/.test(await txt(page, '#founderStory')) && await txt(page, '#founderRole')==='Fundador de Altiro', await txt(page, '#trialPrice'));
     await ctx.close();
   }
   // ---- The team's navigator, with ?proto ----

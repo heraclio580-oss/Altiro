@@ -2677,7 +2677,7 @@ a.install-nudge-add{text-decoration:none;}
       </div>
       <div class="sheet-section">
         <p class="fb-sub" style="margin-top:0;" data-i18n="deleteAccountWhat"></p>
-        <p class="fb-sub delete-sub-note" id="deleteAccountSubNote" data-i18n="deleteAccountSubNote" hidden></p>
+        <p class="fb-sub delete-sub-note" id="deleteAccountSubNote" hidden></p>
         <p class="fb-sub" data-i18n="deleteAccountForever"></p>
       </div>
       <div class="sheet-section">
@@ -3914,6 +3914,8 @@ const STR = {
     iphoneListFailed: "Couldn't add you just now. Try again, or email support@getaltiro.app.",
     founderTitle: "Why I built Altiro",
     faqTitle: "Questions",
+    faqA2Ios: "iPhone, with this app, and any phone or computer at getaltiro.app. Your account and plan are the same everywhere you sign in.",
+    faqA4Ios: "On your iPhone: open Settings, tap your name, then Subscriptions, Altiro, Cancel Subscription. Pro stays on until the end of the period you paid for. Deleting the app or your account doesn't cancel the subscription, so cancel it there first.",
     linkHybrid: "Hybrid training guide",
     linkChangelog: "What's new",
     linkSupport: "Help & support",
@@ -4649,7 +4651,7 @@ const STR = {
     proStatusRenews: "Pro, renews {date}", proStatusEnds: "Pro until {date}", proStatusPaidSub: "Billed through {store}.",
     proStatusLifetime: "Pro, for life", proStatusFree: "Free plan", proStatusFreeSub: "Logging, GPS runs and your own workouts are free. Your plan and its progression are part of Pro.",
     proSeePlans: "See plans", proGetPro: "Get Pro", proManageLink: "Manage subscription",
-    deleteAccountSubNote: "Deleting your account doesn't cancel your Altiro Pro subscription. Cancel it first in your App Store or Google Play settings.",
+    deleteAccountSubNote: "Deleting your account doesn't cancel your Altiro Pro subscription. Cancel it first in your {store} settings.",
     proSheetTitle: "Part of Altiro Pro",
     proUnlockPlan: "Unlock your plan", proLearnMore: "Learn more",
     proWhy_plan: "Your personalized plan -- built around your goal, days and equipment, with paces and weights that progress each week -- is part of Pro. Your own workouts, logging and GPS runs stay free.",
@@ -4751,6 +4753,8 @@ const STR = {
     iphoneListFailed: "No pudimos agregarte ahora. Inténtalo de nuevo o escribe a support@getaltiro.app.",
     founderTitle: "Por qué creé Altiro",
     faqTitle: "Preguntas frecuentes",
+    faqA2Ios: "iPhone, con esta app, y cualquier teléfono o computadora en getaltiro.app. Tu cuenta y tu plan son los mismos dondequiera que inicies sesión.",
+    faqA4Ios: "En tu iPhone: abre Ajustes, toca tu nombre y luego Suscripciones, Altiro, Cancelar suscripción. Pro sigue activo hasta el final del periodo que pagaste. Borrar la app o tu cuenta no cancela la suscripción, así que cancélala ahí primero.",
     linkHybrid: "Guía de entrenamiento híbrido",
     linkChangelog: "Novedades",
     linkSupport: "Ayuda y soporte",
@@ -5486,7 +5490,7 @@ const STR = {
     proStatusRenews: "Pro, se renueva el {date}", proStatusEnds: "Pro hasta el {date}", proStatusPaidSub: "Cobrado a través de {store}.",
     proStatusLifetime: "Pro, de por vida", proStatusFree: "Plan gratuito", proStatusFreeSub: "Registrar, correr con GPS y tus propios entrenamientos son gratis. Tu plan y su progresión son parte de Pro.",
     proSeePlans: "Ver planes", proGetPro: "Obtener Pro", proManageLink: "Administrar suscripción",
-    deleteAccountSubNote: "Eliminar tu cuenta no cancela tu suscripción a Altiro Pro. Cancélala primero en los ajustes de App Store o Google Play.",
+    deleteAccountSubNote: "Eliminar tu cuenta no cancela tu suscripción a Altiro Pro. Cancélala primero en los ajustes de {store}.",
     proSheetTitle: "Parte de Altiro Pro",
     proUnlockPlan: "Desbloquea tu plan", proLearnMore: "Más información",
     proWhy_plan: "Tu plan personalizado -- hecho a partir de tu objetivo, días y equipo, con ritmos y pesos que progresan cada semana -- es parte de Pro. Tus propios entrenamientos, el registro y las carreras con GPS siguen siendo gratis.",
@@ -12078,7 +12082,7 @@ function maybeShowTrialEnded(){
 // RevenueCat, in the store app: it runs the App Store and Google Play subscriptions. Its public SDK keys
 // (RevenueCat -> Project -> API keys) go here: goog_... for Google Play, appl_... for the App Store --
 // they're meant to be in the app. Empty, subscriptions aren't open yet. See docs/pro-setup.md.
-const REVENUECAT_KEYS = window.__ALTIRO_TEST_RC_KEYS__ || {android: 'goog_njaiShJYzmgIABFUGYBWwZNnBCn', ios: ''}; // (public SDK keys; tests set their own)
+const REVENUECAT_KEYS = window.__ALTIRO_TEST_RC_KEYS__ || {android: 'goog_njaiShJYzmgIABFUGYBWwZNnBCn', ios: 'appl_rqQgxPKcWuifYnAYdkIbWOzdDuq'}; // (public SDK keys; tests set their own)
 const PRO_ENTITLEMENT = 'pro';
 const PRO_PRICES = {yearly: {text: '$49.99', amount: 49.99}, monthly: {text: '$7.99', amount: 7.99}, currency: 'USD'}; // until the store's own prices load
 function rcPlugin(){
@@ -14830,7 +14834,9 @@ function openDeleteAccount(){
   input.value = '';
   input.placeholder = deleteAccountWord();
   document.getElementById('deleteAccountError').hidden = true;
-  document.getElementById('deleteAccountSubNote').hidden = !(state.pro && state.pro.source==='paid');
+  const subNote = document.getElementById('deleteAccountSubNote');
+  subNote.textContent = L.deleteAccountSubNote.replace('{store}', storeName());
+  subNote.hidden = !(state.pro && state.pro.source==='paid');
   const btn = document.getElementById('confirmDeleteAccount');
   btn.disabled = true;
   btn.textContent = L.deleteAccountConfirmBtn;
@@ -21392,6 +21398,9 @@ function watchHeroCta(){
 watchHeroCta();
 document.getElementById('welcomeSignInBtn2').addEventListener('click', ()=> document.getElementById('welcomeSignInBtn').click());
 function renderWelcome(){
+  // (In the iPhone app, the questions about phones and cancelling answer for the iPhone.)
+  const ios = isNativeShell() && window.Capacitor.getPlatform && window.Capacitor.getPlatform()==='ios';
+  ['faqA2', 'faqA4'].forEach(k=>{ const el = document.querySelector(`[data-i18n="${k}"]`); if(el) el.textContent = STR[state.lang][ios ? k+'Ios' : k]; });
   document.querySelectorAll('[data-hero-dow]').forEach(el=>{ el.textContent = DAY_NAMES_SHORT[state.lang][+el.dataset.heroDow]; });
   renderTrialPrice();
   renderWelcomeProof();

@@ -130,7 +130,7 @@ const open = (backend, o = {}) => new JSDOM(html, {runScripts:'dangerously', pre
     w.__ALTIRO_TEST_IPHONE_WEB__ = !!o.iphoneWeb;
     if(o.rc){
       w.__ALTIRO_TEST_RC_KEYS__ = o.keys===false ? {android: '', ios: ''} : {android: 'goog_test', ios: 'appl_test'};
-      w.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'android', Plugins: { Purchases: o.rc.plugin, App: { addListener(){ return Promise.resolve({remove(){}}); }, getLaunchUrl: async () => undefined } } };
+      w.Capacitor = { isNativePlatform: () => true, getPlatform: () => o.platform || 'android', Plugins: { Purchases: o.rc.plugin, App: { addListener(){ return Promise.resolve({remove(){}}); }, getLaunchUrl: async () => undefined } } };
     }
   }});
 const text = el => (el ? el.textContent : '').replace(/\s+/g,' ').trim();
@@ -235,6 +235,18 @@ async function app(o){
     a.go('settings'); await wait(10);
     a.doc.getElementById('deleteAccountBtn').click(); await wait(20);
     check('Deleting the account says to cancel the subscription in the store first', !a.doc.getElementById('deleteAccountSubNote').hidden && /doesn't cancel/.test(text(a.doc.getElementById('deleteAccountSubNote'))));
+    a.dom.window.close();
+  }
+  // ---- The iPhone app: the App Store, never Google Play or Android ----
+  {
+    const rc = purchases({});
+    const a = await app({launch: LAUNCH, createdAt: ago(40), rc, platform: 'ios', sub: {status:'active', expires_at: ahead(20), product_id:'altiro_pro_monthly', store:'app_store'}});
+    a.go('settings'); await wait(10);
+    a.doc.getElementById('deleteAccountBtn').click(); await wait(20);
+    const note = text(a.doc.getElementById('deleteAccountSubNote'));
+    check('iPhone app: deleting the account says to cancel in the App Store (not Google Play)', /App Store/.test(note) && !/Google Play/.test(note), note);
+    const faq2 = text(a.doc.querySelector('[data-i18n="faqA2"]')), faq4 = text(a.doc.querySelector('[data-i18n="faqA4"]'));
+    check('iPhone app: the welcome questions answer for the iPhone (no Android or Google Play)', /^iPhone, with this app/.test(faq2) && /Settings, tap your name/.test(faq4) && !/Android|Google Play/.test(faq2 + faq4), faq2 + ' / ' + faq4);
     a.dom.window.close();
   }
   {

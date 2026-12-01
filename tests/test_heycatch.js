@@ -92,7 +92,9 @@ const FAKE = (o)=>{
     check('...a new account: "signup_completed" sent once, with how they signed up (google)', su.length===1 && su[0][2].method==='google', JSON.stringify(su));
     check('...after identifying (so it\'s theirs)', l.findIndex(c=> c[0]==='setIdentity') < l.findIndex(c=> c[0]==='trackEvent'));
     const plan = calls(l, 'setPersonProperties');
-    check('...and their plan (Pro, joined before launch)', plan.length===1 && plan[0][1].plan==='pro' && plan[0][1].pro_source==='early', JSON.stringify(plan));
+    // (Made an hour ago: before Pro launched (Dec 1, 2026), Pro for life; since, its free week.)
+    const source = Date.now() < Date.parse('2026-12-01T00:00:00-08:00') ? 'early' : 'trial';
+    check(`...and their plan (Pro, ${source==='early' ? 'joined before launch' : 'in the free week'})`, plan.length===1 && plan[0][1].plan==='pro' && plan[0][1].pro_source===source, JSON.stringify(plan));
     await page.reload(); await sleep(1500);
     l = await log();
     check('Opened again: identified again, but no second sign-up', calls(l, 'setIdentity').length===1 && !calls(l, 'trackEvent').some(c=> c[1]==='signup_completed'), JSON.stringify(l));

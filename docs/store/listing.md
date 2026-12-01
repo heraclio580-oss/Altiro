@@ -17,7 +17,7 @@ Run and lift on one plan. Track runs, walks, hikes and rides with GPS.
 New: plan around your classes. Add jiu-jitsu, spin or yoga to your week and Altiro moves your long run and heavy lifting to other days.
 
 **Keywords (App Store)** [100]
-running plan,strength training,workout planner,5k,10k,gym log,lifting,strava,coach,training,fitness
+running plan,strength training,workout planner,5k,10k,gym log,lifting,strava,hybrid,training,fitness
 
 **Description** [4000]
 Altiro builds one training plan for running and lifting, so they work together instead of fighting for the same days.
@@ -41,6 +41,7 @@ TRACK EVERY RUN, WALK, HIKE AND RIDE
 • Track with your phone's GPS: your route on a map, splits and voice updates as you go
 • Runs, walks, hikes and bike rides, all in one place
 • Connect Strava, or Health Connect on Android, and activities from your Garmin or other watch log themselves
+  (App Store: use "• Connect Strava, or Apple Health on iPhone, and activities from your Garmin or other watch log themselves" -- Apple doesn't allow mentioning other platforms)
 • Best efforts for your fastest mile, 5K, 10K and more, and badges as you hit milestones
 
 EVERY WORKOUT, LOGGED
@@ -91,7 +92,7 @@ Correr y pesas en un solo plan. Registra carreras, caminatas y bici con GPS.
 Novedad: planea alrededor de tus clases. Añade jiu-jitsu, spinning o yoga y Altiro mueve tu carrera larga y las pesas pesadas a otros días.
 
 **Palabras clave (App Store)** [100]
-plan de correr,entrenamiento de fuerza,gimnasio,pesas,5k,10k,strava,running,rutina,fitness,coach
+plan de correr,entrenamiento de fuerza,gimnasio,pesas,5k,10k,strava,running,rutina,fitness,híbrido
 
 **Descripción** [4000]
 Altiro crea un solo plan de entrenamiento para correr y levantar pesas, para que se complementen en vez de pelearse por los mismos días.
@@ -115,6 +116,7 @@ REGISTRA CADA CARRERA, CAMINATA, RUTA Y PASEO EN BICI
 • Registra con el GPS de tu teléfono: tu ruta en el mapa, parciales y avisos de voz mientras avanzas
 • Carreras, caminatas, senderismo y bicicleta, todo en un solo lugar
 • Conecta Strava, o Health Connect en Android, y las actividades de tu Garmin u otro reloj se registran solas
+  (App Store: usa "• Conecta Strava, o Apple Health en iPhone, y las actividades de tu Garmin u otro reloj se registran solas")
 • Mejores marcas en tu milla, 5K, 10K y más, e insignias al alcanzar cada meta
 
 CADA ENTRENAMIENTO, REGISTRADO

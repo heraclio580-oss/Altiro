@@ -46,6 +46,8 @@ check('iOS: no export-compliance question at every upload (standard HTTPS only)'
 const x1 = fs.readFileSync(pbx, 'utf8');
 check('iOS: iPhone only (an iPad runs the iPhone app), in both builds', (x1.match(/TARGETED_DEVICE_FAMILY = 1;/g) || []).length===2 && !/"1,2"/.test(x1));
 check('iOS: signed with the HealthKit entitlement', (x1.match(/CODE_SIGN_ENTITLEMENTS = App\/App\.entitlements;/g) || []).length===2);
+const ent1 = fs.readFileSync(path.join(root, 'ios', 'App', 'App', 'App.entitlements'), 'utf8');
+check('iOS: the entitlements: HealthKit, and Sign in with Apple (Apple\'s own sheet)', /<key>com\.apple\.developer\.healthkit<\/key>/.test(ent1) && /<key>com\.apple\.developer\.applesignin<\/key>\s*<array>\s*<string>Default<\/string>\s*<\/array>/.test(ent1), ent1);
 check('...no version given: the version and build number stay as they were', /MARKETING_VERSION = 1\.0;/.test(x1) && /CURRENT_PROJECT_VERSION = 1;/.test(x1));
 run();
 check('Running it again changes nothing', fs.readFileSync(plist, 'utf8')===p1 && fs.readFileSync(manifest, 'utf8')===m1 && fs.readFileSync(pbx, 'utf8')===x1);

@@ -68,7 +68,8 @@ if(fs.existsSync(plist)){
   } else console.log('iOS: iPhone already portrait only');
   // Apple Health: the HealthKit entitlement (Xcode's "HealthKit" capability), set up without Xcode.
   const ent = path.join(root, 'ios', 'App', 'App', 'App.entitlements');
-  if(!fs.existsSync(ent) || !fs.readFileSync(ent, 'utf8').includes('com.apple.developer.healthkit')){
+  // Sign in with Apple, in Apple's own sheet (the AppleSignIn plugin): the "Sign in with Apple" entitlement too.
+  if(!fs.existsSync(ent) || !fs.readFileSync(ent, 'utf8').includes('com.apple.developer.healthkit') || !fs.readFileSync(ent, 'utf8').includes('com.apple.developer.applesignin')){
     fs.writeFileSync(ent, `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
@@ -77,11 +78,15 @@ if(fs.existsSync(plist)){
 \t<true/>
 \t<key>com.apple.developer.healthkit.access</key>
 \t<array/>
+\t<key>com.apple.developer.applesignin</key>
+\t<array>
+\t\t<string>Default</string>
+\t</array>
 </dict>
 </plist>
 `); changed++;
-    console.log('iOS: added the HealthKit entitlement (App.entitlements)');
-  } else console.log('iOS: HealthKit entitlement already set');
+    console.log('iOS: added the HealthKit and Sign in with Apple entitlements (App.entitlements)');
+  } else console.log('iOS: HealthKit and Sign in with Apple entitlements already set');
   // No encryption of its own (only Apple's HTTPS): App Store Connect stops asking at every upload.
   s = fs.readFileSync(plist, 'utf8');
   if(!s.includes('<key>ITSAppUsesNonExemptEncryption</key>')){

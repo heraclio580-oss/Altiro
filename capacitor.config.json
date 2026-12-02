@@ -12,6 +12,17 @@
     }
   },
   "android": {
-    "useLegacyBridge": true
+    "useLegacyBridge": true,
+    "includePlugins": [
+      "@capacitor-community/background-geolocation",
+      "@capacitor-community/media",
+      "@capacitor-community/text-to-speech",
+      "@capacitor/app",
+      "@capacitor/filesystem",
+      "@capacitor/local-notifications",
+      "@capacitor/share",
+      "@capgo/capacitor-health",
+      "@revenuecat/purchases-capacitor"
+    ]
   }
 }

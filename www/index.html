@@ -8662,6 +8662,8 @@ function endBootSplash(){
   clearTimeout(bootSlowTimer); clearTimeout(bootGiveUpTimer);
 }
 function showScreen(id){
+  // (Signed in already -- a new account answering the plan questions: they end in building the plan.)
+  if(id==='onb-account' && state.signedIn) id = 'loading';
   endBootSplash();
   scheduleReminderSync(); // a workout just done (or anything else) can change what's coming up
   scheduleBadgeCheck();
@@ -8687,6 +8689,7 @@ function showScreen(id){
   if(id!=='summary') summaryView = null;
   if(id==='summary') renderSummary();
   if(id==='onb-focus'){ onbSlider.paint(); updateOnbSliderLabels(state.focusRatio); }
+  if(id==='onb-goal'){ const back = document.querySelector('#screen-onb-goal .topbar [data-go="welcome"]'); if(back) back.style.visibility = state.signedIn ? 'hidden' : ''; }
   if(id==='onb-intensity') renderOnbBaseline();
   if(id==='onb-account') loadAuthProviders();
   if((id==='welcome' || id==='onb-goal') && accountReturning){
@@ -17546,7 +17549,8 @@ document.getElementById('toggleAuthMode').addEventListener('click', ()=>{
 async function loadProfileFromCloud(){
   if(!state.userId) return;
   const { data, error } = await sb.from('profiles').select('*').eq('id', state.userId).maybeSingle();
-  if(error || !data) return null;
+  if(error) return undefined; // (couldn't tell -- offline, say)
+  if(!data) return null;
   if(data.goal) state.goal = data.goal;
   if(data.level) state.level = data.level;
   if(data.training_days) state.trainingDays = data.training_days;
@@ -19172,9 +19176,23 @@ async function oauthSignIn(btn, provider, labelKey){
   labelEl.textContent = L.signingInMsg;
   document.getElementById('authError').textContent = '';
   const native = isNativeShell() && window.supabase && window.supabase.createClient;
-  const { error } = native
-    ? await nativeOAuthClient().auth.signInWithOAuth({ provider, options: { redirectTo: APP_URL + 'auth-callback.html' } })
+  // On an iPhone: Apple's own sign-in sheet for Apple; Google in a browser window inside the app (Apple
+  // turns away apps that send people out to Safari to sign in).
+  savePendingOAuthAnswers();
+  const iosPlugins = native && iosNativePlugins();
+  if(provider==='apple' && iosPlugins && iosPlugins.AppleSignIn) return appleSheetSignIn(btn, labelEl, labelKey);
+  const inAppBrowser = iosPlugins && iosPlugins.Browser;
+  const { data, error } = native
+    ? await nativeOAuthClient().auth.signInWithOAuth({ provider, options: { redirectTo: APP_URL + 'auth-callback.html', skipBrowserRedirect: !!inAppBrowser } })
     : await sb.auth.signInWithOAuth({ provider, options: { redirectTo: authRedirectUrl() } });
+  if(!error && inAppBrowser){
+    try{ await inAppBrowser.open({url: data.url, presentationStyle: 'popover'}); }
+    catch(e){ location.assign(data.url); }
+    // (Closed without signing in: the button comes back.)
+    btn.disabled = false;
+    labelEl.textContent = L[labelKey];
+    return;
+  }
   if(error){
     // A provider not switched on in the Supabase dashboard (Authentication -> Providers): say so
     // rather than fake success.
@@ -19187,7 +19205,73 @@ async function oauthSignIn(btn, provider, labelKey){
 document.getElementById('googleSignInBtn').addEventListener('click', function(){ oauthSignIn(this, 'google', 'googleSignInBtn'); });
 document.getElementById('appleSignInBtn').addEventListener('click', function(){ oauthSignIn(this, 'apple', 'appleSignInBtn'); });
 // The store app, back from Google or Apple in the phone's browser: the sign-in it brought.
+// The plan answers given before signing in with Google or Apple, kept for the way back (on the website the page
+// reloads), for an hour.
+const PENDING_OAUTH_KEY = 'altiro_pending_oauth';
+function savePendingOAuthAnswers(){
+  if(!state.goal && !state.ownWorkouts) return;
+  const fields = {};
+  SIGNUP_FIELDS.forEach(k=>{ if(state[k]!==undefined) fields[k] = state[k]; });
+  try{ localStorage.setItem(PENDING_OAUTH_KEY, JSON.stringify({at: Date.now(), fields})); }catch(e){}
+}
+function takePendingOAuthAnswers(){
+  try{
+    const p = JSON.parse(localStorage.getItem(PENDING_OAUTH_KEY) || 'null');
+    localStorage.removeItem(PENDING_OAUTH_KEY);
+    if(p && p.fields && Date.now() - p.at < 3600000) return p.fields;
+  }catch(e){}
+  return null;
+}
+// The iPhone app's sign-in plugins (Apple's sheet, the in-app browser), when it has them.
+function iosNativePlugins(){
+  try{ return window.Capacitor.getPlatform()==='ios' ? (window.Capacitor.Plugins || null) : null; }catch(e){ return null; }
+}
+// A one-time random value (nonce): Apple gets its SHA-256, Supabase the value itself, and checks the two match.
+function randomNonce(){
+  const a = new Uint8Array(32); crypto.getRandomValues(a);
+  return Array.from(a, b=> b.toString(16).padStart(2, '0')).join('');
+}
+async function sha256Hex(text){
+  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(d), b=> b.toString(16).padStart(2, '0')).join('');
+}
+// Sign in with Apple on an iPhone: Apple's sheet (Face ID), then its token signs in to Supabase. Apple gives
+// the name only the first time, so it's kept on the account then.
+async function appleSheetSignIn(btn, labelEl, labelKey){
+  const L = STR[state.lang], errEl = document.getElementById('authError');
+  const restore = ()=>{ btn.disabled = false; labelEl.textContent = L[labelKey]; };
+  let res;
+  try{
+    const nonce = randomNonce();
+    res = await iosNativePlugins().AppleSignIn.signIn({scopes: ['EMAIL', 'FULL_NAME'], nonce: await sha256Hex(nonce)});
+    res.nonce = nonce;
+  }catch(e){
+    restore();
+    // (Closing Apple's sheet isn't an error.)
+    if(!(e && (e.code==='SIGN_IN_CANCELED' || /cancel/i.test(e.message || '')))){ errEl.style.color = 'var(--accent)'; errEl.textContent = L.oauthFailedMsg; }
+    return;
+  }
+  signingUp = true; // (enterSignedIn below, once the name is on the account -- not the auth event)
+  try{
+    const { data, error } = await sb.auth.signInWithIdToken({provider: 'apple', token: res.idToken, nonce: res.nonce});
+    if(error || !data || !data.user) throw error || new Error('no user');
+    let user = data.user;
+    const name = [res.givenName, res.familyName].filter(Boolean).join(' ').trim();
+    if(name && !(user.user_metadata && user.user_metadata.full_name)){
+      try{ const up = await sb.auth.updateUser({data: {full_name: name}}); if(up && up.data && up.data.user) user = up.data.user; }catch(e){}
+    }
+    signingUp = false;
+    await enterSignedIn(user);
+  }catch(e){
+    signingUp = false;
+    restore();
+    errEl.style.color = 'var(--accent)';
+    errEl.textContent = L.oauthFailedMsg;
+  }
+}
 async function finishOAuthReturn(u){
+  // (Back from Google in the in-app browser: it closes.)
+  try{ const p = iosNativePlugins(); if(p && p.Browser) p.Browser.close(); }catch(e){}
   const q = new URLSearchParams((u.hash||'').replace(/^#/, '') + '&' + (u.search||'').replace(/^\?/, ''));
   const code = q.get('code');
   if(code && window.supabase && window.supabase.createClient){
@@ -19305,7 +19389,16 @@ function enterSignedIn(user){
   setSignedInUser(user);
   const promise = (async ()=>{
     const profile = await loadProfileFromCloud(); // rebuilds state.week, which the workout data below is merged into
-    applyPendingSignup(user, profile);
+    const pendingSignup = applyPendingSignup(user, profile);
+    // A new account with no plan yet (Google or Apple from "I have an account", say): with the answers it
+    // was given before signing in, its plan is built now; without, the plan questions come first.
+    const pendingOAuth = takePendingOAuthAnswers();
+    // Only an account made this past week whose profile (made with every account -- see handle_new_user in
+    // schema.sql) has never had a plan: an older account is never sent back to the questions.
+    const made = Date.parse(user.created_at || '');
+    const needsSetup = !!profile && !pendingSignup && !profile.goal && !profile.own_since && !profile.plan_start
+      && made > 0 && Date.now() - made < 7*86400000;
+    if(needsSetup && pendingOAuth) Object.assign(state, pendingOAuth);
     await Promise.all([loadWorkoutDataFromCloud(), loadPRsFromCloud(), loadBodyWeightsFromCloud()]);
     await loadReminderSettings();
     await loadProStatus();
@@ -19313,6 +19406,10 @@ function enterSignedIn(user){
     // Straight to Home, not the "Building your plan" loading screen -- that screen's animation ends
     // by regenerating state.week from scratch, which would wipe out the planned/logged workouts just
     // loaded (a returning user's plan already exists, there's nothing to "build").
+    if(needsSetup){
+      showScreen(state.goal || state.ownWorkouts ? 'loading' : 'onb-goal');
+      return;
+    }
     showScreen(takeReturnScreen() || 'home');
     if(!state.tourPending) resumeWorkoutIfAny();
     startStravaSync();

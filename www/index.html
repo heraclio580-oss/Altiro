@@ -3914,6 +3914,7 @@ const STR = {
     iphoneListFailed: "Couldn't add you just now. Try again, or email support@getaltiro.app.",
     founderTitle: "Why I built Altiro",
     faqTitle: "Questions",
+    healthBoth: "Health Connect or Apple Health",
     faqA2Ios: "iPhone, with this app, and any phone or computer at getaltiro.app. Your account and plan are the same everywhere you sign in.",
     faqA4Ios: "On your iPhone: open Settings, tap your name, then Subscriptions, Altiro, Cancel Subscription. Pro stays on until the end of the period you paid for. Deleting the app or your account doesn't cancel the subscription, so cancel it there first.",
     linkHybrid: "Hybrid training guide",
@@ -4370,7 +4371,7 @@ const STR = {
     weatherConditionClear: "Clear",
     trophiesLabel: "Trophies", trophiesCount: "{n} badges earned", trophiesCount1: "1 badge earned", trophiesSub: "Badges and best efforts", trophiesNew: "New badge",
     trophyFirsts: "Firsts", trophyStreaks: "Weeks in a row", trophyMilestones: "Milestones", trophyMonths: "Months",
-    bestEffortsLabel: "Best efforts", bestNone: "No run this far yet", bestNote: "Runs tracked with GPS or synced from Strava count their fastest stretch; runs logged by hand, or only through Health Connect or Apple Health, use their average pace.",
+    bestEffortsLabel: "Best efforts", bestNone: "No run this far yet", bestNote: "Runs tracked with GPS or synced from Strava count their fastest stretch; runs logged by hand, or only through {health}, use their average pace.",
     badgeDistName: "{n} {u}", badgeDistDesc: "{n} {u} run in total.",
     badgeVolName: "{n} {u} lifted", badgeVolDesc: "{n} {u} lifted in total.",
     badgeMonthDesc: "Every week of the month counted toward your streak.",
@@ -4669,7 +4670,7 @@ const STR = {
     manualNameLabel: "What did you do?",
     manualNamePlaceholder: "e.g. Push-ups",
     manualTypeLabel: "Type",
-    importOtherTitle: "Walks, hikes and bike rides", importOtherSub: "Bring them in from Strava and Health Connect too, next to your runs.",
+    importOtherTitle: "Walks, hikes and bike rides", importOtherSub: "Bring them in from Strava and {health} too, next to your runs.",
     otherActLabel: "Walks, hikes and rides", actWalked: "Walked", actHiked: "Hiked", actRidden: "Ridden", otherActTotal: "{mi} in all",
     typeCardio: "Cardio", actRun: "Run", actWalk: "Walk", actHike: "Hike", actRide: "Bike ride", cardioPickLabel: "Kind of cardio", statSpeed: "Speed", statAvgSpeed: "Avg speed",
     typeWeightTraining: "Weight Training",
@@ -4753,6 +4754,7 @@ const STR = {
     iphoneListFailed: "No pudimos agregarte ahora. Inténtalo de nuevo o escribe a support@getaltiro.app.",
     founderTitle: "Por qué creé Altiro",
     faqTitle: "Preguntas frecuentes",
+    healthBoth: "Health Connect o Apple Health",
     faqA2Ios: "iPhone, con esta app, y cualquier teléfono o computadora en getaltiro.app. Tu cuenta y tu plan son los mismos dondequiera que inicies sesión.",
     faqA4Ios: "En tu iPhone: abre Ajustes, toca tu nombre y luego Suscripciones, Altiro, Cancelar suscripción. Pro sigue activo hasta el final del periodo que pagaste. Borrar la app o tu cuenta no cancela la suscripción, así que cancélala ahí primero.",
     linkHybrid: "Guía de entrenamiento híbrido",
@@ -5209,7 +5211,7 @@ const STR = {
     weatherConditionClear: "Despejado",
     trophiesLabel: "Trofeos", trophiesCount: "{n} insignias ganadas", trophiesCount1: "1 insignia ganada", trophiesSub: "Insignias y mejores marcas", trophiesNew: "Insignia nueva",
     trophyFirsts: "Primeras veces", trophyStreaks: "Semanas seguidas", trophyMilestones: "Hitos", trophyMonths: "Meses",
-    bestEffortsLabel: "Mejores marcas", bestNone: "Aún sin una carrera tan larga", bestNote: "Las carreras con GPS o sincronizadas desde Strava cuentan su tramo más rápido; las registradas a mano, o solo mediante Health Connect o Apple Health, usan su ritmo promedio.",
+    bestEffortsLabel: "Mejores marcas", bestNone: "Aún sin una carrera tan larga", bestNote: "Las carreras con GPS o sincronizadas desde Strava cuentan su tramo más rápido; las registradas a mano, o solo mediante {health}, usan su ritmo promedio.",
     badgeDistName: "{n} {u}", badgeDistDesc: "{n} {u} corridas en total.",
     badgeVolName: "{n} {u} levantadas", badgeVolDesc: "{n} {u} levantadas en total.",
     badgeMonthDesc: "Cada semana del mes contó para tu racha.",
@@ -5508,7 +5510,7 @@ const STR = {
     manualNameLabel: "¿Qué hiciste?",
     manualNamePlaceholder: "ej. Flexiones",
     manualTypeLabel: "Tipo",
-    importOtherTitle: "Caminatas, senderismo y bici", importOtherSub: "Tráelas también de Strava y Health Connect, junto a tus carreras.",
+    importOtherTitle: "Caminatas, senderismo y bici", importOtherSub: "Tráelas también de Strava y {health}, junto a tus carreras.",
     otherActLabel: "Caminatas, senderismo y bici", actWalked: "Caminado", actHiked: "Senderismo", actRidden: "En bici", otherActTotal: "{mi} en total",
     typeCardio: "Cardio", actRun: "Carrera", actWalk: "Caminata", actHike: "Senderismo", actRide: "Bicicleta", cardioPickLabel: "Tipo de cardio", statSpeed: "Velocidad", statAvgSpeed: "Vel. media",
     typeWeightTraining: "Pesas",
@@ -8735,7 +8737,7 @@ function applyLang(){
   if(mdKey) renderMoveDemo();
   document.querySelectorAll('[data-i18n]').forEach(el=>{
     const key = el.getAttribute('data-i18n');
-    if(L[key]!==undefined) el.textContent = L[key];
+    if(L[key]!==undefined) el.textContent = L[key].includes('{health}') ? L[key].replace('{health}', healthLabel()) : L[key];
   });
   document.querySelectorAll('[data-i18n-aria]').forEach(el=>{
     const key = el.getAttribute('data-i18n-aria');
@@ -14269,7 +14271,7 @@ function openBadgeMoment(item){
       <div class="badge-title">${escapeHtml(L.bestNewTitle.replace('{name}', b[state.lang]))}</div>
       <div class="badge-time">${fmtEffortTime(lead.sec)}</div>
       ${list.length>1 ? `<p class="badge-desc">${escapeHtml(L.bestAlsoLine.replace('{list}', list.slice(1).map(x=> `${BEST_EFFORTS.find(e=>e.k===x.k)[state.lang]} ${fmtEffortTime(x.sec)}`).join(', ')))}</p>` : ''}
-      <p class="badge-desc">${L.bestNote}</p>`;
+      <p class="badge-desc">${L.bestNote.replace('{health}', healthLabel())}</p>`;
   } else {
     const def = badgeDef(item.id), [name, desc] = badgeText(def);
     const isOn = !item.detail || !!(state.badges && state.badges[item.id]);
@@ -14355,7 +14357,7 @@ function renderTrophyCase(){
       <svg class="tt-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg>
     </button>
     <div class="trophy-body" id="trophyBody"${trophiesOpen ? '' : ' hidden'}>
-    <div class="trophy-group"><div class="trophy-group-label">${L.bestEffortsLabel}</div>${efforts}<div class="lift-note">${L.bestNote}</div></div>
+    <div class="trophy-group"><div class="trophy-group-label">${L.bestEffortsLabel}</div>${efforts}<div class="lift-note">${L.bestNote.replace('{health}', healthLabel())}</div></div>
     ${group(L.trophyFirsts, BADGES.filter(b=>b.g==='firsts'))}
     ${group(L.trophyStreaks, BADGES.filter(b=>b.g==='streaks'))}
     ${group(L.trophyMilestones, BADGES.filter(b=>b.g==='totals'))}
@@ -18888,6 +18890,8 @@ let health = {status:'idle', steps:null, lastSyncAt:0, stepHistAt:0}; // status:
 function nativeHealth(){ return isNativeShell() && window.Capacitor.Plugins && window.Capacitor.Plugins.Health || null; }
 function healthIsIos(){ try{ return window.Capacitor.getPlatform()==='ios'; }catch(e){ return false; } }
 function healthName(){ return healthIsIos() ? 'Apple Health' : 'Health Connect'; }
+// In text: the phone's own health app in the store app (an iPhone never hears of Health Connect), both on the website.
+function healthLabel(){ return isNativeShell() ? healthName() : STR[state.lang].healthBoth; }
 const healthKey = k => `altiro_health_${k}_${state.userId || 'guest'}`;
 function healthOn(){ try{ return localStorage.getItem(healthKey('on'))==='1'; }catch(e){ return false; } }
 function setHealthOn(on){ try{ if(on) localStorage.setItem(healthKey('on'), '1'); else localStorage.removeItem(healthKey('on')); }catch(e){} }

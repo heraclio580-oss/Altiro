@@ -246,6 +246,8 @@ async function app(o){
     const note = text(a.doc.getElementById('deleteAccountSubNote'));
     check('iPhone app: deleting the account says to cancel in the App Store (not Google Play)', /App Store/.test(note) && !/Google Play/.test(note), note);
     const faq2 = text(a.doc.querySelector('[data-i18n="faqA2"]')), faq4 = text(a.doc.querySelector('[data-i18n="faqA4"]'));
+    const importSub = text(a.doc.querySelector('[data-i18n="importOtherSub"]'));
+    check('iPhone app: walks, hikes and rides come from Strava and Apple Health (not Health Connect)', /Strava and Apple Health/.test(importSub) && !/Health Connect/.test(importSub), importSub);
     check('iPhone app: the welcome questions answer for the iPhone (no Android or Google Play)', /^iPhone, with this app/.test(faq2) && /Settings, tap your name/.test(faq4) && !/Android|Google Play/.test(faq2 + faq4), faq2 + ' / ' + faq4);
     a.dom.window.close();
   }

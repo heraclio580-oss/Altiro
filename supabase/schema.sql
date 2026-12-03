@@ -288,6 +288,16 @@ create policy "report errors" on app_errors
 create index if not exists app_errors_created_at on app_errors (created_at desc);
 
 -- ---------------------------------------------------------------------------
+-- altiro_public_stats(): the numbers the website shows (the welcome screen's count): how many accounts have a
+-- plan. A count only -- nothing about any one person -- so anyone may ask for it.
+create or replace function public.altiro_public_stats()
+returns json language sql stable security definer set search_path = public as $$
+  select json_build_object('plans', (select count(*) from profiles where goal is not null or own_since is not null));
+$$;
+revoke all on function public.altiro_public_stats() from public;
+grant execute on function public.altiro_public_stats() to anon, authenticated;
+
+-- ---------------------------------------------------------------------------
 -- ios_waitlist: emails from the welcome screen's "iPhone version coming" list, to tell them when the
 -- iPhone app is out. Anyone can add one (no account needed); nobody can read the list from the app --
 -- the team reads it in the Supabase dashboard. One row per email.

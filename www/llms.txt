@@ -22,12 +22,14 @@
 - First week free; no card needed.
 - Altiro Pro: $7.99 a month or $49.99 a year (USD), bought in the Android app through Google Play.
 - Without Pro: logging, GPS runs and your own workouts stay free; the generated plan and its progression are part of Pro.
-- Accounts made before December 1, 2026 keep Pro free for life.
+- Accounts made before December 1, 2026 keep Pro free for life. Pro launched December 1, 2026.
 
 ## Key pages
 
 - [Home and sign-up](https://getaltiro.app/): what Altiro is, prices and common questions
 - [Hybrid training guide](https://getaltiro.app/hybrid-training.html): how running and lifting fit in one week
+- [Altiro vs Runna](https://getaltiro.app/altiro-vs-runna.html): hybrid planner vs a running-first app
+- [Altiro vs Edge](https://getaltiro.app/altiro-vs-edge.html): two hybrid apps compared
 - [What's new](https://getaltiro.app/changelog.html): dated list of updates
 - [Help & support](https://getaltiro.app/support.html)
 - [Privacy policy](https://getaltiro.app/privacy.html)

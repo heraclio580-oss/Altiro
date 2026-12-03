@@ -1697,6 +1697,27 @@ a.install-nudge-add{text-decoration:none;}
 .trial-box .t{font-family:var(--font-display);font-weight:600;font-size:calc(13.5px * var(--fs, 1));letter-spacing:0.02em;color:var(--text);}
 .trial-box .s{font-size:calc(11.5px * var(--fs, 1));color:var(--text-2);margin-top:3px;}
 .trial-box .trial-price{margin-top:6px;color:var(--text);}
+/* Phone-sized tap targets on the welcome screen (44px, as Apple and Google recommend). */
+#screen-welcome .welcome-top .lang-btn{min-height:44px;min-width:44px;}
+#screen-welcome .how-it-works-btn{min-height:44px;}
+.faq-item summary{padding:13px 0;min-height:44px;box-sizing:border-box;}
+.welcome-links a,.founder-links a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;}
+.welcome-links{gap:0 14px;}
+.shot-row{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:20px;padding-bottom:6px;margin:0 -20px;padding-inline:20px;}
+.shot-row figure{margin:0;flex:0 0 138px;scroll-snap-align:start;}
+.shot-row img{display:block;width:100%;height:auto;border-radius:var(--r-lg);border:1px solid var(--divider);background:var(--well);}
+.shot-row figcaption{font-size:calc(11.5px * var(--fs, 1));color:var(--text-2);margin-top:6px;line-height:1.35;}
+.price-cards{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;}
+.price-card{background:var(--well);border:1px solid var(--divider);border-radius:var(--r-lg);padding:12px;}
+.price-card.best{border-color:var(--accent);background:var(--accent-tint);}
+.pc-top{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;}
+.pc-name{font-family:var(--font-mono);font-size:calc(11px * var(--fs, 1));letter-spacing:0.08em;text-transform:uppercase;color:var(--text-2);}
+.pc-save{font-family:var(--font-mono);font-size:calc(10px * var(--fs, 1));padding:2px 7px;border-radius:var(--r-pill);background:var(--accent);color:var(--on-accent);}
+.pc-price{font-family:var(--font-display);font-weight:700;font-size:calc(22px * var(--fs, 1));color:var(--text);margin-top:6px;}
+.pc-price span{font-family:var(--font-body);font-weight:500;font-size:calc(12px * var(--fs, 1));color:var(--text-2);margin-left:2px;}
+.pc-sub{font-size:calc(11.5px * var(--fs, 1));color:var(--text-2);margin-top:3px;}
+.pricing-note{font-size:calc(12px * var(--fs, 1));color:var(--text-2);line-height:1.5;margin:12px 0 0;}
+.pricing .trial-box{margin-top:0;}
 /* The welcome screen as a homepage: eyebrow, hybrid h1, a sample week, the start buttons, then the
    sections below (who it's for, proof, the iPhone list, the FAQ, links). */
 .welcome-eyebrow{font-size:calc(12.5px * var(--fs, 1));color:var(--text-2);text-align:center;margin:14px 0 0;text-wrap:balance;}
@@ -1744,7 +1765,7 @@ a.install-nudge-add{text-decoration:none;}
 .founder-links a,.welcome-links a{color:var(--accent-hover);}
 .faq-item{border-top:1px solid var(--divider);}
 .faq-item:last-child{border-bottom:1px solid var(--divider);}
-.faq-item summary{cursor:pointer;padding:11px 0;font-size:calc(13.5px * var(--fs, 1));font-weight:600;color:var(--text);list-style-position:inside;}
+.faq-item summary{cursor:pointer;font-size:calc(13.5px * var(--fs, 1));font-weight:600;color:var(--text);list-style-position:inside;}
 .faq-item p{padding-bottom:10px;}
 .welcome-links{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;margin:22px 0 6px;font-size:calc(12.5px * var(--fs, 1));}
 
@@ -1846,8 +1867,9 @@ a.install-nudge-add{text-decoration:none;}
 .nav-tab.active:hover{color:var(--accent);}
 </style>
 
-<script>if(/[?&]proto\b/.test(location.search)) document.documentElement.classList.add('proto-on');</script>
 <script>try{ if(Object.keys(localStorage).some(k=> /^sb-.+-auth-token$/.test(k))) document.documentElement.classList.add('boot-signed-in'); }catch(e){}</script>
+<!-- proto-nav:start (team-only; scripts/publish-web.js takes it out of the published website) -->
+<script>if(/[?&]proto\b/.test(location.search)) document.documentElement.classList.add('proto-on');</script>
 <!-- The Prototype Navigator (a screen picker for the team, and how the tests move around the app): for
      visitors it's hidden and has no text at all; with ?proto in the address it shows, with its labels. -->
 <script>(function(){
@@ -1856,6 +1878,7 @@ a.install-nudge-add{text-decoration:none;}
     ? '<div class="proto-nav"><div class="proto-title"><span>Prototype Navigator — Altiro</span><button id="resetBtn" type="button">Reset</button></div><div class="proto-pills" id="protoPills"></div></div>'
     : '<div class="proto-nav" hidden aria-hidden="true"><button id="resetBtn" type="button" hidden tabindex="-1"></button><div class="proto-pills" id="protoPills"></div></div>');
 })();</script>
+<!-- proto-nav:end -->
 
 <div class="device-wrap">
 <div class="device" id="device">
@@ -1901,6 +1924,16 @@ a.install-nudge-add{text-decoration:none;}
         <span class="how-it-works-ic"><svg viewBox="0 0 20 20" fill="currentColor"><path d="M6 4.5v11l9-5.5z"/></svg></span>
         <span data-i18n="seeHowItWorks">See how it works</span>
       </button>
+      <!-- Inside the app: four real screens (the store screenshots), so the page shows what you get. -->
+      <section class="welcome-sec app-shots" aria-labelledby="shotsTitle">
+        <h2 class="welcome-h2" id="shotsTitle" data-i18n="shotsTitle">Inside the app</h2>
+        <div class="shot-row">
+          <figure><img src="img/screens/1-today-en.webp" data-shot="1-today" data-shot-alt="shot1" alt="Today's workout, ready to start" width="360" height="780" loading="lazy"><figcaption data-i18n="shot1">Today's workout, ready to start</figcaption></figure>
+          <figure><img src="img/screens/3-workout-en.webp" data-shot="3-workout" data-shot-alt="shot2" alt="Every set, weight and rep, checked off" width="360" height="780" loading="lazy"><figcaption data-i18n="shot2">Every set, weight and rep, checked off</figcaption></figure>
+          <figure><img src="img/screens/5-share-en.webp" data-shot="5-share" data-shot-alt="shot3" alt="A GPS run's route, distance and pace" width="360" height="780" loading="lazy"><figcaption data-i18n="shot3">A GPS run's route, distance and pace</figcaption></figure>
+          <figure><img src="img/screens/6-progress-en.webp" data-shot="6-progress" data-shot-alt="shot4" alt="Your progress, week by week" width="360" height="780" loading="lazy"><figcaption data-i18n="shot4">Your progress, week by week</figcaption></figure>
+        </div>
+      </section>
       <section class="welcome-sec welcome-fit" aria-labelledby="fitTitle">
         <h2 class="welcome-h2" id="fitTitle" data-i18n="fitTitle">Who it's for</h2>
         <p data-i18n="fitYes">People who want to run and lift in the same week, from a first 5K to a regular gym routine. New runners start with walk-jog days.</p>
@@ -1909,11 +1942,28 @@ a.install-nudge-add{text-decoration:none;}
       <!-- Proof: a count with faces (WELCOME_PROOF), tester quotes (TESTER_QUOTES) and the founder (FOUNDER), each
            hidden until it's filled in with real, permission-cleared content (see renderWelcomeProof). -->
       <div class="proof-count" id="proofCount" hidden><div class="proof-avatars" id="proofAvatars"></div><span id="proofCountText"></span></div>
-      <div class="trial-box">
-        <div class="t" data-i18n="trialTitle">TRY YOUR FIRST WEEK FREE</div>
-        <div class="s" data-i18n="trialSub">No payment info required.</div>
-        <div class="s trial-price" id="trialPrice">Then Altiro Pro from $4.17/mo, billed $49.99 a year, or $7.99 month to month. First week free, no card.</div>
-      </div>
+      <!-- Pricing: the free week, then Altiro Pro's two plans (the same as the paywall's), on the page itself. -->
+      <section class="welcome-sec pricing" id="pricing" aria-labelledby="pricingTitle">
+        <h2 class="welcome-h2" id="pricingTitle" data-i18n="pricingTitle">Pricing</h2>
+        <div class="trial-box">
+          <div class="t" data-i18n="trialTitle">TRY YOUR FIRST WEEK FREE</div>
+          <div class="s" data-i18n="trialSub">No payment info required.</div>
+        </div>
+        <div class="price-cards">
+          <div class="price-card best">
+            <div class="pc-top"><span class="pc-name" data-i18n="priceYearly">Yearly</span><span class="pc-save" data-i18n="priceSave">Save 48%</span></div>
+            <div class="pc-price">$49.99<span data-i18n="pricePerYear">/year</span></div>
+            <div class="pc-sub" data-i18n="priceYearlySub">$4.17 a month, billed yearly</div>
+          </div>
+          <div class="price-card">
+            <div class="pc-top"><span class="pc-name" data-i18n="priceMonthly">Monthly</span></div>
+            <div class="pc-price">$7.99<span data-i18n="pricePerMonth">/month</span></div>
+            <div class="pc-sub" data-i18n="priceMonthlySub">Billed monthly. Cancel anytime.</div>
+          </div>
+        </div>
+        <p class="pricing-note trial-price" id="trialPrice">After the free week, subscribe in the Altiro app on your phone. Pro then works here too, with the same account.</p>
+        <p class="pricing-note" data-i18n="pricingFree">Without Pro, logging, GPS runs and your own workouts stay free. Accounts made before December 1, 2026 keep Pro free for life.</p>
+      </section>
       <section class="welcome-sec" id="testerQuotes" aria-labelledby="testerQuotesTitle" hidden>
         <h2 class="welcome-h2" id="testerQuotesTitle" data-i18n="testerQuotesTitle">From our beta testers</h2>
         <div class="quote-row" id="testerQuoteRow"></div>
@@ -1951,6 +2001,8 @@ a.install-nudge-add{text-decoration:none;}
       </section>
       <nav class="welcome-links" aria-label="More about Altiro">
         <a href="hybrid-training.html" data-app-page data-i18n="linkHybrid">Hybrid training guide</a>
+        <a href="altiro-vs-runna.html" data-app-page>Altiro vs Runna</a>
+        <a href="altiro-vs-edge.html" data-app-page>Altiro vs Edge</a>
         <a href="changelog.html" data-app-page data-i18n="linkChangelog">What's new</a>
         <a class="support-link" href="support.html" data-app-page data-i18n="linkSupport">Help &amp; support</a>
         <a href="privacy.html" data-app-page data-i18n="privacyPolicyLink">Privacy policy</a>
@@ -3900,7 +3952,12 @@ const STR = {
     fitTitle: "Who it's for",
     fitYes: "People who want to run and lift in the same week, from a first 5K to a regular gym routine. New runners start with walk-jog days.",
     fitNo: "Not for: athletes who need a coach writing a plan for one specific race.",
-    trialPriceLine: "Then Altiro Pro from {m}/mo, billed {y} a year, or {mo} month to month. First week free, no card.",
+    trialPriceLine: "After the free week, subscribe in the Altiro app on your phone. Pro then works here too, with the same account.",
+    trialPriceApp: "After the free week, subscribe right here in the app. Cancel anytime in your store settings.",
+    shotsTitle: "Inside the app", shot1: "Today's workout, ready to start", shot2: "Every set, weight and rep, checked off", shot3: "A GPS run's route, distance and pace", shot4: "Your progress, week by week", 
+    pricingTitle: "Pricing", priceYearly: "Yearly", priceSave: "Save 48%", pricePerYear: "/year", priceYearlySub: "$4.17 a month, billed yearly",
+    priceMonthly: "Monthly", pricePerMonth: "/month", priceMonthlySub: "Billed monthly. Cancel anytime.",
+    pricingFree: "Without Pro, logging, GPS runs and your own workouts stay free. Accounts made before December 1, 2026 keep Pro free for life.",
     trialPricePrelaunch: "Altiro Pro is {mo} a month or {y} a year from December 1. Make your account before then and Pro is free for life.",
     trialPriceIphone: "On iPhone, Pro is free in the browser until the iPhone app is out. On Android, Pro is {mo} a month or {y} a year after the free week.",
     testerQuotesTitle: "From our beta testers",
@@ -4065,7 +4122,8 @@ const STR = {
     mdShowHow: "Show how to do {name}",
     loopBadge: "Loop",
     focusPointsLabel: "Focus On",
-    demoPlaceholderNote: "Placeholder demo — a full exercise video library is coming soon.",
+    demoPlaceholderNote: "Strength workouts show each exercise with photo demos and step-by-step form cues. For this session, follow the focus points above.",
+    profileNoName: "Your account", profileNotSignedIn: "Not signed in",
     stepTag1: "Step 1 of 7", stepTag2: "Step 2 of 7", stepTag3: "Step 3 of 7", stepTag4: "Step 4 of 7", stepTag5: "Step 5 of 7", stepTag6: "Step 6 of 7", stepTag7: "Step 7 of 7",
     eyebrowDays: "Training Days",
     daysHeadline: "How many days a week?",
@@ -4740,7 +4798,12 @@ const STR = {
     fitTitle: "Para quién es",
     fitYes: "Para quien quiere correr y hacer pesas en la misma semana, desde su primer 5K hasta una rutina regular de gimnasio. Si empiezas a correr, empiezas con días de caminar y trotar.",
     fitNo: "No es para: atletas que necesitan un entrenador que les escriba un plan para una carrera específica.",
-    trialPriceLine: "Después, Altiro Pro desde {m} al mes, con cobro anual de {y}, o {mo} mes a mes. Primera semana gratis, sin tarjeta.",
+    trialPriceLine: "Después de la semana gratis, suscríbete en la app de Altiro en tu teléfono. Pro también funciona aquí, con la misma cuenta.",
+    trialPriceApp: "Después de la semana gratis, suscríbete aquí mismo en la app. Cancela cuando quieras en los ajustes de tu tienda.",
+    shotsTitle: "Dentro de la app", shot1: "Tu entrenamiento de hoy, listo para empezar", shot2: "Cada serie, peso y repetición, marcados", shot3: "La ruta, distancia y ritmo de tu carrera con GPS", shot4: "Tu progreso, semana a semana", 
+    pricingTitle: "Precios", priceYearly: "Anual", priceSave: "Ahorra 48%", pricePerYear: "/año", priceYearlySub: "$4.17 al mes, cobro anual",
+    priceMonthly: "Mensual", pricePerMonth: "/mes", priceMonthlySub: "Cobro mensual. Cancela cuando quieras.",
+    pricingFree: "Sin Pro, el registro, las carreras con GPS y tus propios entrenamientos siguen gratis. Las cuentas creadas antes del 1 de diciembre de 2026 conservan Pro gratis de por vida.",
     trialPricePrelaunch: "Altiro Pro cuesta {mo} al mes o {y} al año desde el 1 de diciembre. Crea tu cuenta antes y Pro es gratis de por vida.",
     trialPriceIphone: "En iPhone, Pro es gratis en el navegador hasta que salga la app para iPhone. En Android, Pro cuesta {mo} al mes o {y} al año después de la semana gratis.",
     testerQuotesTitle: "De nuestros testers",
@@ -4905,7 +4968,8 @@ const STR = {
     mdShowHow: "Ver cómo se hace {name}",
     loopBadge: "Bucle",
     focusPointsLabel: "Enfócate en",
-    demoPlaceholderNote: "Demostración de ejemplo — una biblioteca completa de videos llegará pronto.",
+    demoPlaceholderNote: "Los entrenamientos de fuerza muestran cada ejercicio con fotos de demostración y pasos de técnica. Para esta sesión, sigue los puntos clave de arriba.",
+    profileNoName: "Tu cuenta", profileNotSignedIn: "Sin sesión iniciada",
     stepTag1: "Paso 1 de 7", stepTag2: "Paso 2 de 7", stepTag3: "Paso 3 de 7", stepTag4: "Paso 4 de 7", stepTag5: "Paso 5 de 7", stepTag6: "Paso 6 de 7", stepTag7: "Paso 7 de 7",
     eyebrowDays: "Días de entrenamiento",
     daysHeadline: "¿Cuántos días a la semana?",
@@ -7373,8 +7437,8 @@ const defaultState = () => ({
   theme:'dark',
   signedIn:false,
   userId:null,
-  userName:'Sample Athlete', // (a made-up demo profile until they sign in -- clearly not a real person)
-  userEmail:'sample@example.com',
+  userName:'', // (filled in when they sign in; until then Settings says "Your account")
+  userEmail:'',
 });
 let badgesReady = false, badgeQueue = [], badgePumpTimer = null; // trophies (see checkBadges)
 let state = defaultState();
@@ -8836,9 +8900,9 @@ function closeAllOverlays(){
   if(!document.getElementById('weatherOverlay').hidden) closeWeatherSheet();
   if(!document.getElementById('moveDemoOverlay').hidden) closeMoveDemo();
 }
-const pillsWrap = document.getElementById('protoPills');
+const pillsWrap = document.getElementById('protoPills'); // (not in the published website -- see publish-web.js)
 const protoOn = document.documentElement.classList.contains('proto-on'); // (labels only for the team -- see its markup)
-NAV_MAP.forEach(([id,label])=>{
+if(pillsWrap) NAV_MAP.forEach(([id,label])=>{
   const b = document.createElement('button');
   b.className='proto-pill'; b.dataset.navId=id; b.tabIndex = -1;
   if(protoOn){ b.textContent = label; b.tabIndex = 0; }
@@ -8853,7 +8917,7 @@ NAV_MAP.forEach(([id,label])=>{
 });
 function highlightNav(activeId){
   const effective = document.getElementById('adjustOverlay').hidden ? activeId : 'adjust';
-  pillsWrap.querySelectorAll('.proto-pill').forEach(p=>{
+  if(pillsWrap) pillsWrap.querySelectorAll('.proto-pill').forEach(p=>{
     p.classList.toggle('current', p.dataset.navId===effective);
   });
 }
@@ -8890,7 +8954,7 @@ function resetToWelcome(){
   applyLang();
   showScreen('welcome');
 }
-document.getElementById('resetBtn').addEventListener('click', resetToWelcome);
+document.getElementById('resetBtn')?.addEventListener('click', resetToWelcome);
 
 /* ---------------- option lists (goal / level / intensity) ---------------- */
 function renderOptionList(containerId, items, selectedKey, onSelect){
@@ -14764,9 +14828,10 @@ document.getElementById('progWeeksNext').addEventListener('click', ()=>{
 function renderSettings(){
   renderProSettings();
   document.getElementById('deleteAccountBtn').hidden = !state.signedIn;
-  document.getElementById('profileAvatar').textContent = state.userName.charAt(0);
-  document.getElementById('profileName').textContent = state.userName;
-  document.getElementById('profileEmail').textContent = state.userEmail;
+  const shownName = state.userName || STR[state.lang].profileNoName;
+  document.getElementById('profileAvatar').textContent = shownName.charAt(0).toUpperCase();
+  document.getElementById('profileName').textContent = shownName;
+  document.getElementById('profileEmail').textContent = state.userEmail || STR[state.lang].profileNotSignedIn;
   renderReminderSettings();
   renderInstallUI();
   renderMyClasses();
@@ -21400,7 +21465,20 @@ function playNudgeDismissed(){ try{ return localStorage.getItem(PLAY_NUDGE_KEY)=
 //   WELCOME_PROOF: a count ("N training weeks planned") and up to 12 tester photos (image URLs).
 //   TESTER_QUOTES: {name, context, quote, photo} -- up to 3 show, as a row of cards.
 //   FOUNDER: {name, role, photo, story (3 sentences), links: [{label, url}]}.
-const WELCOME_PROOF = {count: null, label: {en: 'training weeks planned', es: 'semanas de entrenamiento planeadas'}, avatars: []};
+const WELCOME_PROOF = {count: null, label: {en: 'people have built a training plan with Altiro', es: 'personas ya armaron su plan de entrenamiento con Altiro'}, avatars: []};
+// The count is real: accounts with a plan, from Supabase's altiro_public_stats (a number only, nothing about
+// anyone), shown from PROOF_MIN up. The website has it in the page already (scripts/publish-web.js); here it's
+// kept current.
+const PROOF_MIN = 10;
+async function loadPublicStats(){
+  // (A plain read, outside the Supabase client, so it never counts as a save that failed.)
+  try{
+    const r = await fetch(SUPABASE_URL + '/rest/v1/rpc/altiro_public_stats', {headers: {apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY}});
+    const data = r.ok ? await r.json() : null;
+    const plans = data && Number(data.plans);
+    if(Number.isInteger(plans) && plans >= PROOF_MIN){ WELCOME_PROOF.count = plans; renderWelcomeProof(); }
+  }catch(e){}
+}
 const TESTER_QUOTES = [];
 const FOUNDER = {
   name: 'Heraclio', photo: 'img/founder.jpg',
@@ -21419,7 +21497,11 @@ const FOUNDER = {
 function renderWelcomeProof(){
   const lang = state.lang;
   const cnt = document.getElementById('proofCount');
-  cnt.hidden = !(WELCOME_PROOF.count > 0);
+  if(WELCOME_PROOF.count==null && !cnt.hidden){ // (the website's page came with it: kept, in the chosen language)
+    const n = Number((document.getElementById('proofCountText').textContent.match(/[\d,.]+/) || [''])[0].replace(/[,.]/g, ''));
+    if(n >= PROOF_MIN) WELCOME_PROOF.count = n;
+  }
+  cnt.hidden = !(WELCOME_PROOF.count >= PROOF_MIN);
   if(!cnt.hidden){
     document.getElementById('proofCountText').textContent = `${Number(WELCOME_PROOF.count).toLocaleString(lang)} ${WELCOME_PROOF.label[lang]}`;
     const av = document.getElementById('proofAvatars');
@@ -21454,7 +21536,7 @@ function renderTrialPrice(){
   const y = PRO_PRICES.yearly, mo = PRO_PRICES.monthly;
   const m = '$' + (Math.round(y.amount/12*100)/100).toFixed(2); // (written like the other two, in either language)
   const prelaunch = PRO_LAUNCH_AT && Date.now() < Date.parse(PRO_LAUNCH_AT);
-  const key = prelaunch ? 'trialPricePrelaunch' : iphoneWeb() ? 'trialPriceIphone' : 'trialPriceLine';
+  const key = prelaunch ? 'trialPricePrelaunch' : iphoneWeb() ? 'trialPriceIphone' : isNativeShell() ? 'trialPriceApp' : 'trialPriceLine';
   document.getElementById('trialPrice').textContent = L[key].replace('{m}', m).replace('{y}', y.text).replace('{mo}', mo.text);
 }
 // The iPhone list: on the website (not in the store app). Saved to Supabase's ios_waitlist (anyone can
@@ -21497,8 +21579,15 @@ function watchHeroCta(){
   new IntersectionObserver(([en])=> screen.classList.toggle('hero-cta-gone', !en.isIntersecting)).observe(hero);
 }
 watchHeroCta();
+loadPublicStats();
 document.getElementById('welcomeSignInBtn2').addEventListener('click', ()=> document.getElementById('welcomeSignInBtn').click());
 function renderWelcome(){
+  // (The screens and their descriptions in the chosen language.)
+  document.querySelectorAll('img[data-shot]').forEach(img=>{
+    const src = `img/screens/${img.dataset.shot}-${state.lang==='es' ? 'es' : 'en'}.webp`;
+    if(img.getAttribute('src')!==src) img.setAttribute('src', src);
+    img.alt = STR[state.lang][img.dataset.shotAlt] || img.alt;
+  });
   // (In the iPhone app, the questions about phones and cancelling answer for the iPhone.)
   const ios = isNativeShell() && window.Capacitor.getPlatform && window.Capacitor.getPlatform()==='ios';
   ['faqA2', 'faqA4'].forEach(k=>{ const el = document.querySelector(`[data-i18n="${k}"]`); if(el) el.textContent = STR[state.lang][ios ? k+'Ios' : k]; });

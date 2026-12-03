@@ -60,6 +60,12 @@ const words = guide.replace(/<(script|style)[\s\S]*?<\/\1>/g, ' ').replace(/<[^>
 check('Hybrid training guide: about 600 words, the plan\'s real sessions', words >= 550 && ['Long Run', 'Tempo Run', 'Easy Run', 'Leg Day', 'deload'].every(w=> guide.includes(w)), words);
 const changelog = fs.readFileSync(path.join(www, 'changelog.html'), 'utf8');
 check('Changelog: dated entries', (changelog.match(/<time datetime="2026-\d\d-\d\d">/g) || []).length >= 10);
+for(const f of ['altiro-vs-runna.html', 'altiro-vs-edge.html']){
+  const p = fs.readFileSync(path.join(www, f), 'utf8');
+  const fl = p.match(/"@type": "FAQPage"/);
+  check(`${f}: a side-by-side table with prices, an FAQ (with its schema), dated, linked from the homepage and sitemap`, /<table class="week">[\s\S]*\$7\.99[\s\S]*<\/table>/.test(p) && /<details>/.test(p) && !!fl && /Checked December 2026/.test(p)
+    && html.includes(`href="${f}"`) && sitemap.includes(f));
+}
 for(const f of ['hybrid-training.html', 'changelog.html']){
   const p = fs.readFileSync(path.join(www, f), 'utf8');
   check(`${f}: title, description, canonical, back bar`, /<title>[^<]+<\/title>/.test(p) && /name="description"/.test(p) && /rel="canonical"/.test(p) && /id="appBack"/.test(p));
@@ -90,6 +96,9 @@ for(const f of ['hybrid-training.html', 'changelog.html']){
       joined.push(JSON.parse(r.request().postData() || 'null'));
       return opts.waitlistFails ? r.fulfill({status: 500, body: '{}', headers: {'access-control-allow-origin': '*'}}) : r.fulfill({status: 201, body: '', headers: {'access-control-allow-origin': '*'}});
     });
+    // (The welcome screen's count, answered here instead of by Supabase.)
+    await page.route(u=> /\/rest\/v1\/rpc\/altiro_public_stats/.test(u.href), r=> opts.plans==null ? r.abort()
+      : r.fulfill({status: 200, body: JSON.stringify({plans: opts.plans}), headers: {'content-type': 'application/json', 'access-control-allow-origin': '*'}}));
     await page.addInitScript(o=>{
       if(o.lang) localStorage.setItem('altiro_lang', o.lang);
       if(o.launch) window.__ALTIRO_TEST_PRO_LAUNCH__ = o.launch;
@@ -126,8 +135,17 @@ for(const f of ['hybrid-training.html', 'changelog.html']){
       return /two plans that ignore each other/.test(t) && /Hard days are spaced apart/.test(t) && /Strava/.test(t) && /GPS/.test(t) && /every set/.test(t) && /progress/.test(t);
     }));
     check('Who it\'s for, and who it isn\'t', /run and lift in the same week/.test(await txt(page, '.welcome-fit')) && /Not for:/.test(await txt(page, '.welcome-fit')));
-    check('After launch: the price line under the free week', await txt(page, '#trialPrice')==='Then Altiro Pro from $4.17/mo, billed $49.99 a year, or $7.99 month to month. First week free, no card.', await txt(page, '#trialPrice'));
-    check('No made-up proof: count and quotes hidden until filled in', !(await shown(page, '#proofCount')) && !(await shown(page, '#testerQuotes')));
+    check('Pricing on the page: the free week, then Yearly $49.99 (save 48%) and Monthly $7.99', await shown(page, '#pricing') && await page.evaluate(()=>{
+      const cards = [...document.querySelectorAll('#pricing .price-card')].map(c=> c.textContent.replace(/\s+/g,' '));
+      return /FIRST WEEK FREE/.test(document.querySelector('#pricing .trial-box').textContent) && cards.length===2
+        && /Yearly.*Save 48%.*\$49\.99\/year.*\$4\.17 a month/.test(cards[0]) && /Monthly.*\$7\.99\/month.*Cancel anytime/.test(cards[1]);
+    }));
+    check('...after the free week: where to subscribe; what stays free; the December 1 lifetime note', /subscribe in the Altiro app on your phone/.test(await txt(page, '#trialPrice')) && /logging, GPS runs and your own workouts stay free.*before December 1, 2026 keep Pro free for life/.test(await txt(page, '#pricing')), await txt(page, '#trialPrice'));
+    check('Inside the app: four real screens, each described', await page.evaluate(()=>{
+      const imgs = [...document.querySelectorAll('.app-shots img')];
+      return imgs.length===4 && imgs.every(i=> /^img\/screens\/.+-en\.webp$/.test(i.getAttribute('src')) && i.alt.length > 10 && i.loading==='lazy');
+    }));
+    check('No made-up proof: no count (Supabase didn\'t answer) and no quotes', !(await shown(page, '#proofCount')) && !(await shown(page, '#testerQuotes')));
     check('The founder: photo, name, role, story and links', await shown(page, '#founderBlock') && await page.evaluate(()=>{
       const img = document.getElementById('founderPhoto'), links = [...document.querySelectorAll('#founderLinks a')];
       return img.complete && img.naturalWidth > 0 && document.getElementById('founderName').textContent==='Heraclio'
@@ -166,7 +184,7 @@ for(const f of ['hybrid-training.html', 'changelog.html']){
   // ---- Before Pro launches ----
   {
     const {ctx, page} = await open('android', {launch: '2099-01-01T00:00:00Z'});
-    check('Before launch: Pro\'s prices from December 1, free for life before then', /from December 1\. Make your account before then and Pro is free for life\./.test(await txt(page, '#trialPrice')) && /\$7\.99/.test(await txt(page, '#trialPrice')));
+    check('Before launch (the old line): Pro\'s prices from December 1, free for life before then', /from December 1\. Make your account before then and Pro is free for life\./.test(await txt(page, '#trialPrice')) && /\$7\.99/.test(await txt(page, '#trialPrice')));
     await ctx.close();
   }
   // ---- iPhone, in the browser, after launch ----
@@ -179,9 +197,54 @@ for(const f of ['hybrid-training.html', 'changelog.html']){
   // ---- In Spanish ----
   {
     const {ctx, page} = await open('desktop', {lang: 'es', launch: '2026-01-01T00:00:00Z'});
-    check('Spanish: the h1, the price line, the questions and the day names', /planificador híbrido/.test(await txt(page, '#screen-welcome h1')) && /Altiro Pro desde \$4\.17 al mes/.test(await txt(page, '#trialPrice'))
+    check('Spanish: the h1, the price line, the questions and the day names', /planificador híbrido/.test(await txt(page, '#screen-welcome h1')) && /suscríbete en la app de Altiro/.test(await txt(page, '#trialPrice'))
+      && /Anual.*\$49\.99\/año/.test(await txt(page, '#pricing')) && await page.evaluate(()=> document.querySelector('.app-shots img').getAttribute('src')==='img/screens/1-today-es.webp')
       && await txt(page, '#faqTitle')==='Preguntas frecuentes' && await txt(page, '[data-hero-dow="0"]')==='LUN'
       && /Así nació Altiro/.test(await txt(page, '#founderStory')) && await txt(page, '#founderRole')==='Fundador de Altiro', await txt(page, '#trialPrice'));
+    await ctx.close();
+  }
+  // ---- The count: a real number from Supabase, from 10 up ----
+  {
+    const {ctx, page} = await open('desktop', {plans: 42});
+    check('The count: Supabase\'s number of plans, shown ("42 people have built a training plan with Altiro")', await shown(page, '#proofCount') && await txt(page, '#proofCountText')==='42 people have built a training plan with Altiro');
+    await ctx.close();
+  }
+  {
+    const {ctx, page} = await open('desktop', {plans: 3});
+    check('...under 10: no count', !(await shown(page, '#proofCount')));
+    await ctx.close();
+  }
+  {
+    const {ctx, page} = await open('desktop', {});
+    const save = await page.evaluate(()=> [...document.querySelectorAll('body *')].some(e=> e.offsetParent && /didn't save/.test(e.textContent) && e.children.length===0));
+    check('...Supabase not answering doesn\'t warn a visitor about a save', !save);
+    await ctx.close();
+  }
+  // ---- A phone, 375px wide: the first screen and the tap targets ----
+  {
+    const ctx = await browser.newContext({ viewport: {width:375, height:812}, isMobile: true, hasTouch: true, userAgent: UA.android });
+    const page = await ctx.newPage();
+    await page.route(u=> !u.href.startsWith(base), r=> r.abort());
+    await page.goto(base + 'index.html'); await sleep(800);
+    const m = await page.evaluate(()=>{
+      const scr = document.getElementById('screen-welcome');
+      const small = [];
+      scr.querySelectorAll('button, a, summary, input').forEach(el=>{
+        if(el.closest('[hidden]') || getComputedStyle(el).display==='none') return;
+        const rc = el.getBoundingClientRect(); if(rc.width && (rc.height < 44 || rc.width < 44)) small.push((el.textContent || el.placeholder || el.tagName).trim().slice(0, 20));
+      });
+      return {overflow: scr.scrollWidth - scr.clientWidth, cta: scr.querySelector('#heroCta [data-go="onb-goal"]').getBoundingClientRect().bottom, small};
+    });
+    check('375px: nothing wider than the screen, Start Free Week on the first screen', m.overflow===0 && m.cta <= 812, JSON.stringify(m));
+    check('...every button and link on the welcome screen at least 44px', m.small.length===0, m.small.join(' | '));
+    await ctx.close();
+  }
+  // ---- Not signed in: no made-up person in Settings; the exercise note says what exists ----
+  {
+    const {ctx, page} = await open('desktop', {proto: true});
+    await page.evaluate(()=> [...document.querySelectorAll('.proto-pill')].find(p=> p.dataset.navId==='settings').click()); await sleep(200);
+    check('Settings, not signed in: "Your account", "Not signed in" (no sample person)', await txt(page, '#profileName')==='Your account' && await txt(page, '#profileEmail')==='Not signed in');
+    check('The exercise screen\'s note points at what exists (photo demos and form cues), not "coming soon"', !/coming soon|Placeholder/i.test(html.match(/demoPlaceholderNote: "([^"]*)"/)[1]) && /photo demos/.test(html.match(/demoPlaceholderNote: "([^"]*)"/)[1]));
     await ctx.close();
   }
   // ---- The team's navigator, with ?proto ----

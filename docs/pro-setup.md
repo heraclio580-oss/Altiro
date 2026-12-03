@@ -77,6 +77,47 @@ on conflict (user_id) do update set entitlement = 'pro', status = 'lifetime', up
 
 A store event never replaces a lifetime grant.
 
+## 5b. Early access: Pro free for life until the iPhone launch
+
+Decided December 3, 2026: every account that exists now, and every account made until the iPhone app is
+approved, gets Pro free for life (Android and iPhone the same). It's done in the database, so every version
+of the app (the Play build, the iPhone build in review, the website) honors it with no new release.
+
+**Turn it on** (Supabase → SQL Editor, run once):
+
+```sql
+-- 1. Everyone who has an account now (accounts from before December 1 already have it by date; this
+--    covers the ones made since).
+insert into public.subscriptions (user_id, entitlement, status, updated_at)
+select id, 'pro', 'lifetime', now() from auth.users
+on conflict (user_id) do update set entitlement = 'pro', status = 'lifetime', updated_at = now();
+
+-- 2. Every new account from now on, until it's switched off (step "Turn it off").
+create or replace function public.altiro_early_lifetime()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  insert into public.subscriptions (user_id, entitlement, status, updated_at)
+  values (new.id, 'pro', 'lifetime', now())
+  on conflict (user_id) do nothing;
+  return new;
+end $$;
+drop trigger if exists altiro_early_lifetime on auth.users;
+create trigger altiro_early_lifetime after insert on auth.users
+  for each row execute function public.altiro_early_lifetime();
+```
+
+Check it: make a new test account, then `select status from public.subscriptions where user_id =
+(select id from auth.users where email = 'that-test@email');` says `lifetime`, and the app's Settings shows
+Pro for life. (While this is on, a new test account can't be used to try the paywall: delete its
+subscriptions row first.)
+
+**Turn it off** (the day the iPhone app is approved, before the founding-member offer starts):
+
+```sql
+drop trigger if exists altiro_early_lifetime on auth.users;
+-- (Run step 1 above once more as well, so nobody who signed up that morning is missed.)
+```
+
 ## 6. Before submitting
 
 - Both stores' review notes: the demo account should be one made before launch (Pro for life), so the

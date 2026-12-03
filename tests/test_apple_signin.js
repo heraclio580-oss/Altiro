@@ -52,6 +52,7 @@ async function open(opts){
       w.__ALTIRO_TEST_TODAY__ = '2026-09-18';
       if(opts.remembered) w.localStorage.setItem('altiro_auth_providers', JSON.stringify(opts.remembered));
       if(opts.settings!==undefined) w.fetch = async (url, o) => {
+        if(/altiro_public_stats/.test(url)) return {ok:false, json: async () => null}; // (the Welcome screen's count -- not a sign-in question)
         fetches.push({url, apikey: o && o.headers && o.headers.apikey});
         if(opts.settings===null) throw new Error('offline');
         return {ok:true, json: async () => ({external: opts.settings})};

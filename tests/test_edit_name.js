@@ -20,7 +20,9 @@ function wait(ms){ return new Promise(r=>setTimeout(r,ms)); }
   doc.getElementById('editNameBtn').click();
   await wait(20);
   console.log('Edit Name sheet opens:', doc.getElementById('editNameOverlay').hidden===false ? 'OK' : 'FAIL');
-  console.log('Input is pre-filled with the current name:', doc.getElementById('editNameInput').value===originalName ? 'OK' : `FAIL (${doc.getElementById('editNameInput').value})`);
+  // (No name yet: Settings says "Your account" and the box starts empty.)
+  const expectedInput = originalName==='Your account' ? '' : originalName;
+  console.log('Input is pre-filled with the current name:', doc.getElementById('editNameInput').value===expectedInput ? 'OK' : `FAIL (${doc.getElementById('editNameInput').value})`);
 
   // Blank name should be rejected -- sheet stays open, nothing changes.
   doc.getElementById('editNameInput').value = '   ';

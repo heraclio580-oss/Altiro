@@ -8756,6 +8756,7 @@ function showScreen(id){
   if(id==='onb-goal'){ const back = document.querySelector('#screen-onb-goal .topbar [data-go="welcome"]'); if(back) back.style.visibility = state.signedIn ? 'hidden' : ''; }
   if(id==='onb-intensity') renderOnbBaseline();
   if(id==='onb-account') loadAuthProviders();
+  if(id==='welcome') loadPublicStats();
   if((id==='welcome' || id==='onb-goal') && accountReturning){
     accountReturning = false;
     authMode = 'signup';
@@ -21470,8 +21471,12 @@ const WELCOME_PROOF = {count: null, label: {en: 'people have built a training pl
 // anyone), shown from PROOF_MIN up. The website has it in the page already (scripts/publish-web.js); here it's
 // kept current.
 const PROOF_MIN = 10;
+// Asked once, and only when the Welcome screen is actually shown (signed-in people never see the count).
+let publicStatsAsked = false;
 async function loadPublicStats(){
   // (A plain read, outside the Supabase client, so it never counts as a save that failed.)
+  if(publicStatsAsked) return;
+  publicStatsAsked = true;
   try{
     const r = await fetch(SUPABASE_URL + '/rest/v1/rpc/altiro_public_stats', {headers: {apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY}});
     const data = r.ok ? await r.json() : null;
@@ -21579,7 +21584,7 @@ function watchHeroCta(){
   new IntersectionObserver(([en])=> screen.classList.toggle('hero-cta-gone', !en.isIntersecting)).observe(hero);
 }
 watchHeroCta();
-loadPublicStats();
+setTimeout(()=>{ if(!document.getElementById('screen-welcome').hidden) loadPublicStats(); }, 0);
 document.getElementById('welcomeSignInBtn2').addEventListener('click', ()=> document.getElementById('welcomeSignInBtn').click());
 function renderWelcome(){
   // (The screens and their descriptions in the chosen language.)

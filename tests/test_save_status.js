@@ -19,7 +19,8 @@ const flat = el => el ? el.textContent.replace(/\s+/g,' ').trim() : '';
   const dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true, url: 'https://example.com/', beforeParse(w){
     w.__ALTIRO_TEST_TODAY__ = '2026-09-18';
     Object.defineProperty(w.navigator, 'onLine', { get: ()=> online });
-    w.fetch = (url, init)=>{ fetches.push([url, (init||{}).method||'GET']);
+    w.fetch = (url, init)=>{ if(/altiro_public_stats/.test(url)) return Promise.resolve({ok:false, status:404}); // (the Welcome screen's count, a plain read)
+      fetches.push([url, (init||{}).method||'GET']);
       if(next==='down') return Promise.reject(new TypeError('Failed to fetch'));
       return Promise.resolve({ok: next==='ok', status: next==='ok' ? 201 : next==='500' ? 500 : 400}); };
     w.supabase = { createClient: (u, k, o)=>{ opts = o; return { auth:{ onAuthStateChange(){ return {data:{subscription:{unsubscribe(){}}}}; }, async getSession(){ return {data:{session:null}}; } }, from }; } };

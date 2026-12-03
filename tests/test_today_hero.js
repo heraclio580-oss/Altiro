@@ -80,7 +80,8 @@ function openSession(backend, opts = {}){
         w.localStorage.setItem('altiro_weather', JSON.stringify({at: Date.now()-10*60*1000, metric:false, data: FORECAST}));
         w.localStorage.setItem('altiro_weather_ok', '1');
       }
-      w.fetch = async url => { w.fetched.push(String(url)); return {ok:true, status:200, json: async()=> opts.forecast || FORECAST}; };
+      w.fetch = async url => { if(/altiro_public_stats/.test(url)) return {ok:false, status:404, json: async()=> null}; // (the Welcome screen's count)
+        w.fetched.push(String(url)); return {ok:true, status:200, json: async()=> opts.forecast || FORECAST}; };
     },
   });
 }

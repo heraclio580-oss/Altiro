@@ -22,6 +22,41 @@ const CAP = {
   en: ['Your workout for today, ready to start', 'Running and lifting in one weekly plan', 'Every set, weight and rep, checked off', 'Runs, walks, hikes and rides, all in one place', 'Share every workout, route and all', 'See your progress week by week', 'Your days, your mix, your intensity', 'Plans around your classes'],
   es: ['Tu entrenamiento de hoy, listo para empezar', 'Correr y pesas en un plan semanal', 'Cada serie, peso y repetición, marcada', 'Carreras, caminatas, senderismo y bici, todo en un lugar', 'Comparte cada entrenamiento, con tu ruta', 'Mira tu progreso semana a semana', 'Tus días, tu mezcla, tu intensidad', 'Planea alrededor de tus clases'],
 };
+// Google Play's order (from the listing audit): the one-plan-for-both frame first, today second, and one frame
+// that isn't an app screen -- the homepage's sample week as a card -- in place of the share card.
+// [raw screen or 'week', output name, caption EN, caption ES]
+const PLAY = [
+  ['2-plan', '1-plan', 'Running and lifting in one weekly plan', 'Correr y pesas en un plan semanal'],
+  ['1-today', '2-today', "Open the app, see today's workout", 'Abre la app y mira el entrenamiento de hoy'],
+  ['3-workout', '3-workout', CAP.en[2], CAP.es[2]],
+  ['week', '4-week', 'Runs and lifts together, hard days kept apart', 'Carreras y pesas juntas, con los días duros separados'],
+  ['4-activities', '5-activities', CAP.en[3], CAP.es[3]],
+  ['6-progress', '6-progress', CAP.en[5], CAP.es[5]],
+  ['7-adjust', '7-adjust', CAP.en[6], CAP.es[6]],
+  ['8-classes', '8-classes', CAP.en[7], CAP.es[7]],
+];
+// The sample week (the same sessions and words as the homepage's hero week).
+const WEEK = {
+  en: {head: 'This week', sub: 'Build week · 14 mi', days: ['Mon','Tue','Wed','Thu','Fri','Sat'],
+    rows: [['Leg Day','45 min'],['Easy Run','3 mi'],['Push Day','40 min'],['Tempo Run','4 mi'],['Rest Day',''],['Long Run','7 mi']]},
+  es: {head: 'Esta semana', sub: 'Semana de progresión · 14 mi', days: ['Lun','Mar','Mié','Jue','Vie','Sáb'],
+    rows: [['Día de piernas','45 min'],['Carrera suave','3 mi'],['Día de empuje','40 min'],['Carrera de tempo','4 mi'],['Día de descanso',''],['Carrera larga','7 mi']]},
+};
+function weekCard(lang, S){
+  const W = WEEK[lang], k = S.shotW/236 * 1.3; // (sized to fill about as much as the phone frames)
+  const run = t => /Run|Carrera/.test(t), rest = t => /Rest|descanso/.test(t);
+  return `<div class="week" style="position:absolute;left:${Math.round(S.w*0.08)}px;right:${Math.round(S.w*0.08)}px;top:${S.top + Math.round(14*k)}px;
+      background:#161617;border:1px solid #2a2a2d;border-radius:${Math.round(18*k)}px;padding:${Math.round(18*k)}px ${Math.round(16*k)}px;box-shadow:0 24px 60px rgba(0,0,0,0.65)">
+    <div style="margin-bottom:${Math.round(12*k)}px;font-family:'IBM Plex Mono',monospace;font-size:${Math.round(10*k)}px;letter-spacing:.06em;text-transform:uppercase;color:#a1a1a6;line-height:1.5">
+      <div style="color:#fff;font-weight:600">${W.head}</div><div>${W.sub}</div></div>
+    ${W.rows.map(([t,d],i)=>`<div style="display:flex;align-items:center;gap:${Math.round(10*k)}px;margin-top:${Math.round(8*k)}px">
+      <span style="width:${Math.round(30*k)}px;flex-shrink:0;font-family:'IBM Plex Mono',monospace;font-size:${Math.round(11*k)}px;color:#a1a1a6;text-transform:uppercase">${W.days[i]}</span>
+      <span style="flex:1;display:flex;justify-content:space-between;align-items:center;padding:${Math.round(11*k)}px ${Math.round(12*k)}px;border-radius:${Math.round(11*k)}px;
+        background:${rest(t) ? 'transparent' : run(t) ? 'rgba(225,29,42,0.16)' : '#232326'};border:1px ${rest(t) ? 'dashed #3a3a3e' : 'solid ' + (run(t) ? 'rgba(225,29,42,0.45)' : '#323236')}">
+        <span style="font-family:'IBM Plex Sans',sans-serif;font-weight:600;font-size:${Math.round(12.5*k)}px;white-space:nowrap;color:${rest(t) ? '#8e8e93' : '#fff'}">${t}</span>
+        <span style="font-family:'IBM Plex Mono',monospace;font-size:${Math.round(11*k)}px;white-space:nowrap;color:#c7c7cc">${d}</span></span></div>`).join('')}
+  </div>`;
+}
 // CSS px; x3 = output: iPhone 6.7" 1290x2796, Android 1080x1920.
 const SIZES = {
   'iphone-6.7': {w:430, h:932, cap:30, top:168, shotW:338},
@@ -29,14 +64,20 @@ const SIZES = {
 };
 (async () => {
   const browser = await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
+  // (ONLY=android or ONLY=iphone-6.7 makes just that set.)
   for(const [size, S] of Object.entries(SIZES)) for(const lang of ['en','es']){
+    if(process.env.ONLY && process.env.ONLY!==size) continue;
     const dir = path.join(__dirname, '.raw', lang);
-    const files = fs.readdirSync(dir).filter(f=>f.endsWith('.png')).sort();
+    const frames = size==='android'
+      ? PLAY.map(([raw, name, en, es])=>({raw, file: name + '.png', cap: lang==='es' ? es : en}))
+      : fs.readdirSync(dir).filter(f=>f.endsWith('.png')).sort().map((f,i)=>({raw: f.replace(/\.png$/,''), file: f, cap: CAP[lang][i]}));
     const out = path.join(__dirname, '..', '..', 'docs', 'store', 'screenshots', size, lang); fs.mkdirSync(out, {recursive:true});
+    for(const f of fs.readdirSync(out)) if(f.endsWith('.png') && !frames.some(x=>x.file===f)) fs.unlinkSync(path.join(out, f));
     const page = await browser.newPage({viewport:{width:S.w, height:S.h}, deviceScaleFactor:3});
     await serveFonts(page);
-    for(let i=0;i<files.length;i++){
-      const img = 'data:image/png;base64,' + fs.readFileSync(path.join(dir, files[i])).toString('base64');
+    for(let i=0;i<frames.length;i++){
+      const fr = frames[i];
+      const img = fr.raw==='week' ? null : 'data:image/png;base64,' + fs.readFileSync(path.join(dir, fr.raw + '.png')).toString('base64');
       const shotH = Math.round(S.shotW * 932/430);
       await page.setContent(`<!doctype html><html><head><style>${fontCss()}
         *{margin:0;box-sizing:border-box}
@@ -44,17 +85,18 @@ const SIZES = {
         .cap{position:absolute;left:${Math.round(S.w*0.09)}px;right:${Math.round(S.w*0.09)}px;top:0;height:${S.top}px;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:${S.cap}px;line-height:1.12;letter-spacing:-0.01em}
         .phone{position:absolute;left:${(S.w-S.shotW)/2}px;top:${S.top}px;width:${S.shotW}px;height:${shotH}px;border-radius:${Math.round(S.shotW*0.11)}px;overflow:hidden;box-shadow:0 0 0 ${Math.max(3,Math.round(S.shotW*0.018))}px #2a2a2d, 0 24px 60px rgba(0,0,0,0.65)}
         .phone img{width:100%;height:100%;display:block}
-      </style></head><body><div class="cap">${CAP[lang][i]}</div><div class="phone"><img src="${img}"></div></body></html>`);
+      </style></head><body><div class="cap">${fr.cap}</div>${img ? `<div class="phone"><img src="${img}"></div>` : weekCard(lang, S)}</body></html>`);
       await page.evaluate(()=>document.fonts.ready);
       // Long captions shrink until they fit on two lines.
       await page.evaluate(()=>{ const c = document.querySelector('.cap'); let fs = parseFloat(getComputedStyle(c).fontSize);
         const lines = () => Math.round(c.scrollHeight / (fs*1.12));
         c.style.height = 'auto'; c.style.top = '0'; c.style.display = 'block';
         while(c.getBoundingClientRect().height > fs*1.12*2 + 2 && fs > 12){ fs -= 1; c.style.fontSize = fs + 'px'; }
-        const top = parseFloat(document.querySelector('.phone').style.top || getComputedStyle(document.querySelector('.phone')).top);
+        const box = document.querySelector('.phone') || document.querySelector('.week');
+        const top = parseFloat(box.style.top || getComputedStyle(box).top);
         c.style.top = ((top - c.getBoundingClientRect().height) / 2) + 'px'; });
       await page.waitForTimeout(150);
-      await page.screenshot({path: `${out}/${files[i]}`});
+      await page.screenshot({path: `${out}/${fr.file}`});
     }
     await page.close();
   }

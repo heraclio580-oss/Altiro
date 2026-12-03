@@ -12,7 +12,7 @@ const md = fs.readFileSync(path.join(__dirname, '..', 'docs', 'store', 'listing.
 // Each "**Field** [limit]" is followed by its text, up to the next field, rule or heading.
 const fields = [...md.matchAll(/\*\*([^*]+)\*\* \[(\d+)\]\n([\s\S]*?)(?=\n\*\*[^*\n]+\*\*|\n---|\n## |$)/g)]
   .map(m=>({name: m[1], limit: +m[2], text: m[3].trim()}));
-check('Listing fields found (both languages)', fields.length===14, fields.length);
+check('Listing fields found (both languages; Google Play\'s own section too)', fields.length===18, fields.length);
 const over = fields.filter(f=> [...f.text].length > f.limit).map(f=>`${f.name}: ${[...f.text].length}/${f.limit}`);
 check('Every field fits its character limit', !over.length, over.join('; '));
 check('No field is empty', fields.every(f=> f.text.length>0));

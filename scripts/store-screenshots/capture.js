@@ -33,7 +33,11 @@ const FAKE = ({logs, lang}) => {
     profiles: [{id:'u1', full_name:'Alex Rivera', goal:'mix', level:'intermediate', training_days:[0,2,4,5], focus_ratio:2, intensity_idx:1, weekly_miles:15, equipment:'gym',
       plan_start:'2026-09-07', best_streak:5, total_workouts:17, streak:4,
       classes:[{id:'c1', kind:'jiujitsu', name:'Jiu-Jitsu', days:[4], time:'18:00', minutes:90, from:'2026-09-07', skips:[]}]}],
-    workout_logs: logs.map((l,i)=>({id:'l'+i, user_id:'u1', completed_override:null, manual_entries:[], ...l})),
+    // (Spanish screens get Spanish names for the watch's walks, hikes and rides.)
+    workout_logs: logs.map((l,i)=>{ const row = {id:'l'+i, user_id:'u1', completed_override:null, manual_entries:[], ...l};
+      const ES = {'Ridge Trail Hike':'Ruta de la cresta', 'Evening Walk':'Caminata de la tarde', 'Sunday Ride':'Bici del domingo', 'Morning Ride':'Bici de la mañana', 'Lakeside Hike':'Ruta del lago'};
+      if(lang==='es') row.manual_entries = row.manual_entries.map(e=> ({...e, name: ES[e.name] || e.name}));
+      return row; }),
     personal_records: [
       {id:1, exercise:'Deadlift', value:285, unit:'lb', created_at:'2026-10-02T18:00:00Z'},
       {id:2, exercise:'Back Squat', value:225, unit:'lb', created_at:'2026-09-28T18:00:00Z'},

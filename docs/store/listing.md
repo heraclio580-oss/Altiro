@@ -2,6 +2,153 @@
 
 Character limits are in brackets. Every field below fits its limit (checked by `tests/test_store_docs.js`).
 
+The **Google Play** listing is its own section (rewritten from the December 2026 listing audit). The
+**English** and **Español** sections after it are the App Store's (and Play's app name).
+
+## Google Play
+
+Paste each field whole (Play Console → Grow users → Store presence → Main store listing; the Spanish one
+under Translations → Spanish (Latin America), es-419).
+
+**Title** [30]
+Altiro: Run + Strength Plans
+
+**Short description** [80]
+A hybrid training plan to run and lift in one app, built around your week.
+
+**Full description** [4000]
+Tired of juggling a running app and a lifting app that ignore each other? Altiro builds one training plan for running and lifting, so they work together instead of fighting for the same days. It's for hybrid athletes, and for beginners starting from zero, at a gym or a home gym.
+
+Your first week is free, with no payment info needed.
+
+WHY I BUILT ALTIRO
+I'm a competitive arm wrestler, a jiu-jitsu practitioner, a runner and a weightlifter, and I couldn't find one app that let me log all of it in one place. The apps I tried wanted a set goal before they'd give you a good plan. I wanted something for the rest of us, too. That's where Altiro came from. If something doesn't work for you, write to me at support@getaltiro.app. I read every message.
+– Heraclio, founder
+
+HOW IT STARTS
+Tell Altiro your goal, your experience, the days you can train and how much you want to run versus lift. You get a week-by-week plan that builds gradually. Nothing is locked in: change your days, your mix or how hard it feels anytime, not just on day one.
+
+A PLAN THAT FITS YOUR WEEK
+• Running and lifting balanced from all-running to all-lifting, on the days you choose
+• New to running? You start with short walk-jog sessions by time, not miles
+• Weekly mileage that builds gradually from what you run now, with a lighter deload week every fourth week
+• Easy runs, tempo runs, intervals and a long run, with paces from your mile time
+• Lifting days that build to one heavy day mid-week, with pyramid sets for the main lifts
+• Your equipment: full gym, dumbbells at home, kettlebells or bodyweight only
+
+AROUND YOUR LIFE
+• Add your classes (jiu-jitsu, wrestling, spin, yoga, Pilates, climbing and more) and the plan keeps hard sessions off those days
+• Missed a workout? Mark it sick, injured or on vacation and your streak pauses instead of breaking
+• Move a workout to another day, reorder or swap exercises, or skip one
+• Repeat this week's workouts into the weeks ahead, or clear the weeks ahead and start fresh
+• Change your days, your run-versus-lift mix or your intensity mid-week, and the plan adjusts from there
+• Rather build your own? Turn off the generated plan and create every workout yourself
+
+TRACK EVERY RUN, WALK, HIKE AND RIDE
+• Track with your phone's GPS: distance, pace, mile splits, elevation and your route on a map
+• Voice updates during GPS runs, so you can keep your phone in your pocket (Pro)
+• Runs, walks, hikes and bike rides, all in one place
+• Connect Strava, or Health Connect, and activities from your Garmin or other watch log themselves
+• Best efforts for your fastest mile, 5K, 10K and more, and badges as you hit milestones
+
+EVERY WORKOUT, LOGGED
+• Start a workout to time it and check off your sets, weights, reps or miles
+• Exercise demos with form cues for common lifts
+• Add an exercise to one workout and keep it in your next ones with one tap
+• Progress by week: workouts, miles, time, sets, reps, personal records, and miles walked, hiked and ridden
+
+SHARE IT
+• A share card for every workout, with your route, distance, time and pace, as a post or a story
+
+FREE WEEK, THEN ALTIRO PRO
+• Your first 7 days include all of Pro, with no payment info needed
+• After that, Altiro Pro is $7.99 a month or $49.99 a year (about $4.17 a month) in the US. Cancel anytime in Google Play
+• Pro gets you the plan built around your goal, days and equipment, with paces and weights that move up each week; adjusting it anytime and around your classes; your full progress history and all-time charts; and voice updates during runs
+• Without Pro, logging workouts, GPS tracking and creating your own workouts stay free
+
+AND
+• Daily workout reminders at the time you choose
+• The day's weather for planning your run
+• English and Spanish, light and dark mode
+
+Altiro gives general training guidance, not medical advice. Check with a doctor before starting a new exercise program.
+
+Privacy: https://getaltiro.app/privacy.html
+Terms: https://getaltiro.app/terms.html
+
+**Título (español)** [30]
+Altiro: Plan de Correr y Pesas
+
+**Descripción corta (español)** [80]
+Plan de entrenamiento híbrido para correr y hacer pesas, hecho para tu semana.
+
+**Descripción completa (español)** [4000]
+¿Cansado de usar una app para correr y otra para las pesas que no se hablan entre sí? Altiro crea un solo plan de entrenamiento para correr y levantar pesas, para que se complementen en vez de pelearse por los mismos días. Es para atletas híbridos y para quien empieza desde cero, en el gimnasio o en casa.
+
+Tu primera semana es gratis, sin datos de pago.
+
+POR QUÉ CREÉ ALTIRO
+Compito en pulsos (armwrestling), practico jiu-jitsu, corro y levanto pesas, y no encontraba una app que me dejara registrar todo en un solo lugar. Las apps que probé pedían una meta fija antes de darte un buen plan. Yo quería algo para los demás también. Así nació Altiro. Si algo no te funciona, escríbeme a support@getaltiro.app. Leo cada mensaje.
+– Heraclio, fundador
+
+CÓMO EMPIEZA
+Dile a Altiro tu objetivo, tu experiencia, los días que puedes entrenar y cuánto quieres correr frente a levantar pesas. Recibes un plan semana a semana que avanza poco a poco. Nada queda fijo: cambia tus días, tu mezcla o la intensidad cuando quieras, no solo el primer día.
+
+UN PLAN QUE ENCAJA EN TU SEMANA
+• Correr y pesas en el equilibrio que elijas, los días que tú decidas
+• ¿Empiezas a correr? Comienzas con sesiones cortas de caminar y trotar, por tiempo, no por millas
+• Un kilometraje semanal que sube poco a poco, con una semana más suave cada cuatro semanas
+• Carreras suaves, de tempo, series y una carrera larga, con ritmos según tu tiempo por milla
+• Días de pesas con un día fuerte a mitad de semana y series piramidales en los ejercicios principales
+• Tu equipo: gimnasio completo, mancuernas en casa, pesas rusas o solo peso corporal
+
+ALREDEDOR DE TU VIDA
+• Añade tus clases (jiu-jitsu, lucha, spinning, yoga, pilates, escalada y más) y el plan aparta las sesiones duras de esos días
+• ¿Te perdiste un entrenamiento? Márcalo como enfermedad, lesión o vacaciones y tu racha se pausa en vez de romperse
+• Mueve un entrenamiento a otro día, reordena o cambia ejercicios, u omítelo
+• Repite los entrenamientos de esta semana en las siguientes, o borra las semanas siguientes y empieza de nuevo
+• Cambia tus días, tu mezcla de correr y pesas o tu intensidad a mitad de semana, y el plan se ajusta desde ahí
+• ¿Prefieres crear los tuyos? Desactiva el plan generado y crea cada entrenamiento tú mismo
+
+CARRERAS, CAMINATAS, RUTAS Y BICI
+• Registra con el GPS de tu teléfono: distancia, ritmo, parciales por milla, desnivel y tu ruta en el mapa
+• Avisos de voz durante las carreras con GPS, para que lleves el teléfono en el bolsillo (Pro)
+• Carreras, caminatas, senderismo y bicicleta, todo en un solo lugar
+• Conecta Strava o Health Connect, y las actividades de tu Garmin u otro reloj se registran solas
+• Mejores marcas en tu milla, 5K, 10K y más, e insignias al alcanzar cada meta
+
+CADA ENTRENAMIENTO, REGISTRADO
+• Cronometra cada entrenamiento y marca tus series, pesos, repeticiones o millas
+• Demostraciones de ejercicios con consejos de técnica
+• Añade un ejercicio a un entrenamiento y mantenlo en los próximos con un toque
+• Progreso por semana: entrenamientos, millas, tiempo, series, repeticiones y récords personales
+
+SEMANA GRATIS, LUEGO ALTIRO PRO
+• Tus primeros 7 días incluyen todo Pro, sin datos de pago
+• Después, Altiro Pro cuesta $7.99 al mes o $49.99 al año (unos $4.17 al mes) en EE. UU. Cancela cuando quieras en Google Play
+• Pro te da el plan según tu objetivo, tus días y tu equipo, con ritmos y pesos que suben cada semana; ajustarlo cuando quieras y alrededor de tus clases; todo tu historial y gráficos; y avisos de voz en tus carreras
+• Sin Pro, registrar entrenamientos, el GPS y crear tus propios entrenamientos siguen gratis
+
+Y ADEMÁS
+• Recordatorios diarios a la hora que elijas, y el clima del día para tu carrera
+• Español e inglés, modo claro y oscuro
+
+Altiro ofrece una guía general de entrenamiento, no consejo médico. Consulta a un médico antes de empezar un nuevo programa de ejercicio.
+
+Privacidad: https://getaltiro.app/privacy.html
+Términos: https://getaltiro.app/terms.html#es
+
+**Subscription benefits** (Play Console → Monetize → Subscriptions → altiro_pro → Edit details → Benefits; up to 4)
+- Plan built around your week / Plan hecho para tu semana
+- Paces and weights that move up weekly / Ritmos y pesos que suben cada semana
+- Adjust anytime, plan around classes / Ajústalo cuando quieras y con tus clases
+- Voice updates during GPS runs / Avisos de voz en carreras con GPS
+
+**Screenshots (Google Play):** `docs/store/screenshots/android/en` and `/es`, uploaded in file order (1-plan first).
+Made by `scripts/store-screenshots` (the Play order and captions are `PLAY` in `compose.js`).
+
+---
+
 ## English
 
 **App name** [30]
@@ -9,9 +156,6 @@ Altiro: Run + Strength Plans
 
 **Subtitle (App Store)** [30]
 Running and lifting, one plan
-
-**Short description (Google Play)** [80]
-Run and lift on one plan. Track runs, walks, hikes and rides with GPS.
 
 **Promotional text (App Store)** [170]
 New: plan around your classes. Add jiu-jitsu, spin or yoga to your week and Altiro moves your long run and heavy lifting to other days.
@@ -85,9 +229,6 @@ Altiro: Correr + Fuerza
 **Subtítulo (App Store)** [30]
 Correr y pesas, un solo plan
 
-**Descripción corta (Google Play)** [80]
-Correr y pesas en un solo plan. Registra carreras, caminatas y bici con GPS.
-
 **Texto promocional (App Store)** [170]
 Novedad: planea alrededor de tus clases. Añade jiu-jitsu, spinning o yoga y Altiro mueve tu carrera larga y las pesas pesadas a otros días.
 
@@ -144,7 +285,10 @@ Bienvenido a Altiro: tu plan de correr y de fuerza en una sola app.
 
 ---
 
-## Screenshot captions (one per screenshot, in order)
+## Screenshot captions (App Store, one per screenshot, in order)
+
+Google Play uses its own order and captions: see `PLAY` in `scripts/store-screenshots/compose.js`.
+
 
 | # | Screen | English | Español |
 |---|---|---|---|

@@ -205,8 +205,9 @@ AND
 
 Altiro gives general training guidance, not medical advice. Check with a doctor before starting a new exercise program.
 
-Privacy: https://getaltiro.app/privacy.html
-Terms: https://getaltiro.app/terms.html
+Privacy Policy: https://getaltiro.app/privacy.html
+Terms of Use (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+Altiro Terms: https://getaltiro.app/terms.html
 
 **What's new (first release)** [4000]
 Welcome to Altiro: your running and strength plan in one app.
@@ -277,8 +278,9 @@ Y ADEMÁS
 
 Altiro ofrece una guía general de entrenamiento, no consejo médico. Consulta a un médico antes de empezar un nuevo programa de ejercicio.
 
-Privacidad: https://getaltiro.app/privacy.html
-Términos: https://getaltiro.app/terms.html#es
+Política de privacidad: https://getaltiro.app/privacy.html
+Términos de uso (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+Términos de Altiro: https://getaltiro.app/terms.html#es
 
 **Novedades (primera versión)** [4000]
 Bienvenido a Altiro: tu plan de correr y de fuerza en una sola app.

@@ -3,7 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Delete Your Altiro Account</title>
+<title>Delete Your Altiro Account and Your Data</title>
+<meta name="description" content="Delete your Altiro account and everything in it: your plan, workouts and history, records, reminders and Strava connection. Sign in, confirm, and it's gone.">
+<link rel="canonical" href="https://getaltiro.app/delete-account.html">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Altiro">
+<meta property="og:url" content="https://getaltiro.app/delete-account.html">
+<meta property="og:title" content="Delete Your Altiro Account and Your Data">
+<meta property="og:description" content="Delete your Altiro account and everything in it: your plan, workouts and history, records, reminders and Strava connection. Sign in, confirm, and it's gone.">
+<meta property="og:image" content="https://getaltiro.app/img/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://getaltiro.app/#org", "name": "Altiro", "url": "https://getaltiro.app/", "logo": "https://getaltiro.app/icons/icon-512.png", "email": "support@getaltiro.app", "sameAs": ["https://www.instagram.com/getaltiro/", "https://play.google.com/store/apps/details?id=com.altiro.app"]}, {"@type": "WebPage", "@id": "https://getaltiro.app/delete-account.html", "url": "https://getaltiro.app/delete-account.html", "name": "Delete your Altiro account", "description": "Delete your Altiro account and everything in it: your plan, workouts and history, records, reminders and Strava connection. Sign in, confirm, and it's gone.", "inLanguage": ["en", "es"], "dateModified": "2026-12-04", "isPartOf": {"@type": "WebSite", "url": "https://getaltiro.app/", "name": "Altiro"}, "publisher": {"@id": "https://getaltiro.app/#org"}}]}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
@@ -23,6 +36,7 @@ h1{font-family:Montserrat,sans-serif;font-weight:800;color:var(--text);font-size
 .updated{font-size:13px;color:var(--text-3);margin:0 0 28px;}
 h2{font-family:Montserrat,sans-serif;font-weight:700;color:var(--text);font-size:18px;margin:36px 0 8px;}
 h3{color:var(--text);font-size:15px;font-weight:600;margin:20px 0 4px;}
+.card h2{font-family:inherit;color:var(--text);font-size:15px;font-weight:600;margin:20px 0 4px;}
 p{margin:0 0 12px;}
 ul{margin:0 0 12px;padding-left:20px;}
 li{margin:4px 0;}
@@ -61,13 +75,13 @@ analytics.init({
   <h1 data-en="Delete your account" data-es="Elimina tu cuenta">Delete your account</h1>
   <p class="updated"><a href="#" id="langSwitch">En español</a></p>
 
-  <p data-en="Deleting your Altiro account removes everything in it, right away: your plan, workouts and history, classes, lifts and records, reminders, feedback you've sent, and your Strava connection (Altiro's access on Strava is withdrawn too). It can't be undone."
-     data-es="Eliminar tu cuenta de Altiro borra todo lo que contiene, al instante: tu plan, entrenamientos e historial, clases, levantamientos y récords, recordatorios, los comentarios que nos enviaste y tu conexión con Strava (también se retira el acceso de Altiro en Strava). No se puede deshacer.">Deleting your Altiro account removes everything in it, right away: your plan, workouts and history, classes, lifts and records, reminders, feedback you've sent, and your Strava connection (Altiro's access on Strava is withdrawn too). It can't be undone.</p>
+  <p data-en="Deleting your Altiro account is permanent: it can't be undone. It removes everything in the account right away: your plan, workouts and history, classes, lifts and records, reminders, feedback you've sent, and your Strava connection (Altiro's access on Strava is withdrawn too)."
+     data-es="Eliminar tu cuenta de Altiro es permanente: no se puede deshacer. Borra al instante todo lo que contiene la cuenta: tu plan, entrenamientos e historial, clases, levantamientos y récords, recordatorios, los comentarios que nos enviaste y tu conexión con Strava (también se retira el acceso de Altiro en Strava).">Deleting your Altiro account is permanent: it can't be undone. It removes everything in the account right away: your plan, workouts and history, classes, lifts and records, reminders, feedback you've sent, and your Strava connection (Altiro's access on Strava is withdrawn too).</p>
   <p data-en="In the app, you can also do this from Settings → Delete account."
      data-es="En la app también puedes hacerlo desde Ajustes → Eliminar cuenta.">In the app, you can also do this from Settings → Delete account.</p>
 
   <div class="card" id="signInCard">
-    <h3 data-en="Sign in to the account to delete" data-es="Inicia sesión en la cuenta que quieres eliminar">Sign in to the account to delete</h3>
+    <h2 data-en="Sign in to the account to delete" data-es="Inicia sesión en la cuenta que quieres eliminar">Sign in to the account to delete</h2>
     <form id="signInForm">
       <label for="email" data-en="Email" data-es="Correo">Email</label>
       <input type="email" id="email" autocomplete="email" required>
@@ -79,7 +93,7 @@ analytics.init({
   </div>
 
   <div class="card" id="deleteCard" hidden>
-    <h3 id="signedInAs"></h3>
+    <h2 id="signedInAs"></h2>
     <label for="confirmWord" id="confirmLabel"></label>
     <input type="text" id="confirmWord" autocomplete="off" autocapitalize="characters" spellcheck="false">
     <button class="danger" id="deleteBtn" disabled data-en="Delete my account" data-es="Eliminar mi cuenta">Delete my account</button>

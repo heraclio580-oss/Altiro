@@ -84,3 +84,14 @@ jobs:
       - id: deployment_last
         if: steps.deployment.outcome == 'failure' && steps.deployment_retry.outcome == 'failure'
         uses: actions/deploy-pages@v4
+      # Tell search engines (IndexNow: Bing and others) which pages there are, now that they're published: the
+      # sitemap's addresses, with the key file the site carries (www/<key>.txt) to prove the site is ours. A
+      # failure here never fails the deploy.
+      - name: IndexNow
+        if: always() && (steps.deployment.outcome == 'success' || steps.deployment_retry.outcome == 'success' || steps.deployment_last.outcome == 'success')
+        run: |
+          key=$(basename "$(ls www/*.txt | grep -E '/[0-9a-f]{32}\.txt$' | head -1)" .txt)
+          urls=$(grep -o '<loc>[^<]*</loc>' www/sitemap.xml | sed 's/<[^>]*>//g' | sed 's/.*/"&"/' | paste -sd, -)
+          body="{\"host\":\"getaltiro.app\",\"key\":\"$key\",\"keyLocation\":\"https://getaltiro.app/$key.txt\",\"urlList\":[$urls]}"
+          curl -s -m 20 -o /dev/null -w 'IndexNow: HTTP %{http_code}\n' -X POST -H 'Content-Type: application/json; charset=utf-8' \
+            -d "$body" https://api.indexnow.org/indexnow || true

@@ -32,7 +32,7 @@ Decided with the founder, December 3, 2026. Not built yet: waiting on the accoun
 
   (ES: "Miembro fundador #51. Gracias por elegir Altiro desde el principio. Altiro Pro es tuyo de por vida.
   – El equipo de Altiro")
-  Signed by the team, not the founder (his call, December 4: Altiro is about its users, not about him).
+  Signed by the team, not the founder (the founder's call, December 4: Altiro is about its users).
 - The badge has a **Share** button (a share card like the workout ones: "Founding member #51 of Altiro").
 - The badge stays in their badge collection, styled apart from the workout badges, with their number.
 - **Settings:** "Altiro Pro · Free for life · Founding member #51 of 100".

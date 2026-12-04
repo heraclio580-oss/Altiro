@@ -29,6 +29,13 @@ function wait(ms){ return new Promise(r=>setTimeout(r,ms)); }
   const cellsBefore = grid.querySelectorAll('.mo-cell').length;
   console.log('grid cell count (should be multiple of 7):', cellsBefore, cellsBefore % 7 === 0 ? 'OK' : 'FAIL');
 
+  // Laid out like a wall calendar: Sunday to Saturday. September 2026 starts on a Tuesday, so two empty cells
+  // (Sunday, Monday) come before the 1st, and the 6th (a Sunday) starts the second row.
+  const heads = [...doc.querySelectorAll('#calWeekdayRow span')].map(x=> x.textContent).join('');
+  console.log('weekday row is Sunday to Saturday:', heads==='SMTWTFS' ? 'OK' : `FAIL (${heads})`);
+  const cellKeys = [...grid.querySelectorAll('.mo-cell')].map(c=> c.getAttribute('data-date'));
+  console.log('the 1st falls under Tuesday, the 6th starts a row:', cellKeys.indexOf('2026-09-01')===2 && cellKeys.indexOf('2026-09-06')===7 ? 'OK' : `FAIL (${cellKeys.indexOf('2026-09-01')}, ${cellKeys.indexOf('2026-09-06')})`);
+
   const todayCell = grid.querySelector('.mo-cell.today');
   console.log('today cell found:', !!todayCell, todayCell ? todayCell.getAttribute('data-date') : null);
 

@@ -9059,7 +9059,7 @@ function renderStartCalendar(el, holder, onChange){
   let month = holder.calMonth || (holder.startPick || todayKey).slice(0,7);
   if(month < minMonth) month = minMonth;
   const [y, m] = month.split('-').map(Number);
-  const lead = (new Date(y, m-1, 1).getDay()+6)%7;
+  const lead = new Date(y, m-1, 1).getDay(); // (Sunday first, like the Calendar)
   const daysIn = new Date(y, m, 0).getDate();
   const cells = Array.from({length:lead}, ()=>'<span></span>');
   for(let d=1; d<=daysIn; d++){
@@ -9072,7 +9072,7 @@ function renderStartCalendar(el, holder, onChange){
       <b>${MONTHS_FULL[lang][m-1]} ${y}</b>
       <button type="button" class="iconbtn" data-cal-step="1"${month>=maxMonth ? ' disabled' : ''} aria-label="Next month"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 4l6 6-6 6"/></svg></button>
     </div>
-    <div class="start-cal-grid">${DAY_NAMES_SHORT[lang].map(n=>`<i>${n.charAt(0)}</i>`).join('')}${cells.join('')}</div>`;
+    <div class="start-cal-grid">${sundayFirst(DAY_NAMES_SHORT[lang]).map(n=>`<i>${n.charAt(0)}</i>`).join('')}${cells.join('')}</div>`;
   el.querySelectorAll('[data-cal-step]').forEach(b=> b.addEventListener('click', ()=>{
     const next = new Date(y, m-1+Number(b.getAttribute('data-cal-step')), 1);
     holder.calMonth = dateKey(next).slice(0,7);
@@ -11915,6 +11915,8 @@ function calendarDescHtml(dd){
       ${classMark}
     </span>`;
 }
+// Day names (kept Monday to Sunday everywhere else) in a month grid's order, Sunday to Saturday.
+function sundayFirst(names){ return [names[6], ...names.slice(0, 6)]; }
 function renderCalendar(){
   ensureWeek();
   const base = new Date(TODAY_DATE.getFullYear(), TODAY_DATE.getMonth(), 1);
@@ -11924,9 +11926,10 @@ function renderCalendar(){
   document.getElementById('calPrev').disabled = state.calMonthOffset<=CAL_MIN_OFFSET;
   document.getElementById('calNext').disabled = state.calMonthOffset>=CAL_MAX_OFFSET;
 
-  document.getElementById('calWeekdayRow').innerHTML = DAY_NAMES_SHORT[state.lang].map(n=>`<span>${n[0]}</span>`).join('');
+  // (Laid out like a wall calendar, Sunday to Saturday; the training week itself still runs Monday to Sunday.)
+  document.getElementById('calWeekdayRow').innerHTML = sundayFirst(DAY_NAMES_SHORT[state.lang]).map(n=>`<span>${n[0]}</span>`).join('');
 
-  const firstDow = (new Date(year,month,1).getDay()+6)%7;
+  const firstDow = new Date(year,month,1).getDay();
   const numDays = new Date(year, month+1, 0).getDate();
   const totalCells = Math.ceil((firstDow+numDays)/7)*7;
 
@@ -15563,16 +15566,33 @@ function loggedLiftVolume(logged){
   });
   return volume;
 }
-function shareSetsText(res){
-  const unit = state.weightUnit;
-  if(res.bodyweight) return res.prescription || (res.setCount ? `${res.setCount} x ${res.reps||''}`.trim() : '');
+// An exercise's sets for the share card, with sets in a row that match (same weight and reps) as one group:
+// 60×10, 75×10, 75×10, 75×10, 100×5 -> [1 × 10 @ 60], [3 × 10 @ 75], [1 × 5 @ 100] (in the order done, so a
+// pyramid keeps its shape). Null for a bodyweight exercise (it has its own text).
+function shareSetGroups(res){
+  if(res.bodyweight) return null;
   const sets = (res.sets && res.sets.length) ? res.sets : [{weight: res.weight, reps: res.reps}];
-  const same = sets.every(x=> Number(x.weight)===Number(sets[0].weight) && Number(x.reps)===Number(sets[0].reps));
-  if(same){
-    const w = Number(sets[0].weight) || 0, r = Number(sets[0].reps) || 0;
-    return `${sets.length} × ${r}${w>0 ? ` @ ${fmtShareWeight(w)} ${unit}` : ''}`;
-  }
-  return sets.map(x=> `${fmtShareWeight(Number(x.weight)||0)}×${Number(x.reps)||0}`).join(' · ') + ` ${unit}`;
+  const groups = [];
+  sets.forEach(x=>{
+    const w = Number(x.weight) || 0, r = Number(x.reps) || 0, last = groups[groups.length-1];
+    if(last && last.w===w && last.r===r) last.n++; else groups.push({n:1, w, r});
+  });
+  return groups;
+}
+function shareGroupText(g){
+  return `${g.n} × ${g.r}${g.w>0 ? ` @ ${fmtShareWeight(g.w)} ${state.weightUnit}` : ''}`;
+}
+function shareSetsText(res){
+  if(res.bodyweight) return res.prescription || (res.setCount ? `${res.setCount} x ${res.reps||''}`.trim() : '');
+  return shareSetGroups(res).map(shareGroupText).join(' · ');
+}
+// The groups as cells in columns -- "3 × 10" on the left, the weight lined up on the right -- for the card's
+// monospaced type (one exercise's groups line up with each other; the card puts them in rows, see layout).
+function shareGroupCells(groups){
+  const unit = state.weightUnit;
+  const left = groups.map(g=> `${g.n} × ${g.r}`), right = groups.map(g=> g.w>0 ? `${fmtShareWeight(g.w)} ${unit}` : '');
+  const lw = Math.max(...left.map(t=> t.length)), rw = Math.max(...right.map(t=> t.length));
+  return groups.map((g, i)=> rw ? `${left[i].padEnd(lw)}  ${right[i].padStart(rw)}` : left[i]);
 }
 // Everything the card shows, from the workout just saved.
 // The day the shared workout was done (for its file's name): the one being looked back at on its Summary, else today's.
@@ -15592,7 +15612,11 @@ function shareCardData(){
     stats.push({l:L.shareStatSets, v:fmtShareNum(v.sets)});
     stats.push({l:L.shareStatReps, v:fmtShareNum(v.reps)});
     if(volume>0) stats.push({l:L.shareStatVolume, v:`${volume>=100000 ? Math.round(volume/1000)+'k' : fmtShareNum(volume)} ${unit}`});
-    logged.exercises.forEach(e=> rows.push({name: e.name, detail: shareSetsText(e)}));
+    logged.exercises.forEach(e=>{
+      const groups = shareSetGroups(e);
+      // (More than one group: a line each, in columns, under the name.)
+      rows.push({name: e.name, detail: shareSetsText(e), groupCells: groups && groups.length>1 ? shareGroupCells(groups) : null});
+    });
   } else if(isCardio(session.t)){
     const mi = logged.distance!=null ? Number(logged.distance) : plannedMilesOf(session);
     const gpsRun = !!(logged.route && logged.route.length);
@@ -15851,6 +15875,15 @@ function drawShareCard(canvas, d, format, clear){
     };
     const layout = px=> d.rows.map(r=>{
       b.font = MONO(px);
+      if(r.groupCells){
+        // Up to 4 groups: one a line. More (a long pyramid): side by side, 2 or 3 to a line, still in columns.
+        const cells = r.groupCells, GAP = 4, ch = b.measureText('0').width, len = Math.max(...cells.map(c=> c.length));
+        const fit = Math.max(1, Math.floor((CW + GAP*ch) / ((len + GAP)*ch)));
+        const cols = cells.length<=4 ? 1 : Math.min(3, fit);
+        const lines = [];
+        for(let i=0; i<cells.length; i+=cols) lines.push(cells.slice(i, i+cols).map((c, j, a)=> j<a.length-1 ? c.padEnd(len + GAP) : c).join(''));
+        return {r, lines, h: Math.round(rowH*0.8) + lines.length*lineH(px) + 14};
+      }
       if(b.measureText(r.detail).width<=CW*0.56) return {r, h:rowH};
       const lines = setLines(r.detail, px);
       return {r, lines, h: Math.round(rowH*0.8) + lines.length*lineH(px) + 14};

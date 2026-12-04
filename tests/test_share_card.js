@@ -127,7 +127,8 @@ const outDir = process.env.SHARE_CARD_OUT;
     check('It\'s a feed post: 1080 × 1350', post.w===1080 && post.h===1350, `${post.w}x${post.h}`);
     check('It has the workout\'s name, and no date (a card is often shared days later)', /Push Day/.test(post.alt) && !/Sep 19|2026/.test(post.alt), post.alt);
     check('...the time, sets, reps and volume', /Time: 52 min/.test(post.alt) && /Sets: 8/.test(post.alt) && /Reps: 66/.test(post.alt) && /Volume: 5,950 lb/.test(post.alt), post.alt);
-    check('...each set of a changing lift', /Bench Press: 135×8 · 155×6 · 175×4 lb/.test(post.alt), post.alt);
+    check('...each set of a changing lift', /Bench Press: 1 × 8 @ 135 lb · 1 × 6 @ 155 lb · 1 × 4 @ 175 lb/.test(post.alt), post.alt);
+    check('...matching sets in a row as one group', /Overhead Press: 3 × 8 @ 95 lb/.test(post.alt), post.alt);
     check('...and a lift done the same every set, written short', /Overhead Press: 3 × 8 @ 95 lb/.test(post.alt), post.alt);
     check('...and an exercise the app didn\'t know', /Cable Crossover Machine: 2 × 12 @ 40 lb/.test(post.alt), post.alt);
     await keep(page, 'post-lifting.jpg');
@@ -195,13 +196,14 @@ const outDir = process.env.SHARE_CARD_OUT;
       await sleep(200);
       const texts = (await drawn(page)).filter(t=> t.cw===1080);
       const all = texts.map(t=> t.text).join(' ');
-      const setsOf = name=> arm.map(([w,r])=> `${name==='L' ? w : w-1}×${r}`);
-      const missing = [...setsOf('L'), ...setsOf('R')].filter(s=> !all.includes(s));
+      // (Each set as "1 × reps" then its weight, lined up in columns.)
+      const setsOf = name=> arm.map(([w,r])=> new RegExp(`1 × ${r}\\s+${name==='L' ? w : w-1} lb`));
+      const missing = [...setsOf('L'), ...setsOf('R')].filter(re=> !re.test(all)).map(re=> re.source);
       check(`${fmt}: all 13 sets of each arm are drawn`, missing.length===0 && (all.match(/×/g)||[]).length>=26, `missing ${missing.join(', ')}`);
       const setLines = texts.filter(t=> /×/.test(t.text));
       check(`${fmt}: ...none cut off with "…"`, !setLines.some(t=> /…/.test(t.text)), setLines.map(t=>t.text).join(' | '));
       check(`${fmt}: ...each line inside the card's margins`, setLines.every(t=> t.x>=80 && t.x+t.w<=1000+1), setLines.map(t=> `${Math.round(t.x)}+${Math.round(t.w)}`).join(' '));
-      check(`${fmt}: ...wrapped under the exercise's name, over a few lines`, setLines.length>=4 && setLines.length<=8 && texts.some(t=> t.text==='Wrist wrench Left'), setLines.length);
+      check(`${fmt}: ...under the exercise's name, side by side over a few lines`, setLines.length>=4 && setLines.length<=10 && texts.some(t=> t.text==='Wrist wrench Left'), setLines.length);
       check(`${fmt}: ...and no "+N more"`, !/more/.test(all), all.slice(-200));
       await keep(page, `${fmt}-many-sets.jpg`);
     }
@@ -241,9 +243,13 @@ const outDir = process.env.SHARE_CARD_OUT;
     await waitPreview(page, 1350);
     await sleep(200);
     const texts = (await drawn(page)).filter(t=> t.cw===1080);
-    const ohp = texts.find(t=> t.text==='3 × 8 @ 95 lb'), bench = texts.find(t=> t.text==='135×8 · 155×6 · 175×4 lb');
+    const ohp = texts.find(t=> t.text==='3 × 8 @ 95 lb');
     const benchName = texts.find(t=> t.text==='Bench Press');
-    check('Sets that fit beside the name stay there, on the right', ohp && ohp.align==='right' && bench && bench.align==='right' && benchName && Math.abs(benchName.y-bench.y)<1, JSON.stringify([ohp, bench]));
+    check('Sets that are all the same stay beside the name, on the right', ohp && ohp.align==='right', JSON.stringify(ohp));
+    // A lift whose sets change: a line per group under its name, the reps and weights lined up in columns.
+    const bench = ['1 × 8  135 lb', '1 × 6  155 lb', '1 × 4  175 lb'].map(x=> texts.find(t=> t.text===x));
+    check('Sets that change: a line each under the name, lined up', benchName && bench.every(Boolean)
+      && bench.every(t=> Math.abs(t.x - bench[0].x)<1 && t.y > benchName.y) && bench[0].y < bench[1].y && bench[1].y < bench[2].y, JSON.stringify(bench));
     check('No page errors', errors.length===0, errors.join(' | '));
     await page.context().close();
   }

@@ -2,7 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const http = require('http');
 
-// The share card, for a lifting workout with half pounds: weights show as lifted (40.5×10, not 41×10);
+// The share card, for a lifting workout with half pounds: weights show as lifted (40.5 lb, not 41 lb);
 // every saved card gets its own file name -- the workout, the day and the time -- so a browser never asks
 // "Download file again?" for a second card; and a clear card's text has a thin dark outline and edge (it reads over
 // a bright sky or a gallery's white). Skipped without Playwright.
@@ -64,7 +64,7 @@ const www = path.join(__dirname, '..', 'www');
   await sleep(1500);
   let texts = await page.evaluate(()=> window.__drawn.splice(0));
   const line = texts.map(t=> t.text).join(' | ');
-  check('Half pounds on the share card as lifted: 40.5×10, 45.5×10 ...', /40\.5×10 · 45\.5×10/.test(line) && !/\b41×10/.test(line), exName + ': ' + line.slice(0, 400));
+  check('Half pounds on the share card as lifted: 40.5 lb, 45.5 lb ...', /1 × 10\s+40\.5 lb/.test(line) && /1 × 10\s+45\.5 lb/.test(line) && !/\b41 lb/.test(line), exName + ': ' + line.slice(0, 400));
 
   // Saving twice (the website: a download each time) -- two different names, the workout's in them.
   const title = await page.evaluate(()=> document.getElementById('summarySessTitle').textContent.split(',')[0].trim());

@@ -37,6 +37,6 @@
 
 ## Who makes it
 
-Altiro was built by Heraclio, a competitive arm wrestler, jiu-jitsu practitioner, runner and weightlifter who wanted one app to log every activity and see progress in one place. Instagram: https://www.instagram.com/getaltiro/
+Altiro is made by the Altiro team. It started because we couldn't find one app to log running, lifting and every other activity, and see progress in one place. Instagram: https://www.instagram.com/getaltiro/
 
 Contact: support@getaltiro.app

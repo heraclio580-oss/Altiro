@@ -21,9 +21,9 @@ Tired of juggling a running app and a lifting app that ignore each other? Altiro
 
 Your first week is free, with no payment info needed.
 
-WHY I BUILT ALTIRO
-I'm a competitive arm wrestler, a jiu-jitsu practitioner, a runner and a weightlifter, and I couldn't find one app that let me log all of it in one place. The apps I tried wanted a set goal before they'd give you a good plan. I wanted something for the rest of us, too. That's where Altiro came from. If something doesn't work for you, write to me at support@getaltiro.app. I read every message.
-– Heraclio, founder
+WHY ALTIRO EXISTS
+Altiro started because we couldn't find one app that let us log running, lifting and everything else in one place. The apps we tried wanted a set goal before they'd give you a good plan. We built Altiro for the rest of us: people who want to train, log what they do, and watch their progress add up. If something doesn't work for you, write to us at support@getaltiro.app. We read every message.
+– The Altiro team
 
 HOW IT STARTS
 Tell Altiro your goal, your experience, the days you can train and how much you want to run versus lift. You get a week-by-week plan that builds gradually. Nothing is locked in: change your days, your mix or how hard it feels anytime, not just on day one.
@@ -87,9 +87,9 @@ Plan de entrenamiento híbrido para correr y hacer pesas, hecho para tu semana.
 
 Tu primera semana es gratis, sin datos de pago.
 
-POR QUÉ CREÉ ALTIRO
-Compito en pulsos (armwrestling), practico jiu-jitsu, corro y levanto pesas, y no encontraba una app que me dejara registrar todo en un solo lugar. Las apps que probé pedían una meta fija antes de darte un buen plan. Yo quería algo para los demás también. Así nació Altiro. Si algo no te funciona, escríbeme a support@getaltiro.app. Leo cada mensaje.
-– Heraclio, fundador
+POR QUÉ EXISTE ALTIRO
+Altiro nació porque no encontrábamos una app para registrar correr, las pesas y todo lo demás en un solo lugar. Las apps que probamos pedían una meta fija antes de darte un buen plan. Creamos Altiro para quien quiere entrenar, registrar lo que hace y ver su progreso. Si algo no te funciona, escríbenos a support@getaltiro.app. Leemos cada mensaje.
+– El equipo de Altiro
 
 CÓMO EMPIEZA
 Dile a Altiro tu objetivo, tu experiencia, los días que puedes entrenar y cuánto quieres correr frente a levantar pesas. Recibes un plan semana a semana que avanza poco a poco. Nada queda fijo: cambia tus días, tu mezcla o la intensidad cuando quieras, no solo el primer día.

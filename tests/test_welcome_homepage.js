@@ -6,7 +6,7 @@ const http = require('http');
 // who it's for (hybrid running + strength), shows a sample week, has the start buttons up top (the bottom
 // ones only once those scroll away), prices under the free week (before Pro launches: free for life; in an
 // iPhone's browser: Pro free there), common questions, links to the other pages, and a list for the iPhone
-// app. The Prototype Navigator is hidden and wordless for visitors (shown, labeled, only with ?proto). The founder
+// app. The Prototype Navigator is hidden and wordless for visitors (shown, labeled, only with ?proto). Why Altiro exists
 // block shows; the count and tester quotes stay hidden until real content is filled in. The head has a real title, description,
 // share tags and structured data; robots.txt, sitemap.xml, llms.txt, the hybrid-training guide and the
 // changelog exist. Skipped without Playwright.
@@ -146,12 +146,14 @@ for(const f of ['hybrid-training.html', 'changelog.html']){
       return imgs.length===4 && imgs.every(i=> /^img\/screens\/.+-en\.webp$/.test(i.getAttribute('src')) && i.alt.length > 10 && i.loading==='lazy');
     }));
     check('No made-up proof: no count (Supabase didn\'t answer) and no quotes', !(await shown(page, '#proofCount')) && !(await shown(page, '#testerQuotes')));
-    check('The founder: photo, name, role, story and links', await shown(page, '#founderBlock') && await page.evaluate(()=>{
-      const img = document.getElementById('founderPhoto'), links = [...document.querySelectorAll('#founderLinks a')];
-      return img.complete && img.naturalWidth > 0 && document.getElementById('founderName').textContent==='Heraclio'
-        && document.getElementById('founderRole').textContent==='Founder of Altiro'
-        && /arm wrestler/.test(document.getElementById('founderStory').textContent)
-        && links.length===4 && links.every(a=> a.target==='_blank' && /^https:\/\/www\.(instagram|tiktok|youtube)\.com\//.test(a.href));
+    // Why Altiro exists: the story, signed by the team -- no one's name, photo or personal profiles (the founder's call).
+    check('Why Altiro exists: the story, signed by the Altiro team', await shown(page, '#founderBlock') && await page.evaluate(()=>{
+      const links = [...document.querySelectorAll('#founderLinks a')];
+      return document.getElementById('founderTitle').textContent==='Why Altiro exists'
+        && document.getElementById('founderName').textContent==='– The Altiro team'
+        && /^Altiro started because we couldn't find one app/.test(document.getElementById('founderStory').textContent)
+        && links.length===1 && links[0].href==='https://www.instagram.com/getaltiro/' && links[0].target==='_blank'
+        && !document.querySelector('#founderBlock img') && !/Heraclio|heraclio580/.test(document.getElementById('screen-welcome').innerHTML + [...document.querySelectorAll('script[type="application/ld+json"]')].map(x=> x.textContent).join(''));
     }));
     check('Google Play badge labeled "Get the Android app"', await shown(page, '#welcomePlay') && await txt(page, '.play-get-t')==='Get the Android app');
     check('The iPhone list shows on the website', await shown(page, '#iphoneList') && /iPhone version coming/.test(await txt(page, '.iphone-list-t')) && !(await shown(page, '#iphoneListSub')));
@@ -200,7 +202,8 @@ for(const f of ['hybrid-training.html', 'changelog.html']){
     check('Spanish: the h1, the price line, the questions and the day names', /planificador híbrido/.test(await txt(page, '#screen-welcome h1')) && /suscríbete en la app de Altiro/.test(await txt(page, '#trialPrice'))
       && /Anual.*\$49\.99\/año/.test(await txt(page, '#pricing')) && await page.evaluate(()=> document.querySelector('.app-shots img').getAttribute('src')==='img/screens/1-today-es.webp')
       && await txt(page, '#faqTitle')==='Preguntas frecuentes' && await txt(page, '[data-hero-dow="0"]')==='LUN'
-      && /Así nació Altiro/.test(await txt(page, '#founderStory')) && await txt(page, '#founderRole')==='Fundador de Altiro', await txt(page, '#trialPrice'));
+      && /^Altiro nació porque/.test(await txt(page, '#founderStory')) && await txt(page, '#founderName')==='– El equipo de Altiro'
+      && await txt(page, '#founderTitle')==='Por qué existe Altiro', await txt(page, '#trialPrice'));
     await ctx.close();
   }
   // ---- The count: a real number from Supabase, from 10 up ----

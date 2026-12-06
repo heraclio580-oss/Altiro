@@ -7076,18 +7076,28 @@ function applyStandingSwaps(list){
   out.skipped = skipped;
   return out;
 }
+// A swap is the user's own choice, so it reaches a little past their level: one step up (a beginner who
+// can do a regular Push-Up) and the easier versions (a Knee Push-Up on a rough day). The plan itself still
+// sticks to their level (fitsLevel); advanced-only moves stay out of a beginner's swaps.
+function nearLevel(key, level){
+  const def = exerciseDef(key);
+  if(!def || def.beginnerOnly || !def.minLevel) return true;
+  return LEVEL_RANK[def.minLevel] <= (LEVEL_RANK[level] || 0) + 1;
+}
 // What an exercise could be swapped for: the other moves for the same movement that fit the user's
-// equipment and level (their own equipment first), or for a mobility move, the others in its slot.
+// equipment and level (their own equipment first), then the ones a level up or easier (see nearLevel);
+// or for a mobility move, the others in its slot.
 function exerciseAlternatives(key){
   const equipment = planEquipment(), level = planLevel(), tiers = EQUIP_ACCESS[equipment];
-  const found = [];
+  const found = [], near = [];
   Object.values(MOVEMENTS).forEach(byEquip=>{
     if(!Object.values(byEquip).some(list=>list.includes(key))) return;
     tiers.forEach(tier=> (byEquip[tier]||[]).forEach(k=>{
-      if(k!==key && !found.includes(k) && fitsUser(k, equipment, level)) found.push(k);
+      if(k===key || found.includes(k) || near.includes(k) || !fitsVenue(k, equipment)) return;
+      if(fitsLevel(k, level)) found.push(k); else if(nearLevel(k, level)) near.push(k);
     }));
   });
-  if(found.length) return found;
+  if(found.length || near.length) return found.concat(near);
   for(const slots of Object.values(MOBILITY_TEMPLATES)){
     for(const opts of slots) if(opts.some(o=>o.key===key)) return opts.filter(o=>o.key!==key && fitsUser(o.key, equipment, level)).map(o=>o.key);
   }

@@ -15,7 +15,7 @@ const E = new Function(`
   function exerciseProgressionKey(key){ return 'strength:'+key; }
   function getExerciseTarget(){ return null; }
   ${src}
-  return {setState: s => { state = s; }, exercisesForSession, exerciseAlternatives, LIFT_TEMPLATES, MOBILITY_TEMPLATES, HOME_ONLY, GYM_ONLY, exerciseDef};
+  return {setState: s => { state = s; }, exercisesForSession, exerciseAlternatives, LIFT_TEMPLATES, MOBILITY_TEMPLATES, HOME_ONLY, GYM_ONLY, exerciseDef, fitsLevel};
 `)();
 
 let failures = 0;
@@ -45,11 +45,20 @@ for(const eq of ['gym','dumbbells','kettlebells','bodyweight']) for(const level 
       if(eq!=='gym' && E.GYM_ONLY.has(ex.key)) bad.add(ex.key+' (gym only)');
       if(level==='beginner' && isNB(ex.key)) bad.add(ex.key+' (not for beginners)');
     });
-    list.forEach(ex=> E.exerciseAlternatives(ex.key).forEach(k=>{
-      if(eq==='gym' && E.HOME_ONLY.has(k)) bad.add('swap '+k+' (home only)');
-      if(eq!=='gym' && E.GYM_ONLY.has(k)) bad.add('swap '+k+' (gym only)');
-      if(level==='beginner' && isNB(k)) bad.add('swap '+k+' (not for beginners)');
-    }));
+    // Swaps (the user's own choice) reach one level up and down: never past that (an advanced-only move for a
+    // beginner), and the moves that fit their level always come first.
+    const RANK = {beginner:0, intermediate:1, advanced:2};
+    list.forEach(ex=>{
+      const alts = E.exerciseAlternatives(ex.key);
+      alts.forEach(k=>{
+        if(eq==='gym' && E.HOME_ONLY.has(k)) bad.add('swap '+k+' (home only)');
+        if(eq!=='gym' && E.GYM_ONLY.has(k)) bad.add('swap '+k+' (gym only)');
+        const min = (E.exerciseDef(k) || {}).minLevel;
+        if(min && RANK[min] > RANK[level] + 1) bad.add('swap '+k+' (more than a level up)');
+      });
+      const firstStep = alts.findIndex(k=> !E.fitsLevel(k, level));
+      if(firstStep>=0 && alts.slice(firstStep).some(k=> E.fitsLevel(k, level))) bad.add('swaps for '+ex.key+' (a step-up listed before a fitting move)');
+    });
   }
   check(`${eq} / ${level}: every suggested and swap-in move fits`, !bad.size, [...bad].join(', '));
   check(`${eq} / ${level}: mobility add-ons keep all 3 moves`, !emptyMob.length, emptyMob.slice(0,3).join('; '));

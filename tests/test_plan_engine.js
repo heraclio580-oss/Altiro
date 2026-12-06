@@ -246,7 +246,15 @@ check('Every movement has a kettlebell option list', Object.values(E.MOVEMENTS).
 setup({days:[0,2,4], focus:4, eq:'bodyweight', level:'beginner'});
 const supermanAlts = E.exerciseAlternatives('Superman');
 check('Superman can be swapped for easier bodyweight moves', supermanAlts.length>=2 && supermanAlts.every(k=>E.EXERCISES[k].bodyweight), supermanAlts.join(', '));
-check('...never for a lift that needs equipment or is too technical', !supermanAlts.some(k=>E.EXERCISES[k].minLevel), supermanAlts.join(', '));
+const firstStep = supermanAlts.findIndex(k=> E.EXERCISES[k].minLevel);
+check('...never for a lift that needs equipment; the beginner moves first, then a step up (their choice)', supermanAlts.every(k=> E.EXERCISES[k].bodyweight)
+  && firstStep>0 && supermanAlts.slice(firstStep).every(k=> E.EXERCISES[k].minLevel==='intermediate'), supermanAlts.join(', '));
+// A beginner's Dumbbell Floor Press: the easier push-ups, then the regular Push-Up.
+setup({days:[0,2,4], focus:4, eq:'dumbbells', level:'beginner'});
+const floorAlts = E.exerciseAlternatives('Dumbbell Floor Press');
+check('A beginner can swap to a regular Push-Up (after the easier ones)', floorAlts.includes('Push-Up') && floorAlts.indexOf('Knee Push-Up') < floorAlts.indexOf('Push-Up'), floorAlts.join(', '));
+setup({days:[0,2,4], focus:4, eq:'bodyweight', level:'intermediate'});
+check('...and an intermediate can swap down to a Knee Push-Up', E.exerciseAlternatives('Push-Up').includes('Knee Push-Up'), E.exerciseAlternatives('Push-Up').join(', '));
 setup({days:[0,2,4], focus:4, eq:'dumbbells'});
 const dbAlts = E.exerciseAlternatives('Dumbbell Row');
 check('A dumbbells-at-home user is only offered moves they can do', dbAlts.every(k=>Object.values(E.MOVEMENTS).some(m=>m.dumbbells.includes(k) || m.bodyweight.includes(k))), dbAlts.join(', '));

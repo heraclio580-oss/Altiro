@@ -45,6 +45,7 @@ async function open(opts){
       if(opts.native) w.Capacitor = { isNativePlatform: () => true, Plugins: { App: { addListener(n, fn){ listeners[n] = fn; return Promise.resolve({remove(){}}); }, getLaunchUrl: async () => (opts.launchUrl ? {url: opts.launchUrl} : undefined) } } };
       w.supabase = { createClient: () => be.client };
       w.__ALTIRO_TEST_TODAY__ = '2026-09-18';
+      if(opts.ua) Object.defineProperty(w.navigator, 'userAgent', {value: opts.ua, configurable: true});
       if(opts.pendingEmail) w.localStorage.setItem('altiro_pending_signup', JSON.stringify({email: opts.pendingEmail, at: Date.now(), fields: {}}));
     } });
   await wait(300);
@@ -90,12 +91,25 @@ async function open(opts){
     check('A sign-up in the app says so (for the confirmation link)', su && su.options.data && su.options.data.signup_source==='app', JSON.stringify(su && su.options));
   }
   {
-    const {doc} = await open({native:false, signedIn:true, metadata:{signup_source:'app'}, url:'https://getaltiro.app/#access_token=x&refresh_token=y&type=signup'});
+    const ANDROID = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36';
+    const {doc} = await open({native:false, signedIn:true, ua: ANDROID, metadata:{signup_source:'app'}, url:'https://getaltiro.app/#access_token=x&refresh_token=y&type=signup'});
     const ov = doc.getElementById('appHandoffOverlay');
     check('Confirmed in the browser: "Email confirmed -- Open Altiro"', !ov.hidden && doc.getElementById('appHandoffOpen').getAttribute('href')==='altiro://confirmed' && /Go back to the Altiro app/.test(ov.textContent));
+    // The app doesn't take over (not on this phone): after two seconds, a way on.
+    const miss = doc.getElementById('appHandoffMiss');
+    doc.getElementById('appHandoffOpen').onclick(); await wait(2300);
+    check('...the app didn\'t open: "Didn\'t open?", Continue here on the web first, and Google Play', !miss.hidden && /Didn't open\?/.test(miss.textContent)
+      && doc.getElementById('appHandoffWeb').textContent==='Continue here on the web' && doc.getElementById('appHandoffWeb').classList.contains('btn-primary')
+      && !doc.getElementById('appHandoffPlay').hidden, doc.getElementById('appHandoffWeb').textContent);
     check('...without signing in on the website', !doc.getElementById('screen-welcome').hidden);
     doc.getElementById('appHandoffWeb').click(); await wait(60);
     check('...or carry on in the browser', ov.hidden && !doc.getElementById('screen-home').hidden);
+  }
+  {
+    // Confirmed on a computer: there's no app to open there -- continue on the web is the way.
+    const {doc} = await open({native:false, signedIn:true, ua:'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36', metadata:{signup_source:'app'}, url:'https://getaltiro.app/#access_token=x&refresh_token=y&type=signup'});
+    check('Confirmed on a computer: no Open Altiro; "Continue here on the web" is the main button', doc.getElementById('appHandoffOpen').hidden
+      && doc.getElementById('appHandoffWeb').textContent==='Continue here on the web' && /on your phone, or start right here on the web/.test(doc.getElementById('appHandoffBody').textContent));
   }
   {
     const {doc} = await open({native:false, signedIn:true, metadata:{signup_source:'web'}, url:'https://getaltiro.app/#access_token=x&refresh_token=y&type=signup'});

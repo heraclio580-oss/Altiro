@@ -5,7 +5,7 @@ const http = require('http');
 // HeyCatch analytics (heycatch.ai/agents.md), with a stand-in for the SDK that records what the app asks
 // of it: the app and its other pages start it (project key, "web", "claude-code"; the separate pages send
 // right away); a signed-in account is identified by its ID with its email and name, and the day it was
-// made; a new account's sign-up is sent once; the plan goes with it; signing out starts the next person
+// made; a new account's sign-up is sent once, then its plan built and first workout logged; the plan goes with it; signing out starts the next person
 // anonymous. And with the SDK unreachable (offline, blocked), the app works as before. Skipped without
 // Playwright.
 let chromium;
@@ -27,11 +27,11 @@ const rec = name => (...args) => { log.push([name, ...args]); };
 export const analytics = { init: rec('init'), setIdentity: rec('setIdentity'), resetIdentity: rec('resetIdentity'), trackEvent: rec('trackEvent'), setPersonProperties: rec('setPersonProperties') };`;
 // A signed-in account (nothing leaves the page).
 const FAKE = (o)=>{
-  window.__ALTIRO_TEST_TODAY__ = '2026-11-28';
+  window.__ALTIRO_TEST_TODAY__ = o.today || '2026-11-28';
   try{ localStorage.setItem('altiro_tour_done', '1'); localStorage.setItem('altiro_install_nudge_dismissed', '1'); }catch(e){}
   if(!o.user) return;
   const user = {id: 'u-123', email: 'sam@example.com', created_at: o.createdAt, user_metadata: {full_name: 'Sam Rivers'}, app_metadata: {provider: o.provider || 'email'}};
-  const rows = {profiles: [{id:'u-123', goal:'mix', level:'intermediate', training_days:[0,2,4], focus_ratio:2, intensity_idx:1, weekly_miles:10, equipment:'gym', plan_start:'2026-11-02'}]};
+  const rows = {profiles: [o.noPlan ? {id:'u-123'} : {id:'u-123', goal:'mix', level:'intermediate', training_days:[0,2,4], focus_ratio:2, intensity_idx:1, weekly_miles:10, equipment:'gym', plan_start:'2026-11-02'}]};
   const from = t => { const api = { select(){return api;}, eq(){return api;}, order(){return api;}, in(){return api;}, is(){return api;}, not(){return api;}, gte(){return api;}, lte(){return api;}, limit(){return api;},
     upsert(){return api;}, update(){return api;}, insert(){return api;}, delete(){return api;},
     maybeSingle(){ return Promise.resolve({data:(rows[t]||[])[0]||null, error:null}); }, single(){ return api.maybeSingle(); },
@@ -102,6 +102,25 @@ const FAKE = (o)=>{
     await page.evaluate(()=> document.getElementById('signOutBtn').click()); await sleep(800);
     l = await log();
     check('Signing out: the next person starts anonymous', calls(l, 'resetIdentity').length===1, JSON.stringify(l));
+    await ctx.close();
+  }
+
+  // ---- A new account's plan, built; then its first workout ----
+  {
+    // (Just made, no plan yet: the plan questions, then "Building your plan".)
+    const {ctx, page, log} = await open({user: true, createdAt: made, noPlan: true, today: '2026-11-30'}); // (a Monday: a training day)
+    await page.evaluate(()=> document.documentElement.classList.add('proto-on'));
+    await page.evaluate(()=> [...document.querySelectorAll('.proto-pill')].find(p=> p.dataset.navId==='loading').click());
+    await sleep(5000);
+    let l = await log();
+    const pb = calls(l, 'trackEvent').filter(c=> c[1]==='plan_built');
+    check('Setup finished: "plan_built" once, with the language and goal (to compare English and Spanish)', pb.length===1 && pb[0][2].lang==='en' && 'goal' in pb[0][2] && pb[0][2].source==='setup', JSON.stringify(pb));
+    await page.evaluate(()=> document.documentElement.classList.remove('proto-on'));
+    await page.evaluate(()=> document.querySelector('#weekStrip .day-cell.today').click()); await sleep(200);
+    await page.evaluate(()=> document.getElementById('dayCompleteToggle').click()); await sleep(800);
+    l = await log();
+    const fw = calls(l, 'trackEvent').filter(c=> c[1]==='first_workout_logged');
+    check('The first workout logged: "first_workout_logged" once, with its kind', fw.length===1 && fw[0][2].lang==='en' && 'type' in fw[0][2], JSON.stringify(fw));
     await ctx.close();
   }
 

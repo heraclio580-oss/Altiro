@@ -1756,6 +1756,11 @@ a.install-nudge-add{text-decoration:none;}
 .iphone-list-row .btn{width:auto;padding:0 18px;flex-shrink:0;}
 .iphone-list-msg{font-size:calc(11.5px * var(--fs, 1));color:var(--text-2);margin-top:6px;min-height:1em;}
 .iphone-list.done .iphone-list-row{display:none;}
+.check-email{margin-top:24px;padding:18px 16px;border:1px solid var(--border);border-radius:16px;background:var(--card);}
+.check-email[hidden],#authForm[hidden]{display:none;}
+.check-email .ce-title{font-weight:700;color:var(--text);font-size:calc(17px * var(--fs, 1));}
+.check-email .ce-text{margin:8px 0 6px;color:var(--text-2);line-height:1.5;}
+.check-email .ce-text b{color:var(--text);word-break:break-all;}
 .founder-sign{font-weight:600;color:var(--text);font-size:calc(14px * var(--fs, 1));margin-top:2px;}
 .founder-story{margin-top:10px !important;}
 .founder-links{display:flex;gap:12px;font-size:calc(12.5px * var(--fs, 1));}
@@ -2205,6 +2210,17 @@ a.install-nudge-add{text-decoration:none;}
       <span class="eyebrow" data-i18n="eyebrowAccount"></span>
       <h2 class="hl" id="accountHeadline" data-i18n="accountHeadline"></h2>
       <p class="sub" id="accountSub" data-i18n="accountSub"></p>
+      <!-- After Create Account, when the email needs confirming: this instead of the form (see showCheckEmail). -->
+      <div class="check-email" id="checkEmailPanel" hidden>
+        <div class="ce-title" data-i18n="checkEmailTitle">Check your email</div>
+        <p class="ce-text" id="checkEmailText"></p>
+        <p class="footer-note" data-i18n="checkEmailSpam"></p>
+        <button class="btn btn-primary" id="checkEmailDoneBtn" type="button" style="margin-top:16px;" data-i18n="checkEmailDoneBtn"></button>
+        <button class="btn-text" id="checkEmailResendBtn" type="button" style="margin-top:12px;width:100%;text-align:center;" data-i18n="resendConfirmBtn"></button>
+        <button class="btn-text" id="checkEmailChangeBtn" type="button" style="margin-top:4px;width:100%;text-align:center;" data-i18n="checkEmailChangeBtn"></button>
+        <div class="footer-note" id="checkEmailMsg" role="status" style="margin-top:10px;"></div>
+      </div>
+      <div id="authForm">
       <div style="margin-top:28px;">
         <button class="google-btn" id="googleSignInBtn">
           <span class="gicon"><svg viewBox="0 0 18 18"><path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.716v2.259h2.908c1.702-1.567 2.684-3.874 2.684-6.615z"/><path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332C2.438 15.983 5.482 18 9 18z"/><path fill="#FBBC05" d="M3.964 10.71c-.18-.54-.282-1.117-.282-1.71s.102-1.17.282-1.71V4.958H.957C.347 6.173 0 7.548 0 9s.348 2.827.957 4.042l3.007-2.332z"/><path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0 5.482 0 2.438 2.017.957 4.958L3.964 7.29C4.672 5.163 6.656 3.58 9 3.58z"/></svg></span>
@@ -2234,6 +2250,7 @@ a.install-nudge-add{text-decoration:none;}
       <button class="btn-text" id="toggleAuthMode" type="button" style="margin-top:12px;width:100%;text-align:center;" data-i18n="alreadyHaveAccount"></button>
       <div id="authError" class="footer-note" style="margin-top:10px;color:var(--accent);"></div>
       <button class="btn-text" id="resendConfirmBtn" type="button" style="margin-top:6px;width:100%;text-align:center;" data-i18n="resendConfirmBtn" hidden></button>
+      </div>
 
       <div class="footer-note" style="margin-top:14px;" data-i18n="accountSavedNote"></div>
       <div class="footer-note" style="margin-top:6px;" data-i18n="agreeTermsNote"></div>
@@ -2677,8 +2694,13 @@ a.install-nudge-add{text-decoration:none;}
     <div class="sheet-panel">
       <div class="sheet-handle"></div>
       <div class="sheet-head"><span class="label" data-i18n="appHandoffTitle"></span></div>
-      <div class="sheet-section"><p class="fb-sub" style="margin-top:0;" data-i18n="appHandoffBody"></p></div>
+      <div class="sheet-section"><p class="fb-sub" style="margin-top:0;" id="appHandoffBody" data-i18n="appHandoffBody"></p></div>
       <a class="btn btn-primary sheet-apply" id="appHandoffOpen" href="altiro://confirmed" data-i18n="appHandoffOpenBtn" style="display:flex;align-items:center;justify-content:center;text-decoration:none;"></a>
+      <!-- The app didn't open (it isn't on this device): say so, and the ways on from here (see openAppHandoff). -->
+      <div class="sheet-section" id="appHandoffMiss" hidden>
+        <p class="fb-sub" style="margin-top:0;" data-i18n="appHandoffMissText"></p>
+        <a class="btn btn-ghost" id="appHandoffPlay" data-play-link href="https://play.google.com/store/apps/details?id=com.altiro.app" target="_blank" rel="noopener" data-i18n="appHandoffPlayBtn" style="display:flex;align-items:center;justify-content:center;text-decoration:none;" hidden></a>
+      </div>
       <button class="btn-text" type="button" id="appHandoffWeb" data-i18n="appHandoffWebBtn" style="display:block;margin:12px auto 0;"></button>
     </div>
   </div>
@@ -4152,6 +4174,10 @@ const STR = {
     appHandoffBody: "Your account is ready. Go back to the Altiro app and sign in to start your plan.",
     appHandoffOpenBtn: "Open Altiro",
     appHandoffWebBtn: "Or continue here on the web",
+    appHandoffWebMain: "Continue here on the web",
+    appHandoffMissText: "Didn't open? The Altiro app may not be on this device. Continue here with the same account, or get the app.",
+    appHandoffBodyDesktop: "Your account is ready. Sign in on the Altiro app on your phone, or start right here on the web.",
+    appHandoffPlayBtn: "Get Altiro on Google Play",
     emailConfirmedSignInMsg: "Email confirmed. Sign in to start your plan.",
     confirmLinkExpired: "That email link has expired or was already used. Sign in below, or get a new link.",
     forgotPasswordBtn: "Forgot password?",
@@ -4164,6 +4190,12 @@ const STR = {
     newPasswordTooShort: "Use at least 6 characters.", newPasswordMismatch: "The two passwords don't match.",
     newPasswordSavedToast: "Password updated",
     emailNotConfirmedMsg: "Confirm your email first: tap the link we sent you.",
+    checkEmailTitle: "Check your email",
+    checkEmailText: "We sent a link to {email}. Tap it to confirm your account. Your plan comes with you, even if the link opens in another browser or on another device.",
+    checkEmailSpam: "Not there after a minute? Check your spam or Promotions folder.",
+    checkEmailDoneBtn: "I confirmed it, continue",
+    checkEmailNotYet: "Not confirmed yet. Tap the link in the email first, then come back here.",
+    checkEmailChangeBtn: "Wrong email? Change it",
     resendConfirmBtn: "Send a new confirmation link",
     resendSentMsg: "Sent. Check your email for the new link.",
     eyebrowGoal: "Goal",
@@ -4998,6 +5030,10 @@ const STR = {
     appHandoffBody: "Tu cuenta está lista. Vuelve a la app de Altiro e inicia sesión para empezar tu plan.",
     appHandoffOpenBtn: "Abrir Altiro",
     appHandoffWebBtn: "O sigue aquí en la web",
+    appHandoffWebMain: "Seguir aquí en la web",
+    appHandoffMissText: "¿No se abrió? Puede que la app de Altiro no esté en este dispositivo. Sigue aquí con la misma cuenta, o descarga la app.",
+    appHandoffBodyDesktop: "Tu cuenta está lista. Inicia sesión en la app de Altiro en tu teléfono, o empieza aquí mismo en la web.",
+    appHandoffPlayBtn: "Descarga Altiro en Google Play",
     emailConfirmedSignInMsg: "Correo confirmado. Inicia sesión para empezar tu plan.",
     confirmLinkExpired: "Ese enlace expiró o ya se usó. Inicia sesión abajo, o pide un enlace nuevo.",
     forgotPasswordBtn: "¿Olvidaste tu contraseña?",
@@ -5010,14 +5046,20 @@ const STR = {
     newPasswordTooShort: "Usa al menos 6 caracteres.", newPasswordMismatch: "Las contraseñas no coinciden.",
     newPasswordSavedToast: "Contraseña actualizada",
     emailNotConfirmedMsg: "Primero confirma tu correo: toca el enlace que te enviamos.",
+    checkEmailTitle: "Revisa tu correo",
+    checkEmailText: "Te enviamos un enlace a {email}. Tócalo para confirmar tu cuenta. Tu plan va contigo, aunque el enlace se abra en otro navegador o en otro dispositivo.",
+    checkEmailSpam: "¿No llega en un minuto? Revisa la carpeta de spam o Promociones.",
+    checkEmailDoneBtn: "Ya lo confirmé, continuar",
+    checkEmailNotYet: "Aún no está confirmado. Toca primero el enlace del correo y vuelve aquí.",
+    checkEmailChangeBtn: "¿Correo equivocado? Cámbialo",
     resendConfirmBtn: "Enviar un nuevo enlace de confirmación",
     resendSentMsg: "Enviado. Revisa tu correo para ver el nuevo enlace.",
     eyebrowGoal: "Objetivo",
-    goalHeadline: "¿Hacia qué estás trabajando?",
+    goalHeadline: "¿Cuál es tu objetivo?",
     goalSub: "Esto da forma a tu plan — nada aquí es definitivo.",
     eyebrowLevel: "Nivel de condición física",
-    levelHeadline: "¿Desde dónde estás comenzando?",
-    levelSub: "Sé honesto, no aspiracional — tu plan comienza donde estás.",
+    levelHeadline: "¿Cuál es tu punto de partida?",
+    levelSub: "Sé realista: tu plan empieza donde estás hoy.",
     eyebrowInfo: "Opcional",
     infoHeadline: "Un poco sobre ti",
     infoSub: "Totalmente opcional — ayuda a fijar un punto de partida realista. Omítelo cuando quieras.",
@@ -5026,7 +5068,7 @@ const STR = {
     weightLabel: "Peso",
     skipForNow: "Omitir por ahora",
     eyebrowFocus: "Correr vs. pesas",
-    focusHeadline: "¿Dónde debe estar el equilibrio?",
+    focusHeadline: "¿Cómo quieres repartir tu entrenamiento?",
     focusSub: "Deslízalo cuando quieras, incluso después de hoy — esto no es definitivo.",
     sliderRunningOnly: "Solo correr",
     sliderWeightsOnly: "Solo pesas",
@@ -5085,7 +5127,7 @@ const STR = {
     exerciseChangedToast: "Entrenamiento actualizado",
     workoutSkippedToast: "Entrenamiento omitido",
     eyebrowIntensity: "Intensidad",
-    intensityHeadline: "¿Qué tan fuerte quieres esforzarte?",
+    intensityHeadline: "¿Cuánto quieres exigirte?",
     intensitySub: "Ajusta esto cuando quieras desde tu plan.",
     weeklyMilesLabel: "Millas que corres por semana ahora",
     weeklyMilesNote: "Cambiar esto reinicia el aumento de millas desde esta semana.",
@@ -9338,9 +9380,14 @@ function runLoading(){
     } else {
       startPlanOn(startDateFor(state.startChoice || 'today', state.startPick) || dateKey(TODAY_DATE));
       state.week = buildWeek();
-      if(state.signedIn && state.userId) saveProfileToCloud();
+      if(state.signedIn && state.userId){ saveProfileToCloud(); heycatchPlanBuilt('setup'); }
       state.tourPending = true; // a brand-new plan: show the guided tour once on Today
-      state.loadTimer = setTimeout(()=>showScreen('home'), 550);
+      state.loadTimer = setTimeout(()=>{
+        showScreen('home');
+        // A new account: its badges from the start (Day One, its welcome, once the tour is done; then its first
+        // workout's) -- not only from the next time the app is opened.
+        if(state.signedIn && state.userId && !badgesReady){ badgesReady = true; checkBadges(); }
+      }, 550);
     }
   }
   tick();
@@ -9546,7 +9593,7 @@ function renderHome(){
     document.getElementById('homeMoreBtn').setAttribute('aria-expanded', false);
   }, true));
   const changeExercisesBtn = document.getElementById('changeExercisesBtn');
-  if(changeExercisesBtn) changeExercisesBtn.addEventListener('click', ()=> focusExtra ? openWorkoutPreview(todayKey, {kind:'extra', id: focusExtra.id}) : openWorkoutPreview(todayKey));
+  if(changeExercisesBtn) changeExercisesBtn.addEventListener('click', ()=> focusExtra ? openWorkoutPreview(todayKey, {kind:'extra', id: focusExtra.id}, {change:true}) : openWorkoutPreview(todayKey, null, {change:true}));
   document.getElementById('addTodayWorkoutBtn').addEventListener('click', ()=>{
     state.openDayKey = todayKey;
     openManualEntry();
@@ -12441,7 +12488,8 @@ let wp = null; // {dayKey, target: {kind:'primary'} | {kind:'extra', id}, editId
 // skipping the workout or jumping to the day's options), and Log Performance is rebuilt on close if
 // anything changed.
 function openWorkoutPreview(dayKey, target, opts){
-  wp = {dayKey, target: target || {kind:'primary'}, editIdx:null, choice:null, tuneIdx:null, fromLog: !!(opts && opts.fromLog), changed:false};
+  // (change: opened by "Change exercises" -- straight to the exercises, see below.)
+  wp = {dayKey, target: target || {kind:'primary'}, editIdx:null, choice:null, tuneIdx:null, fromLog: !!(opts && opts.fromLog), changed:false, change: !!(opts && opts.change)};
   { const k = document.getElementById('wpKeepEx'); k.hidden = true; k.innerHTML = ''; }
   // Opened by tapping one exercise (Today card): go straight to that lift's numbers.
   if(opts && opts.tuneKey){
@@ -12455,7 +12503,11 @@ function openWorkoutPreview(dayKey, target, opts){
   document.getElementById('wpSkipWorkoutBtn').hidden = wp.fromLog;
   document.getElementById('wpDayOptionsBtn').hidden = wp.fromLog;
   document.getElementById('workoutPreviewOverlay').hidden = false;
-  document.querySelector('#workoutPreviewOverlay .sheet-panel').scrollTop = 0;
+  const panel = document.querySelector('#workoutPreviewOverlay .sheet-panel');
+  panel.scrollTop = 0;
+  // "Change exercises": the list, with each exercise's Change, is what shows first (not the workout's overview).
+  const exLabel = wp.change && document.querySelector('#wpExerciseSection:not([hidden]) .st-label');
+  if(exLabel) panel.scrollTop = Math.max(0, exLabel.getBoundingClientRect().top - panel.getBoundingClientRect().top - 16);
 }
 function closeWorkoutPreview(){
   document.getElementById('workoutPreviewOverlay').hidden = true;
@@ -12499,7 +12551,7 @@ function renderWorkoutPreview(){
   if(!r || r.session.t==='rest'){ closeWorkoutPreview(); return; }
   const session = r.session, sL = ST(session);
   const dow = (date.getDay()+6)%7;
-  document.getElementById('wpDayLabel').textContent = `${DAY_NAMES_FULL[state.lang][dow]}, ${MONTHS_SHORT[state.lang][date.getMonth()]} ${date.getDate()}`;
+  document.getElementById('wpDayLabel').textContent = (wp.change ? L.changeExercisesBtn + ' · ' : '') + `${DAY_NAMES_FULL[state.lang][dow]}, ${MONTHS_SHORT[state.lang][date.getMonth()]} ${date.getDate()}`;
   document.getElementById('wpIcon').innerHTML = TYPE_ICON[session.t] || '';
   document.getElementById('wpTitle').textContent = sL.title;
   const wave = session.t==='strength' && (!r.extra || r.extra===planLiftExtraFor(wp.dayKey)) ? liftWaveFor(session, date) : null;
@@ -12532,7 +12584,7 @@ function renderWorkoutPreview(){
   // A lifting workout: what to aim for today, then the warm-up and how hard to go.
   const coachEl = document.getElementById('wpCoach');
   const lifting = !!(exercises && exercises.some(ex=> !ex.bodyweight || ex.pyramid));
-  coachEl.hidden = !lifting;
+  coachEl.hidden = !lifting || wp.change; // (changing exercises: the coaching is on Today and in the workout itself)
   if(lifting){
     const coach = waveCoach(wave);
     coachEl.innerHTML = (coach ? `<p><b>${escapeHtml(coach)}</b></p>` : '')
@@ -12876,7 +12928,7 @@ document.getElementById('wpDayOptionsBtn').addEventListener('click', ()=>{
 document.getElementById('closeWorkoutPreview').addEventListener('click', closeWorkoutPreview);
 document.getElementById('logPerfChangeExercisesBtn').addEventListener('click', ()=>{
   const t = state._logTarget;
-  if(t) openWorkoutPreview(t.dayKey, t.kind==='extra' ? {kind:'extra', id:t.id} : {kind:'primary'}, {fromLog:true});
+  if(t) openWorkoutPreview(t.dayKey, t.kind==='extra' ? {kind:'extra', id:t.id} : {kind:'primary'}, {fromLog:true, change:true});
 });
 function renderDayDetail(){
   if(!state.openDayKey) return;
@@ -14280,6 +14332,11 @@ function checkBadges(){
   if(methodChanged) newBests = newBests.filter(b=> b.key >= recent);
   const bestChanged = methodChanged || BEST_EFFORTS.some(b=> JSON.stringify(snap['best_'+b.k])!==JSON.stringify(stored['best_'+b.k]||[]));
   if(!firstTime && !fresh.length && !bestChanged) return;
+  // Their first workout ever, just logged (not an older account's history found now): the moment it worked.
+  if(fresh.includes('first_workout') && earned.first_workout >= recent){
+    const first = doneWorkoutsOn(earned.first_workout)[0] || {};
+    heycatchCall(a=> a.trackEvent('first_workout_logged', {lang: state.lang, type: first.type || null, own: !!first.own}));
+  }
   const next = {...stored, ...snap};
   fresh.forEach(id=>{ next[id] = earned[id]; });
   state.badges = next;
@@ -17494,9 +17551,14 @@ function milesOptionsShown(){
 const PENDING_SIGNUP_KEY = 'altiro_pending_signup';
 const SIGNUP_FIELDS = ['goal','level','trainingDays','focusRatio','intensityIdx','liftIntensityIdx','age','gender','weight','weightUnit','distUnit',
   'weeklyMiles','equipment','liftSplit','mileTime','jogBaseline','startChoice','startPick','lang','ownWorkouts','ownSince'];
-function savePendingSignup(email){
+// The setup answers, to keep until the account is confirmed.
+function signupAnswers(){
   const fields = {};
   SIGNUP_FIELDS.forEach(k=>{ if(state[k]!==undefined) fields[k] = state[k]; });
+  return fields;
+}
+function savePendingSignup(email){
+  const fields = signupAnswers();
   try{ localStorage.setItem(PENDING_SIGNUP_KEY, JSON.stringify({email: String(email).toLowerCase(), at: Date.now(), fields})); }catch(e){}
 }
 function readPendingSignup(){
@@ -17507,18 +17569,91 @@ function readPendingSignup(){
   return null;
 }
 // Only for a brand-new account (its profile has no plan saved yet), and only its own answers.
+// The answers come from this browser, or -- when the confirmation link opened somewhere else (Instagram's
+// browser then Safari, a phone then a laptop) -- from the account itself (saved with it at sign-up, as
+// altiro_answers in its metadata; cleared once used).
 function applyPendingSignup(user, profile){
   const pending = readPendingSignup();
-  if(!pending || pending.email!==String(user.email||'').toLowerCase()) return false;
-  try{ localStorage.removeItem(PENDING_SIGNUP_KEY); }catch(e){}
+  let fields = pending && pending.email===String(user.email||'').toLowerCase() ? pending.fields : null;
+  if(fields){ try{ localStorage.removeItem(PENDING_SIGNUP_KEY); }catch(e){} }
+  const meta = user.user_metadata && user.user_metadata.altiro_answers;
+  if(meta){ Promise.resolve().then(()=> sb.auth.updateUser({data: {altiro_answers: null}})).catch(()=>{}); }
+  const made = Date.parse(user.created_at || '');
+  if(!fields && meta && typeof meta==='object' && made > 0 && Date.now() - made < 7*86400000){
+    fields = {};
+    SIGNUP_FIELDS.forEach(k=>{ if(meta[k]!==undefined) fields[k] = meta[k]; });
+  }
+  if(!fields) return false;
   if(profile && profile.goal) return false;
-  Object.assign(state, pending.fields);
+  Object.assign(state, fields);
   startPlanOn(startDateFor(state.startChoice || 'today', state.startPick) || dateKey(TODAY_DATE));
   state.week = buildWeek();
   saveProfileToCloud();
+  heycatchPlanBuilt('confirm');
   state.tourPending = true; // first sign-in after confirming the email: show the guided tour once
   return true;
 }
+// "Check your email": the account is made, its email needs confirming. Its password is kept here, in memory
+// only (never stored), so that once the link has been tapped -- in any browser -- coming back to this page (or
+// "I confirmed it, continue") signs in and carries on, instead of asking for it again.
+let checkEmailPending = null;
+function showCheckEmail(email, password, note){
+  checkEmailPending = {email, password};
+  const t = document.getElementById('checkEmailText');
+  const [before, after] = STR[state.lang].checkEmailText.split('{email}');
+  const b = document.createElement('b'); b.textContent = email;
+  t.replaceChildren(before, b, after || '');
+  const msg = document.getElementById('checkEmailMsg');
+  msg.textContent = note || ''; msg.style.color = 'var(--accent)';
+  document.getElementById('authForm').hidden = true;
+  document.getElementById('checkEmailPanel').hidden = false;
+}
+function hideCheckEmail(){
+  checkEmailPending = null;
+  document.getElementById('checkEmailPanel').hidden = true;
+  document.getElementById('authForm').hidden = false;
+}
+let checkEmailTrying = false;
+async function tryConfirmedSignIn(quiet){
+  const p = checkEmailPending, msg = document.getElementById('checkEmailMsg');
+  if(!p || checkEmailTrying || state.signedIn) return;
+  checkEmailTrying = true;
+  const btn = document.getElementById('checkEmailDoneBtn'); btn.disabled = true;
+  try{
+    const { data, error } = await sb.auth.signInWithPassword({ email: p.email, password: p.password });
+    if(error) throw error;
+    hideCheckEmail();
+    await enterSignedIn(data.user);
+  }catch(err){
+    if(!quiet){
+      msg.style.color = 'var(--accent)';
+      msg.textContent = (/not confirmed/i.test(err.message || '') || err.code==='email_not_confirmed') ? STR[state.lang].checkEmailNotYet : authErrorText(err);
+    }
+  }finally{ checkEmailTrying = false; btn.disabled = false; }
+}
+document.getElementById('checkEmailDoneBtn').addEventListener('click', ()=> tryConfirmedSignIn(false));
+// Back from the email app: try once, quietly.
+document.addEventListener('visibilitychange', ()=>{
+  if(document.visibilityState==='visible' && checkEmailPending && !document.getElementById('checkEmailPanel').hidden) tryConfirmedSignIn(true);
+});
+document.getElementById('checkEmailResendBtn').addEventListener('click', async function(){
+  const p = checkEmailPending, msg = document.getElementById('checkEmailMsg');
+  if(!p) return;
+  this.disabled = true;
+  try{
+    const { error } = await sb.auth.resend({ type: 'signup', email: p.email, options: { emailRedirectTo: authRedirectUrl() } });
+    if(error) throw error;
+    msg.style.color = 'var(--ok-icon)'; msg.textContent = STR[state.lang].resendSentMsg;
+  }catch(err){ msg.style.color = 'var(--accent)'; msg.textContent = authErrorText(err); }
+  finally{ this.disabled = false; }
+});
+document.getElementById('checkEmailChangeBtn').addEventListener('click', ()=>{
+  hideCheckEmail();
+  authMode = 'signup';
+  document.getElementById('authError').textContent = '';
+  updateAuthModeUI();
+  const input = document.getElementById('emailInput'); input.focus(); input.select();
+});
 function showResendConfirm(email){
   const btn = document.getElementById('resendConfirmBtn');
   btn.hidden = false;
@@ -17617,6 +17752,7 @@ function updateAuthModeUI(){
   document.getElementById('forgotPasswordBtn').hidden = authMode!=='signin';
 }
 function openReturningSignIn(){
+  hideCheckEmail();
   accountReturning = true;
   authMode = 'signin';
   document.getElementById('authError').textContent = '';
@@ -19455,6 +19591,14 @@ window.addEventListener('heycatch-ready', ()=>{
 });
 // Who's signed in: the account's id (never an email), with their email and name as properties; the day the
 // account was made, once. A new account (made in the last 2 days, first seen on this device): its sign-up.
+// A new account's plan, built (setup finished: a generated plan, or their own workouts) -- once per account,
+// with the language and goal so the English and Spanish setups can be compared. source: 'setup' (the
+// questions, then the loading screen) or 'confirm' (the answers, applied once the email was confirmed).
+function heycatchPlanBuilt(source){
+  const key = 'altiro_hc_plan_' + (state.userId || '');
+  try{ if(!state.userId || localStorage.getItem(key)==='1') return; localStorage.setItem(key, '1'); }catch(e){ return; }
+  heycatchCall(a=> a.trackEvent('plan_built', {lang: state.lang, goal: state.ownWorkouts ? 'own' : (state.goal || null), days: (state.trainingDays || []).length, source}));
+}
 function heycatchIdentify(user){
   const md = user.user_metadata || {};
   const name = String(md.full_name || md.name || [md.given_name, md.family_name].filter(Boolean).join(' ') || '').trim();
@@ -19533,16 +19677,14 @@ document.getElementById('emailSignupBtn').addEventListener('click', async functi
     if(authMode==='signup'){
       signingUp = true;
       // signup_source: the confirmation link opens the website; one made in the store app sends them back there.
-      const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: authRedirectUrl(), data: { signup_source: isNativeShell() ? 'app' : 'web' } } }).finally(()=>{ signingUp = false; });
+      const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: authRedirectUrl(), data: { signup_source: isNativeShell() ? 'app' : 'web', altiro_answers: signupAnswers() } } }).finally(()=>{ signingUp = false; });
       if(error) throw error;
       if(!data.session){
         // Email confirmation is required by this Supabase project's Auth settings --
         // there's no session yet, so don't pretend the user is signed in.
-        errEl.style.color = 'var(--ok-icon)';
-        errEl.textContent = L.confirmEmailMsg;
         savePendingSignup(email);
-        showResendConfirm(email);
         authMode = 'signin';
+        showCheckEmail(email, password);
         return;
       }
       setSignedInUser(data.user);
@@ -19557,8 +19699,8 @@ document.getElementById('emailSignupBtn').addEventListener('click', async functi
     errEl.style.color = 'var(--accent)';
     // Signing in before confirming: say so plainly, and offer a new link.
     if(/not confirmed/i.test(err.message || '') || err.code==='email_not_confirmed'){
-      errEl.textContent = L.emailNotConfirmedMsg;
-      showResendConfirm(email);
+      // (The account exists and the password is right: the same Check your email step as after signing up.)
+      showCheckEmail(email, password, L.emailNotConfirmedMsg);
       return;
     }
     errEl.textContent = authErrorText(err);
@@ -21683,7 +21825,31 @@ renderInstallUI();
 
 // "Email confirmed -- open Altiro": the store app takes it from here (altiro://confirmed, see handleAppLink).
 function openAppHandoff(user){
-  const ov = document.getElementById('appHandoffOverlay');
+  const ov = document.getElementById('appHandoffOverlay'), L = STR[state.lang];
+  const open = document.getElementById('appHandoffOpen'), web = document.getElementById('appHandoffWeb'), miss = document.getElementById('appHandoffMiss');
+  // "Continue on the web" as the main button: on a computer (no app to open), or once the app didn't open.
+  const webFirst = ()=>{ web.className = 'btn btn-primary sheet-apply'; web.textContent = L.appHandoffWebMain; web.style.margin = '12px 0 0'; };
+  const phone = isAndroid() || /iPhone|iPad|iPod/.test(navigator.userAgent || '') || (navigator.maxTouchPoints || 0) > 1;
+  miss.hidden = true;
+  document.getElementById('appHandoffPlay').hidden = !isAndroid();
+  if(!phone){
+    open.hidden = true;
+    document.getElementById('appHandoffBody').textContent = L.appHandoffBodyDesktop;
+    webFirst();
+  }
+  // Tapping Open Altiro: if this page is still showing two seconds later, the app didn't take over.
+  open.onclick = ()=>{
+    let left = false;
+    const away = ()=>{ if(document.visibilityState==='hidden') left = true; };
+    document.addEventListener('visibilitychange', away);
+    window.addEventListener('pagehide', ()=>{ left = true; }, {once:true});
+    setTimeout(()=>{
+      document.removeEventListener('visibilitychange', away);
+      if(left || ov.hidden) return;
+      miss.hidden = false;
+      webFirst();
+    }, 2000);
+  };
   ov.hidden = false;
   document.getElementById('appHandoffWeb').onclick = async ()=>{
     ov.hidden = true;

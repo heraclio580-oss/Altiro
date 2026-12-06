@@ -10,6 +10,10 @@
 // id. A cancelled subscription still has Pro until it runs out, so the row keeps its expiry date and
 // the app compares that with the time.
 //
+// A first purchase is also reported to HeyCatch (the analytics) as subscription_started, from here -- the
+// server knows for sure, and an ad blocker can't hide it (heycatch.ai/agents.md, step 3). If HeyCatch can't
+// be reached, the subscription is saved all the same.
+//
 // Secrets: REVENUECAT_WEBHOOK_AUTH -- the exact Authorization value set in RevenueCat (for example
 // "Bearer <a long random string>"). SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are provided
 // automatically. Turn "Verify JWT" off for this function: RevenueCat sends its own header, not a
@@ -32,7 +36,9 @@ export type Db = {
   current(userId: string): Promise<{ updated_at: string | null; status: string | null } | null>;
   save(row: SubscriptionRow): Promise<void>;
 };
-export type Deps = { db: Db; auth: string | undefined; now?: () => number };
+/** Reports a business event for a user (HeyCatch's trackEvent). Optional; never fails the request. */
+export type Track = (userId: string, name: string, props: Record<string, string | number | boolean | null>) => Promise<void>;
+export type Deps = { db: Db; auth: string | undefined; now?: () => number; track?: Track };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 // What each event means for Pro.
@@ -93,6 +99,10 @@ export function makeHandler(deps: Deps) {
       // Events can arrive out of order: an older one doesn't undo a newer one.
       if (cur && cur.updated_at && Date.parse(cur.updated_at) > at) return json({ ok: true, ignored: "older_event" });
       await deps.db.save(row);
+      if (type === "INITIAL_PURCHASE" && deps.track) {
+        const plan = /year/i.test(row.product_id || "") ? "yearly" : /month/i.test(row.product_id || "") ? "monthly" : (row.product_id || "pro");
+        try { await deps.track(userId, "subscription_started", { plan, store: row.store }); } catch { /* (analytics never fails a delivery) */ }
+      }
       return json({ ok: true, user_id: userId, subscription: status, expires_at: row.expires_at });
     } catch (e) {
       // RevenueCat retries a failed delivery.
@@ -117,6 +127,14 @@ function supabaseDb(): Db {
   };
 }
 
+// HeyCatch, server side: the same project key as the website (a public key), and the same user id.
+async function heycatchTrack(): Promise<Track> {
+  const { analytics } = await import("npm:@heycatch/sdk@0.8.5");
+  analytics.init({ projectKey: "hck_pk_lLJ2SwhN4rLJ0wp-8UntgVCFFkwVs-DN" });
+  return async (userId, name, props) => { await analytics.trackEvent(name, props, { userId }); };
+}
+
 if (!Deno.env.get("ALTIRO_REVENUECAT_TEST")) {
-  Deno.serve(makeHandler({ db: supabaseDb(), auth: Deno.env.get("REVENUECAT_WEBHOOK_AUTH") }));
+  const track = await heycatchTrack().catch(() => undefined);
+  Deno.serve(makeHandler({ db: supabaseDb(), auth: Deno.env.get("REVENUECAT_WEBHOOK_AUTH"), track }));
 }

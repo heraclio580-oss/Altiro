@@ -82,3 +82,22 @@ Deno.test("a purchase made before signing in is matched through its aliases", as
   await t.call(ev("INITIAL_PURCHASE", { app_user_id: "$RCAnonymousID:abc", aliases: ["$RCAnonymousID:abc", USER] }));
   assertEquals(t.saved[0].user_id, USER);
 });
+
+Deno.test("a first purchase is reported to the analytics as subscription_started (a renewal isn't)", async () => {
+  const tracked: unknown[] = [];
+  const saved: SubscriptionRow[] = [];
+  const deps: Deps = { auth: AUTH, db: { current: async () => null, save: async (row) => { saved.push(row); } },
+    track: async (userId, name, props) => { tracked.push([userId, name, props]); } };
+  const call = (event: Record<string, unknown>) => makeHandler(deps)(new Request("https://x/", { method: "POST", headers: { Authorization: AUTH }, body: JSON.stringify({ event }) }));
+  await call(ev("INITIAL_PURCHASE"));
+  await call(ev("RENEWAL", { event_timestamp_ms: Date.parse("2026-11-02T10:00:00Z") }));
+  assertEquals(tracked, [[USER, "subscription_started", { plan: "yearly", store: "play_store" }]]);
+  assertEquals(saved.length, 2);
+});
+
+Deno.test("the analytics failing never fails the delivery", async () => {
+  const deps: Deps = { auth: AUTH, db: { current: async () => null, save: async () => {} },
+    track: async () => { throw new Error("offline"); } };
+  const res = await makeHandler(deps)(new Request("https://x/", { method: "POST", headers: { Authorization: AUTH }, body: JSON.stringify({ event: ev("INITIAL_PURCHASE") }) }));
+  assertEquals(res.status, 200);
+});

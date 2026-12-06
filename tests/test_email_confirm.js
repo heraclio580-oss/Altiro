@@ -41,7 +41,10 @@ function makeBackend(opts = {}){
         async getSession(){ return {data:{session: opts.sessionUser ? {user: opts.sessionUser} : null}}; },
         onAuthStateChange(){ return {data:{subscription:{unsubscribe(){}}}}; },
         async signUp(args){ db.calls.push(['signUp', args]); if(opts.rateLimited) return {data:{user:null, session:null}, error:{message:'email rate limit exceeded', status:429, code:'over_email_send_rate_limit'}}; return {data:{user:{id:'u9', email:args.email}, session:null}, error:null}; },
-        async signInWithPassword(args){ db.calls.push(['signIn', args]); return {data:null, error: opts.unconfirmed ? {message:'Email not confirmed', code:'email_not_confirmed'} : {message:'Invalid login credentials'}}; },
+        async signInWithPassword(args){ db.calls.push(['signIn', args]);
+          // (confirmAfter: unconfirmed for that many tries, then the confirmed account signs in.)
+          if(opts.confirmAfter!=null){ if(opts.confirmAfter-- > 0) return {data:null, error:{message:'Email not confirmed', code:'email_not_confirmed'}}; return {data:{user: opts.signInUser}, error:null}; }
+          return {data:null, error: opts.unconfirmed ? {message:'Email not confirmed', code:'email_not_confirmed'} : {message:'Invalid login credentials'}}; },
         async resend(args){ db.calls.push(['resend', args]); return {error:null}; },
         async resetPasswordForEmail(email, o){ db.calls.push(['reset', {email, ...o}]); return {error:null}; },
         async updateUser(args){ db.calls.push(['updateUser', args]); return {data:{user:{}}, error:null}; },
@@ -65,7 +68,7 @@ const PENDING = {email:'new@example.com', at: Date.now()-5*60*1000, fields:{goal
 
 (async () => {
   // ---- signing up when the email has to be confirmed ----
-  const b1 = makeBackend();
+  const b1 = makeBackend({unconfirmed:true});
   const dom1 = open(b1, 'https://example.com/Altiro/');
   await wait(250);
   const d1 = dom1.window.document;
@@ -75,10 +78,48 @@ const PENDING = {email:'new@example.com', at: Date.now()-5*60*1000, fields:{goal
   d1.getElementById('emailSignupBtn').click(); await wait(50);
   const signUp = b1.db.calls.find(c=>c[0]==='signUp');
   check('Sign-up tells Supabase to send the link back to this site', signUp && signUp[1].options && signUp[1].options.emailRedirectTo==='https://example.com/Altiro/', signUp && JSON.stringify(signUp[1].options));
-  check('...and says what happens next', /tap the link to confirm\. It brings you right back here, signed in/.test(d1.getElementById('authError').textContent), d1.getElementById('authError').textContent);
+  check('...and the answers go with the account (so the link can open anywhere)', signUp && signUp[1].options.data.altiro_answers && Array.isArray(signUp[1].options.data.altiro_answers.trainingDays), signUp && JSON.stringify(signUp[1].options.data));
+  check('...then a "Check your email" step in place of the form, with their address', !d1.getElementById('checkEmailPanel').hidden && d1.getElementById('authForm').hidden
+    && /We sent a link to runner@example\.com\. Tap it to confirm your account\. Your plan comes with you/i.test(d1.getElementById('checkEmailText').textContent), d1.getElementById('checkEmailText').textContent);
   const stash = JSON.parse(dom1.window.localStorage.getItem('altiro_pending_signup') || 'null');
   check('The plan answers wait on this device until the link is tapped', stash && stash.email==='runner@example.com' && Array.isArray(stash.fields.trainingDays) && 'focusRatio' in stash.fields, JSON.stringify(stash));
-  check('...with a way to get a new link', !d1.getElementById('resendConfirmBtn').hidden);
+  check('...with a way to get a new link, and to fix a wrong address', !d1.getElementById('checkEmailResendBtn').hidden && !d1.getElementById('checkEmailChangeBtn').hidden);
+  d1.getElementById('checkEmailDoneBtn').click(); await wait(50);
+  check('"I confirmed it" before confirming: says to tap the link first', d1.getElementById('checkEmailMsg').textContent==='Not confirmed yet. Tap the link in the email first, then come back here.', d1.getElementById('checkEmailMsg').textContent);
+  d1.getElementById('checkEmailResendBtn').click(); await wait(40);
+  check('...a new link is sent on request', b1.db.calls.some(c=> c[0]==='resend' && c[1].email.toLowerCase()==='runner@example.com') && d1.getElementById('checkEmailMsg').textContent==='Sent. Check your email for the new link.', JSON.stringify(b1.db.calls.filter(c=>c[0]==='resend')) + ' / ' + d1.getElementById('checkEmailMsg').textContent);
+  d1.getElementById('checkEmailChangeBtn').click(); await wait(20);
+  check('"Wrong email? Change it": back to the form, to create the account again', d1.getElementById('checkEmailPanel').hidden && !d1.getElementById('authForm').hidden && d1.getElementById('emailSignupBtn').textContent==='Create Account');
+
+  // ---- coming back after tapping the link (in another tab or app): signed in, with the plan ----
+  {
+    const b6 = makeBackend({profiles:{u6:{id:'u6'}}, confirmAfter: 0, signInUser: {id:'u6', email:'back@example.com', created_at: new Date().toISOString()}});
+    const dom6 = open(b6, 'https://example.com/Altiro/');
+    await wait(250);
+    const d6 = dom6.window.document;
+    [...d6.querySelectorAll('.proto-pill')].find(p => p.dataset.navId === 'onb-account').click(); await wait(20);
+    const t6 = (id, v) => { const el = d6.getElementById(id); el.value = v; el.dispatchEvent(new dom6.window.Event('input', {bubbles:true})); };
+    t6('emailInput', 'back@example.com'); t6('passwordInput', 'secret123');
+    d6.getElementById('emailSignupBtn').click(); await wait(50);
+    Object.defineProperty(d6, 'visibilityState', {value:'visible', configurable:true});
+    d6.dispatchEvent(new dom6.window.Event('visibilitychange')); await wait(400);
+    const si = b6.db.calls.filter(c=> c[0]==='signIn');
+    check('Back on the page after confirming: signed in by itself (password kept in memory only)', si.length===1 && si[0][1].email==='back@example.com' && !d6.getElementById('screen-home').hidden
+      && !/secret123/.test(JSON.stringify({...dom6.window.localStorage})), [...d6.querySelectorAll('.screen')].find(x=>!x.hidden)?.id);
+    check('...with the plan they set up, built and saved', !!b6.db.profiles.u6.plan_start_date && JSON.stringify(b6.db.profiles.u6.training_days)==='[0,2,4]', JSON.stringify(b6.db.profiles.u6));
+  }
+
+  // ---- the link opened in another browser (Instagram's, then Safari): no answers there, they come with the account ----
+  {
+    const b7 = makeBackend({profiles:{u7:{id:'u7'}}, sessionUser:{id:'u7', email:'ig@example.com', created_at: new Date().toISOString(),
+      user_metadata:{signup_source:'web', altiro_answers:{goal:'strength', level:'beginner', trainingDays:[0,2,4], focusRatio:3, intensityIdx:1, weeklyMiles:5, lang:'en'}}}});
+    const dom7 = open(b7, 'https://example.com/Altiro/#access_token=abc&refresh_token=def&expires_in=3600&token_type=bearer&type=signup');
+    await wait(400);
+    const d7 = dom7.window.document;
+    check('Link opened in another browser: signed in, on Today', !d7.getElementById('screen-home').hidden, [...d7.querySelectorAll('.screen')].find(x=>!x.hidden)?.id);
+    check('...with the plan from the answers saved with the account', b7.db.profiles.u7.goal==='strength' && JSON.stringify(b7.db.profiles.u7.training_days)==='[0,2,4]', JSON.stringify(b7.db.profiles.u7));
+    check('...and those answers are cleared from the account', b7.db.calls.some(c=> c[0]==='updateUser' && c[1].data && c[1].data.altiro_answers===null));
+  }
 
   // ---- tapping the link ----
   const b2 = makeBackend({profiles:{u2:{id:'u2'}}, sessionUser:{id:'u2', email:'New@Example.com'}});
@@ -119,7 +160,7 @@ const PENDING = {email:'new@example.com', at: Date.now()-5*60*1000, fields:{goal
   const t5 = (id, v) => { const el = d5.getElementById(id); el.value = v; el.dispatchEvent(new dom5.window.Event('input', {bubbles:true})); };
   t5('emailInput', 'late@example.com'); t5('passwordInput', 'secret123');
   d5.getElementById('emailSignupBtn').click(); await wait(50);
-  check('Signing in before confirming: says to tap the link, and offers a new one', d5.getElementById('authError').textContent==='Confirm your email first: tap the link we sent you.' && !d5.getElementById('resendConfirmBtn').hidden, d5.getElementById('authError').textContent);
+  check('Signing in before confirming: the Check your email step, saying to tap the link, with a new-link button', d5.getElementById('checkEmailMsg').textContent==='Confirm your email first: tap the link we sent you.' && !d5.getElementById('checkEmailPanel').hidden && !d5.getElementById('checkEmailResendBtn').hidden, d5.getElementById('authError').textContent);
 
   // ---- forgot password ----
   const fp = d5.getElementById('forgotPasswordBtn');

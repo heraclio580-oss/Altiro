@@ -56,6 +56,11 @@ window.dispatchEvent(new Event('heycatch-ready'));
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap"></noscript>
 <style>
 :root{
+  /* The phone's status bar (top) and gesture/navigation bar (bottom): the browser's own value, or the one the
+     Android app sets itself (Capacitor's --safe-area-inset-*), whichever is larger -- some Android WebViews
+     report 0 while drawing under the bars (Android 15+ is edge-to-edge). */
+  --sat:max(env(safe-area-inset-top,0px), var(--safe-area-inset-top,0px));
+  --sab:max(env(safe-area-inset-bottom,0px), var(--safe-area-inset-bottom,0px));
   --bg-outer:#000000;
   --bg-outer-2:#000000;
   --card:#2A2A2D;
@@ -222,7 +227,10 @@ html,body{overflow-x:hidden;}
   }
   .device::before{display:none;}
   /* No more bezel to sit content below, so screens must clear a real notch/status bar themselves. */
-  .screen{padding-top:env(safe-area-inset-top,0px);}
+  .screen{padding-top:var(--sat);}
+  /* A solid strip behind the status bar (the clock, the battery), so a screen scrolled up never shows
+     under it. As tall as the bar; nothing where there's none (a phone's browser). Sheets cover it. */
+  .device::after{content:"";position:absolute;top:0;left:0;right:0;height:var(--sat);background:var(--screen-bg);z-index:79;pointer-events:none;}
 }
 .screen.anim{animation:screenIn .3s ease both;}
 @keyframes screenIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
@@ -232,7 +240,7 @@ html,body{overflow-x:hidden;}
 /* Room under a tab's last item to scroll it above the bottom bar -- a spacer at the end, not the screen's
    own bottom padding, which Safari can leave out of what a scrolling box scrolls (the last things on an
    iPhone stayed behind the bar). */
-.tab-screen::after{content:"";display:block;flex:0 0 auto;height:calc(70px + env(safe-area-inset-bottom,0px));}
+.tab-screen::after{content:"";display:block;flex:0 0 auto;height:calc(70px + var(--sab));}
 
 .pad{padding:34px 20px 24px;}
 .grow{flex:1;}
@@ -312,7 +320,7 @@ html.boot-signed-in #screen-welcome{visibility:hidden;}
 .btn-text.pro-unlock{padding:0;font-size:inherit;color:var(--accent-hover);}
 .btn-text:hover{color:var(--text-2);}
 
-.footer-cta{padding:14px 20px calc(18px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--nav-divider);background:var(--screen-bg);display:flex;flex-direction:column;gap:8px;}
+.footer-cta{padding:14px 20px calc(18px + var(--sab));border-top:1px solid var(--nav-divider);background:var(--screen-bg);display:flex;flex-direction:column;gap:8px;}
 .footer-note{font-size:calc(11px * var(--fs, 1));color:var(--text-3);text-align:center;}
 
 /* ---------- option cards ---------- */
@@ -968,7 +976,7 @@ textarea.text-input{height:auto;min-height:64px;padding:10px 12px;resize:vertica
 .fb-thanks-t{font-family:var(--font-display);font-weight:600;font-size:calc(18px * var(--fs, 1));color:var(--text);}
 .wp-step-amount{font-family:var(--font-mono);font-size:calc(12.5px * var(--fs, 1));color:var(--text-2);margin-left:6px;}
 #missedBody[hidden],#homeOverview[hidden],#progEmpty[hidden],#progWeeksSection[hidden],#progActivitySection[hidden],#stepsSection[hidden],#wpSkipWorkoutBtn[hidden],#wpDayOptionsBtn[hidden],#logPerfChangeExercisesBtn[hidden],#saveLiftsBtn[hidden]{display:none;}
-.sheet-panel{width:100%;max-height:88%;background:var(--sheet-bg);border:1px solid var(--divider);border-bottom:none;border-radius:28px 28px 0 0;padding:14px 20px calc(18px + env(safe-area-inset-bottom,0px));overflow-y:auto;animation:sheetUp .26s ease both;}
+.sheet-panel{width:100%;max-height:88%;background:var(--sheet-bg);border:1px solid var(--divider);border-bottom:none;border-radius:28px 28px 0 0;padding:14px 20px calc(18px + var(--sab));overflow-y:auto;animation:sheetUp .26s ease both;}
 @keyframes sheetUp{from{transform:translateY(24px);opacity:0.4;}to{transform:none;opacity:1;}}
 @media (prefers-reduced-motion: reduce){.sheet-panel{animation:none;}}
 .sheet-handle{width:36px;height:4px;background:var(--divider-soft);border-radius:2px;margin:0 auto 14px;}
@@ -1141,7 +1149,7 @@ a.install-nudge-add{text-decoration:none;}
 /* ---------- tutorial overlay ---------- */
 .tutorial-overlay{position:absolute;inset:0;background:var(--tutorial-bg);z-index:90;display:flex;flex-direction:column;}
 .tutorial-overlay[hidden]{display:none;}
-.tutorial-top{display:flex;justify-content:flex-end;padding:calc(14px + env(safe-area-inset-top,0px)) 16px 0;}
+.tutorial-top{display:flex;justify-content:flex-end;padding:calc(14px + var(--sat)) 16px 0;}
 .tutorial-body{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;padding:10px 24px;text-align:center;overflow-x:hidden;overflow-y:auto;touch-action:pan-y;}
 .tut-slide[hidden]{display:none;}
 .tut-slide{display:flex;flex-direction:column;align-items:center;gap:18px;width:100%;}
@@ -1158,7 +1166,7 @@ a.install-nudge-add{text-decoration:none;}
 .tut-dot{width:18px;height:18px;padding:0;border:none;background:none;display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent;}
 .tut-dot::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--well);border:1px solid var(--border);transition:width .2s;}
 .tut-dot.on::before{width:16px;border-radius:4px;background:var(--accent);border-color:var(--accent);}
-.tutorial-nav{display:flex;align-items:center;gap:10px;padding:14px 20px calc(18px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--nav-divider);}
+.tutorial-nav{display:flex;align-items:center;gap:10px;padding:14px 20px calc(18px + var(--sab));border-top:1px solid var(--nav-divider);}
 .tutorial-nav .btn-text{flex-shrink:0;padding:6px 4px;}
 .tutorial-nav .btn-primary{flex:1;}
 
@@ -1479,7 +1487,7 @@ a.install-nudge-add{text-decoration:none;}
 #toastMsg{flex:1;min-width:0;}
 .toast-undo{flex-shrink:0;margin:-6px -4px -6px 0;padding:8px 12px;border:none;border-radius:var(--r-pill);background:none;color:var(--accent-hover);font-family:var(--font-mono);font-size:calc(12px * var(--fs, 1));font-weight:700;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer;}
 .toast-undo[hidden]{display:none;}
-.update-bar{position:absolute;left:16px;right:16px;top:calc(10px + env(safe-area-inset-top,0px));z-index:101;display:flex;align-items:center;gap:10px;background:var(--toast-bg);border:1px solid var(--accent);border-radius:var(--r-md);padding:8px 8px 8px 14px;font-size:calc(12.5px * var(--fs, 1));color:var(--toast-text);box-shadow:0 8px 24px rgba(0,0,0,0.35);}
+.update-bar{position:absolute;left:16px;right:16px;top:calc(10px + var(--sat));z-index:101;display:flex;align-items:center;gap:10px;background:var(--toast-bg);border:1px solid var(--accent);border-radius:var(--r-md);padding:8px 8px 8px 14px;font-size:calc(12.5px * var(--fs, 1));color:var(--toast-text);box-shadow:0 8px 24px rgba(0,0,0,0.35);}
 .update-bar[hidden]{display:none;}
 /* first-week checklist (Home) */
 .checklist-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r-lg);padding:14px 16px 8px;margin:14px 20px 0;}
@@ -1501,7 +1509,7 @@ a.install-nudge-add{text-decoration:none;}
 /* saving / saved / not saved */
 .net-bar{border-color:var(--warn, #E8A33D);}
 .net-bar .iconbtn{width:30px;height:30px;flex-shrink:0;}
-.save-chip{position:absolute;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top,0px));z-index:100;display:flex;align-items:center;gap:6px;padding:5px 11px;border-radius:var(--r-pill);background:var(--toast-bg);border:1px solid var(--divider);color:var(--text-2);font-family:var(--font-mono);font-size:calc(11px * var(--fs, 1));letter-spacing:0.04em;pointer-events:none;animation:toastIn .2s ease both;}
+.save-chip{position:absolute;left:50%;transform:translateX(-50%);top:calc(10px + var(--sat));z-index:100;display:flex;align-items:center;gap:6px;padding:5px 11px;border-radius:var(--r-pill);background:var(--toast-bg);border:1px solid var(--divider);color:var(--text-2);font-family:var(--font-mono);font-size:calc(11px * var(--fs, 1));letter-spacing:0.04em;pointer-events:none;animation:toastIn .2s ease both;}
 .save-chip[hidden]{display:none;}
 .save-chip svg{width:12px;height:12px;color:var(--ok-icon);}
 .update-bar span{flex:1;min-width:0;}
@@ -1526,7 +1534,7 @@ a.install-nudge-add{text-decoration:none;}
    still doesn't fit, the screen scrolls rather than cutting the buttons off.) */
 .gps-top,.gps-panel{flex-shrink:0;}
 .gps-overlay[hidden]{display:none;}
-.gps-top{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;}
+.gps-top{display:flex;align-items:center;gap:10px;padding:calc(10px + var(--sat)) 16px 10px;}
 .gps-top .label{flex:1;}
 .gps-top .iconbtn[hidden]{visibility:hidden;display:inline-flex;}
 .gps-voice svg{width:20px;height:20px;}
@@ -1564,7 +1572,7 @@ a.install-nudge-add{text-decoration:none;}
 .gps-recenter{position:absolute;right:28px;margin-top:-52px;display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;border:1px solid var(--border);background:var(--sheet-bg);color:var(--text);font-size:calc(12px * var(--fs, 1));cursor:pointer;z-index:2;}
 .gps-recenter[hidden]{display:none;}
 .gps-recenter svg{width:14px;height:14px;}
-.gps-panel{padding:14px 20px calc(18px + env(safe-area-inset-bottom,0px));text-align:center;}
+.gps-panel{padding:14px 20px calc(18px + var(--sab));text-align:center;}
 .gps-status{font-family:var(--font-mono);font-size:calc(11px * var(--fs, 1));letter-spacing:0.14em;text-transform:uppercase;color:var(--warn);min-height:14px;}
 .gps-time{font-family:var(--font-mono);font-weight:700;font-size:calc(54px * var(--fs, 1));line-height:1.05;color:var(--text);letter-spacing:0.02em;}
 @media (max-height:700px){ .gps-time{font-size:calc(44px * var(--fs, 1));} .gps-grid{margin:6px 0 10px;} }
@@ -1667,7 +1675,7 @@ a.install-nudge-add{text-decoration:none;}
 .share-full{position:fixed;inset:0;z-index:300;background:#0A0A0B;display:flex;align-items:center;justify-content:center;cursor:zoom-out;}
 .share-full[hidden]{display:none;}
 .share-full img{max-width:100%;max-height:100%;width:auto;height:auto;display:block;}
-.share-full .share-full-tip{position:absolute;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:rgba(0,0,0,0.75);color:#F5F5F5;font-size:calc(13px * var(--fs, 1));padding:8px 14px;border-radius:999px;white-space:nowrap;transition:opacity .4s;pointer-events:none;}
+.share-full .share-full-tip{position:absolute;left:50%;bottom:calc(24px + var(--sab));transform:translateX(-50%);background:rgba(0,0,0,0.75);color:#F5F5F5;font-size:calc(13px * var(--fs, 1));padding:8px 14px;border-radius:999px;white-space:nowrap;transition:opacity .4s;pointer-events:none;}
 .share-full .share-full-tip.gone{opacity:0;}
 .share-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px;}
 .share-sq{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:76px;padding:10px 4px;background:var(--well);border:1px solid var(--border);border-radius:16px;color:var(--text);font-family:var(--font-body);font-size:calc(11.5px * var(--fs, 1));font-weight:500;line-height:1.2;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent;}
@@ -1858,7 +1866,7 @@ a.install-nudge-add{text-decoration:none;}
 .profile-email{font-size:calc(12px * var(--fs, 1));color:var(--text-3);margin-top:2px;}
 
 /* ---------- bottom nav ---------- */
-.bottom-nav{position:absolute;left:0;right:0;bottom:0;display:flex;background:var(--screen-bg);border-top:1px solid var(--nav-divider);padding:8px 4px calc(8px + env(safe-area-inset-bottom,0px));z-index:60;}
+.bottom-nav{position:absolute;left:0;right:0;bottom:0;display:flex;background:var(--screen-bg);border-top:1px solid var(--nav-divider);padding:8px 4px calc(8px + var(--sab));z-index:60;}
 .bottom-nav[hidden]{display:none;}
 .nav-tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:none;cursor:pointer;padding:4px 2px;color:var(--text-3);}
 .nav-tab .nav-ic{width:20px;height:20px;display:flex;}

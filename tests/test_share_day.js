@@ -33,7 +33,7 @@ const FAKE = ({lang})=>{
       classes:[{id:'c1', kind:'jiujitsu', name:'Jiu-Jitsu', days:[0], time:'06:30', minutes:90, from:'2026-09-07', skips:[]}]}],
     // Oct 5: the day's own workout done as a GPS run (4.7 mi). Oct 6: one lift, nothing else.
     workout_logs: [
-      {id:'l1', user_id:'u1', log_date:'2026-10-05', completed_override:true, actual_run_distance:4.7, manual_entries:[], performance:{distance:4.7, time:42.7, route:[route], source:'gps', startedAt: runAt, finishedAt: runAt + 42.7*60000}},
+      {id:'l1', user_id:'u1', log_date:'2026-10-05', completed_override:true, actual_run_distance:4.7, manual_entries:[], performance:{distance:4.7, time:42.7, route:[route], source:'gps', startedAt: runAt, finishedAt: runAt + 42.7*60000, elevGain: 95}},
       {id:'l2', user_id:'u1', log_date:'2026-10-06', completed_override:true, manual_entries:[], performance: lift},
     ],
     planned_workouts: [
@@ -97,7 +97,7 @@ const FAKE = ({lang})=>{
     check('...stamped HYBRID DAY COMPLETE (a run and a lift)', t.some(x=> /HYBRID DAY COMPLETE/.test(x)));
     check('...with the totals: time, distance, weight lifted', t.includes('3h 5m') && t.includes('4.7 mi') && t.includes('10,045 lb'), t.join(' | '));
     check('...a line for the class: when, its name, how long', t.includes('6:30 AM · CLASS') && t.includes('Jiu-Jitsu') && t.includes('1h 30m'));
-    check('...the run (logged on a lifting day: a run, by what was logged), its distance and pace', t.includes('7:32 AM · RUN') && t.includes('Run') && t.some(x=> /^4\.70 mi · 9:0\d\/mi$/.test(x)), t.join(' | '));
+    check('...the run (logged on a lifting day: a run, by what was logged), its distance, pace and elevation gain', t.includes('7:32 AM · RUN') && t.includes('Run') && t.some(x=> /^4\.70 mi · 9:0\d\/mi · ↑ 312 ft$/.test(x)), t.join(' | '));
     check('...and the lift: exercises, sets, reps and weight', t.includes('6:10 PM · LIFT') && t.includes('Upper Body Strength') && t.includes('4 exercises · 13 sets · 123 reps · 10,045 lb'), t.join(' | '));
     const chips = await page.evaluate(()=> [...document.querySelectorAll('#shareDayChips .chip')].map(c=> c.textContent + (c.classList.contains('sel') ? '*' : '')));
     check('Chips: the stamp and maps (on), and each activity', JSON.stringify(chips)===JSON.stringify(['Stamp*','Maps*','Jiu-Jitsu*','Run*','Upper Body Strength*']), chips.join(' | '));

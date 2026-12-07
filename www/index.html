@@ -15792,7 +15792,8 @@ function dayCardData(key){
         + (vol > 0 ? ` · ${fmtShareNum(vol)} ${unit}` : '');
     } else if(Number(it.distance) > 0){
       const d = Number(it.distance), t = Number(it.time) || 0;
-      stat = kmText(`${d.toFixed(it.perf && it.perf.route ? 2 : 1)} mi`) + (t > 0 ? ` · ${kmText(fmtCardioRate(dayItemKind(it), t, d))}` : '');
+      const gain = it.perf && Number(it.perf.elevGain);
+      stat = kmText(`${d.toFixed(it.perf && it.perf.route ? 2 : 1)} mi`) + (t > 0 ? ` · ${kmText(fmtCardioRate(dayItemKind(it), t, d))}` : '') + (gain >= 1 ? ` · ↑ ${fmtElev(gain)}` : '');
     } else if(Number(it.time) > 0){
       stat = it.type==='class' ? fmtClassLength(Math.round(it.time)) : fmtActiveTime(it.time);
     }

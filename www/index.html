@@ -1465,6 +1465,11 @@ a.install-nudge-add{text-decoration:none;}
 .name-suggest button{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--border);color:var(--text);font-family:var(--font-body);font-size:calc(15px * var(--fs, 1));padding:0 12px;min-height:44px;cursor:pointer;}
 .name-suggest button:first-child{border-top:0;}
 .name-suggest button:active{background:var(--well);}
+.ex-more-btn{background:none;border:1px solid var(--border);color:var(--text-2);border-radius:999px;width:32px;height:32px;margin-left:6px;font-size:calc(18px * var(--fs, 1));line-height:1;cursor:pointer;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;}
+.ex-more-panel{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px;}
+.ex-more-panel .btn{flex:1 1 140px;min-height:44px;}
+.ex-more-panel .chip-row{flex:1 1 100%;}
+.ex-more-panel .btn-text{flex:1 1 100%;text-align:left;}
 .live-remove{background:none;border:none;color:var(--text-3);font-size:calc(18px * var(--fs, 1));line-height:1;padding:2px 4px;margin-left:4px;cursor:pointer;}
 .legal-links{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:8px;color:var(--text-3);font-size:calc(12px * var(--fs, 1));}
 .delete-account-link{display:block;margin:18px auto 0;color:var(--alert);font-size:calc(12.5px * var(--fs, 1));}
@@ -4817,6 +4822,12 @@ const STR = {
     liveAddPlaceholder: "Add an exercise, e.g. Bench Press",
     liveEmptyNote: "Add your first exercise below. Weights and reps save as you type them.",
     liveRemoveTitle: "Remove exercise",
+    exMoreTitle: "Swap or remove",
+    exSwapBtn: "Swap exercise",
+    exRemoveTodayBtn: "Remove from today",
+    exEveryWorkoutBtn: "Change it for every workout instead",
+    exRemovedToast: "{name} removed from today's workout",
+    exSwappedToast: "Swapped for {name}, just today",
     workoutLoggedToast: "Workout logged",
     dragHandleHint: "Hold and drag to move this workout to another day",
     exDragHint: "Hold and drag to change the order",
@@ -5685,6 +5696,12 @@ const STR = {
     liveAddPlaceholder: "Añade un ejercicio, p. ej. Press de Banca",
     liveEmptyNote: "Añade tu primer ejercicio abajo. Los pesos y repeticiones se guardan mientras escribes.",
     liveRemoveTitle: "Quitar ejercicio",
+    exMoreTitle: "Cambiar o quitar",
+    exSwapBtn: "Cambiar ejercicio",
+    exRemoveTodayBtn: "Quitar de hoy",
+    exEveryWorkoutBtn: "Cambiarlo en todos los entrenamientos",
+    exRemovedToast: "{name} quitado del entrenamiento de hoy",
+    exSwappedToast: "Cambiado por {name}, solo hoy",
     workoutLoggedToast: "Entrenamiento registrado",
     dragHandleHint: "Mantén presionado y arrastra para mover este entrenamiento a otro día",
     exDragHint: "Mantén presionado y arrastra para cambiar el orden",
@@ -10437,9 +10454,13 @@ function openLogPerformanceFor(logTarget, mode){
       // Editing a workout of the user's own: each exercise's name can change too.
       const renameBtn = canRename && !ex.fromPlan ? `<button type="button" class="ex-rename-btn" data-rename-ex title="${escapeHtml(STR[state.lang].renameExerciseTitle)}" aria-label="${escapeHtml(STR[state.lang].renameExerciseTitle)}">${ICONS.pencil}</button>` : '';
       const renameBox = renameBtn ? `<input type="text" class="text-input ex-rename-input" data-rename-input maxlength="60" autocomplete="off" enterkeyhint="done" value="${escapeHtml(ex.name)}" hidden>` : '';
+      // The plan's exercises: ⋯ to swap one or take it out of today's workout, right here (see exMorePanelHtml).
+      const moreHtml = canAdd && ex.fromPlan ? `<button type="button" class="ex-more-btn" data-ex-more title="${escapeHtml(STR[state.lang].exMoreTitle)}" aria-label="${escapeHtml(STR[state.lang].exMoreTitle)}" aria-expanded="${!!(logExMore && logExMore.key===ex.key)}">⋯</button>` : '';
+      const morePanel = canAdd && ex.fromPlan && logExMore && logExMore.key===ex.key ? exMorePanelHtml(ex) : '';
       if(ex.bodyweight){
         return `${ssHead}<div class="exercise-log-row bodyweight${ssLab ? ' ss-member' : ''}" data-exercise-key="${escapeHtml(ex.key)}">
-          <div class="exercise-log-name">${dragHtml}${exerciseDemoBtn(ex.key, ex.name)}${ssTagHtml(ssLab)}${escapeHtml(ex.name)}${renameBtn}<span class="ex-rx">${fmtExercisePrescription(shownEx)}</span>${stepperHtml}</div>
+          <div class="exercise-log-name">${dragHtml}${exerciseDemoBtn(ex.key, ex.name)}${ssTagHtml(ssLab)}${escapeHtml(ex.name)}${renameBtn}<span class="ex-rx">${fmtExercisePrescription(shownEx)}</span>${stepperHtml}${moreHtml}</div>
+          ${morePanel}
           ${renameBox}
           <div class="set-check-row"></div>
         </div>`;
@@ -10462,9 +10483,10 @@ function openLogPerformanceFor(logTarget, mode){
           <button type="button" class="set-check-dot" data-set-idx="${i}">${i+1}</button>
         </div>`;
       }).join('');
-      const removeHtml = canAdd && !ex.fromPlan ? `<button type="button" class="live-remove" data-remove-ex title="${escapeHtml(STR[state.lang].liveRemoveTitle)}" aria-label="${escapeHtml(STR[state.lang].liveRemoveTitle)}">×</button>` : '';
+      const removeHtml = canAdd && !ex.fromPlan ? `<button type="button" class="live-remove" data-remove-ex title="${escapeHtml(STR[state.lang].liveRemoveTitle)}" aria-label="${escapeHtml(STR[state.lang].liveRemoveTitle)}">×</button>` : moreHtml;
       return `${ssHead}<div class="exercise-log-row${ssLab ? ' ss-member' : ''}" data-exercise-key="${escapeHtml(ex.key)}">
         <div class="exercise-log-name">${dragHtml}${exerciseDemoBtn(ex.key, ex.name)}${ssTagHtml(ssLab)}${escapeHtml(ex.name)}${renameBtn}<span class="ex-rx">${fmtExercisePrescription(shownEx)}</span>${stepperHtml}${removeHtml}</div>
+        ${morePanel}
         ${renameBox}
         <div class="set-log-head" aria-hidden="true"><span>${escapeHtml(state.weightUnit)}</span><span>${escapeHtml(STR[state.lang].logRepsHead)}</span><span></span></div>
         <div class="set-rows">${setRows}</div>
@@ -10492,6 +10514,9 @@ function openLogPerformanceFor(logTarget, mode){
       if(!ex.bodyweight) rowEl.querySelectorAll('.set-check-dot').forEach(dot=> wireSetCheckDot(dot, rowEl, ex));
       const rm = rowEl.querySelector('[data-remove-ex]');
       if(rm) rm.addEventListener('click', e=>{ e.stopPropagation(); removeLiveExercise(ex.key); });
+      const more = rowEl.querySelector('[data-ex-more]');
+      if(more) more.addEventListener('click', e=>{ e.stopPropagation(); logExMore = logExMore && logExMore.key===ex.key ? null : {key: ex.key, swap: false}; saveLogPerfDraft(); rerenderLogPerf(); });
+      rowEl.querySelectorAll('.ex-more-panel [data-ex-act]').forEach(btn=> btn.addEventListener('click', e=>{ e.stopPropagation(); exMoreAction(ex, btn.getAttribute('data-ex-act'), btn.getAttribute('data-ex-alt')); }));
       rowEl.querySelectorAll('[data-pyr]').forEach(btn=> btn.addEventListener('click', e=>{
         e.stopPropagation();
         pyramidAction(rowEl, ex, btn.getAttribute('data-pyr'));
@@ -10837,6 +10862,55 @@ function toggleLiveSuperset(key){
   rerenderLogPerf();
 }
 document.getElementById('logPerfCircuitBtn').addEventListener('click', ()=> toggleLiveSuperset(null));
+// ---- Swapping or removing one of the plan's exercises during the workout (its ⋯) ----
+// Swap: its swap choices right there (one level up and down too -- see exerciseAlternatives), for this
+// workout; "every workout" goes on to Change exercises. Remove: out of this workout only, with Undo.
+let logExMore = null; // {key, swap} -- the exercise whose ⋯ is open
+function exMorePanelHtml(ex){
+  const L = STR[state.lang];
+  if(!logExMore.swap) return `<div class="ex-more-panel">
+      <button type="button" class="btn btn-ghost" data-ex-act="swap">${escapeHtml(L.exSwapBtn)}</button>
+      <button type="button" class="btn btn-ghost" data-ex-act="remove">${escapeHtml(L.exRemoveTodayBtn)}</button>
+    </div>`;
+  const alts = exerciseAlternatives(ex.key);
+  return `<div class="ex-more-panel">
+      <div class="st-label" style="flex:1 1 100%;">${escapeHtml(L.wpSwapFor)}</div>
+      <div class="chip-row">${alts.map(k=> `<button type="button" class="chip" data-ex-act="pick" data-ex-alt="${escapeHtml(k)}">${escapeHtml(exerciseDisplayName(k))}</button>`).join('')}</div>
+      <button type="button" class="btn-text" data-ex-act="every">${escapeHtml(L.exEveryWorkoutBtn)}</button>
+      <button type="button" class="btn-text" data-ex-act="cancel">${escapeHtml(L.wpCancel)}</button>
+    </div>`;
+}
+function exMoreAction(ex, act, alt){
+  const L = STR[state.lang], t = state._logTarget, resolved = t && resolveLogTarget(t);
+  if(!resolved) return;
+  saveLogPerfDraft();
+  if(act==='cancel'){ logExMore = null; rerenderLogPerf(); return; }
+  if(act==='swap'){ logExMore = {key: ex.key, swap: true}; rerenderLogPerf(); return; }
+  if(act==='every'){
+    logExMore = null;
+    openWorkoutPreview(t.dayKey, t.kind==='extra' ? {kind:'extra', id:t.id} : {kind:'primary'}, {fromLog:true, change:true});
+    const idx = wp ? [...document.querySelectorAll('#wpExerciseList .wp-ex')].findIndex(r=> r.getAttribute('data-key')===ex.key) : -1;
+    if(idx>=0){ wp.editIdx = idx; renderWorkoutPreview(); const row = document.querySelector(`#wpExerciseList .wp-ex[data-idx="${idx}"]`); if(row) row.scrollIntoView({block:'center'}); }
+    return;
+  }
+  const before = liveExerciseList(t, resolved).slice();
+  const i = before.findIndex(e=> e.key===ex.key);
+  if(i<0) return;
+  const restore = ()=>{ setSessionExercises(t, before); rerenderLogPerf(); };
+  logExMore = null;
+  if(act==='remove'){
+    if(before.length<2) return; // (a workout keeps at least one)
+    setSessionExercises(t, before.filter((_, j)=> j!==i));
+    rerenderLogPerf();
+    showToastWithUndo(L.exRemovedToast.replace('{name}', ex.name), restore);
+  } else if(act==='pick' && alt){
+    const list = before.slice();
+    list[i] = exerciseFromKey(alt, ex);
+    setSessionExercises(t, list);
+    rerenderLogPerf();
+    showToastWithUndo(L.exSwappedToast.replace('{name}', exerciseDisplayName(alt)), restore);
+  }
+}
 function removeLiveExercise(key){
   const t = state._logTarget, resolved = t && resolveLogTarget(t);
   if(!resolved) return;
@@ -10992,7 +11066,7 @@ document.getElementById('logPerfAddSuggest').addEventListener('click', e=>{
 function closeLogPerformance(){
   stopRest();
   stopWorkoutClock(); // the start time is kept -- reopening the same workout carries on counting
-  document.getElementById('logPerfOverlay').hidden = true;
+  document.getElementById('logPerfOverlay').hidden = true; logExMore = null;
   document.getElementById('recordBtn').classList.remove('recording');
   renderHome();
 }
@@ -11233,7 +11307,7 @@ document.getElementById('saveLogPerf').addEventListener('click', function(){
     // The watch's copy, held while this waited to be saved, comes in now (and is matched to it).
     setTimeout(()=>{ syncHealth({force: true}); if(strava.connected) importStravaActivities(); }, 0);
   }
-  document.getElementById('logPerfOverlay').hidden = true;
+  document.getElementById('logPerfOverlay').hidden = true; logExMore = null;
   if(!resolved){ startWorkout(logged); return; }
   // A new name (left empty, it keeps the old one).
   const newName = !document.getElementById('logPerfNameSection').hidden ? document.getElementById('logPerfNameInput').value.trim().replace(/\s+/g, ' ') : '';
@@ -17300,7 +17374,7 @@ function applyGpsToLogPerf(logTarget, mode, eff, perf){
 }
 document.getElementById('logPerfGpsBtn').addEventListener('click', ()=>{
   const target = state._logTarget;
-  document.getElementById('logPerfOverlay').hidden = true;
+  document.getElementById('logPerfOverlay').hidden = true; logExMore = null;
   stopWorkoutClock();
   openGpsTracker(target);
 });

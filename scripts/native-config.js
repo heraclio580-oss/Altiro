@@ -172,6 +172,40 @@ if(fs.existsSync(manifest)){
       console.log("Android: Health Connect's privacy policy link set");
     } else console.log("Android: Health Connect's privacy policy link already set");
   }
+  // Code shrinking (R8) for the store build: smaller, and what Google Play asks for (Android vitals, "DEX code
+  // optimization", by Feb 2027). Each library brings its own keep rules (Capacitor's keep every plugin's
+  // methods; RevenueCat's and Health Connect's keep theirs); the rules below also keep the plugin wrappers
+  // and the WebView bridge, and the line numbers for crash reports (the build keeps mapping.txt to read them).
+  const appGradle = path.join(root, 'android', 'app', 'build.gradle');
+  if(fs.existsSync(appGradle)){
+    let g = fs.readFileSync(appGradle, 'utf8');
+    if(/release\s*\{[^}]*minifyEnabled false/.test(g)){
+      g = g.replace(/(release\s*\{[^}]*?)minifyEnabled false([^}]*?)getDefaultProguardFile\('proguard-android\.txt'\)/,
+        "$1minifyEnabled true\n            shrinkResources true$2getDefaultProguardFile('proguard-android-optimize.txt')");
+      if(!/minifyEnabled true/.test(g)) throw new Error("Android: couldn't turn on code shrinking in app/build.gradle");
+      fs.writeFileSync(appGradle, g); changed++;
+      console.log('Android: code shrinking (R8) on for the release build');
+    } else console.log('Android: code shrinking already set');
+    const rules = path.join(root, 'android', 'app', 'proguard-rules.pro');
+    const MARK = '# --- Altiro ---';
+    let r = fs.existsSync(rules) ? fs.readFileSync(rules, 'utf8') : '';
+    if(!r.includes(MARK)){
+      r += `\n${MARK}
+# Line numbers in crash reports (read with the build's mapping.txt).
+-keepattributes SourceFile,LineNumberTable,*Annotation*,Signature,InnerClasses,EnclosingMethod
+-renamesourcefileattribute SourceFile
+# The WebView's bridge to the app.
+-keepclassmembers class * { @android.webkit.JavascriptInterface <methods>; }
+# The Capacitor plugins' own classes (their native SDKs keep what they need with their own rules).
+-keep class io.capawesome.capacitorjs.plugins.** { *; }
+-keep class app.capgo.plugin.** { *; }
+-keep class com.revenuecat.purchases.capacitor.** { *; }
+-keep class com.getcapacitor.** { *; }
+`;
+      fs.writeFileSync(rules, r); changed++;
+      console.log('Android: keep rules for shrinking added');
+    }
+  }
   // Health Connect needs Android 8 (API 26) or newer.
   const vars = path.join(root, 'android', 'variables.gradle');
   if(fs.existsSync(vars)){

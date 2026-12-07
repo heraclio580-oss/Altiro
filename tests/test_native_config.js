@@ -27,6 +27,10 @@ const pbx = path.join(root, 'ios', 'App', 'App.xcodeproj', 'project.pbxproj');
 fs.mkdirSync(path.dirname(pbx), {recursive:true});
 const target = cfg=> `\t\t${cfg} /* ${cfg} */ = {\n\t\t\tisa = XCBuildConfiguration;\n\t\t\tbuildSettings = {\n\t\t\t\tCURRENT_PROJECT_VERSION = 1;\n\t\t\t\tINFOPLIST_FILE = App/Info.plist;\n\t\t\t\tMARKETING_VERSION = 1.0;\n\t\t\t\tPRODUCT_BUNDLE_IDENTIFIER = com.altiro.app;\n\t\t\t\tTARGETED_DEVICE_FAMILY = "1,2";\n\t\t\t};\n\t\t};\n`;
 fs.writeFileSync(pbx, `// !$*UTF8*$!\n{\n\tobjects = {\n${target('Debug')}${target('Release')}\t};\n}\n`);
+// The app's build file and shrink rules, as Capacitor 8's template makes them.
+const appGradle = path.join(root, 'android', 'app', 'build.gradle'), rulesFile = path.join(root, 'android', 'app', 'proguard-rules.pro');
+fs.writeFileSync(appGradle, `android {\n    buildTypes {\n        release {\n            minifyEnabled false\n            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'\n        }\n    }\n}\n`);
+fs.writeFileSync(rulesFile, `# Add project specific ProGuard rules here.\n`);
 const run = (env) => execFileSync('node', [path.join(__dirname, '..', 'scripts', 'native-config.js')], {env: {...process.env, ALTIRO_NATIVE_ROOT: root, ALTIRO_VERSION_NAME: '', ALTIRO_BUILD_NUMBER: '', ...(env || {})}, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe']});
 run();
 const p1 = fs.readFileSync(plist, 'utf8'), m1 = fs.readFileSync(manifest, 'utf8');
@@ -42,6 +46,11 @@ const phone = (p1.match(/<key>UISupportedInterfaceOrientations<\/key>\s*<array>(
 const pad = (p1.match(/<key>UISupportedInterfaceOrientations~ipad<\/key>\s*<array>([\s\S]*?)<\/array>/) || [])[1] || '';
 check('iOS: iPhone stays in portrait', phone.replace(/\s+/g, '')==='<string>UIInterfaceOrientationPortrait</string>', phone);
 check('iOS: iPad\'s own list is untouched', (pad.match(/<string>/g) || []).length===4 && /<\/dict>\s*<\/plist>\s*$/.test(p1));
+{
+  const g = fs.readFileSync(appGradle, 'utf8'), r = fs.readFileSync(rulesFile, 'utf8');
+  check('Android: code shrinking on for the store build (Play\'s "DEX code optimization"), with the optimizing rules', /release\s*\{\s*minifyEnabled true\s*shrinkResources true\s*proguardFiles getDefaultProguardFile\('proguard-android-optimize\.txt'\)/.test(g), g);
+  check('...keeping the plugins, the WebView bridge and crash-report line numbers', ['io.capawesome.capacitorjs.plugins', 'app.capgo.plugin', 'com.revenuecat.purchases.capacitor', 'com.getcapacitor', '@android.webkit.JavascriptInterface', 'LineNumberTable'].every(x=> r.includes(x)), r);
+}
 check('iOS: no export-compliance question at every upload (standard HTTPS only)', /<key>ITSAppUsesNonExemptEncryption<\/key>\s*<false\/>/.test(p1));
 const x1 = fs.readFileSync(pbx, 'utf8');
 check('iOS: iPhone only (an iPad runs the iPhone app), in both builds', (x1.match(/TARGETED_DEVICE_FAMILY = 1;/g) || []).length===2 && !/"1,2"/.test(x1));

@@ -116,9 +116,14 @@ jobs:
           rm -f "$RUNNER_TEMP/upload.keystore"
           echo "AAB=$out" >> "$GITHUB_ENV"
 
+      # With it, mapping.txt: the code is shrunk (see native-config.js), and this turns a crash report's names
+      # back into readable ones -- upload it in Play Console (App bundle explorer -> this version -> Downloads
+      # -> ReTrace mapping file) for crash reports that make sense.
       - name: Keep the App Bundle with this run
         uses: actions/upload-artifact@v4
         with:
           name: Altiro-play-${{ inputs.version_name }}-${{ github.run_number }}
-          path: ${{ env.AAB }}
+          path: |
+            ${{ env.AAB }}
+            android/app/build/outputs/mapping/release/mapping.txt
           retention-days: 30

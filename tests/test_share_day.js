@@ -35,10 +35,14 @@ const FAKE = ({lang})=>{
     workout_logs: [
       {id:'l1', user_id:'u1', log_date:'2026-10-05', completed_override:true, actual_run_distance:4.7, manual_entries:[], performance:{distance:4.7, time:42.7, route:[route], source:'gps', startedAt: runAt, finishedAt: runAt + 42.7*60000, elevGain: 95}},
       {id:'l2', user_id:'u1', log_date:'2026-10-06', completed_override:true, manual_entries:[], performance: lift},
+      // Oct 1, a rest day: a run logged afterwards (it became the day's own workout) and a lift.
+      {id:'l3', user_id:'u1', log_date:'2026-10-01', completed_override:true, actual_run_distance:3, planned_type:'run', planned_title:'Morning run', planned_detail:'3 mi',
+        manual_entries:[{id:'m1', name:'Morning run', type:'run', volume:'3 mi · 30:00', distance:3, duration_min:30, performance:{distance:3, time:30}}]},
     ],
     planned_workouts: [
       {id:901, log_date:'2026-10-05', session_type:'class', title:'Jiu-Jitsu', detail:'6:30 AM · 1h 30m', completed:true, performance:{time:90}},
       {id:902, log_date:'2026-10-05', session_type:'strength', title:'Upper Body Strength', detail:'45 min', completed:true, performance: lift},
+      {id:903, log_date:'2026-10-01', session_type:'strength', title:'Armwrestling workout', detail:'Cupping', completed:true, performance: lift},
     ],
   };
   const from = t => { const api = { select(){return api;}, eq(){return api;}, order(){return api;}, in(){return api;}, is(){return api;}, not(){return api;}, gte(){return api;}, lte(){return api;}, limit(){return api;},
@@ -88,6 +92,12 @@ const FAKE = ({lang})=>{
     const {ctx, page, errors, day, card} = await open('en');
     await day('2026-10-06');
     check('A day with one activity: no "Share your whole day" (its own card is enough)', await page.evaluate(()=> document.getElementById('dayShareBtn').hidden));
+    await day('2026-10-01');
+    await page.evaluate(()=> document.getElementById('dayShareBtn').click());
+    let t1 = await card();
+    check('A run logged onto a day (and so made the day\'s own workout) is on its card once', t1.includes('Lift + Run') && t1.filter(x=> x==='Morning run').length===1 && t1.includes('3.0 mi'), t1.join(' | '));
+    check('...and so are its chips', JSON.stringify(await page.evaluate(()=> [...document.querySelectorAll('#shareDayChips .chip')].map(c=> c.textContent.trim()).filter(x=> !/Stamp|Maps/.test(x))))===JSON.stringify(['Armwrestling workout','Morning run']));
+    await page.evaluate(()=> document.getElementById('shareCardClose') ? document.getElementById('shareCardClose').click() : document.getElementById('shareCardOverlay').hidden = true); await sleep(300);
     await day('2026-10-05');
     check('A day with three: "Share your whole day" in its Calendar sheet', await page.evaluate(()=> !document.getElementById('dayShareBtn').hidden && document.getElementById('dayShareBtn').textContent==='Share your whole day'));
     await page.evaluate(()=> document.getElementById('dayShareBtn').click());

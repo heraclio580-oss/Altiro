@@ -9573,7 +9573,7 @@ function renderHome(){
   if(!focusExtra && isCardio(eff.t) && mainDone){
     const r = resolveLogTarget({dayKey: todayKey, ...mainTarget});
     const perf = r && r.performance;
-    if(perf && perf.distance!=null) mainDetail = [`${perf.distance} mi`, perf.time ? fmtDurationClock(perf.time) : ''].filter(Boolean).join(' · ');
+    if(perf && perf.distance!=null) mainDetail = [`${+(+perf.distance).toFixed(2)} mi`, perf.time ? fmtDurationClock(perf.time) : ''].filter(Boolean).join(' · ');
   }
   const todayClasses = classRowsHtml(todayKey);
   // Tracking a run from here records today's run, while it's still to do -- otherwise it's an added run.
@@ -11243,7 +11243,8 @@ document.getElementById('saveLogPerf').addEventListener('click', function(){
   if(isCardio(eff.t)){
     const plannedDist = plannedMilesOf(eff) || (plannedMinutesOf(eff)!=null || eff.t!=='run' ? null : 3);
     const typedDist = parseFloat(document.getElementById('logPerfDistanceInput').value);
-    logged.distance = typedDist>0 ? +fromDispDist(typedDist).toFixed(2) : plannedDist;
+    // (Kept in miles; a distance in km to a thousandth of a mile, so 3.47 km stays 3.47 km.)
+    logged.distance = typedDist>0 ? +fromDispDist(typedDist).toFixed(useKm() ? 3 : 2) : plannedDist;
     const jogBlock = plannedJogBlock(eff);
     if(jogBlock!=null){
       const jog = parseFloat(document.getElementById('logPerfJogInput').value);
@@ -15546,7 +15547,7 @@ function getSummaryStats(session, intensityIdx, logged){
     const min = (logged && logged.time) ? Number(logged.time) : plannedMinutesOf(session);
     const exact = !!(logged && (logged.route && logged.route.length || logged.stravaId || logged.healthId));
     const stats = [];
-    if(mi) stats.push({l:L.statDistance, v:(+mi).toFixed(exact ? 2 : 1)+' mi'});
+    if(mi) stats.push({l:L.statDistance, v: distText(mi, exact ? 2 : 1)});
     if(min) stats.push({l:L.statTime, v:fmtDurationClock(min)});
     if(mi && min) stats.push({l: usesSpeed(session.t) ? L.statAvgSpeed : L.statPace, v: fmtCardioRate(session.t, min, mi)});
     stats.push(...elevStats(logged), ...calorieStats(logged));
@@ -15561,7 +15562,7 @@ function getSummaryStats(session, intensityIdx, logged){
       const min = (logged && logged.time) || plannedMinutesOf(session);
       const stats = [];
       if(min) stats.push({l:L.statTime, v:fmtDurationClock(min)});
-      if(mi) stats.push({l:L.statDistance, v:mi.toFixed(1)+' mi'});
+      if(mi) stats.push({l:L.statDistance, v: distText(mi, 1)});
       stats.push({l:L.effortLabel, v:L.effortEasy});
       stats.push(...elevStats(logged), ...calorieStats(logged));
       return stats;
@@ -15574,7 +15575,7 @@ function getSummaryStats(session, intensityIdx, logged){
     const exact = !!(logged && (logged.route && logged.route.length || logged.stravaId || logged.healthId));
     const target = getProgressionTarget(session, intensityIdx);
     const stats = [
-      {l:L.statDistance, v:(+dist).toFixed(exact ? 2 : 1)+' mi'},
+      {l:L.statDistance, v: distText(dist, exact ? 2 : 1)},
       {l:L.statTime, v:exact ? fmtDurationClock(totalMin) : fmtTime(totalMin)},
       {l:L.statPace, v:paceStr},
       ...elevStats(logged),
@@ -15913,7 +15914,7 @@ function shareCardData(){
   } else if(isCardio(session.t)){
     const mi = logged.distance!=null ? Number(logged.distance) : plannedMilesOf(session);
     const gpsRun = !!(logged.route && logged.route.length);
-    if(mi) stats.push({l:L.statDistance, v:`${(+mi).toFixed(gpsRun ? 2 : 1)} mi`});
+    if(mi) stats.push({l:L.statDistance, v: distText(mi, gpsRun ? 2 : 1)});
     if(min) stats.push({l:L.statTime, v:fmtDurationClock(min)});
     if(mi && min && (gpsRun || !isPaceFree(session))) stats.push({l: usesSpeed(session.t) ? L.statSpeed : L.statPace, v: fmtCardioRate(session.t, min, mi)});
     // ("Climb": "Elevation gain" didn't fit its tile -- the arrow says the rest.)
@@ -17362,7 +17363,10 @@ function applyGpsToLogPerf(logTarget, mode, eff, perf){
   box.hidden = !(isRun && route);
   if(box.hidden) return;
   if(res){
-    document.getElementById('logPerfDistanceInput').value = res.distance;
+    // (In the unit the field shows: a run in km is filled in km, to the hundredth its km splits add up to --
+    // see repairKmGpsRuns.)
+    const exactMi = res.splitUnit==='km' ? routeTrackedMiles(res) : 0;
+    document.getElementById('logPerfDistanceInput').value = +toDispDist(exactMi || res.distance).toFixed(2);
     writeHmsMinutes('logPerfTime', res.time);
   }
   const note = document.getElementById('logPerfRouteNote');
@@ -17607,6 +17611,9 @@ function defaultDistUnit(){
 }
 function distUnit(){ return (state && state.distUnit) || defaultDistUnit(); }
 function useKm(){ return distUnit()==='km'; }
+// A distance (miles) as it's shown, in the chosen unit -- in km straight from the miles, not from the
+// miles rounded first (3.47 km is 2.156 mi: "2.16 mi" would come back as 3.48 km).
+function distText(mi, dp){ return useKm() ? `${(Number(mi)*1.609344).toFixed(dp)} km` : `${Number(mi).toFixed(dp)} mi`; }
 function toDispDist(mi){ const v = Number(mi); return useKm() ? v*1.609344 : v; }
 function fromDispDist(x){ const v = Number(x); return useKm() ? v/1.609344 : v; }
 function toDispPace(minPerMi){ const v = Number(minPerMi); return useKm() ? v/1.609344 : v; }
@@ -18585,8 +18592,54 @@ async function loadWorkoutDataFromCloud(){
       state.progression = prog;
     }
     foldSameNameWorkouts();
+    repairKmGpsRuns();
     state.doneCount = computeDoneCount();
   }catch(e){ /* local state remains authoritative if this fails */ }
+}
+// Until December 7, 2026, a GPS run saved by someone using kilometres kept its route and splits but not its
+// total: the save screen was filled in with the miles under the km label, so 3.47 km went in as "2.16 km"
+// and was kept as 1.34 mi. Its fingerprint: km splits, and a saved distance that is the splits' distance
+// divided by 1.609344 once too often -- a distance typed in by hand doesn't match it. Each such run gets
+// its splits' distance back (once: after that it no longer matches), with the mileage that came from it.
+function kmRunMisSaved(perf){
+  if(!perf || !perf.route || perf.splitUnit!=='km' || (perf.source && perf.source!=='gps') || routePartialMiles(perf)>0) return 0;
+  const tracked = routeTrackedMiles(perf), d = Number(perf.distance);
+  return tracked>=0.1 && d>0 && Math.abs(d*1.609344 - tracked)<=0.02 ? +tracked.toFixed(3) : 0;
+}
+function repairKmGpsRuns(){
+  let runDelta = 0;
+  const same = (a, b)=> a!=null && Math.abs(Number(a) - Number(b))<0.006;
+  Object.entries(state.dayLog || {}).forEach(([key, log])=>{
+    const perf = log.performance, mi = kmRunMisSaved(perf);
+    if(mi){
+      const was = Number(perf.distance);
+      perf.distance = mi; cloudSetDayPerformance(key, perf);
+      if(same(log.actualRunDistance, was)){ log.actualRunDistance = mi; cloudSetActualRunDistance(key, mi); runDelta += mi - was; }
+    }
+    (log.extraWorkouts || []).forEach(w=>{
+      const mi = kmRunMisSaved(w.performance);
+      if(!mi) return;
+      const was = Number(w.performance.distance);
+      w.performance.distance = mi; cloudSetExtraWorkoutPerformance(w.supabaseId, w.performance);
+      if(same(w.actualDistance, was)){
+        w.actualDistance = mi; if(w.supabaseId) cloudSetExtraWorkoutDistance(w.supabaseId, mi);
+        if(w.session && w.session.t==='run') runDelta += mi - was;
+      }
+    });
+    (log.manualEntries || []).forEach(e=>{
+      const mi = kmRunMisSaved(e.performance);
+      if(!mi) return;
+      const was = Number(e.performance.distance);
+      e.performance.distance = mi; cloudSetManualEntryPerformance(e.supabaseId, e.performance);
+      if(same(e.distance, was)){
+        e.distance = mi;
+        e.volume = [`${e.distance} mi`, e.durationMin!=null ? fmtDurationClock(e.durationMin) : ''].filter(Boolean).join(' · ');
+        if(e.supabaseId) cloudUpdateManualEntry(e.supabaseId, e);
+        syncActualRunDistanceFromEntry(key, e);
+      }
+    });
+  });
+  if(runDelta && state.totalDistance!=null){ state.totalDistance = +(Number(state.totalDistance) + runDelta).toFixed(1); saveProfileToCloud(); }
 }
 
 /* ---------------- strava: runs from the watch, imported automatically ---------------- */

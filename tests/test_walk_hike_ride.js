@@ -121,7 +121,7 @@ function hcWorkout(id, day, hour, miles, mins, type){
     check('Create workout: one Cardio button, no separate walk/hike/ride buttons', !!cardio() && /Cardio/.test(cardio().textContent) && doc.querySelectorAll('#manualTypeRow > .type-btn').length===3);
     cardio().click(); await wait(10);
     const opts = [...doc.querySelectorAll('#manualTypeRow .type-menu [data-cardio]')].map(b=> b.textContent.trim());
-    check('Tapping it opens the list: Run, Walk, Hike, Bike ride', opts.join('|')==='Run|Walk|Hike|Bike ride', opts.join('|'));
+    check('Tapping it opens the list: Run, Walk, Hike, Bike ride (then the gym machines)', opts.join('|')==='Run|Walk|Hike|Bike ride|Stair climber|Elliptical|Rowing machine', opts.join('|'));
     doc.querySelector('#manualTypeRow [data-cardio="hike"]').click(); await wait(10);
     check('Picking Hike: the button says Hike, the list closes', /Hike/.test(cardio().textContent) && cardio().classList.contains('sel') && !doc.querySelector('#manualTypeRow .type-menu'));
     doc.getElementById('createCompletedToggle').click(); await wait(10); // (already done)
@@ -175,7 +175,7 @@ function hcWorkout(id, day, hour, miles, mins, type){
     const w = dom.window, doc = w.document;
     const go = id => [...doc.querySelectorAll('.proto-pill')].find(p => p.dataset.navId === id).click();
     const sync = backend.invokes.find(b=> b.action==='sync');
-    check('The Strava sync asks for walks, hikes and rides too', !!sync && JSON.stringify(sync.kinds)==='["run","walk","hike","ride"]', JSON.stringify(sync));
+    check('The Strava sync asks for walks, hikes and rides too', !!sync && JSON.stringify(sync.kinds)==='["run","walk","hike","ride","stairs","elliptical","rower"]', JSON.stringify(sync));
     const today = Object.values(backend.db.workout_logs).find(r=> r.log_date==='2026-11-14');
     check('The run fills the planned Long Run (9.06 mi)', today && today.actual_run_distance===9.06, today && today.actual_run_distance);
     const hike = Object.values(backend.db.manual_entries).find(e=> e.name==='Afternoon Hike');
@@ -212,7 +212,7 @@ function hcWorkout(id, day, hour, miles, mins, type){
     check('Turned off: Strava is asked for runs only', !!sync && JSON.stringify(sync.kinds)==='["run"]', JSON.stringify(sync));
     check('...the hike isn\'t filed, or marked filed', !Object.values(backend.db.manual_entries).length && !backend.db.strava_activities[302].applied_at);
     [...doc.querySelectorAll('.proto-pill')].find(p => p.dataset.navId === 'settings').click(); await new Promise(r=>setTimeout(r,20));
-    check('Settings: "Walks, hikes and bike rides", off', /Walks, hikes and bike rides/.test(doc.getElementById('screen-settings').textContent) && !doc.getElementById('importOtherToggle').classList.contains('on'));
+    check('Settings: "Walks, hikes, rides and gym cardio", off', /Walks, hikes, rides and gym cardio/.test(doc.getElementById('screen-settings').textContent) && !doc.getElementById('importOtherToggle').classList.contains('on'));
     doc.getElementById('importOtherToggle').click();
     await wait(400);
     check('Turned on: the hike comes in', Object.values(backend.db.manual_entries).some(e=> e.type==='hike'));

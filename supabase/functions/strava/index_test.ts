@@ -6,7 +6,7 @@ import { bestEfforts, elevProfile, makeHandler, routeOf, type Deps } from "./ind
 
 const NOW = Date.parse("2026-09-27T15:00:00Z");
 
-function setup(opts: { tokenStatus?: number; tokenBody?: string; activitiesStatus?: number; limit?: string; others?: number; countFails?: boolean; bests?: boolean; others2?: boolean; routes?: boolean } = {}) {
+function setup(opts: { tokenStatus?: number; tokenBody?: string; activitiesStatus?: number; limit?: string; others?: number; countFails?: boolean; bests?: boolean; others2?: boolean; routes?: boolean; machines?: boolean } = {}) {
   const connections: Record<string, any> = {};
   const activities: Record<string, any> = {};
   const calls: string[] = [];
@@ -20,6 +20,11 @@ function setup(opts: { tokenStatus?: number; tokenBody?: string; activitiesStatu
       { id: 5, name: "Gravel Grind", sport_type: "GravelRide", distance: 40234, moving_time: 5400, elapsed_time: 5600, start_date: "2026-09-25T15:00:00Z", start_date_local: "2026-09-25T08:00:00Z" },
       { id: 6, name: "Dog Walk", sport_type: "Walk", distance: 2414, moving_time: 1800, elapsed_time: 1900, start_date: "2026-09-24T15:00:00Z", start_date_local: "2026-09-24T08:00:00Z" },
       { id: 7, name: "Swim", sport_type: "Swim", distance: 1000, moving_time: 1800, elapsed_time: 1800, start_date: "2026-09-24T12:00:00Z", start_date_local: "2026-09-24T05:00:00Z" },
+    ] : []),
+    ...(opts.machines ? [
+      { id: 8, name: "Stairs", sport_type: "StairStepper", distance: 0, moving_time: 1500, elapsed_time: 1500, start_date: "2026-09-26T12:00:00Z", start_date_local: "2026-09-26T05:00:00Z" },
+      { id: 9, name: "Indoor Row", sport_type: "VirtualRow", distance: 5000, moving_time: 1260, elapsed_time: 1260, start_date: "2026-09-25T12:00:00Z", start_date_local: "2026-09-25T05:00:00Z" },
+      { id: 10, name: "Elliptical", sport_type: "Elliptical", distance: 4000, moving_time: 1800, elapsed_time: 1800, start_date: "2026-09-24T13:00:00Z", start_date_local: "2026-09-24T06:00:00Z" },
     ] : []),
   ];
   const details: Record<number, any[]> = {
@@ -397,6 +402,19 @@ Deno.test("walks, hikes and rides come in only for an app that asks for them", a
   assertEquals(activities[5].sport_type, "GravelRide");
   assertEquals(connections["user-1"].import_kinds, ["run", "walk", "hike", "ride"]);
   assertEquals(body.fetched, 5);
+});
+
+Deno.test("a stair climber, an elliptical and a rowing machine come in only for an app that asks for them", async () => {
+  const { call, activities, connections } = setup({ machines: true });
+  // An app from before the machines (it asks for walks, hikes and rides): they stay out.
+  await call({ action: "connect", code: "abc", scope: "read,activity:read_all", kinds: ["run", "walk", "hike", "ride"] });
+  assertEquals(Object.keys(activities).sort(), ["1", "3"]);
+  // One that asks for them: all three.
+  connections["user-1"].last_synced_at = new Date(NOW - 3600 * 1000).toISOString();
+  await call({ action: "sync", kinds: ["run", "walk", "hike", "ride", "stairs", "elliptical", "rower"] });
+  assertEquals(Object.keys(activities).sort((a, b) => +a - +b), ["1", "3", "8", "9", "10"]);
+  assertEquals([activities[8].sport_type, activities[9].sport_type, activities[10].sport_type], ["StairStepper", "VirtualRow", "Elliptical"]);
+  assertEquals(connections["user-1"].import_kinds, ["run", "walk", "hike", "ride", "stairs", "elliptical", "rower"]);
 });
 
 Deno.test("an app that turned walks, hikes and rides off gets runs only again", async () => {

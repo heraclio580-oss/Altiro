@@ -37,7 +37,8 @@ const FAKE = ({lang})=>{
       {id:'l2', user_id:'u1', log_date:'2026-10-06', completed_override:true, manual_entries:[], performance: lift},
       // Oct 1, a rest day: a run logged afterwards (it became the day's own workout) and a lift.
       {id:'l3', user_id:'u1', log_date:'2026-10-01', completed_override:true, actual_run_distance:3, planned_type:'run', planned_title:'Morning run', planned_detail:'3 mi',
-        manual_entries:[{id:'m1', name:'Morning run', type:'run', volume:'3 mi · 30:00', distance:3, duration_min:30, performance:{distance:3, time:30}}]},
+        manual_entries:[{id:'m1', name:'Morning run', type:'run', volume:'3 mi · 30:00', distance:3, duration_min:30, performance:{distance:3, time:30}},
+          {id:'m2', name:'Stair climber', type:'stairs', volume:'42 floors · 25:00', distance:null, duration_min:25, performance:{time:25, floors:42}}]},
     ],
     planned_workouts: [
       {id:901, log_date:'2026-10-05', session_type:'class', title:'Jiu-Jitsu', detail:'6:30 AM · 1h 30m', completed:true, performance:{time:90}},
@@ -95,8 +96,9 @@ const FAKE = ({lang})=>{
     await day('2026-10-01');
     await page.evaluate(()=> document.getElementById('dayShareBtn').click());
     let t1 = await card();
-    check('A run logged onto a day (and so made the day\'s own workout) is on its card once', t1.includes('Lift + Run') && t1.filter(x=> x==='Morning run').length===1 && t1.includes('3.0 mi'), t1.join(' | '));
-    check('...and so are its chips', JSON.stringify(await page.evaluate(()=> [...document.querySelectorAll('#shareDayChips .chip')].map(c=> c.textContent.trim()).filter(x=> !/Stamp|Maps/.test(x))))===JSON.stringify(['Armwrestling workout','Morning run']));
+    check('A run logged onto a day (and so made the day\'s own workout) is on its card once', t1.join(' ').includes('Lift + Run + Stair climber') && t1.filter(x=> x==='Morning run').length===1 && t1.includes('3.0 mi'), t1.join(' | '));
+    check('A stair climber on the card: its floors and time (and no miles from it)', t1.includes('STAIR CLIMBER') && t1.includes('Stair climber') && t1.includes('42 floors · 25 min'), t1.join(' | '));
+    check('...and so are its chips', JSON.stringify(await page.evaluate(()=> [...document.querySelectorAll('#shareDayChips .chip')].map(c=> c.textContent.trim()).filter(x=> !/Stamp|Maps/.test(x))))===JSON.stringify(['Armwrestling workout','Morning run','Stair climber']));
     await page.evaluate(()=> document.getElementById('shareCardClose') ? document.getElementById('shareCardClose').click() : document.getElementById('shareCardOverlay').hidden = true); await sleep(300);
     await day('2026-10-05');
     check('A day with three: "Share your whole day" in its Calendar sheet', await page.evaluate(()=> !document.getElementById('dayShareBtn').hidden && document.getElementById('dayShareBtn').textContent==='Share your whole day'));

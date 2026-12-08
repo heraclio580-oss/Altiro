@@ -3294,7 +3294,7 @@ a.install-nudge-add{text-decoration:none;}
         </div>
         <div class="stat-row">
           <span class="sr-ic"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M10 17.5S16 12 16 7.5a6 6 0 1 0-12 0C4 12 10 17.5 10 17.5z"/><circle cx="10" cy="7.5" r="2" stroke-width="1.4"/></svg></span>
-          <span class="sr-label" data-i18n="cardioDistanceLabel"></span>
+          <span class="sr-label" id="manualDistanceLabel" data-i18n="cardioDistanceLabel"></span>
           <input type="number" inputmode="decimal" step="0.01" id="manualDistanceInput" placeholder="0" style="max-width:70px;">
         </div>
         <div class="stat-row readonly">
@@ -3401,6 +3401,11 @@ a.install-nudge-add{text-decoration:none;}
         <div class="st-label" data-i18n="logPerfDistanceLabel"></div>
         <input type="number" inputmode="decimal" step="0.01" class="text-input" id="logPerfDistanceInput">
         <p class="indoor-dist-note" id="logPerfIndoorNote" hidden></p>
+      </div>
+      <!-- A gym cardio machine's own number: floors, the elliptical's distance, or the rower's metres. -->
+      <div class="sheet-section" id="logPerfMachineSection" hidden>
+        <div class="st-label" id="logPerfMachineLabel"></div>
+        <input type="number" inputmode="decimal" step="1" min="0" class="text-input" id="logPerfMachineInput">
       </div>
 
       <div class="sheet-section" id="logPerfElevSection" hidden>
@@ -3931,6 +3936,9 @@ const ICONS = {
   strength: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="7" width="3" height="6" rx="0.5"/><rect x="15" y="7" width="3" height="6" rx="0.5"/><rect x="6" y="9" width="8" height="2" rx="0.3"/></svg>',
   hike: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M2 15l5-9 3 5 1.5-2.5L16 15z"/><circle cx="6" cy="4" r="1.3" fill="currentColor" stroke="none"/></svg>',
   walk: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="3.6" r="1.4" fill="currentColor" stroke="none"/><path d="M10.5 6.5l-1.2 5 2.7 2.4.8 3.6M9.3 11.5l-1.6 2.1-2.4 3.4M10.5 6.5l2.6 2.4 2.4.6M10.5 6.5L8 8l-1 2.6"/></svg>',
+  stairs: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 16.5h4V13h3.5V9.5h3.5V6h4"/><path d="M14 3h3.5"/></svg>',
+  elliptical: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="10" cy="13" rx="7" ry="3.5"/><path d="M10 9.5V3M7.5 3h5M6 13h8"/></svg>',
+  rower: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 16h16M5 16v-2.5h4M13 16l2.5-8"/><circle cx="7" cy="7" r="1.4"/><path d="M7 8.5l1.5 4M8 10.5l4.5-1"/></svg>',
   ride: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="13.5" r="3.2"/><circle cx="15" cy="13.5" r="3.2"/><path d="M5 13.5l3.2-6h5.3L15 13.5M8.2 7.5L10.5 13.5h-5.5M7 5.5h2.6M13 5h1.8l-1.3 2.5"/></svg>',
   class: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="14" height="13" rx="2"/><path d="M3 8h14M7 2.5v3M13 2.5v3"/><path d="M10 10.5v2.5l1.6 1"/></svg>',
   rest: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12.5 3.5A6 6 0 1 0 16.5 12 5 5 0 0 1 12.5 3.5z"/></svg>',
@@ -3956,8 +3964,10 @@ const ICONS = {
   swap: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h11l-3-3M16 13H5l3 3"/></svg>',
   gauge: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14a7 7 0 0 1 14 0"/><path d="M10 14l3-4"/><circle cx="10" cy="14" r="1" fill="currentColor" stroke="none"/></svg>'
 };
-const TYPE_ICON = {run: ICONS.run, strength: ICONS.strength, hike: ICONS.hike, walk: ICONS.walk, ride: ICONS.ride, interval: ICONS.interval, rest: ICONS.rest, class: ICONS.class};
-const MANUAL_TYPE_ICON = {run: ICONS.run, strength: ICONS.strength, hike: ICONS.hike, walk: ICONS.walk, ride: ICONS.ride, other: ICONS.flame, interval: ICONS.interval, class: ICONS.class};
+const TYPE_ICON = {run: ICONS.run, strength: ICONS.strength, hike: ICONS.hike, walk: ICONS.walk, ride: ICONS.ride, interval: ICONS.interval, rest: ICONS.rest, class: ICONS.class,
+  stairs: ICONS.stairs, elliptical: ICONS.elliptical, rower: ICONS.rower};
+const MANUAL_TYPE_ICON = {run: ICONS.run, strength: ICONS.strength, hike: ICONS.hike, walk: ICONS.walk, ride: ICONS.ride, other: ICONS.flame, interval: ICONS.interval, class: ICONS.class,
+  stairs: ICONS.stairs, elliptical: ICONS.elliptical, rower: ICONS.rower};
 // Distance workouts: a run, a walk, a hike, a bike ride -- each logged with a distance and a time. Only
 // runs count toward the plan, running miles, run badges and best efforts; the others count as workouts
 // (and toward the weekly streak), with their own totals in Progress.
@@ -3969,8 +3979,50 @@ const usesSpeed = t => t==='ride';
 const CARDIO_PACE = {run: 9.5, walk: 18, hike: 22, ride: 4};
 function cardioName(t, lang){
   const L = STR[lang || state.lang];
-  return ({run: L.actRun, walk: L.actWalk, hike: L.actHike, ride: L.actRide})[t] || L.typeCardio;
+  return ({run: L.actRun, walk: L.actWalk, hike: L.actHike, ride: L.actRide, stairs: L.actStairs, elliptical: L.actElliptical, rower: L.actRower})[t] || L.typeCardio;
 }
+// Gym cardio machines: a stair climber, an elliptical, a rowing machine. Done for a time -- timed with the
+// workout clock, like a lift (not the GPS tracker) -- with one number of their own when it's known: the
+// floors climbed, the elliptical's distance, the rower's metres (and its pace per 500 m). None counts
+// toward running miles, or another activity's miles.
+const MACHINE_TYPES = ['stairs', 'elliptical', 'rower'];
+const isMachine = t => MACHINE_TYPES.includes(t);
+// The Cardio choices in Add workout: the distance kinds, then the machines.
+const CARDIO_MENU = [...CARDIO_TYPES, ...MACHINE_TYPES];
+// A machine's own number, as kept: perf.floors, perf.distance (miles) or perf.meters.
+const MACHINE_FIELD = {stairs: 'floors', elliptical: 'distance', rower: 'meters'};
+function machineFieldLabel(t){
+  const L = STR[state.lang];
+  return t==='stairs' ? L.machineFloorsLabel : t==='rower' ? L.machineMetersLabel : L.cardioDistanceLabel.replace('(mi)', useKm() ? '(km)' : '(mi)');
+}
+// From what was typed (floors, metres, or a distance in the unit shown) to what's kept; null when empty.
+function machineValueIn(t, raw){
+  const v = parseFloat(raw);
+  if(!(v > 0)) return null;
+  return t==='elliptical' ? +fromDispDist(v).toFixed(useKm() ? 3 : 2) : Math.round(v);
+}
+function machineValueOut(t, v){ return v==null || !(Number(v) > 0) ? '' : t==='elliptical' ? +toDispDist(v).toFixed(2) : Math.round(Number(v)); }
+function machineValue(t, perf){ const v = perf && Number(perf[MACHINE_FIELD[t]]); return v > 0 ? v : null; }
+// "42 floors", "3.10 mi" (or km), "5,000 m" -- or '' when there's none.
+function machineStatText(t, perf){
+  const L = STR[state.lang], v = machineValue(t, perf);
+  if(v==null) return '';
+  if(t==='stairs') return `${fmtShareNum(v)} ${v===1 ? L.floorsUnit1 : L.floorsUnit}`;
+  if(t==='rower') return `${fmtShareNum(v)} m`;
+  return distText(v, 2);
+}
+// A rower's pace: the time for each 500 m ("2:05/500m").
+// A machine workout's numbers, for its Summary and share card: time, its own number, a rower's pace.
+function machineStats(t, logged, min){
+  const L = STR[state.lang], v = machineValue(t, logged), stats = [];
+  if(min>0) stats.push({l: L.statTime, v: fmtDurationClock(min)});
+  if(v!=null) stats.push({l: t==='stairs' ? L.statFloors : L.statDistance, v: t==='stairs' ? fmtShareNum(v) : machineStatText(t, logged)});
+  if(t==='rower' && v && min>0) stats.push({l: L.statSplit500, v: rowPaceText(min, v).replace('/500m', '')});
+  return stats;
+}
+function rowPaceText(min, meters){ return min>0 && meters>0 ? `${fmtClock(Math.round(min*60/(meters/500)))}/500m` : ''; }
+// The line a machine workout shows in lists: its number and its time ("42 floors · 25:00").
+function machineVolume(t, perf, min){ return [machineStatText(t, perf), min>0 ? fmtDurationClock(min) : ''].filter(Boolean).join(' · '); }
 // "15.2 mph" (shown as km/h where the app is set to km -- see kmText).
 function fmtSpeed(min, mi){ return min>0 && mi>0 ? `${(mi/(min/60)).toFixed(1)} mph` : '-- mph'; }
 // A distance workout's pace or (a ride's) speed.
@@ -4207,6 +4259,7 @@ const STR = {
     shareWeatherChip: "Weather",
     shareStatSteps: "Steps",
     dayTypeLift: "Lift", dayTypeRun: "Run", dayTypeWalk: "Walk", dayTypeHike: "Hike", dayTypeRide: "Ride", dayTypeClass: "Class", dayTypeIntervals: "Intervals", dayTypeOther: "Workout",
+    dayTypeStairs: "Stair climber", dayTypeElliptical: "Elliptical", dayTypeRower: "Row",
     dayLiftStat: "{e} · {s} sets · {r} reps",
     dayExercises1: "1 exercise", dayExercisesN: "{n} exercises",
     appHandoffWebBtn: "Or continue here on the web",
@@ -4639,7 +4692,7 @@ const STR = {
     stravaFullWebToast: "Strava connections are full for now, so this one didn't connect. In the Altiro phone app, your watch can still sync through Health Connect or Apple Health.",
     stravaFullSub: "Strava connections are full for now. Your watch can still sync through {health} above.",
     stravaFullWebSub: "Strava connections are full for now. In the Altiro phone app, your watch can sync through Health Connect or Apple Health.",
-    stravaImportedToast: "From Strava: {name} · {mi} mi",
+    stravaImportedToast: "From Strava: {name} · {mi} mi", stravaImportedMachineToast: "From Strava: {name}",
     watchNumbersToast: "Your watch recorded this run too: using its {mi}",
     stravaImportedManyToast: "Imported {count} runs from Strava", stravaImportedManyActToast: "Imported {count} activities from Strava",
     stravaUpToDateToast: "Already up to date",
@@ -4684,7 +4737,7 @@ const STR = {
     healthConnectBtn: "Connect {name}",
     healthOffBtn: "Turn off",
     healthConnectedToast: "{name} connected. Runs from your watch will come in on their own.",
-    healthImportedToast: "Run from your watch added: {dist}", healthImportedOtherToast: "{kind} from your watch added: {dist}",
+    healthImportedToast: "Run from your watch added: {dist}", healthImportedOtherToast: "{kind} from your watch added: {dist}", healthImportedMachineToast: "{kind} from your watch added",
     healthImportedManyToast: "{count} runs from your watch added", healthImportedManyActToast: "{count} activities from your watch added",
     healthUpToDateToast: "You're up to date",
     healthFailedToast: "Couldn't connect to {name}. Try again.",
@@ -4794,9 +4847,12 @@ const STR = {
     manualNameLabel: "What did you do?",
     manualNamePlaceholder: "e.g. Push-ups",
     manualTypeLabel: "Type",
-    importOtherTitle: "Walks, hikes and bike rides", importOtherSub: "Bring them in from Strava and {health} too, next to your runs.",
+    importOtherTitle: "Walks, hikes, rides and gym cardio", importOtherSub: "Bring them in from Strava and {health} too, next to your runs: stair climber, elliptical and rowing machine included.",
     otherActLabel: "Walks, hikes and rides", actWalked: "Walked", actHiked: "Hiked", actRidden: "Ridden", otherActTotal: "{mi} in all",
-    typeCardio: "Cardio", actRun: "Run", actWalk: "Walk", actHike: "Hike", actRide: "Bike ride", cardioPickLabel: "Kind of cardio", statSpeed: "Speed", statAvgSpeed: "Avg speed",
+    typeCardio: "Cardio", actRun: "Run", actWalk: "Walk", actHike: "Hike", actRide: "Bike ride", cardioPickLabel: "Kind of cardio",
+    actStairs: "Stair climber", actElliptical: "Elliptical", actRower: "Rowing machine",
+    machineFloorsLabel: "Floors", machineMetersLabel: "Distance (m)", floorsUnit: "floors", floorsUnit1: "floor", machineTimePlaceholder: "e.g. 20 min", machinePlanLabel: "Time",
+    statFloors: "Floors", statSplit500: "Pace /500m", statSpeed: "Speed", statAvgSpeed: "Avg speed",
     typeWeightTraining: "Weight Training",
     typeInterval: "Interval",
     manualVolumeLabel: "Sets, reps, or duration",
@@ -5081,6 +5137,7 @@ const STR = {
     shareWeatherChip: "Clima",
     shareStatSteps: "Pasos",
     dayTypeLift: "Pesas", dayTypeRun: "Carrera", dayTypeWalk: "Caminata", dayTypeHike: "Senderismo", dayTypeRide: "Bici", dayTypeClass: "Clase", dayTypeIntervals: "Series", dayTypeOther: "Entrenamiento",
+    dayTypeStairs: "Escaladora", dayTypeElliptical: "Elíptica", dayTypeRower: "Remo",
     dayLiftStat: "{e} · {s} series · {r} repeticiones",
     dayExercises1: "1 ejercicio", dayExercisesN: "{n} ejercicios",
     appHandoffWebBtn: "O sigue aquí en la web",
@@ -5513,7 +5570,7 @@ const STR = {
     stravaFullWebToast: "Las conexiones con Strava están llenas por ahora, así que esta no se conectó. En la app de Altiro para el teléfono, tu reloj puede sincronizarse con Health Connect o Apple Health.",
     stravaFullSub: "Las conexiones con Strava están llenas por ahora. Tu reloj puede sincronizarse con {health}, arriba.",
     stravaFullWebSub: "Las conexiones con Strava están llenas por ahora. En la app de Altiro para el teléfono, tu reloj puede sincronizarse con Health Connect o Apple Health.",
-    stravaImportedToast: "De Strava: {name} · {mi} mi",
+    stravaImportedToast: "De Strava: {name} · {mi} mi", stravaImportedMachineToast: "De Strava: {name}",
     watchNumbersToast: "Tu reloj también registró esta carrera: se usan sus {mi}",
     stravaImportedManyToast: "{count} carreras importadas de Strava", stravaImportedManyActToast: "{count} actividades importadas de Strava",
     stravaUpToDateToast: "Ya está todo al día",
@@ -5558,7 +5615,7 @@ const STR = {
     healthConnectBtn: "Conectar {name}",
     healthOffBtn: "Desactivar",
     healthConnectedToast: "{name} conectado. Las carreras de tu reloj llegarán solas.",
-    healthImportedToast: "Carrera de tu reloj añadida: {dist}", healthImportedOtherToast: "{kind} de tu reloj añadida: {dist}",
+    healthImportedToast: "Carrera de tu reloj añadida: {dist}", healthImportedOtherToast: "{kind} de tu reloj añadida: {dist}", healthImportedMachineToast: "{kind} de tu reloj añadida",
     healthImportedManyToast: "{count} carreras de tu reloj añadidas", healthImportedManyActToast: "{count} actividades de tu reloj añadidas",
     healthUpToDateToast: "Todo al día",
     healthFailedToast: "No se pudo conectar con {name}. Inténtalo de nuevo.",
@@ -5668,9 +5725,12 @@ const STR = {
     manualNameLabel: "¿Qué hiciste?",
     manualNamePlaceholder: "ej. Flexiones",
     manualTypeLabel: "Tipo",
-    importOtherTitle: "Caminatas, senderismo y bici", importOtherSub: "Tráelas también de Strava y {health}, junto a tus carreras.",
+    importOtherTitle: "Caminatas, senderismo, bici y cardio de gimnasio", importOtherSub: "Tráelas también de Strava y {health}, junto a tus carreras: escaladora, elíptica y máquina de remo incluidas.",
     otherActLabel: "Caminatas, senderismo y bici", actWalked: "Caminado", actHiked: "Senderismo", actRidden: "En bici", otherActTotal: "{mi} en total",
-    typeCardio: "Cardio", actRun: "Carrera", actWalk: "Caminata", actHike: "Senderismo", actRide: "Bicicleta", cardioPickLabel: "Tipo de cardio", statSpeed: "Velocidad", statAvgSpeed: "Vel. media",
+    typeCardio: "Cardio", actRun: "Carrera", actWalk: "Caminata", actHike: "Senderismo", actRide: "Bicicleta", cardioPickLabel: "Tipo de cardio",
+    actStairs: "Escaladora", actElliptical: "Elíptica", actRower: "Máquina de remo",
+    machineFloorsLabel: "Pisos", machineMetersLabel: "Distancia (m)", floorsUnit: "pisos", floorsUnit1: "piso", machineTimePlaceholder: "ej. 20 min", machinePlanLabel: "Tiempo",
+    statFloors: "Pisos", statSplit500: "Ritmo /500m", statSpeed: "Velocidad", statAvgSpeed: "Vel. media",
     typeWeightTraining: "Pesas",
     typeInterval: "Intervalos",
     manualVolumeLabel: "Series, repeticiones o duración",
@@ -10249,6 +10309,10 @@ function applyLoggedPerformance(t, resolved, logged){
       e.distance = logged.distance;
       e.durationMin = logged.time;
       e.volume = [e.distance!=null ? `${e.distance} mi` : '', e.durationMin!=null ? fmtDurationClock(e.durationMin) : ''].filter(Boolean).join(' · ');
+    } else if(isMachine(e.type)){
+      e.distance = e.type==='elliptical' && logged.distance>0 ? logged.distance : null;
+      e.durationMin = logged.time || null;
+      e.volume = machineVolume(e.type, logged, logged.time);
     }
     if(e.supabaseId) cloudUpdateManualEntry(e.supabaseId, e);
     syncActualRunDistanceFromEntry(key, e);
@@ -10554,6 +10618,15 @@ function openLogPerformanceFor(logTarget, mode){
   document.getElementById('logPerfWeightSection').hidden = !(eff.t==='strength' && !exercises);
   document.getElementById('logPerfRepsSection').hidden = !(eff.t==='strength' && !exercises);
   document.getElementById('logPerfDistanceSection').hidden = !isCardio(eff.t);
+  // A machine: timed with the workout clock below, and its own number here.
+  document.getElementById('logPerfMachineSection').hidden = !isMachine(eff.t);
+  if(isMachine(eff.t)){
+    document.getElementById('logPerfMachineLabel').textContent = machineFieldLabel(eff.t);
+    const mi = document.getElementById('logPerfMachineInput');
+    mi.step = eff.t==='elliptical' ? '0.01' : '1';
+    const rec = resolved.record, known = machineValue(eff.t, perf) ?? (eff.t==='elliptical' && rec && rec.distance>0 ? rec.distance : null);
+    mi.value = machineValueOut(eff.t, known);
+  }
   // A walk/jog asks how long they jogged without stopping -- the baseline the next sessions build from.
   const jogBlock = plannedJogBlock(eff);
   document.getElementById('logPerfJogSection').hidden = jogBlock==null;
@@ -11256,6 +11329,10 @@ document.getElementById('saveLogPerf').addEventListener('click', function(){
     // What's in the field -- the running clock since the workout was started, or the user's own number.
     const t = workoutClockTouched || !workoutClockTimer ? readHmsMinutes('logPerfTime') : elapsedWorkoutMinutes();
     if(t) logged.time = t;
+  }
+  if(isMachine(eff.t)){
+    const v = machineValueIn(eff.t, document.getElementById('logPerfMachineInput').value);
+    if(v!=null) logged[MACHINE_FIELD[eff.t]] = v;
   }
   stopWorkoutClock();
   stopRest();
@@ -13385,16 +13462,16 @@ let cardioMenuOpen = false;
 function renderManualTypeRow(){
   const L = STR[state.lang];
   const row = document.getElementById('manualTypeRow');
-  const cardioOn = isCardio(manualEntryType), kind = cardioOn ? manualEntryType : 'run';
+  const cardioOn = CARDIO_MENU.includes(manualEntryType), kind = cardioOn ? manualEntryType : 'run';
   const cardio = `<div class="type-pick"><button type="button" class="type-btn ${cardioOn?'sel':''}" data-type="${kind}" aria-haspopup="listbox" aria-expanded="${cardioMenuOpen}">${MANUAL_TYPE_ICON[kind]}<span>${escapeHtml(cardioOn ? cardioName(kind) : L.typeCardio)}<span class="type-caret">▾</span></span></button>`
-    + (cardioMenuOpen ? `<div class="type-menu" role="listbox" aria-label="${escapeHtml(L.cardioPickLabel)}">${CARDIO_TYPES.map(t=> `<button type="button" role="option" data-cardio="${t}" aria-selected="${t===manualEntryType}">${MANUAL_TYPE_ICON[t]}<span>${escapeHtml(cardioName(t))}</span></button>`).join('')}</div>` : '')
+    + (cardioMenuOpen ? `<div class="type-menu" role="listbox" aria-label="${escapeHtml(L.cardioPickLabel)}">${CARDIO_MENU.map(t=> `<button type="button" role="option" data-cardio="${t}" aria-selected="${t===manualEntryType}">${MANUAL_TYPE_ICON[t]}<span>${escapeHtml(cardioName(t))}</span></button>`).join('')}</div>` : '')
     + `</div>`;
   const types = [['strength', L.typeWeightTraining], ['interval', L.typeInterval], ['class', L.typeClass]];
   row.innerHTML = cardio + types.map(([t,label])=>`<button type="button" class="type-btn ${t===manualEntryType?'sel':''}" data-type="${t}">${MANUAL_TYPE_ICON[t]}<span>${label}</span></button>`).join('');
   row.querySelectorAll('.type-btn').forEach(b=>{
     b.addEventListener('click', ()=>{
       const t = b.getAttribute('data-type');
-      if(isCardio(t)){ cardioMenuOpen = isCardio(manualEntryType) ? !cardioMenuOpen : true; manualEntryType = t; }
+      if(CARDIO_MENU.includes(t)){ cardioMenuOpen = CARDIO_MENU.includes(manualEntryType) ? !cardioMenuOpen : true; manualEntryType = t; }
       else { cardioMenuOpen = false; manualEntryType = t; }
       renderManualTypeRow(); updateCreateTargetSections();
     });
@@ -13475,14 +13552,20 @@ function updateCreateTargetSections(){
   // A cardio entry that's already done gets the structured Date/Duration/Distance/Pace layout
   // instead of the generic free-text Volume field -- planning a future run (not yet done) still
   // uses the simpler pace-target field above, since there's no real distance/duration to record yet.
-  const isCardioLog = isCardio(manualEntryType) && createMarkCompleted;
+  // (A machine too: its time, and its own number in the distance's place -- floors, the elliptical's
+  // distance, the rower's metres.)
+  const machine = isMachine(manualEntryType);
+  const isCardioLog = (isCardio(manualEntryType) || machine) && createMarkCompleted;
   document.getElementById('cardioLogSection').hidden = !isCardioLog;
   document.getElementById('manualVolumeSection').hidden = isCardioLog;
   // A lifting or interval workout's top line is a description of it ("Back day, high intensity"); a
-  // run's is its distance or time (the plan reads a run's miles from it).
+  // run's is its distance or time (the plan reads a run's miles from it); a machine's, its time.
   const L = STR[state.lang];
-  document.getElementById('manualVolumeLabel').textContent = isCardio(manualEntryType) ? L.runVolumeLabel : L.descriptionLabel;
-  document.getElementById('manualVolumeInput').placeholder = isCardio(manualEntryType) ? L.runVolumePlaceholder : L.descriptionPlaceholder;
+  document.getElementById('manualVolumeLabel').textContent = machine ? L.machinePlanLabel : isCardio(manualEntryType) ? L.runVolumeLabel : L.descriptionLabel;
+  document.getElementById('manualVolumeInput').placeholder = machine ? L.machineTimePlaceholder : isCardio(manualEntryType) ? L.runVolumePlaceholder : L.descriptionPlaceholder;
+  document.getElementById('manualDistanceLabel').textContent = machine ? machineFieldLabel(manualEntryType) : kmText(L.cardioDistanceLabel);
+  document.getElementById('manualDistanceInput').step = machine && manualEntryType!=='elliptical' ? '1' : '0.01';
+  document.getElementById('manualDistanceInput').style.maxWidth = manualEntryType==='rower' ? '84px' : '70px';
   updateManualPaceDisplay();
 }
 // The Duration stat reads as separate hour/minute/second fields (so a logged run's real clock time,
@@ -13491,6 +13574,16 @@ function updateCreateTargetSections(){
 // two helpers are the only place that conversion happens.
 function updateManualPaceDisplay(){
   const dur = readHmsMinutes('manualDuration');
+  // (A machine: a rower's pace per 500 m; a stair climber or elliptical has none.)
+  const paceRow = document.getElementById('manualPaceDisplay').closest('.stat-row');
+  paceRow.hidden = isMachine(manualEntryType) && manualEntryType!=='rower';
+  if(isMachine(manualEntryType)){
+    if(manualEntryType==='rower'){
+      document.getElementById('manualPaceLabel').textContent = STR[state.lang].statSplit500;
+      document.getElementById('manualPaceDisplay').textContent = rowPaceText(dur, parseFloat(document.getElementById('manualDistanceInput').value)) || '-:--/500m';
+    }
+    return;
+  }
   const dist = fromDispDist(parseFloat(document.getElementById('manualDistanceInput').value));
   const paceEl = document.getElementById('manualPaceDisplay');
   paceEl.textContent = kmText(fmtCardioRate(manualEntryType, dur, dist));
@@ -13753,10 +13846,18 @@ document.getElementById('saveManualEntry').addEventListener('click', ()=>{
   const name = nameInput.value.trim();
   if(!name || !state.openDayKey){ nameInput.style.borderColor = 'var(--accent)'; nameInput.focus(); return; }
   const notes = document.getElementById('manualNotesInput').value.trim();
-  const isCardioLog = isCardio(manualEntryType) && createMarkCompleted;
+  const machine = isMachine(manualEntryType);
+  const isCardioLog = (isCardio(manualEntryType) || machine) && createMarkCompleted;
   let volume = document.getElementById('manualVolumeInput').value.trim();
-  let cardioDistance = null, cardioDuration = null;
-  if(isCardioLog){
+  let cardioDistance = null, cardioDuration = null, machinePerf = null;
+  if(isCardioLog && machine){
+    // A machine: its time, and its own number (floors, the elliptical's distance, the rower's metres).
+    cardioDuration = readHmsMinutes('manualDuration');
+    const v = machineValueIn(manualEntryType, document.getElementById('manualDistanceInput').value);
+    machinePerf = {...(cardioDuration ? {time: cardioDuration} : {}), ...(v!=null ? {[MACHINE_FIELD[manualEntryType]]: v} : {})};
+    if(manualEntryType==='elliptical') cardioDistance = v;
+    volume = machineVolume(manualEntryType, machinePerf, cardioDuration);
+  } else if(isCardioLog){
     cardioDistance = parseFloat(document.getElementById('manualDistanceInput').value);
     if(cardioDistance>0) cardioDistance = +fromDispDist(cardioDistance).toFixed(2);
     cardioDuration = readHmsMinutes('manualDuration');
@@ -13828,7 +13929,7 @@ document.getElementById('saveManualEntry').addEventListener('click', ()=>{
     const targetDayKey = (isCardioLog && dateInputVal) ? dateInputVal : state.openDayKey;
     // Lifts built in the exercise list are what was done: kept as its performance, so they count.
     const doneExercises = manualEntryType==='strength' ? readManualExercises() : [];
-    const performance = doneExercises.length ? {exercises: doneExercises.map(e=>({name:e.name, setCount:e.sets, reps:e.reps}))} : null;
+    const performance = doneExercises.length ? {exercises: doneExercises.map(e=>({name:e.name, setCount:e.sets, reps:e.reps}))} : machinePerf && Object.keys(machinePerf).length ? machinePerf : null;
     logCompletedEntry(targetDayKey, {name, type:manualEntryType, volume, notes, distance:cardioDistance, durationMin:cardioDuration, ...(performance ? {performance} : {})});
     state.openDayKey = targetDayKey;
   } else {
@@ -15541,6 +15642,11 @@ function calorieStats(logged){
 function getSummaryStats(session, intensityIdx, logged){
   const L = STR[state.lang];
   const tier = INTENSITY[intensityIdx];
+  // A stair climber, elliptical or rowing machine: time, its own number, a rower's pace, calories.
+  if(isMachine(session.t)){
+    const min = (logged && logged.time) ? Number(logged.time) : plannedMinutesOf(session);
+    return [...machineStats(session.t, logged, min), ...calorieStats(logged)];
+  }
   // A walk, hike or bike ride: what was done -- distance, time, pace (a ride: speed), climb, calories.
   if(isCardio(session.t) && session.t!=='run'){
     const mi = (logged && logged.distance!=null) ? Number(logged.distance) : plannedMilesOf(session);
@@ -15813,14 +15919,16 @@ function dayShareItems(key){
   });
   return out.map((x, i)=> ({...x, i})).sort((a, b)=> (a.hm||'99:99').localeCompare(b.hm||'99:99') || a.i - b.i);
 }
-const DAY_TYPE_KEY = {strength:'dayTypeLift', run:'dayTypeRun', walk:'dayTypeWalk', hike:'dayTypeHike', ride:'dayTypeRide', class:'dayTypeClass', interval:'dayTypeIntervals'};
-const DAY_TYPE_COLOR = {strength:'#FF5257', run:'#2ECC71', walk:'#F5A524', hike:'#F5A524', ride:'#F5A524', class:'#A78BFA', interval:'#38BDF8'};
+const DAY_TYPE_KEY = {strength:'dayTypeLift', run:'dayTypeRun', walk:'dayTypeWalk', hike:'dayTypeHike', ride:'dayTypeRide', class:'dayTypeClass', interval:'dayTypeIntervals',
+  stairs:'dayTypeStairs', elliptical:'dayTypeElliptical', rower:'dayTypeRower'};
+const DAY_TYPE_COLOR = {strength:'#FF5257', run:'#2ECC71', walk:'#F5A524', hike:'#F5A524', ride:'#F5A524', class:'#A78BFA', interval:'#38BDF8',
+  stairs:'#38BDF8', elliptical:'#38BDF8', rower:'#38BDF8'};
 // What an activity really was, by what was logged: sets make it a lift; a route or a distance (and no sets)
 // make it a run -- or the walk, hike or ride it was tracked as -- whatever the day had planned.
 function dayItemKind(it){
   const perf = it.perf || {};
   if(Array.isArray(perf.exercises) && perf.exercises.length) return 'strength';
-  if(it.type!=='class' && (perf.route || Number(it.distance) > 0) && !isCardio(it.type) && !['walk','hike','ride'].includes(it.type)) return ['walk','hike','ride'].includes(perf.activity) ? perf.activity : 'run';
+  if(it.type!=='class' && !isMachine(it.type) && (perf.route || Number(it.distance) > 0) && !isCardio(it.type) && !['walk','hike','ride'].includes(it.type)) return ['walk','hike','ride'].includes(perf.activity) ? perf.activity : 'run';
   return it.type;
 }
 const isLiftItem = it=> dayItemKind(it)==='strength';
@@ -15867,6 +15975,10 @@ function dayCardData(key){
       const v = perfVolume(it.perf), vol = loggedLiftVolume(it.perf), n = it.perf.exercises.length;
       stat = L.dayLiftStat.replace('{e}', n===1 ? L.dayExercises1 : L.dayExercisesN.replace('{n}', n)).replace('{s}', fmtShareNum(v.sets)).replace('{r}', fmtShareNum(v.reps))
         + (vol > 0 ? ` · ${fmtShareNum(vol)} ${unit}` : '');
+    } else if(isMachine(it.type)){
+      // (A machine: its own number and its time -- "42 floors · 25m".)
+      const t = Number(it.time) || 0;
+      stat = [machineStatText(it.type, {...(it.perf || {}), ...(it.type==='elliptical' && Number(it.distance) > 0 ? {distance: it.distance} : {})}), t > 0 ? fmtActiveTime(t) : ''].filter(Boolean).join(' · ');
     } else if(Number(it.distance) > 0){
       const d = Number(it.distance), t = Number(it.time) || 0;
       const gain = it.perf && Number(it.perf.elevGain);
@@ -15913,6 +16025,8 @@ function shareCardData(){
       // (More than one group: a line each, in columns, under the name.)
       rows.push({name: e.name, detail: shareSetsText(e), groupCells: groups && groups.length>1 ? shareGroupCells(groups) : null});
     });
+  } else if(isMachine(session.t)){
+    stats.push(...machineStats(session.t, logged, min));
   } else if(isCardio(session.t)){
     const mi = logged.distance!=null ? Number(logged.distance) : plannedMilesOf(session);
     const gpsRun = !!(logged.route && logged.route.length);
@@ -19047,7 +19161,7 @@ function fileStravaRun(row){
   const kind = stravaKind(row.sport_type);
   if(kind!=='run'){
     if(!kind || !importOtherOn()) return false;
-    return fileOtherActivity({kind, key: String(row.local_date).slice(0,10), miles: +(Number(row.distance_m||0)/1609.344).toFixed(2),
+    return fileOtherActivity({kind, key: String(row.local_date).slice(0,10), miles: +(Number(row.distance_m||0)/1609.344).toFixed(2), meters: Number(row.distance_m) || 0,
       minutes: row.moving_time_s ? +(row.moving_time_s/60).toFixed(2) : null, win: stravaRowWindow(row), name: row.name,
       source: 'strava', stravaId: row.id, elevGain: row.elev_gain_m!=null ? Number(row.elev_gain_m) : null, indoor: stravaIndoor(row), route: row.route_polyline || null, elevProfile: stravaProfile(row.elev_profile)});
   }
@@ -19075,9 +19189,10 @@ function toggleImportOther(){
 document.getElementById('importOtherToggle').addEventListener('click', toggleImportOther);
 document.getElementById('importOtherToggle').addEventListener('keydown', e=>{ if(e.key==='Enter' || e.key===' '){ e.preventDefault(); toggleImportOther(); } });
 renderImportOther();
-function importKinds(){ return importOtherOn() ? ['run', 'walk', 'hike', 'ride'] : ['run']; }
+function importKinds(){ return importOtherOn() ? ['run', 'walk', 'hike', 'ride', ...MACHINE_TYPES] : ['run']; }
 const STRAVA_KINDS = {Run:'run', TrailRun:'run', VirtualRun:'run', Walk:'walk', Hike:'hike',
-  Ride:'ride', VirtualRide:'ride', EBikeRide:'ride', GravelRide:'ride', MountainBikeRide:'ride', EMountainBikeRide:'ride'};
+  Ride:'ride', VirtualRide:'ride', EBikeRide:'ride', GravelRide:'ride', MountainBikeRide:'ride', EMountainBikeRide:'ride',
+  StairStepper:'stairs', Elliptical:'elliptical', Rowing:'rower', VirtualRow:'rower'};
 // (A row from before sport_type was read counts as a run, as every row then was.)
 function stravaKind(sport){ return sport ? (STRAVA_KINDS[sport] || null) : 'run'; }
 // A day's logged walks, hikes or rides of one kind: as {target, perf}.
@@ -19100,6 +19215,7 @@ function fileOtherActivity(act){
   const items = dayLoggedOf(dd, kind);
   const match = items.find(x=> x.perf && ((act.stravaId && x.perf.stravaId===act.stravaId) || (act.healthId && x.perf.healthId===act.healthId)))
     || items.find(x=> x.perf && win && runWindow(x.perf) && sameTime(runWindow(x.perf), win));
+  if(isMachine(kind)) return fileMachineActivity(act, ids, match);
   if(match){
     const r = resolveLogTarget(match.target);
     const perf = r && (r.performance || (r.record && r.record.performance));
@@ -19124,6 +19240,30 @@ function fileOtherActivity(act){
     ...(act.elevGain!=null && isFinite(act.elevGain) ? {elevGain: Math.round(act.elevGain*10)/10, elevSource: 'watch'} : {})};
   const volume = [`${miles} mi`, minutes!=null ? fmtDurationClock(minutes) : ''].filter(Boolean).join(' · ');
   logCompletedEntry(key, {name: act.name || (act.indoor ? indoorName(kind) : cardioName(kind)), type: kind, volume, notes:'', distance: miles, durationMin: minutes, performance: logged});
+  return true;
+}
+// A stair climber, elliptical or rowing machine from a watch: its time, and its own number when the watch has
+// one (the elliptical's distance, the rower's metres; a stair climber's floors aren't sent). Never a route,
+// a climb or "indoor" (a machine is). One already logged at the same time gets the watch's link (and its
+// calories, and its number if it had none) -- and counts once.
+function fileMachineActivity(act, ids, match){
+  const {kind, key, miles, minutes, win} = act;
+  const m = act.meters>0 ? act.meters : miles*1609.344;
+  const own = kind==='elliptical' && miles>0 ? {distance: miles} : kind==='rower' && m>0 ? {meters: Math.round(m)} : {};
+  if(match){
+    const r = resolveLogTarget(match.target);
+    const perf = r && (r.performance || (r.record && r.record.performance));
+    if(!r || !perf) return false;
+    const next = {...perf, ...ids, ...(act.calories && !perf.calories ? {calories: act.calories} : {}),
+      ...(machineValue(kind, perf)==null ? own : {}), ...(!perf.time && minutes ? {time: minutes} : {})};
+    storeLoggedPerformance(match.target, r, next);
+    applyLoggedPerformance(match.target, r, next);
+    return false;
+  }
+  const logged = {...(minutes ? {time: minutes} : {}), ...own, notes: '', source: act.source, ...ids,
+    ...(win ? {startedAt: win.start, finishedAt: win.end} : {}), ...(act.calories ? {calories: act.calories} : {})};
+  logCompletedEntry(key, {name: act.name || cardioName(kind), type: kind, volume: machineVolume(kind, logged, minutes), notes:'',
+    distance: own.distance || null, durationMin: minutes, performance: logged});
   return true;
 }
 // Strava's own fastest stretches of a run ({"1mi": 539, "5k": 1780, ...}, seconds -- see the strava
@@ -19285,7 +19425,7 @@ async function importStravaActivities(){
       // Its route, for a workout already filed from it that has none, or only part of the way.
       if(row.route_polyline && state.dayLog[key]){
         const kind = stravaKind(row.sport_type), dd = getDayData(parseDateKey(key));
-        const it = kind && dayLoggedOf(dd, kind).find(x=> x.perf && String(x.perf.stravaId)===String(row.id));
+        const it = kind && !isMachine(kind) && dayLoggedOf(dd, kind).find(x=> x.perf && String(x.perf.stravaId)===String(row.id));
         if(it && takeWatchRoute(it.target, row.route_polyline, +(Number(row.distance_m||0)/1609.344).toFixed(2), stravaProfile(row.elev_profile))) linked++;
       }
       if(!state.dayLog[key] || stravaKind(row.sport_type)!=='run') return; // (runs: see fileOtherActivity for the rest)
@@ -19327,7 +19467,10 @@ async function importStravaActivities(){
   refreshViews();
   const L = STR[state.lang];
   const allRuns = imported.every(r=> stravaKind(r.sport_type)==='run');
-  showToast(imported.length===1
+  const one = imported[0], oneKind = stravaKind(one.sport_type);
+  showToast(imported.length===1 && isMachine(oneKind)
+    ? L.stravaImportedMachineToast.replace('{name}', one.name || cardioName(oneKind))
+    : imported.length===1
     ? L.stravaImportedToast.replace('{name}', imported[0].name || 'Run').replace('{mi}', (imported[0].distance_m/1609.344).toFixed(1))
     : (allRuns ? L.stravaImportedManyToast : L.stravaImportedManyActToast).replace('{count}', imported.length));
   return imported.length;
@@ -19498,7 +19641,8 @@ const HEALTH_READ = ['workouts', 'steps', 'distance', 'calories', 'totalCalories
 const HEALTH_RUN_TYPES = ['running', 'runningTreadmill', 'trackAndField', 'wheelchairRunPace'];
 // Walks, hikes and bike rides too (see fileOtherActivity). A phone logs short walks on its own -- only one
 // of 15 minutes or more comes in, so a walk to the store doesn't land in Altiro.
-const HEALTH_OTHER_KINDS = {walking:'walk', wheelchairWalkPace:'walk', hiking:'hike', cycling:'ride', bikingStationary:'ride', handCycling:'ride'};
+const HEALTH_OTHER_KINDS = {walking:'walk', wheelchairWalkPace:'walk', hiking:'hike', cycling:'ride', bikingStationary:'ride', handCycling:'ride',
+  stairClimbing:'stairs', stairClimbingMachine:'stairs', stairs:'stairs', stepTraining:'stairs', elliptical:'elliptical', rowingMachine:'rower', rowing:'rower'};
 const HEALTH_WALK_MIN_S = 15*60;
 const HEALTH_LOOKBACK_DAYS = 7; // a watch can pass a run on hours, or a day or two, after it
 const HEALTH_RESYNC_MS = 60*1000, HEALTH_OPEN_SYNC_MS = 5*60*1000;
@@ -19545,13 +19689,13 @@ async function importHealthWorkouts(H){
     if(other){
       if(seen.has(id) || healthIdLogged(id)) return;
       const start = Date.parse(w.startDate), end = Date.parse(w.endDate), meters = Number(w.totalDistance) || 0, sec = Number(w.duration) || (isFinite(end) ? (end-start)/1000 : 0);
-      if(!isFinite(start) || (other!=='ride' && other!=='hike' && sec < HEALTH_WALK_MIN_S)) return;
+      if(!isFinite(start) || (other==='walk' && sec < HEALTH_WALK_MIN_S)) return;
       if(isFinite(end) && now.getTime() - end < 20*60*1000) return; // (still being written: looked at next time)
       const win = {start, end: isFinite(end) ? end : start + sec*1000};
       if(pending && sameTime(pending, win)) return;
       looked.push(id);
       const indoor = HEALTH_INDOOR_TYPES.includes(w.workoutType);
-      const act = {kind: other, key: dateKey(new Date(start)), miles: +(meters/1609.344).toFixed(2), minutes: sec ? +(sec/60).toFixed(2) : null, win,
+      const act = {kind: other, key: dateKey(new Date(start)), miles: +(meters/1609.344).toFixed(2), meters, minutes: sec ? +(sec/60).toFixed(2) : null, win,
         name: indoor ? indoorName(other) : cardioName(other), source: 'health', healthId: id, indoor, calories: Number(w.totalEnergyBurned) > 0 ? Math.round(Number(w.totalEnergyBurned)) : null};
       if(fileOtherActivity(act)) imported.push({...act, miles: act.miles});
       return;
@@ -19605,7 +19749,8 @@ async function syncHealth(opts){
     const L = STR[state.lang], r = imported[0];
     const dist = `${toDispDist(r.miles).toFixed(1)} ${useKm() ? 'km' : 'mi'}`;
     showToast(imported.length===1
-      ? (r.kind && r.kind!=='run' ? L.healthImportedOtherToast.replace('{kind}', cardioName(r.kind)).replace('{dist}', dist) : L.healthImportedToast.replace('{dist}', dist))
+      ? isMachine(r.kind) ? L.healthImportedMachineToast.replace('{kind}', cardioName(r.kind))
+      : (r.kind && r.kind!=='run' ? L.healthImportedOtherToast.replace('{kind}', cardioName(r.kind)).replace('{dist}', dist) : L.healthImportedToast.replace('{dist}', dist))
       : (imported.some(x=> x.kind && x.kind!=='run') ? L.healthImportedManyActToast : L.healthImportedManyToast).replace('{count}', imported.length));
   }
   return imported.length;

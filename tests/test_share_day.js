@@ -123,11 +123,11 @@ const FAKE = ({lang})=>{
     const GREEN_ROUTE = 'stroke rgba(46, 204, 113, 0.2)';
     await page.evaluate(()=> window.__paint.splice(0)); await page.evaluate(()=> document.querySelector('#shareFormatChips [data-share-format="story"]').click()); await card();
     let pt = await paint();
-    check('The run\'s route: large and faint green behind the card', pt.includes(GREEN_ROUTE), pt.filter(x=> /46, 204|2ecc71/i.test(x)).slice(0, 4).join(' | '));
+    check('The run\'s route: large and faint green behind the card (no dark edge on the dark card)', pt.includes(GREEN_ROUTE) && !pt.includes('stroke rgba(0, 0, 0, 0.55)'), pt.filter(x=> /46, 204|2ecc71/i.test(x)).slice(0, 4).join(' | '));
     check('...no Backdrop chip on a regular card', await page.evaluate(()=> document.getElementById('shareBackdropChip').hidden));
     await page.evaluate(()=> document.getElementById('shareClearChip').click()); await card();
     pt = await paint();
-    check('Clear card: the route stays on it', pt.includes(GREEN_ROUTE));
+    check('Clear card: the route stays on it, stronger and with a dark edge (so a busy photo doesn\'t swallow it)', pt.includes('stroke rgba(46, 204, 113, 0.4)') && pt.includes('stroke rgba(0, 0, 0, 0.55)') && !pt.includes(GREEN_ROUTE), pt.filter(x=> /46, 204|0, 0, 0, 0.55/.test(x)).slice(0, 4).join(' | '));
     check('...and there\'s a Backdrop chip, off', await page.evaluate(()=>{ const c = document.getElementById('shareBackdropChip'); return !c.hidden && !c.classList.contains('sel') && c.textContent==='Backdrop'; }));
     check('...no dark panel unless it\'s on', !pt.includes('fill rgba(8, 8, 10, 0.46)'));
     await page.evaluate(()=> document.getElementById('shareBackdropChip').click()); await card();

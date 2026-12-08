@@ -16154,7 +16154,7 @@ function drawShareCard(canvas, d, format, clear, panel){
     ctx.fill(); ctx.restore();
   }
   // The whole day's card: its route, large and faint, behind everything.
-  if(d.day && d.bgRoute) drawBgRoute(ctx, d.bgRoute, W, H);
+  if(d.day && d.bgRoute) drawBgRoute(ctx, d.bgRoute, W, H, clear);
   shade(ctx);
   // Logo top-left (its black backdrop drops out with "lighten"). (No date: a card is often shared days later.)
   const logo = document.getElementById('brandLogoFull');
@@ -16457,8 +16457,9 @@ function drawElevOnCanvas(ctx, prof, x, y, w, h){
 }
 // The route by itself, for a card with no map: a red line (white edge) on a dark panel, start in green.
 // A route drawn big behind a whole card: faint green with a soft glow, fitted to the card (never stretched),
-// with room around it so a route that's nearly a rectangle doesn't frame the card.
-function drawBgRoute(ctx, segs, W, H){
+// with room around it so a route that's nearly a rectangle doesn't frame the card. On a clear card (over a
+// photo) it gets a dark edge and a stronger green, so it doesn't fade into a busy picture.
+function drawBgRoute(ctx, segs, W, H, clear){
   const all = segs.flat();
   if(all.length < 2) return;
   const lat0 = all.reduce((a,p)=> a+p[0], 0)/all.length, k = Math.cos(lat0*Math.PI/180);
@@ -16471,9 +16472,11 @@ function drawBgRoute(ctx, segs, W, H){
   const px = p=> [ox + (p[1]*k-minX)*sc, oy + (-p[0]-minY)*sc];
   ctx.save();
   ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  const path = ()=> segs.forEach(sg=>{ ctx.beginPath(); sg.forEach((p, i)=>{ const [a, c] = px(p); i ? ctx.lineTo(a, c) : ctx.moveTo(a, c); }); ctx.stroke(); });
+  if(clear){ ctx.strokeStyle = 'rgba(0,0,0,0.55)'; ctx.lineWidth = 24; path(); }
   ctx.shadowColor = 'rgba(46,204,113,0.35)'; ctx.shadowBlur = 28;
-  ctx.strokeStyle = 'rgba(46,204,113,0.20)'; ctx.lineWidth = 16;
-  segs.forEach(sg=>{ ctx.beginPath(); sg.forEach((p, i)=>{ const [a, c] = px(p); i ? ctx.lineTo(a, c) : ctx.moveTo(a, c); }); ctx.stroke(); });
+  ctx.strokeStyle = clear ? 'rgba(46,204,113,0.40)' : 'rgba(46,204,113,0.20)'; ctx.lineWidth = 16;
+  path();
   ctx.shadowBlur = 0; ctx.fillStyle = 'rgba(46,204,113,0.40)';
   [all[0], all[all.length-1]].forEach(p=>{ const [a, c] = px(p); ctx.beginPath(); ctx.arc(a, c, 14, 0, Math.PI*2); ctx.fill(); });
   ctx.restore();

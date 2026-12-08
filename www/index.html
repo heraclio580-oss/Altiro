@@ -1656,7 +1656,7 @@ a.install-nudge-add{text-decoration:none;}
 .share-elev-chip[hidden] + .share-clear-chip{margin-left:auto;}
 /* A clear card's preview: a light checkerboard behind it shows what's see-through. */
 .share-preview img.clear{background:repeating-conic-gradient(#3A3A3E 0% 25%, #26262A 0% 50%) 50% / 24px 24px;}
-.share-elev-chip[hidden]{display:none;}
+.share-elev-chip[hidden], .share-backdrop-chip[hidden]{display:none;}
 .discard-workout{text-align:center;margin:14px 0 4px;}
 .discard-link{background:none;border:none;color:var(--text-3);font:inherit;font-size:calc(13px * var(--fs, 1));text-decoration:underline;cursor:pointer;padding:6px;}
 .discard-ask{margin-top:6px;padding:12px;border-radius:14px;background:var(--well);border:1px solid var(--divider);}
@@ -2750,6 +2750,7 @@ a.install-nudge-add{text-decoration:none;}
         <div class="chip" data-share-format="story" data-i18n="shareFormatStory"></div>
         <div class="chip share-elev-chip" id="shareElevChip" role="switch" aria-checked="true" tabindex="0" data-i18n="shareElevChip" hidden></div>
         <div class="chip share-clear-chip" id="shareClearChip" role="switch" aria-checked="false" tabindex="0" data-i18n="shareClearChip"></div>
+        <div class="chip share-backdrop-chip" id="shareBackdropChip" role="switch" aria-checked="false" tabindex="0" data-i18n="shareBackdropChip" hidden></div>
       </div>
       <!-- My Day card: the stamp, maps, steps and weather, and each activity (tap to leave it off). See renderShareCard. -->
       <div class="chip-row share-day-chips" id="shareDayChips" hidden></div>
@@ -4499,7 +4500,7 @@ const STR = {
     hardRunDayNoteAuto: "Your week's faster run (tempo, intervals, hills or fartlek) goes early in the week, away from the long run. Pick a day to always have it then.",
     hardRunDayNote: "Your week's faster run (tempo, intervals, hills or fartlek) goes on {day}, unless a hard class is that day.",
     backToTodayBtn: "Back to Today", summaryBackBtn: "Back", summaryEditBtn: "Edit",
-    shareWorkoutBtn: "Share workout", shareCardTitle: "Share your workout", shareFormatPost: "Post", shareFormatStory: "Story", shareElevChip: "Elevation", shareStatClimb: "Climb", shareClearChip: "Clear",
+    shareWorkoutBtn: "Share workout", shareCardTitle: "Share your workout", shareFormatPost: "Post", shareFormatStory: "Story", shareElevChip: "Elevation", shareStatClimb: "Climb", shareClearChip: "Clear", shareBackdropChip: "Backdrop",
     gpsTrackBtn: "Track with GPS", gpsTrackInLog: "Track this run with GPS", gpsTitle: "GPS run",
     gpsFinding: "Finding GPS…", gpsGood: "GPS ready", gpsWeak: "Weak GPS signal", gpsPausedLabel: "Paused",
     gpsStart: "Start", gpsPause: "Pause", gpsResume: "Resume", gpsHoldFinish: "Hold to finish",
@@ -5377,7 +5378,7 @@ const STR = {
     hardRunDayNoteAuto: "La carrera rápida de la semana (tempo, intervalos, cuestas o fartlek) va al principio de la semana, lejos de la carrera larga. Elige un día para tenerla siempre ese día.",
     hardRunDayNote: "La carrera rápida de la semana (tempo, intervalos, cuestas o fartlek) va el {day}, salvo que ese día tengas una clase intensa.",
     backToTodayBtn: "Volver a hoy", summaryBackBtn: "Volver", summaryEditBtn: "Editar",
-    shareWorkoutBtn: "Compartir entrenamiento", shareCardTitle: "Comparte tu entrenamiento", shareFormatPost: "Publicación", shareFormatStory: "Historia", shareElevChip: "Elevación", shareStatClimb: "Subida", shareClearChip: "Transparente",
+    shareWorkoutBtn: "Compartir entrenamiento", shareCardTitle: "Comparte tu entrenamiento", shareFormatPost: "Publicación", shareFormatStory: "Historia", shareElevChip: "Elevación", shareStatClimb: "Subida", shareClearChip: "Transparente", shareBackdropChip: "Fondo",
     gpsTrackBtn: "Registrar con GPS", gpsTrackInLog: "Registrar esta carrera con GPS", gpsTitle: "Carrera con GPS",
     gpsFinding: "Buscando GPS…", gpsGood: "GPS listo", gpsWeak: "Señal de GPS débil", gpsPausedLabel: "En pausa",
     gpsStart: "Empezar", gpsPause: "Pausa", gpsResume: "Seguir", gpsHoldFinish: "Mantén para terminar",
@@ -15989,13 +15990,18 @@ function dayCardData(key){
     const kind = dayItemKind(it), typeLabel = (L[DAY_TYPE_KEY[kind]] || L.dayTypeOther).toUpperCase();
     // (A planned workout logged as something else -- a run on a lifting day -- goes by what it was.)
     const name = kind!==it.type && it.id==='plan' ? L[DAY_TYPE_KEY[kind]] || it.name : it.name;
-    const segs = mapsOn && it.perf && it.perf.route ? routeSegments(it.perf.route) : null;
+    // (A route is drawn big behind the whole card -- see bgRoute -- not as a small map on its row.)
+    const segs = null;
     return {id: it.id, name: name || typeLabel, top: it.hm ? `${fmtClassTime(it.hm, state.lang)} · ${typeLabel}` : typeLabel, stat,
       color: DAY_TYPE_COLOR[kind] || '#A8A8AC', routeSegs: segs && segs.length ? segs : null};
   });
+  // The day's route, large and faint behind the whole card (in green): the longest one when there are two.
+  const routed = mapsOn ? items.filter(it=> it.perf && it.perf.route).map(it=> ({it, segs: routeSegments(it.perf.route)})).filter(x=> x.segs && x.segs.length) : [];
+  const routeLen = segs=> segs.reduce((t, sg)=>{ for(let i=1; i<sg.length; i++) t += haversineM(sg[i-1], sg[i]); return t; }, 0);
+  const bgRoute = routed.length ? routed.map(x=> ({segs: x.segs, m: Number(x.it.distance) > 0 ? Number(x.it.distance)*MI_M : routeLen(x.segs)})).sort((a, b)=> b.m - a.m)[0].segs : null;
   const dayLine = `${DAY_NAMES_FULL[state.lang][dow]}, ${MONTHS_SHORT[state.lang][date.getMonth()]} ${date.getDate()}`;
   return {day: true, key, kicker: wxOn && wx ? `${dayLine} · ${wx}` : dayLine, title: title || L.workoutCompleteTitle, stats, rows: [], splits: [], elev: null, elevAvail: false, routeSegs: null,
-    dayRows, stamp: stampOn && stampKind ? (stampKind==='hybrid' ? L.stampHybrid : L.stampFull) : '',
+    dayRows, bgRoute, stamp: stampOn && stampKind ? (stampKind==='hybrid' ? L.stampHybrid : L.stampFull) : '',
     stampAvail: !!stampKind, mapsAvail: all.some(it=> it.perf && it.perf.route), stepsAvail: !!steps, weatherAvail: !!wx,
     items: all.map(it=>{ const kind = dayItemKind(it); return {id: it.id, name: (kind!==it.type && it.id==='plan' ? L[DAY_TYPE_KEY[kind]] : it.name) || L[DAY_TYPE_KEY[kind]] || L.dayTypeOther, on: !shareDay || !shareDay.off.has(it.id)}; }),
     streak: state.streak>=1 ? L.shareStreak.replace('{n}', state.streak) : '', footer: L.shareFooter};
@@ -16100,12 +16106,13 @@ function roundRect(ctx, x, y, w, h, r){
 }
 // clear: no background -- a see-through PNG to lay over a photo or video in a story or post. The text gets
 // a tight dark edge (it reads over a bright sky, or a gallery's white), its grey is lighter, and the tiles keep a see-through dark fill, so it reads over anything.
-function drawShareCard(canvas, d, format, clear){
+function drawShareCard(canvas, d, format, clear, panel){
   const {w:W, h:H} = SHARE_FORMATS[format];
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext('2d');
-  const RED = '#DA1419', RED_B = '#FF5257', GREEN = '#2ECC71', TEXT = '#F5F5F5', TEXT2 = clear ? '#E4E4E7' : '#A8A8AC', TILE = clear ? 'rgba(10,10,11,0.55)' : '#17171A', LINE = clear ? 'rgba(255,255,255,0.28)' : '#2C2C30';
-  // (Clear: every word gets a thin dark outline under it, then a tight shadow -- like a sticker's edge.)
+  // (Clear: the smaller words in white, a little heavier, so they hold up over a bright, busy photo.)
+  const RED = '#DA1419', RED_B = '#FF5257', GREEN = '#2ECC71', TEXT = '#F5F5F5', TEXT2 = clear ? '#FFFFFF' : '#A8A8AC', TILE = clear ? 'rgba(10,10,11,0.55)' : '#17171A', LINE = clear ? 'rgba(255,255,255,0.28)' : '#2C2C30';
+  // (Clear: every word gets a dark outline under it, then a tight shadow -- like a sticker's edge.)
   const shade = c=>{
     if(!clear) return;
     c.shadowColor = 'rgba(0,0,0,0.85)'; c.shadowBlur = 3; c.shadowOffsetY = 0;
@@ -16114,7 +16121,7 @@ function drawShareCard(canvas, d, format, clear){
       const px = parseFloat((String(c.font).match(/([\d.]+)px/) || [])[1]) || 24;
       c.save();
       c.shadowColor = 'transparent'; c.lineJoin = 'round'; c.miterLimit = 2;
-      c.strokeStyle = 'rgba(0,0,0,0.7)'; c.lineWidth = Math.max(2.5, px*0.09);
+      c.strokeStyle = 'rgba(0,0,0,0.9)'; c.lineWidth = Math.max(4.5, px*0.16);
       if(maxW!=null) c.strokeText(text, x, y, maxW); else c.strokeText(text, x, y);
       c.restore();
       return maxW!=null ? fill(text, x, y, maxW) : fill(text, x, y);
@@ -16123,7 +16130,7 @@ function drawShareCard(canvas, d, format, clear){
   const DISPLAY = px=> `800 ${px}px Montserrat, "Arial Black", sans-serif`;
   const DISPLAY6 = px=> `700 ${px}px Montserrat, Arial, sans-serif`;
   const BODY = px=> `600 ${px}px "IBM Plex Sans", -apple-system, "Segoe UI", sans-serif`;
-  const MONO = px=> `500 ${px}px "IBM Plex Mono", "SF Mono", monospace`;
+  const MONO = px=> `${clear ? 600 : 500} ${px}px "IBM Plex Mono", "SF Mono", monospace`;
   const spacing = (c, on)=>{ if('letterSpacing' in c) c.letterSpacing = on ? '4px' : '0px'; };
   const story = format==='story';
   const P = 80, CW = W - 2*P;
@@ -16138,9 +16145,17 @@ function drawShareCard(canvas, d, format, clear){
     g.addColorStop(0, 'rgba(46,204,113,0.16)'); g.addColorStop(1, 'rgba(46,204,113,0)');
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   }
-  shade(ctx);
   // Instagram/TikTok stories cover the top and bottom ~250px with their own buttons.
   const top = story ? 230 : 80, footerY = H - (story ? 250 : 80);
+  // Clear, with Backdrop: a see-through dark panel behind the words, for a very bright or busy photo.
+  if(clear && panel){
+    ctx.save(); ctx.fillStyle = 'rgba(8,8,10,0.46)'; ctx.beginPath();
+    if(ctx.roundRect) ctx.roundRect(40, top - 40, W - 80, footerY - top + 80, 36); else ctx.rect(40, top - 40, W - 80, footerY - top + 80);
+    ctx.fill(); ctx.restore();
+  }
+  // The whole day's card: its route, large and faint, behind everything.
+  if(d.day && d.bgRoute) drawBgRoute(ctx, d.bgRoute, W, H);
+  shade(ctx);
   // Logo top-left (its black backdrop drops out with "lighten"). (No date: a card is often shared days later.)
   const logo = document.getElementById('brandLogoFull');
   const logoH = 118, logoW = logo && logo.naturalWidth ? logoH*logo.naturalWidth/logo.naturalHeight : 0;
@@ -16441,6 +16456,28 @@ function drawElevOnCanvas(ctx, prof, x, y, w, h){
   ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.strokeStyle = 'rgba(255,255,255,0.30)'; ctx.lineWidth = 3; ctx.stroke();
 }
 // The route by itself, for a card with no map: a red line (white edge) on a dark panel, start in green.
+// A route drawn big behind a whole card: faint green with a soft glow, fitted to the card (never stretched),
+// with room around it so a route that's nearly a rectangle doesn't frame the card.
+function drawBgRoute(ctx, segs, W, H){
+  const all = segs.flat();
+  if(all.length < 2) return;
+  const lat0 = all.reduce((a,p)=> a+p[0], 0)/all.length, k = Math.cos(lat0*Math.PI/180);
+  const xs = all.map(p=> p[1]*k), ys = all.map(p=> -p[0]);
+  const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
+  const pad = 110, sw = maxX-minX, sh = maxY-minY;
+  let sc = Math.min(sw>0 ? (W-2*pad)/sw : Infinity, sh>0 ? (H-2*pad)/sh : Infinity);
+  if(!isFinite(sc)) return;
+  const ox = (W - sw*sc)/2, oy = (H - sh*sc)/2;
+  const px = p=> [ox + (p[1]*k-minX)*sc, oy + (-p[0]-minY)*sc];
+  ctx.save();
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  ctx.shadowColor = 'rgba(46,204,113,0.35)'; ctx.shadowBlur = 28;
+  ctx.strokeStyle = 'rgba(46,204,113,0.20)'; ctx.lineWidth = 16;
+  segs.forEach(sg=>{ ctx.beginPath(); sg.forEach((p, i)=>{ const [a, c] = px(p); i ? ctx.lineTo(a, c) : ctx.moveTo(a, c); }); ctx.stroke(); });
+  ctx.shadowBlur = 0; ctx.fillStyle = 'rgba(46,204,113,0.40)';
+  [all[0], all[all.length-1]].forEach(p=>{ const [a, c] = px(p); ctx.beginPath(); ctx.arc(a, c, 14, 0, Math.PI*2); ctx.fill(); });
+  ctx.restore();
+}
 // (bare: just the route, on whatever is already there -- the share card's background.)
 function drawRouteOnCanvas(ctx, segs, x, y, w, h, bare){
   if(!bare){
@@ -16492,7 +16529,12 @@ async function renderShareCard(){
   const clearChip = document.getElementById('shareClearChip');
   clearChip.classList.toggle('sel', shareClear);
   clearChip.setAttribute('aria-checked', String(shareClear));
-  drawShareCard(canvas, d, shareFormat, shareClear);
+  // (Backdrop: only for a clear card.)
+  const backdropChip = document.getElementById('shareBackdropChip');
+  backdropChip.hidden = !shareClear;
+  backdropChip.classList.toggle('sel', shareBackdrop);
+  backdropChip.setAttribute('aria-checked', String(shareBackdrop));
+  drawShareCard(canvas, d, shareFormat, shareClear, shareBackdrop);
   // (A clear card is a PNG: a JPEG can't be see-through.)
   const blob = await new Promise(res=>{ try{ canvas.toBlob(res, shareClear ? 'image/png' : 'image/jpeg', 0.9); }catch(e){ res(null); } });
   if(token!==shareCardToken || !blob) return false;
@@ -16671,6 +16713,16 @@ function toggleShareClear(){
   renderShareCard();
 }
 document.getElementById('shareClearChip').addEventListener('click', toggleShareClear);
+// The Backdrop chip (a clear card only): a see-through dark panel behind the words, for a bright or busy
+// photo (remembered on this device; off unless turned on).
+let shareBackdrop = (()=>{ try{ return localStorage.getItem('altiro_share_backdrop')==='1'; }catch(e){ return false; } })();
+function toggleShareBackdrop(){
+  shareBackdrop = !shareBackdrop;
+  try{ localStorage.setItem('altiro_share_backdrop', shareBackdrop ? '1' : '0'); }catch(e){}
+  renderShareCard();
+}
+document.getElementById('shareBackdropChip').addEventListener('click', toggleShareBackdrop);
+document.getElementById('shareBackdropChip').addEventListener('keydown', e=>{ if(e.key==='Enter' || e.key===' '){ e.preventDefault(); toggleShareBackdrop(); } });
 document.getElementById('shareClearChip').addEventListener('keydown', e=>{ if(e.key==='Enter' || e.key===' '){ e.preventDefault(); toggleShareClear(); } });
 document.getElementById('shareElevChip').addEventListener('keydown', e=>{ if(e.key==='Enter' || e.key===' '){ e.preventDefault(); toggleShareElev(); } });
 document.querySelectorAll('#shareFormatChips .chip[data-share-format]').forEach(c=> c.addEventListener('click', ()=>{

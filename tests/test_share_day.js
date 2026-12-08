@@ -55,6 +55,11 @@ const FAKE = ({lang})=>{
   Object.defineProperty(window, 'supabase', { value: { createClient: () => client }, writable: false, configurable: false });
   // Every word drawn on a canvas, for the checks.
   window.__drawn = [];
+  // Every line and filled shape's colour, for the route and backdrop checks.
+  window.__paint = [];
+  const st = CanvasRenderingContext2D.prototype.stroke, fl = CanvasRenderingContext2D.prototype.fill;
+  CanvasRenderingContext2D.prototype.stroke = function(){ window.__paint.push('stroke ' + String(this.strokeStyle)); return st.apply(this, arguments); };
+  CanvasRenderingContext2D.prototype.fill = function(){ window.__paint.push('fill ' + String(this.fillStyle)); return fl.apply(this, arguments); };
   const f = CanvasRenderingContext2D.prototype.fillText;
   CanvasRenderingContext2D.prototype.fillText = function(text){ window.__drawn.push(String(text)); return f.apply(this, arguments); };
 };
@@ -113,6 +118,29 @@ const FAKE = ({lang})=>{
     check('...and the lift: exercises, sets, reps and weight', t.includes('6:10 PM · LIFT') && t.includes('Upper Body Strength') && t.includes('4 exercises · 13 sets · 123 reps · 10,045 lb'), t.join(' | '));
     const chips = await page.evaluate(()=> [...document.querySelectorAll('#shareDayChips .chip')].map(c=> c.textContent + (c.classList.contains('sel') ? '*' : '')));
     check('Chips: the stamp and maps (on), and each activity', JSON.stringify(chips)===JSON.stringify(['Stamp*','Maps*','Jiu-Jitsu*','Run*','Upper Body Strength*']), chips.join(' | '));
+    // The run's route: large and faint green behind the whole card -- on the Clear card too -- and off with Maps.
+    const paint = ()=> page.evaluate(()=> window.__paint.splice(0));
+    const GREEN_ROUTE = 'stroke rgba(46, 204, 113, 0.2)';
+    await page.evaluate(()=> window.__paint.splice(0)); await page.evaluate(()=> document.querySelector('#shareFormatChips [data-share-format="story"]').click()); await card();
+    let pt = await paint();
+    check('The run\'s route: large and faint green behind the card', pt.includes(GREEN_ROUTE), pt.filter(x=> /46, 204|2ecc71/i.test(x)).slice(0, 4).join(' | '));
+    check('...no Backdrop chip on a regular card', await page.evaluate(()=> document.getElementById('shareBackdropChip').hidden));
+    await page.evaluate(()=> document.getElementById('shareClearChip').click()); await card();
+    pt = await paint();
+    check('Clear card: the route stays on it', pt.includes(GREEN_ROUTE));
+    check('...and there\'s a Backdrop chip, off', await page.evaluate(()=>{ const c = document.getElementById('shareBackdropChip'); return !c.hidden && !c.classList.contains('sel') && c.textContent==='Backdrop'; }));
+    check('...no dark panel unless it\'s on', !pt.includes('fill rgba(8, 8, 10, 0.46)'));
+    await page.evaluate(()=> document.getElementById('shareBackdropChip').click()); await card();
+    pt = await paint();
+    check('Backdrop on: a see-through dark panel behind the words', pt.includes('fill rgba(8, 8, 10, 0.46)') && await page.evaluate(()=> document.getElementById('shareBackdropChip').classList.contains('sel')));
+    await page.evaluate(()=> document.getElementById('shareBackdropChip').click());
+    await page.evaluate(()=> document.getElementById('shareClearChip').click());
+    await page.evaluate(()=> document.querySelector('#shareFormatChips [data-share-format="post"]').click()); await card();
+    await paint();
+    await page.evaluate(()=> document.querySelector('#shareDayChips [data-day-pref="maps"]').click()); await card();
+    pt = await paint();
+    check('Maps off: no route', !pt.includes(GREEN_ROUTE));
+    await page.evaluate(()=> document.querySelector('#shareDayChips [data-day-pref="maps"]').click()); await card();
     // The stamp, off -- and still off next time.
     await page.evaluate(()=> document.querySelector('#shareDayChips [data-day-pref="stamp"]').click());
     t = await card();

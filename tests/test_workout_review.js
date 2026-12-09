@@ -48,8 +48,8 @@ function setSlider(doc, val){
   goPill('home');
   await wait(20);
   doc.getElementById('screen-home').scrollTop = doc.getElementById('sessionCard').offsetTop;
-  doc.getElementById('homeCompleteToggle').click(); // undo today's completion from above
-  await wait(20);
+  // (Today's workout above stays done -- with what was recorded for it, it's never replaced: the interval goes
+  // alongside it, and Today moves on to it as the one still to do.)
   doc.getElementById('addTodayWorkoutBtn').click();
   await wait(20);
   doc.getElementById('manualNameInput').value = 'Speed Bag Rounds';
@@ -64,7 +64,7 @@ function setSlider(doc, val){
 
   goPill('home');
   await wait(20);
-  console.log('Today is now the custom-planned interval workout:', doc.getElementById('sessionCard').querySelector('.title').textContent.includes('Speed Bag Rounds') ? 'OK' : 'FAIL');
+  console.log('Today is now on the custom-planned interval workout (up next):', doc.getElementById('sessionCard').querySelector('.title').textContent.includes('Speed Bag Rounds') ? 'OK' : 'FAIL');
   console.log('Record button offers to start the timer instead of recording:', doc.getElementById('recordLabel').textContent === 'Start Timer' ? 'OK' : `FAIL (${doc.getElementById('recordLabel').textContent})`);
 
   doc.getElementById('recordBtn').click();

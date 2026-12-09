@@ -18834,6 +18834,7 @@ async function loadWorkoutDataFromCloud(){
     }
     foldSameNameWorkouts();
     repairKmGpsRuns();
+    repairWatchZeroClimbs();
     state.doneCount = computeDoneCount();
   }catch(e){ /* local state remains authoritative if this fails */ }
 }
@@ -18842,6 +18843,30 @@ async function loadWorkoutDataFromCloud(){
 // and was kept as 1.34 mi. Its fingerprint: km splits, and a saved distance that is the splits' distance
 // divided by 1.609344 once too often -- a distance typed in by hand doesn't match it. Each such run gets
 // its splits' distance back (once: after that it no longer matches), with the mileage that came from it.
+// Until December 9, 2026 a watch's copy of a run that said it climbed nothing (its Strava copy, from a
+// watch without a barometer) replaced the climb the phone had measured: 0 ft, with the run's elevation
+// chart still showing its hills. Worked out again from that chart, once (after that it's no longer 0).
+function climbFromProfile(prof){
+  const a = prof && Array.isArray(prof.a) ? prof.a.filter(v=> isFinite(v)) : [];
+  if(a.length < 2 || Math.max(...a) - Math.min(...a) < 5) return null;
+  let gain = 0, loss = 0;
+  for(let i=1; i<a.length; i++){ const d = a[i] - a[i-1]; if(d > 0) gain += d; else loss -= d; }
+  return {elevGain: Math.round(gain*10)/10, elevLoss: Math.round(loss*10)/10};
+}
+function repairWatchZeroClimbs(){
+  const fix = perf=>{
+    if(!perf || perf.elevSource!=='watch' || perf.elevGain>0 || !perf.elevProfile) return false;
+    const c = climbFromProfile(perf.elevProfile);
+    if(!c || !(c.elevGain > 0)) return false;
+    Object.assign(perf, c, {elevSource: 'profile'});
+    return true;
+  };
+  Object.entries(state.dayLog || {}).forEach(([key, log])=>{
+    if(fix(log.performance)) cloudSetDayPerformance(key, log.performance);
+    (log.extraWorkouts || []).forEach(w=>{ if(fix(w.performance)) cloudSetExtraWorkoutPerformance(w.supabaseId, w.performance); });
+    (log.manualEntries || []).forEach(e=>{ if(fix(e.performance)) cloudSetManualEntryPerformance(e.supabaseId, e.performance); });
+  });
+}
 function kmRunMisSaved(perf){
   if(!perf || !perf.route || perf.splitUnit!=='km' || (perf.source && perf.source!=='gps') || routePartialMiles(perf)>0) return 0;
   const tracked = routeTrackedMiles(perf), d = Number(perf.distance);
@@ -19068,6 +19093,9 @@ function rescaleSplits(perf, miles, minutes){
 // there's no climb to use, or it's already the watch's.
 function withWatchClimb(perf, gainM){
   if(gainM==null || !isFinite(gainM) || !perf || perf.elevSource==='watch') return null;
+  // (A watch that says it didn't climb at all -- one without a barometer, as its Strava copy came in --
+  // never replaces a climb the phone measured.)
+  if(!(gainM >= 1) && perf.elevGain > 0) return null;
   const out = {...perf, elevGain: Math.round(gainM*10)/10, elevSource: 'watch'};
   if(perf.elevGain!=null && perf.elevLoss!=null) out.elevLoss = Math.round(Math.max(0, gainM - (perf.elevGain - perf.elevLoss))*10)/10;
   return out;

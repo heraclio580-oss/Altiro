@@ -85,6 +85,8 @@ const FAKE = ({lang})=>{
     page.on('pageerror', e=> errors.push(e.message));
     await page.route(u=> !u.href.startsWith(base), r=> r.abort());
     await page.route(/vendor\/supabase\.js/, r=> r.fulfill({status:200, contentType:'text/javascript', body:''}));
+    // (The Full card, and only the slide on screen drawn: these checks read every word drawn on it -- see test_share_styles.)
+    await page.addInitScript(()=> { try{ localStorage.setItem('altiro_share_style', 'full'); }catch(e){} window.__ALTIRO_SHARE_ONE_SLIDE__ = true; });
     await page.addInitScript(FAKE, {lang});
     await page.goto(base + '?proto'); await sleep(1800);
     await page.evaluate(()=>{ for(const id of ['badgeOverlay','locPromptOverlay']){ const e = document.getElementById(id); if(e) e.hidden = true; } });

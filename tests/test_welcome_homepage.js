@@ -43,7 +43,10 @@ check('Structured data: organization, app with both prices, FAQ', ['Organization
   && JSON.stringify(ld).includes('"7.99"') && JSON.stringify(ld).includes('"49.99"'), types.join(','));
 const faqLd = ld && ld['@graph'].find(n=> n['@type']==='FAQPage');
 check('...the FAQ schema has the same 6 questions as the page', faqLd && faqLd.mainEntity.length===6 && faqLd.mainEntity.every(q=> html.includes(`>${q.name.replace(/'/g, '&#x27;')}</summary>`) || html.includes(`>${q.name}</summary>`)));
-check('Fonts don\'t block the first paint', /fonts\.googleapis\.com\/css2[^>]*media="print" onload="this\.media='all'"/.test(head));
+// (Served with the app -- not from Google -- each with font-display: swap, so text shows at once.)
+const faces = head.match(/@font-face\{[^}]*\}/g) || [];
+check('Fonts don\'t block the first paint, and come with the app', faces.length>=9 && faces.every(f=> /font-display:swap/.test(f) && /url\(fonts\/[a-z0-9-]+\.woff2\)/.test(f)) && !/fonts\.googleapis\.com/.test(head)
+  && faces.every(f=> fs.existsSync(path.join(__dirname, '..', 'www', f.match(/url\((fonts\/[^)]+)\)/)[1]))), faces.length);
 check('The navigator isn\'t in the served page outside its script (made only by script)', !/<div class="proto-nav"/.test(html.replace(/<script>[\s\S]*?<\/script>/g, '')));
 check('No "Supabase" staging note on the account screen', !/created with Supabase/.test(html) && /saved to your account automatically/.test(html));
 check('No real-looking demo person', !/Jordan Rivera|jordan\.rivera/.test(html));

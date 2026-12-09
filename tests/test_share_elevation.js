@@ -37,6 +37,8 @@ const LAT0 = 33.6681, LNG0 = -117.3273, M_LAT = 1/111195;
   await page.route(u=> !u.href.startsWith(base), r=> r.abort());
   await page.route(/maplibre-gl\.js$/, r=> r.abort());
   await page.clock.install({time: new Date('2026-09-19T08:00:00')});
+  // (The Full card, and only the slide on screen drawn: these checks read every word drawn on it -- see test_share_styles.)
+  await page.addInitScript(()=> { try{ localStorage.setItem('altiro_share_style', 'full'); }catch(e){} window.__ALTIRO_SHARE_ONE_SLIDE__ = true; });
   await page.addInitScript(()=>{
     window.__ALTIRO_TEST_TODAY__ = '2026-09-19';
     window.__geo = {cb:null};

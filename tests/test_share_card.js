@@ -48,6 +48,8 @@ const outDir = process.env.SHARE_CARD_OUT;
         Share: { share: rec('share', {}) },
       } };
     }, native);
+    // (The Full card, and only the slide on screen drawn: these checks read every word drawn on it -- see test_share_styles.)
+    await page.addInitScript(()=> { try{ localStorage.setItem('altiro_share_style', 'full'); }catch(e){} window.__ALTIRO_SHARE_ONE_SLIDE__ = true; });
     await page.addInitScript(l=>{
       window.__ALTIRO_TEST_TODAY__ = '2026-09-19'; // a Saturday: a rest day on the default plan
       if(l) try{ localStorage.setItem('altiro_lang', l); }catch(e){}
@@ -171,7 +173,8 @@ const outDir = process.env.SHARE_CARD_OUT;
     await page.tap('#shareCardFull');
     await sleep(150);
     check('A tap closes full screen, back to the preview', await page.evaluate(()=> document.getElementById('shareCardFull').hidden && !document.getElementById('shareCardOverlay').hidden));
-    await page.tap('#shareCardPreview');
+    // (The preview: the card on its slide.)
+    await page.tap('#shareSlides .share-slide[data-style="full"] canvas');
     await sleep(150);
     check('Tapping the preview opens full screen too', await page.evaluate(()=> !document.getElementById('shareCardFull').hidden));
     await page.tap('#shareCardFull');

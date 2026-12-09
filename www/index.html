@@ -1645,6 +1645,10 @@ a.install-nudge-add{text-decoration:none;}
 .elev-profile .ep-area{fill:var(--accent-tint);}
 .elev-profile .ep-line{fill:none;stroke:var(--accent-hover);stroke-width:2;stroke-linejoin:round;}
 .steps-head{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.steps-source,.summary-source,.health-about{font-size:calc(12px * var(--fs, 1));line-height:1.5;color:var(--text-2);}
+.steps-source{margin:4px 0 0;}
+.summary-source{margin:2px 20px 10px;}
+.health-about{margin:8px 0 0;}
 .steps-head .lang-btn{padding:6px 10px;font-size:calc(11px * var(--fs, 1));}
 .steps-now{margin-top:12px;}
 .steps-now .sn-label{font-family:var(--font-mono);font-size:calc(10.5px * var(--fs, 1));letter-spacing:0.06em;text-transform:uppercase;color:var(--text-3);}
@@ -2440,6 +2444,7 @@ a.install-nudge-add{text-decoration:none;}
             <button class="lang-btn" data-step-view="day" type="button" data-i18n="stepViewDay"></button><button class="lang-btn" data-step-view="week" type="button" data-i18n="stepViewWeek"></button><button class="lang-btn" data-step-view="month" type="button" data-i18n="stepViewMonth"></button>
           </div>
         </div>
+        <p class="steps-source" id="stepsSource"></p>
         <div class="steps-now" id="stepsNow"></div>
         <div class="barchart" id="stepsChart"></div>
       </div>
@@ -2559,6 +2564,7 @@ a.install-nudge-add{text-decoration:none;}
             <div><div class="tt" id="healthTitle"></div><div class="ts" id="healthStatusText"></div></div>
             <button class="strava-btn secondary" id="healthSyncBtn" type="button" data-i18n="stravaSyncBtn" hidden></button>
           </div>
+          <p class="health-about" id="healthAbout"></p>
           <button class="btn btn-ghost" id="healthConnectBtn" type="button" style="margin-top:8px;width:100%;"></button>
           <button class="btn-text" id="healthOffBtn" type="button" data-i18n="healthOffBtn" hidden></button>
         </div>
@@ -2653,6 +2659,7 @@ a.install-nudge-add{text-decoration:none;}
       <p class="gps-gap-note" id="summaryGpsNote" hidden></p>
     </div>
     <a class="strava-view-link summary-strava" id="summaryStravaLink" target="_blank" rel="noopener" data-i18n="viewOnStrava" hidden></a>
+    <p class="summary-source" id="summarySourceNote" hidden></p>
     <div id="summaryExercisesList" class="summary-exercises" hidden></div>
     <div class="summary-note" id="summaryReviewCard" hidden>
       <div class="st-label" data-i18n="rateWorkoutLabel"></div>
@@ -4769,6 +4776,8 @@ const STR = {
     healthUnavailableIos: "Apple Health isn't available on this device.",
     healthUnavailableAndroid: "Install Health Connect from the Play Store, then come back and connect it.",
     healthConnectBtn: "Connect {name}",
+    healthAbout: "Altiro reads your workouts, steps, distance and calories from {name}, so runs from your watch count toward your plan. It only reads: it never writes to {name}.",
+    fromHealth: "From {name}",
     healthOffBtn: "Turn off",
     healthConnectedToast: "{name} connected. Runs from your watch will come in on their own.",
     healthImportedToast: "Run from your watch added: {dist}", healthImportedOtherToast: "{kind} from your watch added: {dist}", healthImportedMachineToast: "{kind} from your watch added",
@@ -5649,6 +5658,8 @@ const STR = {
     healthUnavailableIos: "Apple Health no está disponible en este dispositivo.",
     healthUnavailableAndroid: "Instala Health Connect desde Play Store y vuelve para conectarlo.",
     healthConnectBtn: "Conectar {name}",
+    healthAbout: "Altiro lee tus entrenamientos, pasos, distancia y calorías de {name}, para que las carreras de tu reloj cuenten en tu plan. Solo lee: nunca escribe en {name}.",
+    fromHealth: "De {name}",
     healthOffBtn: "Desactivar",
     healthConnectedToast: "{name} conectado. Las carreras de tu reloj llegarán solas.",
     healthImportedToast: "Carrera de tu reloj añadida: {dist}", healthImportedOtherToast: "{kind} de tu reloj añadida: {dist}", healthImportedMachineToast: "{kind} de tu reloj añadida",
@@ -15888,6 +15899,10 @@ function renderSummary(){
   const stravaLinkEl = document.getElementById('summaryStravaLink');
   stravaLinkEl.hidden = !(logged && logged.stravaId);
   if(logged && logged.stravaId) stravaLinkEl.href = stravaActivityUrl(logged.stravaId);
+  // A workout that came in from Apple Health / Health Connect says so (in the app, where it's known which).
+  const sourceEl = document.getElementById('summarySourceNote');
+  sourceEl.hidden = !(logged && nativeHealth() && numbersFromHealth(logged));
+  if(!sourceEl.hidden) sourceEl.textContent = L.fromHealth.replace('{name}', healthName());
   refreshStreak();
   document.getElementById('summaryStreakVal').textContent = `${state.streak} ${L.dayStreakSuffix}`;
   const progNoteEl = document.getElementById('summaryProgressNote');
@@ -20202,6 +20217,8 @@ function renderHealthSettings(){
   if(!H) return;
   const L = STR[state.lang], on = healthOn(), name = healthName();
   document.getElementById('healthTitle').textContent = name;
+  // What Altiro does with Apple Health / Health Connect, in words, before and after it's connected.
+  document.getElementById('healthAbout').textContent = L.healthAbout.replace(/\{name\}/g, name);
   document.getElementById('healthStatusText').textContent = health.status==='syncing' ? L.stravaSyncingSub
     : health.status==='unavailable' ? (healthIsIos() ? L.healthUnavailableIos : L.healthUnavailableAndroid)
     : on ? (health.steps!=null ? L.healthOnStepsSub.replace('{steps}', health.steps.toLocaleString(state.lang==='es' ? 'es' : 'en-US')) : L.healthOnSub)
@@ -20284,6 +20301,7 @@ function renderSteps(){
   sec.hidden = !Object.values(hist).some(v=> v>0);
   if(sec.hidden) return;
   const L = STR[state.lang], fmt = n=> Math.round(n).toLocaleString(state.lang==='es' ? 'es-ES' : 'en-US');
+  document.getElementById('stepsSource').textContent = L.fromHealth.replace('{name}', healthName());
   sec.querySelectorAll('[data-step-view]').forEach(b=> b.classList.toggle('active', b.dataset.stepView===stepView));
   const bars = stepBars(stepView, hist), pick = stepPick!=null && bars[stepPick] ? stepPick : bars.length-1, sel = bars[pick];
   let sub = '';
@@ -20313,7 +20331,10 @@ function renderStepsChip(){
   if(!chip) return;
   const show = !!nativeHealth() && healthOn() && health.steps!=null;
   chip.hidden = !show;
-  if(show) chip.innerHTML = `${ICONS.steps}<span>${health.steps.toLocaleString(state.lang==='es' ? 'es' : 'en-US')} ${STR[state.lang].stepsLabel}</span>`;
+  if(show){
+    chip.innerHTML = `${ICONS.steps}<span>${health.steps.toLocaleString(state.lang==='es' ? 'es' : 'en-US')} ${STR[state.lang].stepsLabel}</span>`;
+    chip.title = STR[state.lang].fromHealth.replace('{name}', healthName());
+  }
 }
 document.getElementById('healthConnectBtn').addEventListener('click', connectHealth);
 document.getElementById('healthSyncBtn').addEventListener('click', async ()=>{

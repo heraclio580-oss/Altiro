@@ -1658,6 +1658,10 @@ a.install-nudge-add{text-decoration:none;}
 .share-preview img.clear{background:repeating-conic-gradient(#3A3A3E 0% 25%, #26262A 0% 50%) 50% / 24px 24px;}
 .share-elev-chip[hidden], .share-backdrop-chip[hidden]{display:none;}
 .discard-workout{text-align:center;margin:14px 0 4px;}
+/* Delete, on a day with more than one workout: which one. */
+.delete-pick{display:flex;flex-direction:column;gap:8px;margin-top:8px;padding:12px;border-radius:14px;background:var(--well);border:1px solid var(--divider);}
+.delete-pick .dp-q{font-size:calc(13px * var(--fs, 1));color:var(--text-2);}
+.delete-pick .watch-demo-btn{width:100%;justify-content:flex-start;}
 .discard-link{background:none;border:none;color:var(--text-3);font:inherit;font-size:calc(13px * var(--fs, 1));text-decoration:underline;cursor:pointer;padding:6px;}
 .discard-ask{margin-top:6px;padding:12px;border-radius:14px;background:var(--well);border:1px solid var(--divider);}
 .discard-ask p{margin:0 0 10px;font-size:calc(14px * var(--fs, 1));}
@@ -4413,7 +4417,7 @@ const STR = {
     deleteWorkoutTitle: "Delete this workout?",
     deleteWorkoutSub: "{name} will be removed from {day}.",
     deleteWorkoutSubDone: "{name} will be removed from {day}, along with what you logged for it. This can't be undone.",
-    deleteWorkoutBtn: "Delete workout",
+    deleteWorkoutBtn: "Delete workout", deleteNamedBtn: "Delete {name}", deleteWhichBtn: "Delete a workout…", deleteWhichQ: "Which workout?",
     workoutDeletedToast: "Workout deleted", workoutDeletedNamedToast: "{name} deleted",
     repeatClearLabel: "Clear the weeks ahead",
     repeatClearSub: "Changed your mind? Take your planned and repeated workouts off the weeks after this one. Done and logged workouts stay.",
@@ -5291,7 +5295,7 @@ const STR = {
     deleteWorkoutTitle: "¿Eliminar este entrenamiento?",
     deleteWorkoutSub: "{name} se quitará del {day}.",
     deleteWorkoutSubDone: "{name} se quitará del {day}, junto con lo que registraste. No se puede deshacer.",
-    deleteWorkoutBtn: "Eliminar entrenamiento",
+    deleteWorkoutBtn: "Eliminar entrenamiento", deleteNamedBtn: "Eliminar {name}", deleteWhichBtn: "Eliminar un entrenamiento…", deleteWhichQ: "¿Cuál?",
     workoutDeletedToast: "Entrenamiento eliminado", workoutDeletedNamedToast: "{name}: eliminado",
     repeatClearLabel: "Borrar las semanas siguientes",
     repeatClearSub: "¿Cambiaste de idea? Quita tus entrenamientos planeados y repetidos de las semanas después de esta. Los que hiciste o registraste se quedan.",
@@ -8552,8 +8556,13 @@ function planCustomWorkout(key, opts){
   // workout" buttons) to a day whose plan has a workout: 50 push-ups added at work sit alongside
   // today's run, and finishing them doesn't finish the run.
   const existing = getRawDaySlot(parseDateKey(key));
+  // A day whose own workout is done, or has anything recorded for it (a run's route and miles), keeps it:
+  // the new one goes alongside. (Taking its place would keep that record under the new workout's name --
+  // a run renamed "Armwrestling workout", its miles no longer counted.)
+  const log = state.dayLog[key], dd0 = getDayData(parseDateKey(key));
+  const keepsOwn = !!(log && (log.performance || log.actualRunDistance!=null || log.completedOverride===true)) || (dd0.primarySource==='plan' && dd0.p.t!=='rest' && dd0.completed);
   let where = {kind:'primary', id:null};
-  if(existing.isCustom || opts.alongside && existing.p.t!=='rest'){
+  if(existing.isCustom || keepsOwn || opts.alongside && existing.p.t!=='rest'){
     where = {kind:'extra', id: addExtraWorkout(key, session).id};
   } else {
     // Deliberately always completed:false here, even for a past date -- unlike an extra workout
@@ -8698,6 +8707,50 @@ function deleteDayWorkout(key){
   writeDaySlot(parseDateKey(key), {p: rest, c: null, completed: false, isCustom: true});
   cloudSavePlannedSession(key, rest);
   clearDayDone(key);
+}
+// The day's workouts that can be deleted (the day's own first, then the others; classes have their own):
+// [{name, done, del}].
+function dayDeleteChoices(key){
+  const dd = getDayData(parseDateKey(key)), out = [];
+  if(dd.p.t!=='rest') out.push({name: ST(dd.p).title, done: dd.completed, del: ()=> deleteDayWorkout(key)});
+  dd.extraWorkouts.forEach(w=>{
+    if(!w.session || w.session.t==='class' || (dd.primarySource==='extra' && w.id===dd.primaryExtraId)) return;
+    out.push({name: ST(w.session).title, done: !!w.completed, del: ()=> deleteExtraWorkout(key, w.id)});
+  });
+  dd.manualEntries.forEach((e, i)=>{
+    if(dd.primarySource==='entry' && i===0) return;
+    out.push({name: e.name || cardioName(e.type), done: true, del: ()=> deleteManualEntry(key, e.id)});
+  });
+  return out;
+}
+// The Delete button says which workout it deletes ("Delete Easy Run") -- or, on a day with more than one,
+// "Delete a workout…", and asks which (so a run done this morning isn't deleted by mistake instead of the
+// workout just added).
+function deleteBtnLabel(key, name){
+  const L = STR[state.lang];
+  return dayDeleteChoices(key).length > 1 ? L.deleteWhichBtn : L.deleteNamedBtn.replace('{name}', name.length > 28 ? name.slice(0, 27) + '…' : name);
+}
+function deleteFromDay(btn, key, first){
+  const all = dayDeleteChoices(key);
+  if(all.length <= 1){ askDeleteWorkout(first.name, key, first.done, first.del); return; }
+  // Which one: the day's workouts, right under the button (tapped again, it closes).
+  const next = btn.nextElementSibling;
+  if(next && next.classList.contains('delete-pick')){ next.remove(); return; }
+  const L = STR[state.lang], box = document.createElement('div');
+  box.className = 'delete-pick';
+  box.innerHTML = `<div class="dp-q">${escapeHtml(L.deleteWhichQ)}</div>`
+    + all.map((c, i)=> `<button type="button" class="watch-demo-btn danger" data-del-pick="${i}">${ICONS.trash}${escapeHtml(c.name)}</button>`).join('')
+    + `<button type="button" class="btn-text" data-del-cancel>${escapeHtml(L.wpCancel)}</button>`;
+  btn.after(box);
+  box.addEventListener('click', e=>{
+    e.stopPropagation();
+    if(e.target.closest('[data-del-cancel]')){ box.remove(); return; }
+    const b = e.target.closest('[data-del-pick]'); if(!b) return;
+    const c = all[+b.dataset.delPick];
+    if(box.closest('#homeMorePanel')) homeMoreOpen = false;
+    box.remove();
+    askDeleteWorkout(c.name, key, c.done, c.del);
+  });
 }
 // Deleting a workout: gone at once, with Undo on the toast for a few seconds. What it changes in the cloud
 // waits until then (and is sent straight away if the app is closed or they sign out first), so Undo just
@@ -9664,7 +9717,7 @@ function renderHome(){
             <div><div class="tt">${L.markCompleteTitle}</div><div class="ts">${L.markCompleteSub}</div></div>
             <div class="toggle" id="homeCompleteToggle"><div class="knob"></div></div>
           </div>` : '',
-        del: eff.t!=='rest' ? `<button class="watch-demo-btn danger" id="deleteTodayWorkoutBtn" type="button">${ICONS.trash}${L.deleteWorkoutBtn}</button>` : '',
+        del: eff.t!=='rest' ? `<button class="watch-demo-btn danger" id="deleteTodayWorkoutBtn" type="button">${ICONS.trash}${escapeHtml(deleteBtnLabel(todayKey, effL.title))}</button>` : '',
       };
       // (No "Watch demo": each exercise in the workout has its own picture or steps.)
       const front = isCardio(eff.t) ? ['gps'] : eff.t==='rest' || !actions.change ? ['add'] : ['change'];
@@ -9719,6 +9772,8 @@ function renderHome(){
   });
   // Doing any of them closes the panel again (marking done keeps it open, to see the switch flip).
   document.querySelectorAll('#homeMorePanel .watch-demo-btn').forEach(b=> b.addEventListener('click', ()=>{
+    // (Delete on a day with more than one workout: the panel stays, to pick which.)
+    if(b.id==='deleteTodayWorkoutBtn' && dayDeleteChoices(todayKey).length > 1) return;
     homeMoreOpen = false;
     document.getElementById('homeMorePanel').hidden = true;
     document.getElementById('homeMoreBtn').setAttribute('aria-expanded', false);
@@ -9748,9 +9803,9 @@ function renderHome(){
     });
   });
   const delToday = document.getElementById('deleteTodayWorkoutBtn');
-  if(delToday) delToday.addEventListener('click', ()=> focusExtra
-    ? askDeleteWorkout(effL.title, todayKey, false, ()=> deleteExtraWorkout(todayKey, focusExtra.id))
-    : askDeleteWorkout(effL.title, todayKey, isTodayDone(), ()=> deleteDayWorkout(todayKey)));
+  if(delToday) delToday.addEventListener('click', ()=> deleteFromDay(delToday, todayKey, focusExtra
+    ? {name: effL.title, done: false, del: ()=> deleteExtraWorkout(todayKey, focusExtra.id)}
+    : {name: effL.title, done: isTodayDone(), del: ()=> deleteDayWorkout(todayKey)}));
   const homeExtraWrap = document.getElementById('homeExtraWorkoutsWrap');
   if(homeExtraWrap){
     homeExtraWrap.querySelectorAll('[data-extra-id]').forEach(el=> el.addEventListener('click', e=>{
@@ -13188,7 +13243,7 @@ function renderDayDetail(){
     actionsHtml += `<div><a class="strava-view-link" id="ddStravaLink" href="${escapeHtml(stravaActivityUrl(ddStravaId))}" target="_blank" rel="noopener">${L.viewOnStrava}</a></div>`;
   }
   if(dd.p.t!=='rest'){
-    actionsHtml += `<button class="watch-demo-btn" id="ddDeleteWorkoutBtn" type="button" style="margin-top:12px;">${ICONS.trash}${L.deleteWorkoutBtn}</button>`;
+    actionsHtml += `<button class="watch-demo-btn" id="ddDeleteWorkoutBtn" type="button" style="margin-top:12px;">${ICONS.trash}${escapeHtml(deleteBtnLabel(dd.key, ST(ddPending ? ddPending.session : dd.p).title))}</button>`;
   }
   // (Only on a day that's different from the plan -- there's nothing to reset otherwise -- and not on one a
   // workout was just moved off: that's a rest day now.)
@@ -13218,8 +13273,8 @@ function renderDayDetail(){
   const ddDeleteBtn = document.getElementById('ddDeleteWorkoutBtn');
   if(ddDeleteBtn) ddDeleteBtn.addEventListener('click', ()=>{
     const key = state.openDayKey;
-    if(ddPending) askDeleteWorkout(ST(ddPending.session).title, key, false, ()=> deleteExtraWorkout(key, ddPending.id));
-    else askDeleteWorkout(ST(dd.p).title, key, dd.completed, ()=> deleteDayWorkout(key));
+    deleteFromDay(ddDeleteBtn, key, ddPending ? {name: ST(ddPending.session).title, done: false, del: ()=> deleteExtraWorkout(key, ddPending.id)}
+      : {name: ST(dd.p).title, done: dd.completed, del: ()=> deleteDayWorkout(key)});
   });
   const ddResetBtn = document.getElementById('ddResetPlanBtn');
   if(ddResetBtn) ddResetBtn.addEventListener('click', ()=>{

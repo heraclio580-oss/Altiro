@@ -16340,8 +16340,8 @@ function drawShareCard(canvas, d, format, clear, panel, style){
       return;
     }
     if(style==='minimal'){
-      // One big number, one quiet line under it; the route a faint mark in the corner.
-      if(pick.route) drawRouteShape(ctx, pick.route, W - P - 400, top + 10, 400, 400, {color: clear ? 'rgba(46,204,113,0.85)' : 'rgba(46,204,113,0.40)', width: 10, edge: clear ? 'rgba(0,0,0,0.55)' : null, edgeWidth: 18});
+      // One big number, one quiet line under it; the route a red mark in the corner.
+      if(pick.route) drawRouteShape(ctx, pick.route, W - P - 400, top + 10, 400, 400, {color: clear ? 'rgba(255,82,87,0.92)' : 'rgba(255,82,87,0.50)', width: 10, edge: clear ? 'rgba(0,0,0,0.55)' : null, edgeWidth: 18});
       let y = bodyBottom - 60;
       ctx.fillStyle = TEXT; ctx.font = MONO(40);
       const sub = fit(pick.sub, 40, CW, MONO); ctx.fillStyle = clear ? TEXT : '#E4E4E7'; ctx.fillText(pick.sub, P, y);

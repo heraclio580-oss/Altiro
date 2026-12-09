@@ -16160,7 +16160,7 @@ function drawShareCard(canvas, d, format, clear, panel){
   const logo = document.getElementById('brandLogoFull');
   const logoH = 118, logoW = logo && logo.naturalWidth ? logoH*logo.naturalWidth/logo.naturalHeight : 0;
   // (On a clear card its black backdrop is made see-through instead -- "lighten" needs something under it.)
-  if(logoW){ try{ ctx.save(); if(clear) ctx.drawImage(logoWithoutBlack(logo), P-6, top, logoW, logoH); else { ctx.globalCompositeOperation = 'lighten'; ctx.drawImage(logo, P-6, top, logoW, logoH); } ctx.restore(); }catch(e){} }
+  if(logoW){ try{ ctx.save(); if(clear) drawClearLogo(ctx, logoWithoutBlack(logo), P-6, top, logoW, logoH); else { ctx.globalCompositeOperation = 'lighten'; ctx.drawImage(logo, P-6, top, logoW, logoH); } ctx.restore(); }catch(e){} }
   ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left'; spacing(ctx, false);
   // Footer: a red-to-green rule (the logo's swoosh), "Tracked with Altiro", and the streak.
   g = ctx.createLinearGradient(P, 0, W-P, 0);
@@ -16420,6 +16420,21 @@ async function shareFontsReady(){
       new Promise(r=> setTimeout(r, 1500)),
     ]);
   }catch(e){}
+}
+// The logo on a clear card, with a thin dark edge around it -- like the words' -- so its silver letters
+// don't fade into a light sky: its shape in black, drawn a few pixels out all around, then the logo.
+let logoEdgeCanvas = null;
+function drawClearLogo(ctx, L, x, y, w, h){
+  if(!logoEdgeCanvas){
+    logoEdgeCanvas = document.createElement('canvas');
+    logoEdgeCanvas.width = L.width; logoEdgeCanvas.height = L.height;
+    const sx = logoEdgeCanvas.getContext('2d');
+    sx.drawImage(L, 0, 0); sx.globalCompositeOperation = 'source-in'; sx.fillStyle = '#000'; sx.fillRect(0, 0, L.width, L.height);
+  }
+  ctx.save(); ctx.globalAlpha = 0.8;
+  for(let i=0; i<16; i++){ const a = i/16*Math.PI*2; ctx.drawImage(logoEdgeCanvas, x + Math.cos(a)*3.5, y + Math.sin(a)*3.5, w, h); }
+  ctx.restore();
+  ctx.drawImage(L, x, y, w, h);
 }
 // The logo with its black backdrop made see-through, for a clear card: each pixel's brightness becomes how
 // much of it shows (what "lighten" does over a dark background). Made once.

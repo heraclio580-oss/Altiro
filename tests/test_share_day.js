@@ -60,6 +60,8 @@ const FAKE = ({lang})=>{
   const st = CanvasRenderingContext2D.prototype.stroke, fl = CanvasRenderingContext2D.prototype.fill;
   CanvasRenderingContext2D.prototype.stroke = function(){ window.__paint.push('stroke ' + String(this.strokeStyle)); return st.apply(this, arguments); };
   CanvasRenderingContext2D.prototype.fill = function(){ window.__paint.push('fill ' + String(this.fillStyle)); return fl.apply(this, arguments); };
+  const di = CanvasRenderingContext2D.prototype.drawImage;
+  CanvasRenderingContext2D.prototype.drawImage = function(){ if(this.canvas && this.canvas.width>=1080) window.__paint.push('image ' + this.globalAlpha); return di.apply(this, arguments); };
   const f = CanvasRenderingContext2D.prototype.fillText;
   CanvasRenderingContext2D.prototype.fillText = function(text){ window.__drawn.push(String(text)); return f.apply(this, arguments); };
 };
@@ -124,10 +126,12 @@ const FAKE = ({lang})=>{
     await page.evaluate(()=> window.__paint.splice(0)); await page.evaluate(()=> document.querySelector('#shareFormatChips [data-share-format="story"]').click()); await card();
     let pt = await paint();
     check('The run\'s route: large and faint green behind the card (no dark edge on the dark card)', pt.includes(GREEN_ROUTE) && !pt.includes('stroke rgba(0, 0, 0, 0.55)'), pt.filter(x=> /46, 204|2ecc71/i.test(x)).slice(0, 4).join(' | '));
+    check('...the logo as it is (no dark edge on the dark card)', !pt.includes('image 0.8'));
     check('...no Backdrop chip on a regular card', await page.evaluate(()=> document.getElementById('shareBackdropChip').hidden));
     await page.evaluate(()=> document.getElementById('shareClearChip').click()); await card();
     pt = await paint();
     check('Clear card: the route stays on it, stronger and with a dark edge (so a busy photo doesn\'t swallow it)', pt.includes('stroke rgba(46, 204, 113, 0.4)') && pt.includes('stroke rgba(0, 0, 0, 0.55)') && !pt.includes(GREEN_ROUTE), pt.filter(x=> /46, 204|0, 0, 0, 0.55/.test(x)).slice(0, 4).join(' | '));
+    check('Clear card: a dark edge around the logo too (its shape, all around it)', pt.filter(x=> x==='image 0.8').length>=16, pt.filter(x=> /^image/.test(x)).length);
     check('...and there\'s a Backdrop chip, off', await page.evaluate(()=>{ const c = document.getElementById('shareBackdropChip'); return !c.hidden && !c.classList.contains('sel') && c.textContent==='Backdrop'; }));
     check('...no dark panel unless it\'s on', !pt.includes('fill rgba(8, 8, 10, 0.46)'));
     await page.evaluate(()=> document.getElementById('shareBackdropChip').click()); await card();

@@ -1588,8 +1588,9 @@ a.install-nudge-add{text-decoration:none;}
 .gps-panel{padding:14px 20px calc(18px + var(--sab));text-align:center;}
 .gps-status{font-family:var(--font-mono);font-size:calc(11px * var(--fs, 1));letter-spacing:0.14em;text-transform:uppercase;color:var(--warn);min-height:14px;}
 .gps-time{font-family:var(--font-mono);font-weight:700;font-size:calc(54px * var(--fs, 1));line-height:1.05;color:var(--text);letter-spacing:0.02em;}
-@media (max-height:700px){ .gps-time{font-size:calc(44px * var(--fs, 1));} .gps-grid{margin:6px 0 10px;} }
 .gps-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 14px;}
+/* (After the rules they change: a short phone's tighter spacing has to come last to apply.) */
+@media (max-height:700px){ .gps-time{font-size:calc(44px * var(--fs, 1));} .gps-grid{margin:6px 0 10px;} }
 .gps-grid .v{font-family:var(--font-display);font-weight:800;font-size:calc(24px * var(--fs, 1));color:var(--text);}
 .gps-grid .l{font-family:var(--font-mono);font-size:calc(11px * var(--fs, 1));letter-spacing:0.08em;text-transform:uppercase;color:var(--text-3);margin-top:2px;}
 .gps-note{font-size:calc(12px * var(--fs, 1));line-height:1.45;color:var(--text-2);background:var(--well);border-radius:12px;padding:9px 12px;margin-bottom:12px;text-align:left;}
@@ -16851,7 +16852,10 @@ function renderShareStyleChips(d){
 function setShareStyle(st, scroll){
   if(!SHARE_STYLES.includes(st)) return;
   const slides = document.getElementById('shareSlides');
-  if(scroll){ const el = slides.querySelector(`.share-slide[data-style="${st}"]`); if(el) slides.scrollTo({left: el.offsetLeft - slides.offsetLeft, behavior: scroll==='smooth' ? 'smooth' : 'auto'}); }
+  if(scroll){
+    const el = slides.querySelector(`.share-slide[data-style="${st}"]`), left = el ? el.offsetLeft - slides.offsetLeft : 0;
+    if(el){ if(slides.scrollTo) slides.scrollTo({left, behavior: scroll==='smooth' ? 'smooth' : 'auto'}); else slides.scrollLeft = left; }
+  }
   if(st===shareStyle) return;
   shareStyle = st;
   try{ localStorage.setItem('altiro_share_style', st); }catch(e){}

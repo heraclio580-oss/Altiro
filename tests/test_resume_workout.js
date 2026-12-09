@@ -159,6 +159,23 @@ const weightOf = (app, key) => app.row(key) ? app.row(key).querySelector('[data-
   back();
   await wait(20);
   check('Back with Discard being asked: the sheet closes, nothing is discarded', !app.sheetOpen() && /^Resume workout/.test(app.label()), app.label());
+  // A workout's Summary: back goes back (to Today here), never out of the app.
+  app.doc.getElementById('recordBtn').click();
+  await wait(950);
+  app.doc.getElementById('saveLogPerf').click();
+  await wait(120);
+  const wasMin = minimized;
+  const onSummary = !app.doc.getElementById('screen-summary').hidden;
+  back();
+  await wait(30);
+  check('Back on a workout\'s Summary: back to Today, the app stays open', onSummary && !app.doc.getElementById('screen-home').hidden && minimized===wasMin, `summary first: ${onSummary}, minimized ${minimized - wasMin} more`);
+  // An exercise's page: back where it was opened from.
+  [...app.doc.querySelectorAll('.proto-pill')].find(p => p.dataset.navId === 'exercise-detail').click();
+  await wait(30);
+  const onEx = !app.doc.getElementById('screen-exercise-detail').hidden;
+  back();
+  await wait(30);
+  check('Back on an exercise\'s page: back where it was opened from, the app stays open', onEx && !app.doc.getElementById('screen-home').hidden && minimized===wasMin, `exercise page first: ${onEx}`);
 
   // ---- In Spanish ----
   app.w.close();

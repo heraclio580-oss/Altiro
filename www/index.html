@@ -21930,7 +21930,8 @@ try{
   const q = new URLSearchParams(location.search);
   if(q.has('v')){ q.delete('v'); const rest = q.toString(); history.replaceState(history.state, '', location.pathname + (rest ? '?'+rest : '') + location.hash); }
 }catch(e){}
-// Android's back gesture: closes what's on top -- a sheet first, then another tab goes back to Today -- and
+// Android's back gesture: closes what's on top -- a sheet first, then a workout's Summary or an exercise's
+// page goes back where it came from, and another tab back to Today -- and
 // on Today sends Altiro to the background instead of closing it, so coming back finds everything as it
 // was (a workout half done included). A run being tracked, or a timer running, is never stopped by it.
 function topOverlay(){
@@ -21962,6 +21963,10 @@ function handleBackButton(){
     return;
   }
   const screen = currentScreenId();
+  // A workout's Summary and an exercise's page: back where they were opened from (as their own back
+  // buttons do) -- never out of the app.
+  if(screen==='summary'){ document.getElementById('summaryBackBtn').click(); return; }
+  if(screen==='exercise-detail'){ document.getElementById('exerciseDetailBack').click(); return; }
   if(state.signedIn && TAB_SCREENS.includes(screen) && screen!=='home'){ showScreen('home'); return; }
   minimizeApp();
 }

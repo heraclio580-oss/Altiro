@@ -3,7 +3,8 @@
 A friend who promotes Altiro gets their own code, like `MARCUS`. Their followers enter it when they sign up
 and get **an extra free month of Pro** on top of the free week (37 days free in all). The code stays on that
 account for good, so you can see who each friend sent and pay them a **flat amount for each follower who
-subscribes**.
+subscribes**. A friend whose followers stick around can later be **switched to a share of what their followers
+pay** (see "Switch a friend to a revenue share").
 
 - Works the same on iPhone, Android and the website. The free month is the app's own free trial made longer,
   so there's nothing to set up in App Store Connect or Play Console.
@@ -17,8 +18,8 @@ subscribes**.
 1. **Run the SQL.** Supabase → SQL Editor → New query → paste all of `supabase/promo-codes.sql` → Run.
    It's safe to run again.
 2. **Update the subscriptions function.** Supabase → Edge Functions → `revenuecat-webhook` → paste the new
-   `supabase/functions/revenuecat-webhook/index.ts` → Deploy. (It now notes when each account first paid and
-   any refund. Do step 1 first.)
+   `supabase/functions/revenuecat-webhook/index.ts` → Deploy. (It now notes when each account first paid, and
+   saves every payment and refund for revenue shares. Do step 1 first.)
 
 ## Add a friend's code
 
@@ -57,12 +58,15 @@ One line per code:
 | signups | new accounts that used the code |
 | subscribed | of those, how many have paid (refunds left out) |
 | subscribed_now | how many are subscribed right now |
-| payable | paid at least 30 days ago and not refunded: what you pay for |
-| earned_usd | payable × the friend's amount |
+| payout_type | `flat` or `share` |
+| flat_payable | followers on the flat amount who paid at least 30 days ago and weren't refunded |
+| share_revenue_usd | for a revenue share: what reached you from their followers on the share |
+| earned_usd | flat_payable × the flat amount, plus the share of share_revenue_usd |
 | paid_usd | what you've recorded paying them |
 | **owed_usd** | **what you owe them now** |
 
-Each follower, for a closer look (email, when they joined, when they paid, refunded or not):
+Each follower, for a closer look (email, when they joined and first paid, refunded or not, which deal they
+count under, and what they've paid in all):
 
 ```sql
 select * from private.promo_followers where code = 'MARCUS';
@@ -79,6 +83,31 @@ insert into promo_payouts (code, amount_usd, subscribers, note)
 values ('MARCUS', 30, 3, 'December, Venmo');
 ```
 
+## Switch a friend to a revenue share
+
+For a friend whose followers stay subscribed, a share can be worth more to them than the flat amount:
+
+```sql
+update promo_codes
+set payout_type = 'share', share_pct = 25, share_from = current_date, share_months = 12
+where code = 'MARCUS';
+```
+
+- **share_pct:** their percentage, here 25%.
+- **share_from:** the switch date. Followers who **first pay on or after it** count toward the share. Followers
+  who first paid before it **stay on the flat amount**, so nobody is paid twice for the same person, and
+  everything they already earned stays.
+- **share_months** (optional): only each follower's first so many months count, here 12. Leave it out
+  (`null`) for no limit.
+- **What the share is of:** what actually reaches you, after Apple's or Google's cut and tax. Where the store
+  didn't report it, 85% of the price is used (the small-business store fee).
+- **Same wait as the flat amount:** a payment counts once it's 30 days old. A refund comes off right away.
+
+To switch back: `update promo_codes set payout_type = 'flat' where code = 'MARCUS';`
+
+Payments are recorded from the day the updated subscriptions function is live (setup step 2), so a share only
+covers payments from then on.
+
 ## Change or stop a code
 
 ```sql
@@ -87,6 +116,9 @@ update promo_codes set active = false where code = 'MARCUS';   -- stops new sign
 ```
 
 Followers who already used a stopped code keep their free month, and still count in the report.
+
+If a follower is refunded after you've already paid for them, `owed_usd` goes below zero. That's a credit
+against the friend's next payout.
 
 ## Good to know
 

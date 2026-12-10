@@ -12,7 +12,9 @@
 //
 // It also notes when the account first paid (first_paid_at) and when a purchase was refunded (refunded_at):
 // a friend's promo code is paid out for each follower who paid and wasn't refunded (docs/promo-codes.md).
-// Test purchases (sandbox), store free trials and promotional grants don't count as paying.
+// Test purchases (sandbox), store free trials and promotional grants don't count as paying. Each real payment
+// and refund is also saved on its own (subscription_payments), for friends paid a share of what their
+// followers pay: what the customer paid, and what reaches Altiro after the store's cut and tax.
 //
 // A first purchase is also reported to HeyCatch (the analytics) as subscription_started, from here -- the
 // server knows for sure, and an ad blocker can't hide it (heycatch.ai/agents.md, step 3). If HeyCatch can't
@@ -41,6 +43,20 @@ export type Db = {
   /** The row as it is now (to ignore an older event arriving late). */
   current(userId: string): Promise<{ updated_at: string | null; status: string | null; first_paid_at?: string | null; refunded_at?: string | null } | null>;
   save(row: SubscriptionRow): Promise<void>;
+  /** Saves one payment or refund; the same event_id twice is kept once. Optional. */
+  addPayment?(row: PaymentRow): Promise<void>;
+};
+export type PaymentRow = {
+  event_id: string;
+  user_id: string;
+  kind: "payment" | "refund";
+  paid_at: string;
+  product_id: string | null;
+  store: string | null;
+  price_usd: number | null;    // what the customer paid, in US dollars (negative for a refund)
+  proceeds_usd: number | null; // what reaches Altiro after the store's cut and tax, when RevenueCat says
+  currency: string | null;
+  price_local: number | null;
 };
 /** Reports a business event for a user (HeyCatch's trackEvent). Optional; never fails the request. */
 export type Track = (userId: string, name: string, props: Record<string, string | number | boolean | null>) => Promise<void>;
@@ -62,6 +78,11 @@ const STATUS: Record<string, SubscriptionRow["status"]> = {
 };
 // Events where money changed hands (unless it was a test purchase, a store free trial or a promotional grant).
 const PAID = new Set(["INITIAL_PURCHASE", "RENEWAL", "PRODUCT_CHANGE", "NON_RENEWING_PURCHASE"]);
+// Events that are a charge of their own (a product change is charged through one of these).
+const CHARGES = new Set(["INITIAL_PURCHASE", "RENEWAL", "NON_RENEWING_PURCHASE"]);
+const num = (v: unknown) => (v === null || v === undefined || v === "" || !isFinite(Number(v)) ? null : Number(v));
+// RevenueCat's take-home share: 0.7 or 70 both mean 70%.
+const share = (v: unknown) => { const n = num(v); return n === null ? null : n > 1 ? n / 100 : n; };
 const STORES: Record<string, string> = { APP_STORE: "app_store", MAC_APP_STORE: "app_store", PLAY_STORE: "play_store", STRIPE: "stripe" };
 
 function json(body: unknown, status = 200) {
@@ -90,13 +111,32 @@ export function makeHandler(deps: Deps) {
     if (ents.length && !ents.includes("pro")) return json({ ok: true, ignored: "not_pro" });
     const at = Number(ev.event_timestamp_ms) || now();
     const exp = Number(ev.expiration_at_ms);
+    const storeName = STORES[String(ev.store || "")] || (ev.store ? String(ev.store).toLowerCase() : null);
+    // A payment or a refund, saved on its own, whatever else this event does (even arriving late).
+    const sandbox0 = String(ev.environment || "") === "SANDBOX", period0 = String(ev.period_type || "NORMAL");
+    const refund = type === "CANCELLATION" && String(ev.cancel_reason || "") === "CUSTOMER_SUPPORT";
+    const charge = CHARGES.has(type) && period0 !== "TRIAL" && period0 !== "PROMOTIONAL";
+    if (deps.db.addPayment && !sandbox0 && (charge || refund) && ev.id) {
+      const price = num(ev.price), local = num(ev.price_in_purchased_currency), take = share(ev.takehome_percentage);
+      const signed = (n: number | null) => (n === null ? null : refund ? -Math.abs(n) : n);
+      try {
+        await deps.db.addPayment({
+          event_id: String(ev.id), user_id: userId, kind: refund ? "refund" : "payment", paid_at: new Date(at).toISOString(),
+          product_id: ev.product_id ? String(ev.product_id) : null, store: storeName,
+          price_usd: signed(price), proceeds_usd: signed(price !== null && take !== null ? Math.round(price * take * 100) / 100 : null),
+          currency: ev.currency ? String(ev.currency) : null, price_local: signed(local),
+        });
+      } catch (e) {
+        return json({ error: "save_failed", detail: String((e as Error).message || e) }, 500); // (RevenueCat retries)
+      }
+    }
     const row: SubscriptionRow = {
       user_id: userId,
       revenuecat_app_user_id: String(ev.app_user_id || userId),
       entitlement: "pro",
       status,
       product_id: ev.product_id ? String(ev.product_id) : null,
-      store: STORES[String(ev.store || "")] || (ev.store ? String(ev.store).toLowerCase() : null),
+      store: storeName,
       expires_at: exp ? new Date(exp).toISOString() : null,
       updated_at: new Date(at).toISOString(),
     };
@@ -150,6 +190,11 @@ function supabaseDb(): Db {
         ({ error } = await admin.from("subscriptions").upsert(rest, { onConflict: "user_id" }));
       }
       if (error) throw error;
+    },
+    // (Until the table is added -- docs/promo-codes.md -- payments just aren't kept.)
+    async addPayment(row) {
+      const { error } = await admin.from("subscription_payments").upsert(row, { onConflict: "event_id", ignoreDuplicates: true });
+      if (error && !/subscription_payments|42P01|PGRST205/.test(`${error.message || ""} ${error.code || ""}`)) throw error;
     },
   };
 }

@@ -1,7 +1,7 @@
 // Run with: ALTIRO_REVENUECAT_TEST=1 deno test supabase/functions/revenuecat-webhook/index_test.ts
 // (tests/run-all.js runs it too when `deno` is installed.) The database is faked.
 import { assertEquals } from "jsr:@std/assert@1";
-import { makeHandler, type Deps, type SubscriptionRow } from "./index.ts";
+import { makeHandler, type Deps, type PaymentRow, type SubscriptionRow } from "./index.ts";
 
 const USER = "0b3f2a9e-5c1d-4e7a-9b2f-1a2b3c4d5e6f";
 const AUTH = "Bearer test-secret";
@@ -9,17 +9,19 @@ const AUTH = "Bearer test-secret";
 type Cur = { updated_at: string | null; status: string | null; first_paid_at?: string | null; refunded_at?: string | null };
 function setup(existing: Cur | null = null) {
   const saved: SubscriptionRow[] = [];
+  const payments: PaymentRow[] = [];
   let cur = existing;
   const deps: Deps = {
     auth: AUTH,
     db: {
       current: async () => cur,
       save: async (row) => { saved.push(row); cur = { updated_at: row.updated_at, status: row.status, first_paid_at: row.first_paid_at, refunded_at: row.refunded_at }; },
+      addPayment: async (row) => { if (!payments.some((p) => p.event_id === row.event_id)) payments.push(row); },
     },
   };
   const call = (event: Record<string, unknown>, headers: Record<string, string> = { Authorization: AUTH }) =>
     makeHandler(deps)(new Request("https://x/functions/v1/revenuecat-webhook", { method: "POST", headers, body: JSON.stringify({ api_version: "1.0", event }) }));
-  return { saved, call };
+  return { saved, payments, call };
 }
 const ev = (type: string, extra: Record<string, unknown> = {}) => ({
   type, app_user_id: USER, product_id: "altiro_pro_yearly", store: "PLAY_STORE", entitlement_ids: ["pro"],
@@ -133,4 +135,40 @@ Deno.test("promo codes: a refund is noted, and a cancellation by the user isn't 
   await t.call(ev("INITIAL_PURCHASE", { event_timestamp_ms: Date.parse("2027-01-10T00:00:00Z") }));
   assertEquals(t.saved[3].first_paid_at, "2027-01-10T00:00:00.000Z");
   assertEquals(t.saved[3].refunded_at, null);
+});
+
+// Revenue share (docs/promo-codes.md): each payment and refund, saved on its own.
+Deno.test("revenue share: each payment is saved with what the customer paid and what reaches Altiro", async () => {
+  const t = setup();
+  await t.call(ev("INITIAL_PURCHASE", { id: "e1", price: 49.99, takehome_percentage: 0.7, currency: "MXN", price_in_purchased_currency: 899 }));
+  await t.call(ev("RENEWAL", { id: "e2", price: 49.99, takehome_percentage: 70, event_timestamp_ms: Date.parse("2027-11-01T10:00:00Z") }));
+  assertEquals(t.payments.length, 2);
+  assertEquals(t.payments[0], { event_id: "e1", user_id: USER, kind: "payment", paid_at: "2026-11-01T10:00:00.000Z", product_id: "altiro_pro_yearly",
+    store: "play_store", price_usd: 49.99, proceeds_usd: 34.99, currency: "MXN", price_local: 899 });
+  assertEquals(t.payments[1].proceeds_usd, 34.99);
+});
+
+Deno.test("revenue share: a refund is saved as money going back; a delivery sent twice counts once", async () => {
+  const t = setup();
+  await t.call(ev("INITIAL_PURCHASE", { id: "e1", price: 7.99, takehome_percentage: 0.85, product_id: "altiro_pro_monthly" }));
+  await t.call(ev("INITIAL_PURCHASE", { id: "e1", price: 7.99, takehome_percentage: 0.85, product_id: "altiro_pro_monthly" }));
+  await t.call(ev("CANCELLATION", { id: "e3", cancel_reason: "CUSTOMER_SUPPORT", price: -7.99, takehome_percentage: 0.85, event_timestamp_ms: Date.parse("2026-11-03T00:00:00Z") }));
+  assertEquals(t.payments.map((p) => [p.kind, p.price_usd, p.proceeds_usd]), [["payment", 7.99, 6.79], ["refund", -7.99, -6.79]]);
+});
+
+Deno.test("revenue share: not saved -- test purchases, trials, a user's own cancellation, a product change", async () => {
+  const t = setup();
+  await t.call(ev("INITIAL_PURCHASE", { id: "s1", price: 7.99, environment: "SANDBOX" }));
+  await t.call(ev("INITIAL_PURCHASE", { id: "s2", price: 0, period_type: "TRIAL" }));
+  await t.call(ev("CANCELLATION", { id: "s3", cancel_reason: "UNSUBSCRIBE" }));
+  await t.call(ev("PRODUCT_CHANGE", { id: "s4", price: 49.99 }));
+  assertEquals(t.payments.length, 0);
+});
+
+Deno.test("revenue share: a payment arriving late is still saved", async () => {
+  const t = setup({ updated_at: "2027-01-01T00:00:00Z", status: "active" });
+  const res = await t.call(ev("RENEWAL", { id: "late1", price: 7.99 }));
+  assertEquals((await res.json()).ignored, "older_event");
+  assertEquals(t.payments.length, 1);
+  assertEquals(t.payments[0].proceeds_usd, null);
 });

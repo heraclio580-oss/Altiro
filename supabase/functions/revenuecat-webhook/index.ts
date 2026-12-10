@@ -10,6 +10,10 @@
 // id. A cancelled subscription still has Pro until it runs out, so the row keeps its expiry date and
 // the app compares that with the time.
 //
+// It also notes when the account first paid (first_paid_at) and when a purchase was refunded (refunded_at):
+// a friend's promo code is paid out for each follower who paid and wasn't refunded (docs/promo-codes.md).
+// Test purchases (sandbox), store free trials and promotional grants don't count as paying.
+//
 // A first purchase is also reported to HeyCatch (the analytics) as subscription_started, from here -- the
 // server knows for sure, and an ad blocker can't hide it (heycatch.ai/agents.md, step 3). If HeyCatch can't
 // be reached, the subscription is saved all the same.
@@ -30,10 +34,12 @@ export type SubscriptionRow = {
   store: string | null;
   expires_at: string | null;
   updated_at: string;
+  first_paid_at?: string | null;
+  refunded_at?: string | null;
 };
 export type Db = {
   /** The row as it is now (to ignore an older event arriving late). */
-  current(userId: string): Promise<{ updated_at: string | null; status: string | null } | null>;
+  current(userId: string): Promise<{ updated_at: string | null; status: string | null; first_paid_at?: string | null; refunded_at?: string | null } | null>;
   save(row: SubscriptionRow): Promise<void>;
 };
 /** Reports a business event for a user (HeyCatch's trackEvent). Optional; never fails the request. */
@@ -54,6 +60,8 @@ const STATUS: Record<string, SubscriptionRow["status"]> = {
   BILLING_ISSUE: "billing_issue",
   EXPIRATION: "expired",
 };
+// Events where money changed hands (unless it was a test purchase, a store free trial or a promotional grant).
+const PAID = new Set(["INITIAL_PURCHASE", "RENEWAL", "PRODUCT_CHANGE", "NON_RENEWING_PURCHASE"]);
 const STORES: Record<string, string> = { APP_STORE: "app_store", MAC_APP_STORE: "app_store", PLAY_STORE: "play_store", STRIPE: "stripe" };
 
 function json(body: unknown, status = 200) {
@@ -98,6 +106,17 @@ export function makeHandler(deps: Deps) {
       if (cur && cur.status === "lifetime") return json({ ok: true, ignored: "lifetime" });
       // Events can arrive out of order: an older one doesn't undo a newer one.
       if (cur && cur.updated_at && Date.parse(cur.updated_at) > at) return json({ ok: true, ignored: "older_event" });
+      // When the account first paid, and whether a purchase was refunded (RevenueCat: a cancellation by
+      // customer support). A new first purchase after a refund starts over.
+      const period = String(ev.period_type || "NORMAL"), sandbox = String(ev.environment || "") === "SANDBOX";
+      const paid = PAID.has(type) && !sandbox && period !== "TRIAL" && period !== "PROMOTIONAL";
+      const stamp = new Date(at).toISOString();
+      let firstPaid = (cur && cur.first_paid_at) || null, refunded = (cur && cur.refunded_at) || null;
+      if (type === "CANCELLATION" && String(ev.cancel_reason || "") === "CUSTOMER_SUPPORT" && !sandbox) refunded = stamp;
+      else if (paid && type === "INITIAL_PURCHASE" && refunded) { firstPaid = stamp; refunded = null; }
+      else if (paid && !firstPaid) firstPaid = stamp;
+      row.first_paid_at = firstPaid;
+      row.refunded_at = refunded;
       await deps.db.save(row);
       if (type === "INITIAL_PURCHASE" && deps.track) {
         const plan = /year/i.test(row.product_id || "") ? "yearly" : /month/i.test(row.product_id || "") ? "monthly" : (row.product_id || "pro");
@@ -116,12 +135,20 @@ function supabaseDb(): Db {
     auth: { persistSession: false },
   });
   return {
+    // (Until the promo code columns are added -- docs/promo-codes.md -- it reads and saves without them.)
     async current(userId) {
-      const { data } = await admin.from("subscriptions").select("updated_at, status").eq("user_id", userId).maybeSingle();
-      return data ?? null;
+      const q = (cols: string) => admin.from("subscriptions").select(cols).eq("user_id", userId).maybeSingle();
+      let { data, error } = await q("updated_at, status, first_paid_at, refunded_at");
+      if (error) ({ data, error } = await q("updated_at, status"));
+      if (error) throw error;
+      return (data as unknown as { updated_at: string | null; status: string | null; first_paid_at?: string | null; refunded_at?: string | null } | null) ?? null;
     },
     async save(row) {
-      const { error } = await admin.from("subscriptions").upsert(row, { onConflict: "user_id" });
+      let { error } = await admin.from("subscriptions").upsert(row, { onConflict: "user_id" });
+      if (error && /first_paid_at|refunded_at/.test(error.message || "")) {
+        const { first_paid_at: _f, refunded_at: _r, ...rest } = row;
+        ({ error } = await admin.from("subscriptions").upsert(rest, { onConflict: "user_id" }));
+      }
       if (error) throw error;
     },
   };

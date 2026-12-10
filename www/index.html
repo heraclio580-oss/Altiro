@@ -1733,6 +1733,17 @@ a.install-nudge-add{text-decoration:none;}
 .bullet .ic{width:22px;height:22px;flex-shrink:0;color:var(--accent-hover);}
 .bullet .ic svg{width:16px;height:16px;}
 .bullet p{font-size:calc(12.5px * var(--fs, 1));line-height:1.45;color:var(--text-2);margin:0;}
+.promo-box{margin-top:18px;}
+.promo-toggle{padding:0;font-size:calc(13px * var(--fs, 1));}
+.promo-row{display:flex;gap:8px;margin-top:8px;}
+.promo-row .text-input{flex:1;min-width:0;text-transform:uppercase;letter-spacing:0.04em;}
+.promo-row .promo-apply{width:auto;flex:none;padding:0 18px;}
+.promo-note{margin-top:6px;font-size:calc(12.5px * var(--fs, 1));line-height:1.45;color:var(--text-2);}
+.promo-note:empty{display:none;}
+.promo-note.ok{color:var(--ok-icon);}
+.promo-note.bad{color:var(--accent);}
+.promo-settings{margin-top:12px;}
+#promoBox[hidden],#promoSettings[hidden],#promoEntry[hidden],#promoSettingsEntry[hidden],#promoToggleBtn[hidden]{display:none;}
 .trial-box{margin-top:18px;background:var(--accent-tint);border:1px solid var(--accent);border-left:4px solid var(--accent);border-radius:var(--r-lg);padding:13px 14px;}
 .trial-box .t{font-family:var(--font-display);font-weight:600;font-size:calc(13.5px * var(--fs, 1));letter-spacing:0.02em;color:var(--text);}
 .trial-box .s{font-size:calc(11.5px * var(--fs, 1));color:var(--text-2);margin-top:3px;}
@@ -2265,6 +2276,15 @@ a.install-nudge-add{text-decoration:none;}
         <div class="footer-note" id="checkEmailMsg" role="status" style="margin-top:10px;"></div>
       </div>
       <div id="authForm">
+      <!-- A friend's promo code (an extra free month): typed here, or filled in from a ?promo= link (see promo codes). -->
+      <div class="promo-box" id="promoBox">
+        <button class="btn-text promo-toggle" id="promoToggleBtn" type="button" data-i18n="promoHaveCode"></button>
+        <div class="promo-row" id="promoEntry" hidden>
+          <input type="text" id="promoInput" class="text-input" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Promo code">
+          <button class="btn btn-ghost promo-apply" id="promoApplyBtn" type="button" data-i18n="promoApplyBtn"></button>
+        </div>
+        <div class="promo-note" id="promoNote" role="status"></div>
+      </div>
       <div style="margin-top:28px;">
         <button class="google-btn" id="googleSignInBtn">
           <span class="gicon"><svg viewBox="0 0 18 18"><path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.716v2.259h2.908c1.702-1.567 2.684-3.874 2.684-6.615z"/><path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332C2.438 15.983 5.482 18 9 18z"/><path fill="#FBBC05" d="M3.964 10.71c-.18-.54-.282-1.117-.282-1.71s.102-1.17.282-1.71V4.958H.957C.347 6.173 0 7.548 0 9s.348 2.827.957 4.042l3.007-2.332z"/><path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0 5.482 0 2.438 2.017.957 4.958L3.964 7.29C4.672 5.163 6.656 3.58 9 3.58z"/></svg></span>
@@ -2607,6 +2627,15 @@ a.install-nudge-add{text-decoration:none;}
             <div class="ts" id="proStatusSub"></div>
           </div>
           <button class="btn btn-ghost pro-status-btn" id="proStatusBtn" type="button" hidden></button>
+        </div>
+        <!-- The account's promo code, or (in its free week) a place to add one. -->
+        <div class="promo-settings" id="promoSettings" hidden>
+          <div class="ts" id="promoSettingsText"></div>
+          <div class="promo-row" id="promoSettingsEntry" hidden>
+            <input type="text" id="promoSettingsInput" class="text-input" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Promo code">
+            <button class="btn btn-ghost promo-apply" id="promoSettingsApply" type="button" data-i18n="promoApplyBtn"></button>
+          </div>
+          <div class="promo-note" id="promoSettingsNote" role="status"></div>
         </div>
         <div class="pro-links">
           <a class="settings-link" id="proManageLink" href="#" target="_blank" rel="noopener" data-i18n="proManageLink" hidden></a>
@@ -4840,6 +4869,11 @@ const STR = {
     howToShort: "How to", demoExercisesLabel: "How to do each exercise",
     ckTitle: "Getting started", ckCount: "{n} of {total}", ckHide: "Hide",
     ckWorkout: "Do your first workout", ckLocation: "Allow location for runs and weather", ckReminders: "Turn on workout reminders", ckStrava: "Connect Strava (optional)", ckHealth: "Connect {name} (optional)",
+    promoHaveCode: "Have a promo code?", promoPlaceholder: "Promo code", promoApplyBtn: "Apply", promoChecking: "Checking the code...",
+    promoOk: "Code {code}: {extra} of Pro, on top of the free week.", promoBad: "That code isn't valid. Check the spelling.",
+    promoSaved: "Code {code} saved. It's added once your account is made.", promoMonth: "an extra free month", promoDays: "{n} extra free days",
+    promoAppliedToast: "Code {code} applied: {extra} of Pro.", promoSettingsOn: "Promo code {code}: {extra}, included in your free trial.",
+    promoSettingsAdd: "Have a promo code? Add it during your free week.", promoTooLate: "Promo codes can only be added in a new account's first week.", promoError: "Couldn't add the code right now. Try again in a moment.",
     savingChip: "Saving…", savedChip: "Saved", backOnlineToast: "Back online",
     offlineBar: "You're offline. Changes won't be saved until you're back online.",
     saveFailedBar: "Your last change didn't save. Check your connection, then do it again.",
@@ -5722,6 +5756,11 @@ const STR = {
     howToShort: "Cómo", demoExercisesLabel: "Cómo hacer cada ejercicio",
     ckTitle: "Primeros pasos", ckCount: "{n} de {total}", ckHide: "Ocultar",
     ckWorkout: "Haz tu primer entrenamiento", ckLocation: "Permite la ubicación para carreras y clima", ckReminders: "Activa los recordatorios", ckStrava: "Conecta Strava (opcional)", ckHealth: "Conecta {name} (opcional)",
+    promoHaveCode: "¿Tienes un código promocional?", promoPlaceholder: "Código promocional", promoApplyBtn: "Aplicar", promoChecking: "Comprobando el código...",
+    promoOk: "Código {code}: {extra} de Pro, además de la semana gratis.", promoBad: "Ese código no es válido. Revisa cómo se escribe.",
+    promoSaved: "Código {code} guardado. Se añade al crear tu cuenta.", promoMonth: "un mes extra gratis", promoDays: "{n} días extra gratis",
+    promoAppliedToast: "Código {code} aplicado: {extra} de Pro.", promoSettingsOn: "Código promocional {code}: {extra}, incluido en tu prueba gratis.",
+    promoSettingsAdd: "¿Tienes un código promocional? Añádelo durante tu semana gratis.", promoTooLate: "Los códigos promocionales solo se pueden añadir en la primera semana de una cuenta nueva.", promoError: "No se pudo añadir el código ahora. Inténtalo de nuevo en un momento.",
     savingChip: "Guardando…", savedChip: "Guardado", backOnlineToast: "De nuevo en línea",
     offlineBar: "Sin conexión. Los cambios no se guardarán hasta que vuelvas a estar en línea.",
     saveFailedBar: "Tu último cambio no se guardó. Revisa tu conexión y vuelve a hacerlo.",
@@ -12446,7 +12485,7 @@ function iphoneWeb(){
     return /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && (navigator.maxTouchPoints || 0) > 1);
   }catch(e){ return false; }
 }
-function computePro(user, sub, rc){
+function computePro(user, sub, rc, promo){
   const created = Date.parse((user && user.created_at) || '');
   if(!created) return null;
   if(!PRO_LAUNCH_AT || created < Date.parse(PRO_LAUNCH_AT)) return {source:'early', lifetime:true};
@@ -12454,7 +12493,9 @@ function computePro(user, sub, rc){
   if(rc && rc.lifetime) return {source:'paid', lifetime:true, store: rc.store, manageUrl: rc.manageUrl};
   // On an iPhone or iPad, in the browser: free until Altiro is in the App Store (there's nowhere to buy it yet).
   if(iphoneWeb()) return {source:'iphone', lifetime:true};
-  const now = Date.now(), trialEnds = created + PRO_TRIAL_DAYS*86400000;
+  // (A friend's promo code adds its free days to the free week.)
+  const extra = promo && promo.free_days > 0 ? Math.min(365, Number(promo.free_days)) : 0;
+  const now = Date.now(), trialEnds = created + (PRO_TRIAL_DAYS + extra)*86400000;
   const subUntil = sub && sub.expires_at ? Date.parse(sub.expires_at) || 0 : 0;
   const paidUntil = Math.max(subUntil, (rc && rc.until) || 0);
   const paid = paidUntil > now;
@@ -12469,7 +12510,7 @@ function computePro(user, sub, rc){
 let heycatchPlan = null;
 function refreshPro(){
   const before = isPro();
-  state.pro = computePro(proUser, proSub, proRc);
+  state.pro = computePro(proUser, proSub, proRc, proPromo);
   // (Their plan, for HeyCatch: only when it changes.)
   if(state.pro){
     const plan = isPro() ? 'pro' : 'free', source = state.pro.source;
@@ -12486,17 +12527,140 @@ function refreshPro(){
 // Called once the account's data is in (enterSignedIn).
 async function loadProStatus(){
   const uid = state.userId;
-  let sub = null;
-  try{
-    const { data } = await sb.from('subscriptions').select('status, expires_at, product_id, store').eq('user_id', uid).maybeSingle();
-    sub = data || null;
-  }catch(e){}
+  const [sub, promo] = await Promise.all([
+    (async ()=>{ try{ const { data } = await sb.from('subscriptions').select('status, expires_at, product_id, store').eq('user_id', uid).maybeSingle(); return data || null; }catch(e){ return null; } })(),
+    loadOwnPromo(),
+  ]);
   if(state.userId!==uid) return;
   proSub = sub;
+  proPromo = promo;
   refreshPro();
+  if(!promo) redeemPendingPromo(uid);
   rcCustomerInfo().then(ci=>{ if(ci && state.userId===uid){ proRc = proFromCustomerInfo(ci); refreshPro(); } });
 }
-function forgetProStatus(){ proUser = proSub = proRc = null; state.pro = null; }
+function forgetProStatus(){ proUser = proSub = proRc = proPromo = null; state.pro = null; }
+
+/* ---------------- promo codes: a friend's code, an extra free month ---------------- */
+// A friend who promotes Altiro gives out a code (MARCUS), or a link with it (getaltiro.app/?promo=MARCUS). A
+// new account that uses it gets the code's free days of Pro (a month) on top of the free week, and the code
+// stays on the account for good, so the friend is paid for each follower who subscribes (docs/promo-codes.md,
+// supabase/promo-codes.sql). The account's code is written only by redeem_promo_code -- once, in its first
+// week -- so the credit can't move to another friend later. Typed before the account exists, it waits on this
+// device (and, for an email sign-up, rides with the account) until the first sign-in puts it on.
+const PROMO_PENDING_KEY = 'altiro_promo_pending';
+let proPromo = null;     // this account's code: {code, free_days}, once known
+let promoPendingDays = 0; // the waiting code's free days, once checked
+function cleanPromoCode(s){ const c = String(s || '').trim().toUpperCase().replace(/\s+/g, ''); return /^[A-Z0-9_-]{2,24}$/.test(c) ? c : ''; }
+function pendingPromo(){ try{ return cleanPromoCode(localStorage.getItem(PROMO_PENDING_KEY)); }catch(e){ return ''; } }
+function setPendingPromo(c){ try{ if(c) localStorage.setItem(PROMO_PENDING_KEY, c); else localStorage.removeItem(PROMO_PENDING_KEY); }catch(e){} }
+function promoExtraText(days){ const L = STR[state.lang]; return Number(days)===30 ? L.promoMonth : L.promoDays.replace('{n}', days); }
+// (?promo=, not ?code=: Supabase's sign-in uses ?code= on its way back.)
+try{ const c = cleanPromoCode(new URLSearchParams(location.search).get('promo')); if(c) setPendingPromo(c); }catch(e){}
+// Is it a real code? {free_days} | false (not a code) | null (couldn't tell: offline, say).
+async function checkPromoCode(code){
+  try{
+    const { data, error } = await sb.rpc('promo_code_check', {p_code: code});
+    if(error) return null;
+    return data && data.free_days > 0 ? {free_days: data.free_days} : false;
+  }catch(e){ return null; }
+}
+async function loadOwnPromo(){
+  try{
+    const { data, error } = await sb.from('promo_redemptions').select('code, free_days').eq('user_id', state.userId).maybeSingle();
+    return !error && data && data.code ? data : null;
+  }catch(e){ return null; }
+}
+async function redeemPromo(code){
+  try{
+    const { data, error } = await sb.rpc('redeem_promo_code', {p_code: code});
+    return !error && data ? data : {ok: false, reason: 'error'};
+  }catch(e){ return {ok: false, reason: 'error'}; }
+}
+function promoApplied(r, uid){
+  proPromo = {code: r.code, free_days: r.free_days};
+  setPendingPromo('');
+  heycatchCall(a=>{ a.trackEvent('promo_code_redeemed', {code: r.code}); a.setPersonProperties({promo_code: r.code}); });
+  if(state.userId===uid) refreshPro();
+}
+// After signing in: the code waiting on this device, or the one an email sign-up carried.
+async function redeemPendingPromo(uid){
+  const md = (proUser && proUser.user_metadata) || {};
+  const code = pendingPromo() || cleanPromoCode(md.promo_code);
+  const doneKey = 'altiro_promo_done_' + uid;
+  try{ if(!pendingPromo() && localStorage.getItem(doneKey)) return; }catch(e){}
+  if(!code) return;
+  const r = await redeemPromo(code);
+  if(state.userId!==uid) return;
+  if(r.ok){
+    promoApplied(r, uid);
+    showToast(STR[state.lang].promoAppliedToast.replace('{code}', r.code).replace('{extra}', promoExtraText(r.free_days)));
+  } else if(r.reason==='already' && r.code){ promoApplied(r, uid); }
+  else if(r.reason!=='error'){
+    setPendingPromo('');
+    try{ localStorage.setItem(doneKey, '1'); }catch(e){}
+  }
+}
+// The sign-up screen's "Have a promo code?".
+function renderPromoBox(){
+  const box = document.getElementById('promoBox');
+  if(!box) return;
+  const L = STR[state.lang], code = pendingPromo();
+  box.hidden = authMode!=='signup';
+  document.getElementById('promoInput').placeholder = L.promoPlaceholder;
+  const note = document.getElementById('promoNote'), entry = document.getElementById('promoEntry');
+  if(code && !entry.dataset.editing){
+    document.getElementById('promoToggleBtn').hidden = true;
+    entry.hidden = true;
+    note.className = 'promo-note ok';
+    note.textContent = promoPendingDays ? L.promoOk.replace('{code}', code).replace('{extra}', promoExtraText(promoPendingDays)) : L.promoSaved.replace('{code}', code);
+  } else {
+    document.getElementById('promoToggleBtn').hidden = !entry.hidden;
+    if(!note.classList.contains('bad')) note.textContent = '';
+  }
+}
+async function applyPromoInput(inputId, noteId, signedIn){
+  const L = STR[state.lang], note = document.getElementById(noteId);
+  const code = cleanPromoCode(document.getElementById(inputId).value);
+  note.className = 'promo-note';
+  if(!code){ note.className = 'promo-note bad'; note.textContent = L.promoBad; return; }
+  note.textContent = L.promoChecking;
+  if(signedIn){
+    const uid = state.userId, r = await redeemPromo(code);
+    if(state.userId!==uid) return;
+    if(r.ok || (r.reason==='already' && r.code)){
+      promoApplied(r, uid);
+      note.className = 'promo-note ok';
+      note.textContent = L.promoAppliedToast.replace('{code}', r.code).replace('{extra}', promoExtraText(r.free_days));
+      return;
+    }
+    note.className = 'promo-note bad';
+    note.textContent = r.reason==='too_late' ? L.promoTooLate : r.reason==='invalid' ? L.promoBad : L.promoError;
+    return;
+  }
+  const c = await checkPromoCode(code);
+  if(c===false){ note.className = 'promo-note bad'; note.textContent = L.promoBad; return; }
+  setPendingPromo(code);
+  promoPendingDays = c ? c.free_days : 0;
+  delete document.getElementById('promoEntry').dataset.editing;
+  document.getElementById('promoEntry').hidden = true;
+  renderPromoBox();
+}
+document.getElementById('promoToggleBtn').addEventListener('click', ()=>{
+  const entry = document.getElementById('promoEntry');
+  entry.hidden = false; entry.dataset.editing = '1';
+  document.getElementById('promoToggleBtn').hidden = true;
+  document.getElementById('promoInput').focus();
+});
+document.getElementById('promoApplyBtn').addEventListener('click', ()=> applyPromoInput('promoInput', 'promoNote', false));
+document.getElementById('promoInput').addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); applyPromoInput('promoInput', 'promoNote', false); } });
+document.getElementById('promoSettingsApply').addEventListener('click', ()=> applyPromoInput('promoSettingsInput', 'promoSettingsNote', true));
+document.getElementById('promoSettingsInput').addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); applyPromoInput('promoSettingsInput', 'promoSettingsNote', true); } });
+// A code from a link: checked once, so the sign-up screen can say what it gives (or drop a wrong one).
+if(pendingPromo()) checkPromoCode(pendingPromo()).then(c=>{
+  if(c===false) setPendingPromo('');
+  else if(c) promoPendingDays = c.free_days;
+  renderPromoBox();
+});
 // Once, on the first visit after the free week ends: what's changed, and the plans.
 function maybeShowTrialEnded(){
   const p = state.pro;
@@ -12688,6 +12852,15 @@ function renderProSettings(){
   manage.hidden = p.source!=='paid' || p.lifetime;
   manage.href = url;
   document.getElementById('proRestoreBtn').hidden = !rcPlugin() || p.source==='paid' || p.source==='early' || p.source==='grant' || p.source==='iphone';
+  // The promo code: the one on this account, or (in the free week, with none yet) a place to add one.
+  const ps = document.getElementById('promoSettings'), canAdd = !proPromo && p.source==='trial';
+  ps.hidden = !proPromo && !canAdd;
+  if(!ps.hidden){
+    document.getElementById('promoSettingsText').textContent = proPromo
+      ? L.promoSettingsOn.replace('{code}', proPromo.code).replace('{extra}', promoExtraText(proPromo.free_days)) : L.promoSettingsAdd;
+    document.getElementById('promoSettingsEntry').hidden = !canAdd;
+    document.getElementById('promoSettingsInput').placeholder = L.promoPlaceholder;
+  }
 }
 document.addEventListener('click', e=>{
   const b = e.target.closest && e.target.closest('[data-pro]');
@@ -18603,6 +18776,7 @@ function updateAuthModeUI(){
   document.getElementById('accountSub').textContent = accountReturning ? L.welcomeBackSub : L.accountSub;
   document.getElementById('passwordInput').setAttribute('autocomplete', authMode==='signin' ? 'current-password' : 'new-password');
   document.getElementById('forgotPasswordBtn').hidden = authMode!=='signin';
+  renderPromoBox();
 }
 function openReturningSignIn(){
   hideCheckEmail();
@@ -20641,7 +20815,7 @@ document.getElementById('emailSignupBtn').addEventListener('click', async functi
     if(authMode==='signup'){
       signingUp = true;
       // signup_source: the confirmation link opens the website; one made in the store app sends them back there.
-      const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: authRedirectUrl(), data: { signup_source: isNativeShell() ? 'app' : 'web', altiro_answers: signupAnswers() } } }).finally(()=>{ signingUp = false; });
+      const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: authRedirectUrl(), data: { signup_source: isNativeShell() ? 'app' : 'web', altiro_answers: signupAnswers(), ...(pendingPromo() ? {promo_code: pendingPromo()} : {}) } } }).finally(()=>{ signingUp = false; });
       if(error) throw error;
       if(!data.session){
         // Email confirmation is required by this Supabase project's Auth settings --

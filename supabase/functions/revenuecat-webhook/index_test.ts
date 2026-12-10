@@ -6,14 +6,15 @@ import { makeHandler, type Deps, type SubscriptionRow } from "./index.ts";
 const USER = "0b3f2a9e-5c1d-4e7a-9b2f-1a2b3c4d5e6f";
 const AUTH = "Bearer test-secret";
 
-function setup(existing: { updated_at: string | null; status: string | null } | null = null) {
+type Cur = { updated_at: string | null; status: string | null; first_paid_at?: string | null; refunded_at?: string | null };
+function setup(existing: Cur | null = null) {
   const saved: SubscriptionRow[] = [];
   let cur = existing;
   const deps: Deps = {
     auth: AUTH,
     db: {
       current: async () => cur,
-      save: async (row) => { saved.push(row); cur = { updated_at: row.updated_at, status: row.status }; },
+      save: async (row) => { saved.push(row); cur = { updated_at: row.updated_at, status: row.status, first_paid_at: row.first_paid_at, refunded_at: row.refunded_at }; },
     },
   };
   const call = (event: Record<string, unknown>, headers: Record<string, string> = { Authorization: AUTH }) =>
@@ -100,4 +101,36 @@ Deno.test("the analytics failing never fails the delivery", async () => {
     track: async () => { throw new Error("offline"); } };
   const res = await makeHandler(deps)(new Request("https://x/", { method: "POST", headers: { Authorization: AUTH }, body: JSON.stringify({ event: ev("INITIAL_PURCHASE") }) }));
   assertEquals(res.status, 200);
+});
+
+// Promo codes (docs/promo-codes.md): when the account first paid, and a refund.
+Deno.test("promo codes: the first purchase notes when the account first paid; renewals keep it", async () => {
+  const t = setup();
+  await t.call(ev("INITIAL_PURCHASE"));
+  assertEquals(t.saved[0].first_paid_at, "2026-11-01T10:00:00.000Z");
+  assertEquals(t.saved[0].refunded_at, null);
+  await t.call(ev("RENEWAL", { event_timestamp_ms: Date.parse("2026-12-01T10:00:00Z") }));
+  assertEquals(t.saved[1].first_paid_at, "2026-11-01T10:00:00.000Z");
+});
+
+Deno.test("promo codes: test purchases, store trials and promotional grants aren't paying", async () => {
+  for (const extra of [{ environment: "SANDBOX" }, { period_type: "TRIAL" }, { period_type: "PROMOTIONAL" }]) {
+    const t = setup();
+    await t.call(ev("INITIAL_PURCHASE", extra));
+    assertEquals(t.saved[0].first_paid_at, null, JSON.stringify(extra));
+  }
+});
+
+Deno.test("promo codes: a refund is noted, and a cancellation by the user isn't one", async () => {
+  const t = setup();
+  await t.call(ev("INITIAL_PURCHASE"));
+  await t.call(ev("CANCELLATION", { cancel_reason: "UNSUBSCRIBE", event_timestamp_ms: Date.parse("2026-11-05T00:00:00Z") }));
+  assertEquals(t.saved[1].refunded_at, null);
+  await t.call(ev("CANCELLATION", { cancel_reason: "CUSTOMER_SUPPORT", event_timestamp_ms: Date.parse("2026-11-06T00:00:00Z") }));
+  assertEquals(t.saved[2].refunded_at, "2026-11-06T00:00:00.000Z");
+  assertEquals(t.saved[2].first_paid_at, "2026-11-01T10:00:00.000Z");
+  // Buying again later starts over.
+  await t.call(ev("INITIAL_PURCHASE", { event_timestamp_ms: Date.parse("2027-01-10T00:00:00Z") }));
+  assertEquals(t.saved[3].first_paid_at, "2027-01-10T00:00:00.000Z");
+  assertEquals(t.saved[3].refunded_at, null);
 });

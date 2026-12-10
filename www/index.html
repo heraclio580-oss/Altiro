@@ -4839,7 +4839,7 @@ const STR = {
     markCompleteSub: "Mark this day as done or not",
     howToShort: "How to", demoExercisesLabel: "How to do each exercise",
     ckTitle: "Getting started", ckCount: "{n} of {total}", ckHide: "Hide",
-    ckWorkout: "Do your first workout", ckLocation: "Allow location for runs and weather", ckReminders: "Turn on workout reminders", ckStrava: "Connect Strava (optional)",
+    ckWorkout: "Do your first workout", ckLocation: "Allow location for runs and weather", ckReminders: "Turn on workout reminders", ckStrava: "Connect Strava (optional)", ckHealth: "Connect {name} (optional)",
     savingChip: "Saving…", savedChip: "Saved", backOnlineToast: "Back online",
     offlineBar: "You're offline. Changes won't be saved until you're back online.",
     saveFailedBar: "Your last change didn't save. Check your connection, then do it again.",
@@ -5721,7 +5721,7 @@ const STR = {
     markCompleteSub: "Marca este día como hecho o no",
     howToShort: "Cómo", demoExercisesLabel: "Cómo hacer cada ejercicio",
     ckTitle: "Primeros pasos", ckCount: "{n} de {total}", ckHide: "Ocultar",
-    ckWorkout: "Haz tu primer entrenamiento", ckLocation: "Permite la ubicación para carreras y clima", ckReminders: "Activa los recordatorios", ckStrava: "Conecta Strava (opcional)",
+    ckWorkout: "Haz tu primer entrenamiento", ckLocation: "Permite la ubicación para carreras y clima", ckReminders: "Activa los recordatorios", ckStrava: "Conecta Strava (opcional)", ckHealth: "Conecta {name} (opcional)",
     savingChip: "Guardando…", savedChip: "Guardado", backOnlineToast: "De nuevo en línea",
     offlineBar: "Sin conexión. Los cambios no se guardarán hasta que vuelvas a estar en línea.",
     saveFailedBar: "Tu último cambio no se guardó. Revisa tu conexión y vuelve a hacerlo.",
@@ -9880,6 +9880,8 @@ function checklistItems(){
     {k:'workout', done: !!(state.badges && state.badges.first_workout) || computeDoneCount()>0},
     {k:'location', done: loc},
     {k:'reminders', done: !!state.notifications},
+    // (In the store app: Apple Health on an iPhone, Health Connect on Android.)
+    ...(nativeHealth() ? [{k:'health', done: healthOn(), optional: true}] : []),
     {k:'strava', done: !!strava.connected, optional: true},
   ];
 }
@@ -9892,7 +9894,7 @@ function renderChecklist(){
   const items = checklistItems();
   if(items.every(i=> i.done || i.optional)){ el.hidden = true; return; }
   const L = STR[state.lang], done = items.filter(i=>i.done).length;
-  const label = {workout:L.ckWorkout, location:L.ckLocation, reminders:L.ckReminders, strava:L.ckStrava};
+  const label = {workout:L.ckWorkout, location:L.ckLocation, reminders:L.ckReminders, health:L.ckHealth.replace('{name}', healthName()), strava:L.ckStrava};
   el.innerHTML = `<div class="ck-head"><span class="ck-title">${L.ckTitle}</span><span class="ck-count">${L.ckCount.replace('{n}', done).replace('{total}', items.length)}</span>
       <button class="iconbtn" id="ckHideBtn" type="button" aria-label="${escapeHtml(L.ckHide)}"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M6 6l8 8M14 6l-8 8"/></svg></button></div>
     <div class="ck-bar"><span style="width:${Math.round(done/items.length*100)}%"></span></div>
@@ -9912,6 +9914,7 @@ function checklistGo(k){
   if(k==='workout'){ const r = document.getElementById('todayHero'); if(r && r.scrollIntoView) r.scrollIntoView({block:'start'}); }
   else if(k==='location') document.getElementById('locPromptOverlay').hidden = false;
   else if(k==='reminders') toSetting('notifToggle');
+  else if(k==='health') toSetting('healthRow');
   else if(k==='strava') toSetting('stravaConnectBtn');
 }
 

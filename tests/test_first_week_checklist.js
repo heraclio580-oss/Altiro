@@ -2,7 +2,8 @@ const fs = require('fs');
 const path = require('path');
 const { JSDOM } = require('jsdom');
 
-// A new account's first steps on Home -- first workout, location, reminders, Strava (optional) -- each one
+// A new account's first steps on Home -- first workout, location, reminders, Apple Health / Health Connect
+// (optional, in the store app), Strava (optional) -- each one
 // a tap away, ticked off as they're done, gone once the three that matter are done or it's hidden, and
 // never shown to an account older than two weeks.
 const html = fs.readFileSync(path.join(__dirname, '..', 'www', 'index.html'), 'utf8');
@@ -72,6 +73,27 @@ function app(createdAt, before){
     await wait(900);
     const ck = dom.window.document.getElementById('homeChecklist');
     check('Location already allowed: that step is already ticked', ck.querySelector('[data-ck="location"]').classList.contains('done'));
+  }
+  // The store app: Apple Health (iPhone) / Health Connect (Android) as an optional step, above Strava.
+  const plugin = { isAvailable: async()=> ({available: true}), requestAuthorization: async(o)=> ({readAuthorized: o.read}),
+    queryWorkouts: async()=> ({workouts: []}), queryAggregated: async()=> ({samples: []}) };
+  for(const [platform, name] of [['ios', 'Apple Health'], ['android', 'Health Connect']]){
+    const dom = app('2026-09-16T15:00:00Z', w=>{ w.Capacitor = {isNativePlatform: ()=> true, getPlatform: ()=> platform, Plugins: {Health: plugin}}; });
+    await wait(900);
+    const doc = dom.window.document, ck = doc.getElementById('homeChecklist');
+    const keys = [...ck.querySelectorAll('[data-ck]')].map(b=> b.dataset.ck).join();
+    check(`${name}: a "Connect ${name} (optional)" step, above Strava`, keys==='workout,location,reminders,health,strava'
+      && flat(ck.querySelector('[data-ck="health"] .ck-label'))===`Connect ${name} (optional)` && /0 of 5/.test(flat(ck)), `${keys} | ${flat(ck)}`);
+    ck.querySelector('[data-ck="health"]').click();
+    await wait(120);
+    check('...it opens Settings at the ' + name + ' row, with its explanation', !doc.getElementById('screen-settings').hidden
+      && !doc.getElementById('healthRow').hidden && new RegExp('from ' + name).test(flat(doc.getElementById('healthAbout'))));
+    doc.getElementById('healthConnectBtn').click();
+    await wait(150);
+    [...doc.querySelectorAll('.proto-pill')].find(p => p.dataset.navId === 'home').click();
+    await wait(30);
+    check('...and ticks off once connected', ck.querySelector('[data-ck="health"]').classList.contains('done') && /1 of 5/.test(flat(ck)), flat(ck));
+    dom.window.close();
   }
   console.log(failures ? `${failures} FAILED` : 'ALL DONE');
   process.exit(failures ? 1 : 0);

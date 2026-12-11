@@ -8,19 +8,19 @@
 - Spaces hard days apart: the Long Run and fast runs (Tempo Run, Interval Run, Hill Repeats, Fartlek Run) aren't back to back, and a heavy Leg Day isn't right before a hard run.
 - Builds a little each week; every 4th week is a deload week.
 - Tracks runs, walks, hikes and rides with GPS; logs every strength set, weight and rep; shows progress and personal records.
-- Syncs with Strava, and with Health Connect on Android. Lets you move, log or reschedule workouts when plans change.
+- Syncs with Strava, with Apple Health on iPhone and with Health Connect on Android. Lets you move, log or reschedule workouts when plans change.
 - In English and Spanish.
 
 ## Platforms
 
+- iPhone: App Store, https://apps.apple.com/app/altiro-run-strength-plans/id6840811282
 - Android: Google Play, https://play.google.com/store/apps/details?id=com.altiro.app
 - Web: https://getaltiro.app (any phone or computer)
-- iPhone: app coming; until then the website works in an iPhone's browser, and Pro is free there.
 
 ## Pricing
 
 - First week free; no card needed.
-- Altiro Pro: $7.99 a month or $49.99 a year (USD), bought in the Android app through Google Play.
+- Altiro Pro: $7.99 a month or $49.99 a year (USD), bought in the iPhone app through the App Store or in the Android app through Google Play.
 - Without Pro: logging, GPS runs and your own workouts stay free; the generated plan and its progression are part of Pro.
 - Accounts made before December 1, 2026 keep Pro free for life. Pro launched December 1, 2026.
 

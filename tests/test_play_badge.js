@@ -6,7 +6,8 @@ const http = require('http');
 // Google's "Get it on Google Play" badge is on the welcome screen and in Settings ("Get the app"), linking
 // to the Play Store listing, in the app's language; on an Android phone, Today's banner offers the app
 // ("Get the Altiro app" -- Get it) instead of adding the website to the home screen, and once closed it
-// stays closed. On an iPhone (no app yet) none of it shows: the home-screen banner stays. Skipped without
+// stays closed. On an iPhone it's the App Store instead: Apple's badge on the welcome screen and in Settings,
+// and Today's banner offering the iPhone app. On a computer, both badges. Skipped without
 // Playwright.
 let chromium;
 for(const p of ['playwright', '/opt/node22/lib/node_modules/playwright']){ try{ ({ chromium } = require(p)); break; }catch(e){} }
@@ -57,7 +58,7 @@ const UA = {
   // ---- Android, in the browser ----
   {
     const {ctx, page, errors} = await open('android');
-    const w = await page.evaluate(()=>{ const a = document.querySelector('#welcomePlay a'), img = a && a.querySelector('img'); return {href: a && a.href, target: a && a.target, src: img && img.getAttribute('src'), alt: img && img.alt}; });
+    const w = await page.evaluate(()=>{ const a = document.querySelector('#welcomePlayLink'), img = a && a.querySelector('img'); return {href: a && a.href, target: a && a.target, src: img && img.getAttribute('src'), alt: img && img.alt}; });
     check('Android browser: the welcome screen has "Get the Android app" and Google Play\'s badge', await shown(page, '#welcomePlay') && /Get the Android app/.test(await txt(page, '#welcomePlay')), await txt(page, '#welcomePlay'));
     check('...linking to the Play Store listing (in a new tab), Google\'s own English badge', w.href===PLAY && w.target==='_blank' && /badges\/en_badge_web_generic\.png$/.test(w.src) && w.alt==='Get it on Google Play', JSON.stringify(w));
     check('No page errors', !errors.length, errors.join(' | '));
@@ -76,30 +77,39 @@ const UA = {
   }
   {
     const {ctx, page} = await open('android', {lang: 'es'});
-    const src = await page.evaluate(()=> document.querySelector('#welcomePlay img').getAttribute('src'));
-    check('In Spanish: "Descarga la app para Android" and Google\'s Spanish badge', /Descarga la app para Android/.test(await txt(page, '#welcomePlay')) && /badges\/es-419_badge_web_generic\.png$/.test(src) && (await page.evaluate(()=> document.querySelector('#welcomePlay img').alt))==='Disponible en Google Play', src);
+    const src = await page.evaluate(()=> document.querySelector('#welcomePlayLink img').getAttribute('src'));
+    check('In Spanish: "Descarga la app para Android" and Google\'s Spanish badge', /Descarga la app para Android/.test(await txt(page, '#welcomePlay')) && /badges\/es-419_badge_web_generic\.png$/.test(src) && (await page.evaluate(()=> document.querySelector('#welcomePlayLink img').alt))==='Disponible en Google Play', src);
     await page.evaluate(()=> document.querySelector('.lang-btn[data-lang="en"]').click()); await sleep(100);
-    check('...switched to English: the English badge', /badges\/en_badge_web_generic\.png$/.test(await page.evaluate(()=> document.querySelector('#welcomePlay img').getAttribute('src'))));
+    check('...switched to English: the English badge', /badges\/en_badge_web_generic\.png$/.test(await page.evaluate(()=> document.querySelector('#welcomePlayLink img').getAttribute('src'))));
     await ctx.close();
   }
 
-  // ---- iPhone (no app yet): none of it ----
+  // ---- iPhone: the App Store instead ----
   {
     const {ctx, page} = await open('iphone', {proto: true});
-    check('iPhone browser: no Google Play badge on the welcome screen', !(await shown(page, '#welcomePlay')));
+    const w = await page.evaluate(()=>{ const a = document.getElementById('welcomeAppStore'), img = a && a.querySelector('img'); return {href: a && a.href, target: a && a.target, src: img && img.getAttribute('src'), alt: img && img.alt}; });
+    check('iPhone browser: "Get the iPhone app" with Apple\'s App Store badge, no Google Play', await shown(page, '#welcomeAppStore') && !(await shown(page, '#welcomePlayLink')) && await txt(page, '#welcomeStoreTitle')==='Get the iPhone app');
+    check('...linking to the App Store listing (in a new tab), Apple\'s own English badge', w.href==='https://apps.apple.com/app/altiro-run-strength-plans/id6840811282' && w.target==='_blank' && /download-on-the-app-store\/black\/en-us/.test(w.src) && w.alt==='Download on the App Store', JSON.stringify(w));
     await goto(page, 'home'); await sleep(200);
-    check('...Today\'s banner still offers adding it to the Home Screen', await shown(page, '#installNudge') && /Home Screen/.test(await txt(page, '#installNudge')) && await shown(page, '#installNudgeAdd') && !(await shown(page, '#playNudgeGet')), await txt(page, '#installNudge'));
+    check('...Today\'s banner offers the iPhone app, "Get it" to the App Store', await shown(page, '#installNudge') && /Get the Altiro app/.test(await txt(page, '#installNudge')) && /Apple Health/.test(await txt(page, '#installNudge'))
+      && await shown(page, '#playNudgeGet') && await page.evaluate(()=> document.getElementById('playNudgeGet').href)==='https://apps.apple.com/app/altiro-run-strength-plans/id6840811282', await txt(page, '#installNudge'));
     await goto(page, 'settings'); await sleep(200);
-    check('...and Settings: no Google Play badge', !(await shown(page, '#settingsPlay')) && await shown(page, '#installBtn'));
+    check('...and Settings: the App Store badge, no Google Play', await shown(page, '#settingsAppStore') && !(await shown(page, '#settingsPlay')));
+    await ctx.close();
+  }
+  {
+    const {ctx, page} = await open('iphone', {lang: 'es'});
+    check('iPhone in Spanish: "Descarga la app para iPhone" and Apple\'s Spanish badge', await txt(page, '#welcomeStoreTitle')==='Descarga la app para iPhone'
+      && /black\/es-mx/.test(await page.evaluate(()=> document.querySelector('#welcomeAppStore img').getAttribute('src'))));
     await ctx.close();
   }
 
-  // ---- A computer: the badge too ----
+  // ---- A computer: both ----
   {
     const {ctx, page} = await open('desktop', {proto: true});
-    check('A computer: the badge on the welcome screen', await shown(page, '#welcomePlay'));
+    check('A computer: both badges on the welcome screen, "Get the app"', await shown(page, '#welcomePlayLink') && await shown(page, '#welcomeAppStore') && await txt(page, '#welcomeStoreTitle')==='Get the app');
     await goto(page, 'settings'); await sleep(200);
-    check('...and in Settings', await shown(page, '#settingsPlay'));
+    check('...and in Settings', await shown(page, '#settingsPlay') && await shown(page, '#settingsAppStore'));
     await ctx.close();
   }
 

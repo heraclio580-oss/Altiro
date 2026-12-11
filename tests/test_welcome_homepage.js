@@ -158,32 +158,18 @@ for(const f of ['hybrid-training.html', 'changelog.html']){
         && links.length===1 && links[0].href==='https://www.instagram.com/getaltiro/' && links[0].target==='_blank'
         && !document.querySelector('#founderBlock img') && !/Heraclio|heraclio580/.test(document.getElementById('screen-welcome').innerHTML + [...document.querySelectorAll('script[type="application/ld+json"]')].map(x=> x.textContent).join(''));
     }));
-    check('Google Play badge labeled "Get the Android app"', await shown(page, '#welcomePlay') && await txt(page, '.play-get-t')==='Get the Android app');
-    check('The iPhone list shows on the website', await shown(page, '#iphoneList') && /iPhone version coming/.test(await txt(page, '.iphone-list-t')) && !(await shown(page, '#iphoneListSub')));
+    check('A computer: "Get the app" with the App Store and Google Play badges', await shown(page, '#welcomePlayLink') && await shown(page, '#welcomeAppStore') && await txt(page, '.play-get-t')==='Get the app');
+    check('No iPhone waiting list any more (the app is out)', !(await page.evaluate(()=> !!document.getElementById('iphoneList'))) && !/iPhone version coming/.test(await page.evaluate(()=> document.body.innerHTML)));
+    check('"Which phones": iPhone on the App Store, Android on Google Play', await page.evaluate(()=> /iPhone, with the app on the App Store; Android, with the app on Google Play/.test(document.querySelector('[data-i18n="faqA2"]').textContent)));
     check('6 questions, the first one opens', await page.evaluate(()=>{
       const d = document.querySelectorAll('.welcome-faq details'); d[0].querySelector('summary').click();
       return d.length===6 && d[0].open && /\$7\.99 a month or \$49\.99 a year/.test(d[0].textContent);
     }));
     check('Links to the guide, changelog, support, privacy and terms', await page.evaluate(()=> ['hybrid-training.html', 'changelog.html', 'support.html', 'privacy.html', 'terms.html'].every(h=> document.querySelector(`.welcome-links a[href="${h}"]`))));
-    // The iPhone list: a bad address, then a good one.
-    await page.fill('#iphoneListEmail', 'not-an-email'); await page.click('#iphoneListBtn'); await sleep(200);
-    check('iPhone list: a bad address is caught, nothing sent', /valid email/.test(await txt(page, '#iphoneListMsg')) && joined.length===0);
-    await page.fill('#iphoneListEmail', ' Runner@Example.com '); await page.click('#iphoneListBtn'); await sleep(800);
-    check('...a good one is saved to ios_waitlist (lower case, language, where from)', joined.length===1 && JSON.stringify(joined[0]).includes('"email":"runner@example.com"') && JSON.stringify(joined[0]).includes('"lang":"en"') && JSON.stringify(joined[0]).includes('"source":"web"'), JSON.stringify(joined));
-    check('...and it says so, with the box gone', /You're on the list/.test(await txt(page, '#iphoneListMsg')) && !(await page.isVisible('#iphoneListEmail')));
-    await page.reload(); await sleep(700);
-    check('...still on the list after a reload', /You're on the list/.test(await txt(page, '#iphoneListMsg')));
     await page.evaluate(()=> document.getElementById('screen-welcome').scrollTop = 0); await sleep(200);
     await page.click('#heroCta [data-go="onb-goal"]'); await sleep(300);
     check('Start Free Week (up top) starts the questions', await page.evaluate(()=> !document.getElementById('screen-onb-goal').hidden));
     check('No page errors', errors.length===0, errors.join(' | '));
-    await ctx.close();
-  }
-  // ---- The iPhone list when saving fails ----
-  {
-    const {ctx, page} = await open('desktop', {waitlistFails: true});
-    await page.fill('#iphoneListEmail', 'a@b.co'); await page.click('#iphoneListBtn'); await sleep(800);
-    check('iPhone list: when saving fails, it says so and the box stays', /Couldn't add you/.test(await txt(page, '#iphoneListMsg')) && await page.isVisible('#iphoneListEmail'));
     await ctx.close();
   }
   // ---- Before Pro launches ----
@@ -195,8 +181,8 @@ for(const f of ['hybrid-training.html', 'changelog.html']){
   // ---- iPhone, in the browser, after launch ----
   {
     const {ctx, page} = await open('iphone', {launch: '2026-01-01T00:00:00Z'});
-    check('iPhone: Pro free in the browser, Android prices said as such', /On iPhone, Pro is free in the browser/.test(await txt(page, '#trialPrice')));
-    check('iPhone: no Play badge, the iPhone list with its "until then" line', !(await shown(page, '#welcomePlay')) && await shown(page, '#iphoneList') && await shown(page, '#iphoneListSub'));
+    check('iPhone: subscribe in the app on your phone (no more "free in the browser")', /subscribe in the Altiro app on your phone/.test(await txt(page, '#trialPrice')) && !/free in the browser/.test(await txt(page, '#trialPrice')));
+    check('iPhone: the App Store badge, not Google Play', await shown(page, '#welcomeAppStore') && !(await shown(page, '#welcomePlayLink')));
     await ctx.close();
   }
   // ---- In Spanish ----

@@ -21,12 +21,12 @@
 <!-- For search engines and AI assistants: what Altiro is, what it costs, and the FAQ on the welcome screen. -->
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
- {"@type":"Organization","@id":"https://getaltiro.app/#org","name":"Altiro","url":"https://getaltiro.app/","logo":"https://getaltiro.app/icons/icon-512.png","email":"support@getaltiro.app","sameAs":["https://www.instagram.com/getaltiro/","https://play.google.com/store/apps/details?id=com.altiro.app"]},
- {"@type":"SoftwareApplication","name":"Altiro","applicationCategory":"HealthApplication","operatingSystem":"Android, Web","url":"https://getaltiro.app/","publisher":{"@id":"https://getaltiro.app/#org"},
+ {"@type":"Organization","@id":"https://getaltiro.app/#org","name":"Altiro","url":"https://getaltiro.app/","logo":"https://getaltiro.app/icons/icon-512.png","email":"support@getaltiro.app","sameAs":["https://www.instagram.com/getaltiro/","https://play.google.com/store/apps/details?id=com.altiro.app","https://apps.apple.com/app/altiro-run-strength-plans/id6840811282"]},
+ {"@type":"SoftwareApplication","name":"Altiro","applicationCategory":"HealthApplication","operatingSystem":"Android, iOS, Web","url":"https://getaltiro.app/","publisher":{"@id":"https://getaltiro.app/#org"},
   "description":"A hybrid running and strength training planner: one weekly plan for your runs and lifts, with hard days spaced apart, GPS run tracking, set-by-set strength logging, progress and personal records, and Strava sync.",
   "downloadUrl":"https://play.google.com/store/apps/details?id=com.altiro.app",
   "offers":[{"@type":"Offer","name":"Altiro Pro, monthly","price":"7.99","priceCurrency":"USD"},{"@type":"Offer","name":"Altiro Pro, yearly","price":"49.99","priceCurrency":"USD"}]},
- {"@type":"FAQPage","mainEntity":[{"@type": "Question", "name": "What happens after the free week?", "acceptedAnswer": {"@type": "Answer", "text": "Your plan and its progression are part of Altiro Pro: $7.99 a month or $49.99 a year. If you don't subscribe, logging, GPS runs and your own workouts stay free. No card is asked for during the free week, so nothing is charged unless you subscribe. Accounts made before December 1, 2026 keep Pro free for life."}},{"@type": "Question", "name": "Which phones does it work on?", "acceptedAnswer": {"@type": "Answer", "text": "Android, with the app on Google Play, and any phone or computer at getaltiro.app. An iPhone app is on the way; until then, iPhone users can use the website, and Pro is free there. Your account and plan are the same everywhere you sign in."}},{"@type": "Question", "name": "What data does Altiro store?", "acceptedAnswer": {"@type": "Answer", "text": "Your email, your plan settings (goal, level, training days), the workouts you log, the GPS routes of runs you track, and your Strava activities if you connect Strava. It's used to run your plan and improve the app. It's never sold or used for ads. The privacy policy has the details."}},{"@type": "Question", "name": "How do I cancel?", "acceptedAnswer": {"@type": "Answer", "text": "In the Google Play Store app: tap your profile picture, then Payments & subscriptions, Subscriptions, Altiro, Cancel. Pro stays on until the end of the period you paid for. Deleting the app or your account doesn't cancel the subscription, so cancel in the store first."}},{"@type": "Question", "name": "What happens to my history if I stop paying?", "acceptedAnswer": {"@type": "Answer", "text": "Nothing is deleted. Your logged workouts, runs and records stay in your account. A free account shows the last 4 weeks of Progress, and everything shows again if you subscribe again."}},{"@type": "Question", "name": "Can I delete my account?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, anytime: in Settings, Delete account, or on the delete-account page. Your account and everything in it are deleted."}}]}
+ {"@type":"FAQPage","mainEntity":[{"@type": "Question", "name": "What happens after the free week?", "acceptedAnswer": {"@type": "Answer", "text": "Your plan and its progression are part of Altiro Pro: $7.99 a month or $49.99 a year. If you don't subscribe, logging, GPS runs and your own workouts stay free. No card is asked for during the free week, so nothing is charged unless you subscribe. Accounts made before December 1, 2026 keep Pro free for life."}},{"@type": "Question", "name": "Which phones does it work on?", "acceptedAnswer": {"@type": "Answer", "text": "iPhone, with the app on the App Store; Android, with the app on Google Play; and any phone or computer at getaltiro.app. Your account and plan are the same everywhere you sign in."}},{"@type": "Question", "name": "What data does Altiro store?", "acceptedAnswer": {"@type": "Answer", "text": "Your email, your plan settings (goal, level, training days), the workouts you log, the GPS routes of runs you track, and your Strava activities if you connect Strava. It's used to run your plan and improve the app. It's never sold or used for ads. The privacy policy has the details."}},{"@type": "Question", "name": "How do I cancel?", "acceptedAnswer": {"@type": "Answer", "text": "On iPhone: open Settings, tap your name, then Subscriptions, Altiro, Cancel Subscription. On Android: in the Google Play Store app, tap your profile picture, then Payments & subscriptions, Subscriptions, Altiro, Cancel. Pro stays on until the end of the period you paid for. Deleting the app or your account doesn't cancel the subscription, so cancel in the store first."}},{"@type": "Question", "name": "What happens to my history if I stop paying?", "acceptedAnswer": {"@type": "Answer", "text": "Nothing is deleted. Your logged workouts, runs and records stay in your account. A free account shows the last 4 weeks of Progress, and everything shows again if you subscribe again."}},{"@type": "Question", "name": "Can I delete my account?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, anytime: in Settings, Delete account, or on the delete-account page. Your account and everything in it are deleted."}}]}
 ]}
 </script>
 <link rel="manifest" href="manifest.webmanifest">
@@ -1073,6 +1073,11 @@ textarea.text-input{height:auto;min-height:64px;padding:10px 12px;resize:vertica
 .play-badge{display:inline-block;line-height:0;}
 .play-badge img{height:70px;width:auto;display:block;}
 #settingsPlay{margin:-6px 0 6px -10px;}
+.store-badges{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 14px;}
+.app-store-badge{display:inline-block;line-height:0;}
+.app-store-badge img{height:50px;width:auto;}
+.app-store-badge[hidden],.play-badge[hidden]{display:none;}
+#settingsAppStore{margin:0 0 8px 0;}
 a.install-nudge-add{text-decoration:none;}
 .install-nudge{display:flex;align-items:center;gap:10px;margin:4px 20px 6px;padding:10px 8px 10px 10px;background:var(--well);border:1px solid var(--border);border-radius:var(--r-lg);}
 .install-nudge[hidden]{display:none;}
@@ -2042,22 +2047,14 @@ a.install-nudge-add{text-decoration:none;}
         <h2 class="welcome-h2" id="testerQuotesTitle" data-i18n="testerQuotesTitle">From our beta testers</h2>
         <div class="quote-row" id="testerQuoteRow"></div>
       </section>
-      <!-- The Android app, on Google Play (in a browser; not on an iPhone, which has no app yet). -->
+      <!-- The apps: the App Store on an iPhone, Google Play on Android, both on a computer (not in the store apps). -->
       <div class="play-get" id="welcomePlay" hidden>
-        <div class="play-get-t" data-i18n="playGetTitle">Get the Android app</div>
-        <a class="play-badge" data-play-link href="https://play.google.com/store/apps/details?id=com.altiro.app" target="_blank" rel="noopener"><img data-play-badge alt="Get it on Google Play" width="180" height="70"></a>
-      </div>
-      <!-- No iPhone app yet: a list to hear when it's out (on the website, not in the store app). -->
-      <form class="iphone-list" id="iphoneList" hidden novalidate>
-        <div class="iphone-list-t" data-i18n="iphoneListTitle">iPhone version coming. Join the list and we'll email you when it's out.</div>
-        <div class="iphone-list-sub" id="iphoneListSub" data-i18n="iphoneListSub" hidden>Until then, Altiro works right here in your iPhone's browser, and Pro is free there.</div>
-        <div class="iphone-list-row">
-          <input type="email" class="text-input" id="iphoneListEmail" placeholder="you@email.com" autocomplete="email" aria-labelledby="iphoneListTitleLabel">
-          <button class="btn btn-ghost" id="iphoneListBtn" type="submit" data-i18n="iphoneListBtn">Join</button>
+        <div class="play-get-t" id="welcomeStoreTitle" data-i18n="playGetTitle">Get the Android app</div>
+        <div class="store-badges">
+          <a class="app-store-badge" id="welcomeAppStore" data-appstore-link href="https://apps.apple.com/app/altiro-run-strength-plans/id6840811282" target="_blank" rel="noopener" hidden><img data-appstore-badge alt="Download on the App Store" width="150" height="50"></a>
+          <a class="play-badge" id="welcomePlayLink" data-play-link href="https://play.google.com/store/apps/details?id=com.altiro.app" target="_blank" rel="noopener"><img data-play-badge alt="Get it on Google Play" width="180" height="70"></a>
         </div>
-        <span id="iphoneListTitleLabel" class="sr-only" data-i18n="iphoneListEmailLabel">Email for the iPhone list</span>
-        <div class="iphone-list-msg" id="iphoneListMsg" role="status"></div>
-      </form>
+      </div>
       <!-- Why Altiro exists: the story, told and signed by the team (the founder's choice: Altiro is about its users). -->
       <section class="welcome-sec founder" id="founderBlock" aria-labelledby="founderTitle">
         <h2 class="welcome-h2" id="founderTitle" data-i18n="founderTitle">Why Altiro exists</h2>
@@ -2068,9 +2065,9 @@ a.install-nudge-add{text-decoration:none;}
       <section class="welcome-sec welcome-faq" aria-labelledby="faqTitle">
         <h2 class="welcome-h2" id="faqTitle" data-i18n="faqTitle">Questions</h2>
         <details class="faq-item"><summary data-i18n="faqQ1">What happens after the free week?</summary><p data-i18n="faqA1">Your plan and its progression are part of Altiro Pro: $7.99 a month or $49.99 a year. If you don&#x27;t subscribe, logging, GPS runs and your own workouts stay free. No card is asked for during the free week, so nothing is charged unless you subscribe. Accounts made before December 1, 2026 keep Pro free for life.</p></details>
-        <details class="faq-item"><summary data-i18n="faqQ2">Which phones does it work on?</summary><p data-i18n="faqA2">Android, with the app on Google Play, and any phone or computer at getaltiro.app. An iPhone app is on the way; until then, iPhone users can use the website, and Pro is free there. Your account and plan are the same everywhere you sign in.</p></details>
+        <details class="faq-item"><summary data-i18n="faqQ2">Which phones does it work on?</summary><p data-i18n="faqA2">iPhone, with the app on the App Store; Android, with the app on Google Play; and any phone or computer at getaltiro.app. Your account and plan are the same everywhere you sign in.</p></details>
         <details class="faq-item"><summary data-i18n="faqQ3">What data does Altiro store?</summary><p data-i18n="faqA3">Your email, your plan settings (goal, level, training days), the workouts you log, the GPS routes of runs you track, and your Strava activities if you connect Strava. It&#x27;s used to run your plan and improve the app. It&#x27;s never sold or used for ads. The privacy policy has the details.</p></details>
-        <details class="faq-item"><summary data-i18n="faqQ4">How do I cancel?</summary><p data-i18n="faqA4">In the Google Play Store app: tap your profile picture, then Payments &amp; subscriptions, Subscriptions, Altiro, Cancel. Pro stays on until the end of the period you paid for. Deleting the app or your account doesn&#x27;t cancel the subscription, so cancel in the store first.</p></details>
+        <details class="faq-item"><summary data-i18n="faqQ4">How do I cancel?</summary><p data-i18n="faqA4">On iPhone: open Settings, tap your name, then Subscriptions, Altiro, Cancel Subscription. On Android: in the Google Play Store app, tap your profile picture, then Payments &amp; subscriptions, Subscriptions, Altiro, Cancel. Pro stays on until the end of the period you paid for. Deleting the app or your account doesn&#x27;t cancel the subscription, so cancel in the store first.</p></details>
         <details class="faq-item"><summary data-i18n="faqQ5">What happens to my history if I stop paying?</summary><p data-i18n="faqA5">Nothing is deleted. Your logged workouts, runs and records stay in your account. A free account shows the last 4 weeks of Progress, and everything shows again if you subscribe again.</p></details>
         <details class="faq-item"><summary data-i18n="faqQ6">Can I delete my account?</summary><p data-i18n="faqA6">Yes, anytime: in Settings, Delete account, or on the delete-account page. Your account and everything in it are deleted.</p></details>
       </section>
@@ -2588,6 +2585,7 @@ a.install-nudge-add{text-decoration:none;}
 
       <div class="sheet-section" id="installSection" hidden>
         <div class="st-label" data-i18n="installLabel"></div>
+        <a class="app-store-badge" id="settingsAppStore" data-appstore-link href="https://apps.apple.com/app/altiro-run-strength-plans/id6840811282" target="_blank" rel="noopener" hidden><img data-appstore-badge alt="Download on the App Store" width="150" height="50"></a>
         <a class="play-badge" id="settingsPlay" data-play-link href="https://play.google.com/store/apps/details?id=com.altiro.app" target="_blank" rel="noopener" hidden><img data-play-badge alt="Get it on Google Play" width="180" height="70"></a>
         <button class="how-it-works-btn" id="installBtn" type="button">
           <span class="how-it-works-ic"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="10" height="16" rx="2"/><path d="M10 6v6M7.5 9.5L10 12l2.5-2.5"/></svg></span>
@@ -4144,16 +4142,7 @@ const STR = {
     priceMonthly: "Monthly", pricePerMonth: "/month", priceMonthlySub: "Billed monthly. Cancel anytime.",
     pricingFree: "Without Pro, logging, GPS runs and your own workouts stay free. Accounts made before December 1, 2026 keep Pro free for life.",
     trialPricePrelaunch: "Altiro Pro is {mo} a month or {y} a year from December 1. Make your account before then and Pro is free for life.",
-    trialPriceIphone: "On iPhone, Pro is free in the browser until the iPhone app is out. On Android, Pro is {mo} a month or {y} a year after the free week.",
     testerQuotesTitle: "From our beta testers",
-    iphoneListTitle: "iPhone version coming. Join the list and we'll email you when it's out.",
-    iphoneListSub: "Until then, Altiro works right here in your iPhone's browser, and Pro is free there.",
-    iphoneListBtn: "Join",
-    iphoneListEmailLabel: "Email for the iPhone list",
-    iphoneListBad: "Enter a valid email address.",
-    iphoneListSaving: "Adding you…",
-    iphoneListDone: "You're on the list. We'll email you when the iPhone app is out.",
-    iphoneListFailed: "Couldn't add you just now. Try again, or email support@getaltiro.app.",
     founderTitle: "Why Altiro exists",
     faqTitle: "Questions",
     healthBoth: "Health Connect or Apple Health",
@@ -4165,11 +4154,11 @@ const STR = {
     faqQ1: "What happens after the free week?",
     faqA1: "Your plan and its progression are part of Altiro Pro: $7.99 a month or $49.99 a year. If you don't subscribe, logging, GPS runs and your own workouts stay free. No card is asked for during the free week, so nothing is charged unless you subscribe. Accounts made before December 1, 2026 keep Pro free for life.",
     faqQ2: "Which phones does it work on?",
-    faqA2: "Android, with the app on Google Play, and any phone or computer at getaltiro.app. An iPhone app is on the way; until then, iPhone users can use the website, and Pro is free there. Your account and plan are the same everywhere you sign in.",
+    faqA2: "iPhone, with the app on the App Store; Android, with the app on Google Play; and any phone or computer at getaltiro.app. Your account and plan are the same everywhere you sign in.",
     faqQ3: "What data does Altiro store?",
     faqA3: "Your email, your plan settings (goal, level, training days), the workouts you log, the GPS routes of runs you track, and your Strava activities if you connect Strava. It's used to run your plan and improve the app. It's never sold or used for ads. The privacy policy has the details.",
     faqQ4: "How do I cancel?",
-    faqA4: "In the Google Play Store app: tap your profile picture, then Payments & subscriptions, Subscriptions, Altiro, Cancel. Pro stays on until the end of the period you paid for. Deleting the app or your account doesn't cancel the subscription, so cancel in the store first.",
+    faqA4: "On iPhone: open Settings, tap your name, then Subscriptions, Altiro, Cancel Subscription. On Android: in the Google Play Store app, tap your profile picture, then Payments & subscriptions, Subscriptions, Altiro, Cancel. Pro stays on until the end of the period you paid for. Deleting the app or your account doesn't cancel the subscription, so cancel in the store first.",
     faqQ5: "What happens to my history if I stop paying?",
     faqA5: "Nothing is deleted. Your logged workouts, runs and records stay in your account. A free account shows the last 4 weeks of Progress, and everything shows again if you subscribe again.",
     faqQ6: "Can I delete my account?",
@@ -4857,7 +4846,9 @@ const STR = {
     remindersIosNote: "On iPhone, reminders work once Altiro is on your Home Screen. Tap Add to Home Screen below, then open Altiro from there and turn this on.",
     remindersDeviceNote: "Reminders are on for your account. To get them on this device too, turn them off and on again here.",
     installLabel: "Get the app",
-    playGetTitle: "Get the Android app", playNudgeTitle: "Get the Altiro app", playNudgeSub: "GPS that keeps tracking with your screen off, Health Connect and reminders.",
+    playGetTitle: "Get the Android app", appStoreGetTitle: "Get the iPhone app", storeGetTitle: "Get the app",
+    appStoreBadgeAlt: "Download on the App Store", appStoreNudgeSub: "GPS that keeps tracking with your screen off, Apple Health and reminders.",
+    appHandoffAppStoreBtn: "Get Altiro on the App Store", playNudgeTitle: "Get the Altiro app", playNudgeSub: "GPS that keeps tracking with your screen off, Health Connect and reminders.",
     playNudgeGet: "Get it", playBadgeAlt: "Get it on Google Play",
     installBtn: "Add Altiro to your Home Screen",
     installNudgeTitle: "Put Altiro on your Home Screen",
@@ -4923,8 +4914,8 @@ const STR = {
     paywallYearlySub: "{m} a month, billed yearly", paywallMonthlySub: "Billed monthly",
     paywallBuyYearly: "Subscribe for {p} a year", paywallBuyMonthly: "Subscribe for {p} a month", paywallBuying: "Opening the store…",
     paywallRestore: "Restore purchases",
-    paywallWebNote: "Subscribe in the Altiro app on your Android phone. Pro then works here too, with the same account.",
-    proStatusIphone: "Pro is free on iPhone for now", proStatusIphoneSub: "Until Altiro is in the App Store, everything is included here at no cost.",
+    paywallWebNote: "Subscribe in the Altiro app on your iPhone or Android phone. Pro then works here too, with the same account.",
+   
     paywallNotReady: "Subscriptions aren't open yet. Check back soon.",
     paywallBuyFailed: "The purchase didn't go through. Nothing was charged. Try again in a moment.",
     paywallBuyPending: "Purchase received, but Pro isn't on yet. Wait a moment, then tap Restore purchases.",
@@ -5045,16 +5036,7 @@ const STR = {
     priceMonthly: "Mensual", pricePerMonth: "/mes", priceMonthlySub: "Cobro mensual. Cancela cuando quieras.",
     pricingFree: "Sin Pro, el registro, las carreras con GPS y tus propios entrenamientos siguen gratis. Las cuentas creadas antes del 1 de diciembre de 2026 conservan Pro gratis de por vida.",
     trialPricePrelaunch: "Altiro Pro cuesta {mo} al mes o {y} al año desde el 1 de diciembre. Crea tu cuenta antes y Pro es gratis de por vida.",
-    trialPriceIphone: "En iPhone, Pro es gratis en el navegador hasta que salga la app para iPhone. En Android, Pro cuesta {mo} al mes o {y} al año después de la semana gratis.",
     testerQuotesTitle: "De nuestros testers",
-    iphoneListTitle: "La versión para iPhone viene pronto. Únete a la lista y te avisamos por correo cuando salga.",
-    iphoneListSub: "Mientras tanto, Altiro funciona aquí mismo en el navegador de tu iPhone, y ahí Pro es gratis.",
-    iphoneListBtn: "Unirme",
-    iphoneListEmailLabel: "Correo para la lista de iPhone",
-    iphoneListBad: "Escribe un correo válido.",
-    iphoneListSaving: "Agregándote…",
-    iphoneListDone: "Ya estás en la lista. Te escribiremos cuando salga la app para iPhone.",
-    iphoneListFailed: "No pudimos agregarte ahora. Inténtalo de nuevo o escribe a support@getaltiro.app.",
     founderTitle: "Por qué existe Altiro",
     faqTitle: "Preguntas frecuentes",
     healthBoth: "Health Connect o Apple Health",
@@ -5066,11 +5048,11 @@ const STR = {
     faqQ1: "¿Qué pasa después de la semana gratis?",
     faqA1: "Tu plan y su progresión son parte de Altiro Pro: $7.99 al mes o $49.99 al año. Si no te suscribes, el registro, las carreras con GPS y tus propios entrenamientos siguen gratis. No se pide tarjeta durante la semana gratis, así que no se cobra nada a menos que te suscribas. Las cuentas creadas antes del 1 de diciembre de 2026 conservan Pro gratis de por vida.",
     faqQ2: "¿En qué teléfonos funciona?",
-    faqA2: "Android, con la app en Google Play, y cualquier teléfono o computadora en getaltiro.app. La app para iPhone viene en camino; mientras tanto, en iPhone puedes usar el sitio web, y ahí Pro es gratis. Tu cuenta y tu plan son los mismos dondequiera que inicies sesión.",
+    faqA2: "iPhone, con la app en App Store; Android, con la app en Google Play; y cualquier teléfono o computadora en getaltiro.app. Tu cuenta y tu plan son los mismos dondequiera que inicies sesión.",
     faqQ3: "¿Qué datos guarda Altiro?",
     faqA3: "Tu correo, la configuración de tu plan (objetivo, nivel, días de entrenamiento), los entrenamientos que registras, las rutas GPS de las carreras que registras y tus actividades de Strava si conectas Strava. Se usan para tu plan y para mejorar la app. Nunca se venden ni se usan para anuncios. La política de privacidad tiene los detalles.",
     faqQ4: "¿Cómo cancelo?",
-    faqA4: "En la app Google Play Store: toca tu foto de perfil y luego Pagos y suscripciones, Suscripciones, Altiro, Cancelar. Pro sigue activo hasta el final del periodo que pagaste. Borrar la app o tu cuenta no cancela la suscripción, así que cancélala primero en la tienda.",
+    faqA4: "En iPhone: abre Ajustes, toca tu nombre y luego Suscripciones, Altiro, Cancelar suscripción. En Android: en la app Google Play Store, toca tu foto de perfil y luego Pagos y suscripciones, Suscripciones, Altiro, Cancelar. Pro sigue activo hasta el final del periodo que pagaste. Borrar la app o tu cuenta no cancela la suscripción, así que cancélala primero en la tienda.",
     faqQ5: "¿Qué pasa con mi historial si dejo de pagar?",
     faqA5: "No se borra nada. Tus entrenamientos, carreras y récords se quedan en tu cuenta. Una cuenta gratis muestra las últimas 4 semanas de Progreso, y todo vuelve a verse si te suscribes de nuevo.",
     faqQ6: "¿Puedo eliminar mi cuenta?",
@@ -5758,7 +5740,9 @@ const STR = {
     remindersIosNote: "En iPhone, los recordatorios funcionan cuando Altiro está en tu pantalla de inicio. Toca Añadir a pantalla de inicio abajo, abre Altiro desde ahí y actívalos.",
     remindersDeviceNote: "Los recordatorios están activados en tu cuenta. Para recibirlos también en este dispositivo, desactívalos y vuelve a activarlos aquí.",
     installLabel: "Descarga la app",
-    playGetTitle: "Descarga la app para Android", playNudgeTitle: "Descarga la app de Altiro", playNudgeSub: "GPS que sigue con la pantalla apagada, Health Connect y recordatorios.",
+    playGetTitle: "Descarga la app para Android", appStoreGetTitle: "Descarga la app para iPhone", storeGetTitle: "Descarga la app",
+    appStoreBadgeAlt: "Descárgalo en el App Store", appStoreNudgeSub: "GPS que sigue con la pantalla apagada, Apple Health y recordatorios.",
+    appHandoffAppStoreBtn: "Descarga Altiro en el App Store", playNudgeTitle: "Descarga la app de Altiro", playNudgeSub: "GPS que sigue con la pantalla apagada, Health Connect y recordatorios.",
     playNudgeGet: "Descargar", playBadgeAlt: "Disponible en Google Play",
     installBtn: "Añadir Altiro a tu pantalla de inicio",
     installNudgeTitle: "Pon Altiro en tu pantalla de inicio",
@@ -5824,8 +5808,8 @@ const STR = {
     paywallYearlySub: "{m} al mes, cobro anual", paywallMonthlySub: "Cobro mensual",
     paywallBuyYearly: "Suscribirse por {p} al año", paywallBuyMonthly: "Suscribirse por {p} al mes", paywallBuying: "Abriendo la tienda…",
     paywallRestore: "Restaurar compras",
-    paywallWebNote: "Suscríbete en la app de Altiro en tu teléfono Android. Después Pro también funciona aquí, con la misma cuenta.",
-    proStatusIphone: "Pro es gratis en iPhone por ahora", proStatusIphoneSub: "Hasta que Altiro esté en la App Store, todo está incluido aquí sin costo.",
+    paywallWebNote: "Suscríbete en la app de Altiro en tu iPhone o teléfono Android. Después Pro también funciona aquí, con la misma cuenta.",
+   
     paywallNotReady: "Las suscripciones aún no están abiertas. Vuelve pronto.",
     paywallBuyFailed: "La compra no se completó. No se cobró nada. Inténtalo de nuevo en un momento.",
     paywallBuyPending: "Compra recibida, pero Pro aún no está activo. Espera un momento y toca Restaurar compras.",
@@ -12528,23 +12512,12 @@ function closeTerm(){ document.getElementById('termOverlay').hidden = true; }
 // or a lifetime grant given by hand), and, in the store app, what RevenueCat says right now, so a
 // purchase counts before its webhook arrives. Null while unknown: the app is all there until then.
 let proUser = null, proSub = null, proRc = null;
-// The website on an iPhone or iPad (an iPad says it's a Mac, with a touch screen). Not the store app.
-function iphoneWeb(){
-  if(typeof window!=='undefined' && window.__ALTIRO_TEST_IPHONE_WEB__!=null) return !!window.__ALTIRO_TEST_IPHONE_WEB__;
-  if(isNativeShell()) return false;
-  try{
-    const ua = navigator.userAgent || '';
-    return /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && (navigator.maxTouchPoints || 0) > 1);
-  }catch(e){ return false; }
-}
 function computePro(user, sub, rc, promo){
   const created = Date.parse((user && user.created_at) || '');
   if(!created) return null;
   if(!PRO_LAUNCH_AT || created < Date.parse(PRO_LAUNCH_AT)) return {source:'early', lifetime:true};
   if(sub && sub.status==='lifetime') return {source:'grant', lifetime:true};
   if(rc && rc.lifetime) return {source:'paid', lifetime:true, store: rc.store, manageUrl: rc.manageUrl};
-  // On an iPhone or iPad, in the browser: free until Altiro is in the App Store (there's nowhere to buy it yet).
-  if(iphoneWeb()) return {source:'iphone', lifetime:true};
   // (A friend's promo code adds its free days to the free week.)
   const extra = promo && promo.free_days > 0 ? Math.min(365, Number(promo.free_days)) : 0;
   const now = Date.now(), trialEnds = created + (PRO_TRIAL_DAYS + extra)*86400000;
@@ -13057,7 +13030,6 @@ function renderProSettings(){
   let title = '', sub = '', btn = '';
   if(p.source==='early'){ title = L.proStatusEarly; sub = L.proStatusEarlySub; }
   else if(p.source==='grant'){ title = L.proStatusGrant; sub = L.proStatusGrantSub; }
-  else if(p.source==='iphone'){ title = L.proStatusIphone; sub = L.proStatusIphoneSub; }
   else if(p.source==='trial'){
     const left = Math.ceil((p.trialEnds - Date.now())/86400000);
     title = left<=1 ? L.proStatusTrialLast : L.proStatusTrial.replace('{n}', left);
@@ -23016,6 +22988,10 @@ function canInstall(){ return !isStandalone() && !isNativeShell(); }
 const PLAY_URL = 'https://play.google.com/store/apps/details?id=com.altiro.app';
 const PLAY_NUDGE_KEY = 'altiro_play_nudge_dismissed';
 function playOffered(){ return !isNativeShell() && !isIOS(); }
+// The iPhone app on the App Store: offered in a browser anywhere but Android.
+const APP_STORE_URL = 'https://apps.apple.com/app/altiro-run-strength-plans/id6840811282';
+function appStoreOffered(){ return !isNativeShell() && !isAndroid(); }
+function iosWeb(){ return isIOS() && !isNativeShell(); }
 function androidWeb(){ return isAndroid() && !isNativeShell(); }
 function playNudgeDismissed(){ try{ return localStorage.getItem(PLAY_NUDGE_KEY)==='1'; }catch(e){ return false; } }
 /* ---------------- the welcome screen (also the website's homepage) ---------------- */
@@ -23092,40 +23068,9 @@ function renderTrialPrice(){
   const y = PRO_PRICES.yearly, mo = PRO_PRICES.monthly;
   const m = '$' + (Math.round(y.amount/12*100)/100).toFixed(2); // (written like the other two, in either language)
   const prelaunch = PRO_LAUNCH_AT && Date.now() < Date.parse(PRO_LAUNCH_AT);
-  const key = prelaunch ? 'trialPricePrelaunch' : iphoneWeb() ? 'trialPriceIphone' : isNativeShell() ? 'trialPriceApp' : 'trialPriceLine';
+  const key = prelaunch ? 'trialPricePrelaunch' : isNativeShell() ? 'trialPriceApp' : 'trialPriceLine';
   document.getElementById('trialPrice').textContent = L[key].replace('{m}', m).replace('{y}', y.text).replace('{mo}', mo.text);
 }
-// The iPhone list: on the website (not in the store app). Saved to Supabase's ios_waitlist (anyone can
-// add an email; nobody can read the list from the app -- the team reads it in the Supabase dashboard).
-const IPHONE_LIST_KEY = 'altiro_iphone_list_joined';
-function renderIphoneList(){
-  const form = document.getElementById('iphoneList');
-  form.hidden = isNativeShell();
-  document.getElementById('iphoneListSub').hidden = !iphoneWeb();
-  let joined = false; try{ joined = !!localStorage.getItem(IPHONE_LIST_KEY); }catch(e){}
-  if(joined && !form.dataset.msg) form.dataset.msg = 'iphoneListDone';
-  const msg = document.getElementById('iphoneListMsg');
-  msg.textContent = form.dataset.msg ? STR[state.lang][form.dataset.msg] : '';
-  form.classList.toggle('done', form.dataset.msg==='iphoneListDone');
-}
-document.getElementById('iphoneList').addEventListener('submit', async e=>{
-  e.preventDefault();
-  const form = e.currentTarget, input = document.getElementById('iphoneListEmail'), btn = document.getElementById('iphoneListBtn');
-  const email = input.value.trim().toLowerCase();
-  const say = k=>{ form.dataset.msg = k; renderIphoneList(); };
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254){ say('iphoneListBad'); input.focus(); return; }
-  btn.disabled = true; say('iphoneListSaving');
-  try{
-    const { error } = await sb.from('ios_waitlist').insert({email, lang: state.lang, source: iphoneWeb() ? 'iphone' : 'web'});
-    // (Already on the list counts as on the list.)
-    if(error && error.code!=='23505') throw error;
-    try{ localStorage.setItem(IPHONE_LIST_KEY, '1'); }catch(err){}
-    input.value = '';
-    heycatchCall(a=> a.trackEvent('ios_waitlist_joined', {source: iphoneWeb() ? 'iphone' : 'web'}));
-    say('iphoneListDone');
-  }catch(err){ say('iphoneListFailed'); }
-  btn.disabled = false;
-});
 // The start buttons: up top under the sample week, and at the bottom once those have scrolled away --
 // never both on screen at once.
 function watchHeroCta(){
@@ -23150,7 +23095,6 @@ function renderWelcome(){
   document.querySelectorAll('[data-hero-dow]').forEach(el=>{ el.textContent = DAY_NAMES_SHORT[state.lang][+el.dataset.heroDow]; });
   renderTrialPrice();
   renderWelcomeProof();
-  renderIphoneList();
 }
 function renderInstallUI(){
   const L = STR[state.lang], show = canInstall(), play = playOffered();
@@ -23160,16 +23104,33 @@ function renderInstallUI(){
     if(img.getAttribute('src')!==src) img.setAttribute('src', src);
     img.alt = L.playBadgeAlt;
   });
-  document.getElementById('welcomePlay').hidden = !play;
+  // (Apple's own badge, in the app's language.)
+  const appStore = appStoreOffered();
+  document.querySelectorAll('img[data-appstore-badge]').forEach(img=>{
+    const src = `https://tools.applemarketingtools.com/api/badges/download-on-the-app-store/black/${state.lang==='es' ? 'es-mx' : 'en-us'}?size=250x83`;
+    if(img.getAttribute('src')!==src) img.setAttribute('src', src);
+    img.alt = L.appStoreBadgeAlt;
+  });
+  document.getElementById('welcomePlay').hidden = !(play || appStore);
+  document.getElementById('welcomePlayLink').hidden = !play;
+  document.getElementById('welcomeAppStore').hidden = !appStore;
+  const storeTitle = document.getElementById('welcomeStoreTitle');
+  storeTitle.setAttribute('data-i18n', play && appStore ? 'storeGetTitle' : appStore ? 'appStoreGetTitle' : 'playGetTitle');
+  storeTitle.textContent = L[storeTitle.getAttribute('data-i18n')];
   document.getElementById('settingsPlay').hidden = !play;
-  document.getElementById('installSection').hidden = !(show || play);
+  document.getElementById('settingsAppStore').hidden = !appStore;
+  document.getElementById('installSection').hidden = !(show || play || appStore);
   document.getElementById('installBtn').hidden = !show || androidWeb();
   // The Today banner: on an Android phone, the app on Google Play (even once the website is on its home
   // screen); elsewhere, only on phones (or wherever the browser offers to install). Once dismissed, gone.
   const nudge = document.getElementById('installNudge'), title = nudge.querySelector('b'), sub = nudge.querySelector('span');
-  const playMode = androidWeb();
+  // (On an iPhone, the same banner offers the App Store.)
+  const playMode = androidWeb() || iosWeb();
   title.setAttribute('data-i18n', playMode ? 'playNudgeTitle' : 'installNudgeTitle'); title.textContent = L[title.getAttribute('data-i18n')];
-  sub.setAttribute('data-i18n', playMode ? 'playNudgeSub' : 'installNudgeSub'); sub.textContent = L[sub.getAttribute('data-i18n')];
+  sub.setAttribute('data-i18n', playMode ? (iosWeb() ? 'appStoreNudgeSub' : 'playNudgeSub') : 'installNudgeSub'); sub.textContent = L[sub.getAttribute('data-i18n')];
+  document.getElementById('playNudgeGet').href = iosWeb() ? APP_STORE_URL : PLAY_URL;
+  const handoffGet = document.getElementById('appHandoffPlay');
+  if(handoffGet){ handoffGet.href = isIOS() ? APP_STORE_URL : PLAY_URL; handoffGet.setAttribute('data-i18n', isIOS() ? 'appHandoffAppStoreBtn' : 'appHandoffPlayBtn'); handoffGet.textContent = L[handoffGet.getAttribute('data-i18n')]; }
   document.getElementById('installNudgeAdd').hidden = playMode;
   document.getElementById('playNudgeGet').hidden = !playMode;
   nudge.hidden = playMode ? playNudgeDismissed() : !(show && !installNudgeDismissed() && (installPrompt || isIOS() || isAndroid()));

@@ -130,6 +130,19 @@ const shown = (doc, id) => !doc.getElementById(id).hidden;
     listeners.appUrlOpen({url:'altiro://auth-callback?error=access_denied&error_description=The+user+cancelled'}); await wait(100);
     check('Cancelled at Apple: says so', /The user cancelled/.test(doc.getElementById('authError').textContent));
   }
+  // ---- Android: the hand-back page opens the app itself (an App Link), the same way ----
+  {
+    const {doc, log, listeners, w} = await open({native:true, url:'https://localhost/', settings: {google:true, apple:true}});
+    w.localStorage.setItem('altiro-oauth-code-verifier', 'v');
+    listeners.appUrlOpen({url:'https://getaltiro.app/auth-callback.html?code=good'}); await wait(300);
+    check('Android App Link (https://getaltiro.app/auth-callback.html?code=...): traded for the sign-in, on Today', log.exchanged.length===1 && log.exchanged[0].code==='good' && !doc.getElementById('screen-home').hidden);
+  }
+  {
+    const {log, listeners} = await open({native:true, url:'https://localhost/', settings: {google:true, apple:true}});
+    listeners.appUrlOpen({url:'https://getaltiro.app/privacy.html?code=good'}); await wait(100);
+    listeners.appUrlOpen({url:'https://evil.example/auth-callback.html?code=good'}); await wait(100);
+    check('...only that page on getaltiro.app counts', log.exchanged.length===0);
+  }
   // ---- Signed in with Apple and no email ----
   {
     const {doc, listeners} = await open({native:true, url:'https://localhost/', settings: {google:true, apple:true}, noEmail:true});

@@ -135,6 +135,19 @@ if(fs.existsSync(manifest)){
     fs.writeFileSync(manifest, s); changed++;
     console.log('Android: added the altiro:// intent filter to AndroidManifest.xml');
   } else console.log('Android: altiro:// intent filter already set');
+  // Android App Links: Google's and Apple's sign-in come back to https://getaltiro.app/auth-callback.html, and
+  // with this the phone opens the app straight from that address -- no "Continue to Altiro?" question from
+  // Chrome -- once Android has checked getaltiro.app/.well-known/assetlinks.json (the app's signing keys).
+  // Only that one page: the rest of the website stays the website. (The page's altiro:// link stays as the
+  // fallback, for a phone that hasn't checked yet.)
+  s = fs.readFileSync(manifest, 'utf8');
+  if(!s.includes('android:host="getaltiro.app"')){
+    const links = `\n            <intent-filter android:autoVerify="true">\n                <action android:name="android.intent.action.VIEW" />\n                <category android:name="android.intent.category.DEFAULT" />\n                <category android:name="android.intent.category.BROWSABLE" />\n                <data android:scheme="https" android:host="getaltiro.app" android:path="/auth-callback.html" />\n            </intent-filter>\n`;
+    s = s.replace(/(<data android:scheme="altiro" \/>\s*<\/intent-filter>)/, `$1${links}`);
+    if(!s.includes('android:host="getaltiro.app"')) throw new Error("Android: couldn't find the altiro:// intent-filter for the App Links one");
+    fs.writeFileSync(manifest, s); changed++;
+    console.log('Android: added the getaltiro.app/auth-callback.html App Link to AndroidManifest.xml');
+  } else console.log('Android: getaltiro.app App Link already set');
   // Portrait only: the app's screen doesn't turn when the phone does.
   s = fs.readFileSync(manifest, 'utf8');
   const activity = /<activity\b[^>]*android:name="\.MainActivity"[^>]*>/;

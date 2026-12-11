@@ -20397,6 +20397,8 @@ function handleAppLink(url){
   lastAppLink = url;
   let u;
   try{ u = new URL(url); }catch(e){ return; }
+  // (On Android the sign-in's hand-back page opens the app itself -- an App Link -- instead of the altiro:// one.)
+  if(u.protocol==='https:' && u.host==='getaltiro.app' && u.pathname==='/auth-callback.html'){ finishOAuthReturn(u); return; }
   if(u.protocol!=='altiro:') return;
   const what = (u.host || u.pathname.replace(/^\/+/, '')).split('/')[0];
   if(what==='strava-callback'){

@@ -1,12 +1,12 @@
 # Promo codes for friends
 
 A friend who promotes Altiro gets their own code, like `MARCUS`. Their followers enter it when they sign up
-and get **an extra free month of Pro** on top of the free week (37 days free in all). The code stays on that
+and get **an extra free week of Pro** on top of the free week (14 days free in all; the app says "7 extra free days"). The code stays on that
 account for good, so you can see who each friend sent and pay them a **flat amount for each follower who
 subscribes**. A friend whose followers stick around can later be **switched to a share of what their followers
 pay** (see "Switch a friend to a revenue share").
 
-- Works the same on iPhone, Android and the website. The free month is the app's own free trial made longer,
+- Works the same on iPhone, Android and the website. The extra week is the app's own free trial made longer,
   so there's nothing to set up in App Store Connect or Play Console.
 - A code can only go on a **new account, in its first 7 days**, and only once. Nobody can switch their code to
   another friend later.
@@ -33,7 +33,7 @@ values ('MARCUS', 'Marcus Lee', 'Venmo @marcus-lee', 10);
 - **Code:** capital letters and digits (dashes and underscores allowed), 2 to 24 characters. Followers can
   type it in any case.
 - **payout_usd:** what you pay per follower who subscribes. Each friend can have their own amount.
-- **free_days** (optional, default 30): the extra free days the code gives.
+- **free_days** (optional, default 7): the extra free days the code gives.
 
 Then send your friend:
 - **The code:** `MARCUS`
@@ -115,7 +115,7 @@ update promo_codes set payout_usd = 15 where code = 'MARCUS';  -- a new amount (
 update promo_codes set active = false where code = 'MARCUS';   -- stops new sign-ups using it
 ```
 
-Followers who already used a stopped code keep their free month, and still count in the report.
+Followers who already used a stopped code keep their extra week, and still count in the report.
 
 If a follower is refunded after you've already paid for them, `owed_usd` goes below zero. That's a credit
 against the friend's next payout.
@@ -126,5 +126,5 @@ against the friend's next payout.
 - **A one-page agreement per friend:** the amount per subscriber, the 30-day wait, when and how you pay.
 - **Taxes:** paying one person $600 or more in a year usually means a 1099 for them. Check with whoever does
   your taxes.
-- **The free month is only for new accounts.** An account made before Pro launched already has Pro for
+- **The extra week is only for new accounts.** An account made before Pro launched already has Pro for
   life, so a code doesn't change anything for it.

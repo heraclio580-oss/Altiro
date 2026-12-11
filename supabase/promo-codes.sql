@@ -12,10 +12,11 @@ create table if not exists public.promo_codes (
   owner_name text not null,                                   -- the friend
   owner_contact text,                                         -- how you pay them (Venmo, PayPal, email...)
   payout_usd numeric not null default 10,                     -- paid per follower who subscribes
-  free_days int not null default 30 check (free_days between 1 and 365), -- extra free days for followers
+  free_days int not null default 7 check (free_days between 1 and 365), -- extra free days for followers
   active boolean not null default true,                       -- false = the code stops working for new sign-ups
   created_at timestamptz not null default now()
 );
+alter table public.promo_codes alter column free_days set default 7; -- an extra free week (14 days in all)
 alter table public.promo_codes enable row level security; -- (no policies: only the functions below and the SQL Editor)
 -- Revenue share instead of the flat amount: followers who first pay on or after share_from count toward a
 -- share_pct share of what reaches you from them (after the store's cut and tax), for their first share_months

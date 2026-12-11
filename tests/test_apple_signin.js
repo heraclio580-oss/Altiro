@@ -155,6 +155,29 @@ const shown = (doc, id) => !doc.getElementById(id).hidden;
     await wait(20);
     const a = dom.window.document.getElementById('back');
     check('The hand-back page sends the code back to the app (with a button too)', !a.hidden && a.getAttribute('href')==='altiro://auth-callback?code=abc' && /Open Altiro/.test(a.textContent));
+    check('...the website offer waits 2 seconds', dom.window.document.getElementById('help').hidden);
+    await wait(2100);
+    check('...then "Altiro didn\'t open?" with "Continue on the website" (getaltiro.app)', !dom.window.document.getElementById('help').hidden && dom.window.document.getElementById('web').getAttribute('href')==='https://getaltiro.app/' && /Continue on the website/.test(dom.window.document.getElementById('web').textContent));
+    dom.window.close();
+  }
+  {
+    // The same tab opened again later (the browser keeps it): no jump to the app, the website offered at once.
+    const dom = new JSDOM(callback, { runScripts: 'outside-only', url: 'https://getaltiro.app/auth-callback.html?code=abc' });
+    dom.window.sessionStorage.setItem('altiro_callback_?code=abc', '1');
+    let jumped = false;
+    dom.window.eval(callback.match(/<script>([\s\S]*?)<\/script>/)[1].replace('location.href = back;', 'window.__jumped = true;'));
+    jumped = !!dom.window.__jumped;
+    const d = dom.window.document;
+    check('Opened again later: no jump to the app, "Altiro didn\'t open?" and "Continue on the website" right away', !jumped && !d.getElementById('help').hidden && d.getElementById('msg').textContent==="Altiro didn't open?" && !d.getElementById('back').hidden);
+    dom.window.close();
+  }
+  {
+    const dom = new JSDOM(callback, { runScripts: 'outside-only', url: 'https://getaltiro.app/auth-callback.html' });
+    dom.window.eval(callback.match(/<script>([\s\S]*?)<\/script>/)[1].replace('location.href = back;', 'window.__jumped = true;'));
+    check('No sign-in code at all: no jump, the website offered', !dom.window.__jumped && !dom.window.document.getElementById('help').hidden);
+    dom.window.close();
+  }
+  {
     check('...and doesn\'t sign the browser in (no Supabase on it)', !/supabase/i.test(callback.replace(/<!--[\s\S]*?-->|\/\/.*$/gm, '')));
   }
   // ---- Spanish ----

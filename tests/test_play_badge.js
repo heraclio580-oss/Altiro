@@ -66,6 +66,24 @@ const UA = {
     check('No page errors', !errors.length, errors.join(' | '));
     await ctx.close();
   }
+  // ---- A badge picture that doesn't load (here every outside request fails): a plain button instead ----
+  {
+    const {ctx, page} = await open('android');
+    const fb = await page.evaluate(()=>{ const a = document.getElementById('welcomeAppStore'), f = a.querySelector('.store-fallback'), r = f && f.getBoundingClientRect();
+      return {failed: a.classList.contains('badge-failed'), text: f && f.textContent, h: r && r.height, imgShown: getComputedStyle(a.querySelector('img')).display!=='none'}; });
+    check('Apple\'s badge didn\'t load: a plain "Download on the App Store" button, no broken picture', fb.failed && fb.text==='Download on the App Store' && fb.h>=44 && !fb.imgShown, JSON.stringify(fb));
+    await ctx.close();
+  }
+  {
+    // The pictures load: no plain buttons.
+    const ctx = await browser.newContext({ viewport: {width:390, height:844}, isMobile: true, hasTouch: true, userAgent: UA.android });
+    const page = await ctx.newPage();
+    const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
+    await page.route(u=> !u.href.startsWith(base), r=> /play\.google\.com|applemarketingtools/.test(r.request().url()) ? r.fulfill({contentType:'image/png', body: png}) : r.abort());
+    await page.goto(base + 'index.html'); await sleep(900);
+    check('...and when the pictures load, the badges show (no plain buttons)', await page.evaluate(()=> !document.querySelector('#welcomePlay .badge-failed') && getComputedStyle(document.querySelector('#welcomeAppStore img')).display!=='none'));
+    await ctx.close();
+  }
   {
     const {ctx, page} = await open('android', {proto: true});
     await goto(page, 'home'); await sleep(200);

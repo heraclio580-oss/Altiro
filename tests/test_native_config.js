@@ -39,6 +39,13 @@ check('Android: MainActivity opens altiro:// links', /<activity[\s\S]*<data andr
 check('iOS: location permission text, and location allowed in the background, for GPS runs', /<key>NSLocationWhenInUseUsageDescription<\/key>\s*<string>[^<]+<\/string>/.test(p1) && /<key>NSLocationAlwaysAndWhenInUseUsageDescription<\/key>/.test(p1) && /<key>UIBackgroundModes<\/key>\s*<array>\s*<string>location<\/string>\s*<\/array>/.test(p1));
 check('iOS: Photos permission text is there, for saving workout cards', /<key>NSPhotoLibraryAddUsageDescription<\/key>\s*<string>[^<]+<\/string>/.test(p1) && /<key>NSPhotoLibraryUsageDescription<\/key>/.test(p1) && /<\/dict>\s*<\/plist>\s*$/.test(p1));
 check('Android: an App Link for the sign-in hand-back page only (https://getaltiro.app/auth-callback.html, verified)', /<intent-filter android:autoVerify="true">[\s\S]*?<data android:scheme="https" android:host="getaltiro.app" android:path="\/auth-callback.html" \/>[\s\S]*?<\/intent-filter>/.test(m1) && (m1.match(/android:host="getaltiro\.app"/g) || []).length===1);
+{
+  // (The website's side of the App Link: the app and its signing keys -- Play's, the upload key's and the test APK's.)
+  let al = null; try{ al = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'www', '.well-known', 'assetlinks.json'), 'utf8')); }catch(e){}
+  const tgt = al && al[0] && al[0].target, fps = (tgt && tgt.sha256_cert_fingerprints) || [];
+  check('The website vouches for the app: .well-known/assetlinks.json, com.altiro.app, three signing keys', !!tgt && tgt.namespace==='android_app' && tgt.package_name==='com.altiro.app'
+    && al[0].relation.includes('delegate_permission/common.handle_all_urls') && fps.length===3 && fps.every(f=> /^([0-9A-F]{2}:){31}[0-9A-F]{2}$/.test(f)), JSON.stringify(fps));
+}
 check('Android: the app stays in portrait (on MainActivity)', /<activity\b[^>]*android:screenOrientation="portrait"[^>]*android:name="\.MainActivity"/.test(m1) && (m1.match(/screenOrientation/g) || []).length===1);
 const removed = [...m1.matchAll(/android\.permission\.health\.([A-Z0-9_]+)" tools:node="remove"/g)].map(m=> m[1]).sort();
 check('Android: unused Health Connect permissions are removed, VO2 max included (a name with a digit)', removed.join()==='READ_HEART_RATE,READ_VO2_MAX,READ_WEIGHT,WRITE_STEPS,WRITE_VO2_MAX', removed.join());

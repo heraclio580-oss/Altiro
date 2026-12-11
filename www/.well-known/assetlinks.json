@@ -1,0 +1,14 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.altiro.app",
+      "sha256_cert_fingerprints": [
+        "35:41:3B:3C:65:14:8B:4C:0F:00:76:BC:E5:83:34:67:6D:F5:F1:F3:B6:B4:49:AA:A7:08:1F:6E:75:81:94:CD",
+        "99:E5:B1:32:A8:C7:83:1E:8F:B7:A0:85:CF:DD:0E:6B:68:5C:0E:31:D8:A4:94:30:C3:CB:F3:9B:11:F7:EE:C1",
+        "DA:03:2E:B1:33:15:62:96:39:38:64:47:8F:E6:EA:A9:89:7D:75:A3:6A:34:52:C9:7C:83:EC:FB:35:84:A1:73"
+      ]
+    }
+  }
+]

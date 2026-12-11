@@ -1505,6 +1505,22 @@ a.install-nudge-add{text-decoration:none;}
 /* first-week checklist (Home) */
 .checklist-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r-lg);padding:14px 16px 8px;margin:14px 20px 0;}
 .checklist-card[hidden]{display:none;}
+.founding-card{border-color:var(--accent);border-left:4px solid var(--accent);}
+.founding-card .fc-eyebrow{font-family:var(--font-mono);font-size:calc(10.5px * var(--fs, 1));letter-spacing:0.12em;text-transform:uppercase;color:var(--accent);}
+.founding-card .fc-title{font-family:var(--font-display);font-weight:700;font-size:calc(17px * var(--fs, 1));color:var(--text);margin-top:4px;}
+.founding-card .fc-sub{font-size:calc(13px * var(--fs, 1));line-height:1.45;color:var(--text-2);margin-top:4px;}
+.founding-card .fc-note{font-size:calc(11.5px * var(--fs, 1));line-height:1.45;color:var(--text-3);margin:4px 0 6px;}
+.founding-card .ck-item{cursor:default;}
+.founding-card .ck-item[data-fc-go]{cursor:pointer;}
+.founding-banner{margin:0 0 14px;background:var(--accent-tint);border:1px solid var(--accent);border-radius:var(--r-lg);padding:13px 14px;}
+.founding-banner[hidden]{display:none;}
+.founding-banner .t{font-family:var(--font-display);font-weight:700;font-size:calc(13.5px * var(--fs, 1));letter-spacing:0.02em;color:var(--text);}
+.founding-banner .s{font-size:calc(12px * var(--fs, 1));line-height:1.45;color:var(--text-2);margin-top:3px;}
+.founder-sign{font-size:calc(13px * var(--fs, 1));color:var(--text-2);font-style:italic;margin-top:10px;}
+.founder-share{width:auto;margin:14px auto 0;padding:0 22px;display:flex;align-items:center;gap:8px;}
+.founder-paying{font-size:calc(12.5px * var(--fs, 1));line-height:1.5;color:var(--text-2);background:var(--well);border-radius:var(--r-md, 12px);padding:10px 12px;margin:14px 0 0;text-align:left;}
+.founder-paying a{color:var(--text);font-weight:600;}
+.trophy.founder .trophy-name{color:var(--accent);}
 .ck-head{display:flex;align-items:center;gap:10px;}
 .ck-head .ck-title{flex:1;font-weight:600;font-size:calc(15px * var(--fs, 1));color:var(--text);}
 .ck-head .ck-count{font-family:var(--font-mono);font-size:calc(11px * var(--fs, 1));color:var(--text-3);}
@@ -2002,6 +2018,7 @@ a.install-nudge-add{text-decoration:none;}
       <!-- Pricing: the free week, then Altiro Pro's two plans (the same as the paywall's), on the page itself. -->
       <section class="welcome-sec pricing" id="pricing" aria-labelledby="pricingTitle">
         <h2 class="welcome-h2" id="pricingTitle" data-i18n="pricingTitle">Pricing</h2>
+        <div class="founding-banner" id="welcomeFounding" hidden></div>
         <div class="trial-box">
           <div class="t" data-i18n="trialTitle">TRY YOUR FIRST WEEK FREE</div>
           <div class="s" data-i18n="trialSub">No payment info required.</div>
@@ -2388,6 +2405,8 @@ a.install-nudge-add{text-decoration:none;}
       <div class="th-next" id="thNext"></div>
     </div>
 
+    <!-- Founding members: claim one of the first 100 spots (see founding members). -->
+    <div class="checklist-card founding-card" id="foundingCard" hidden></div>
     <div class="checklist-card" id="homeChecklist" hidden></div>
 
     <div class="week-strip" id="weekStrip"></div>
@@ -4869,6 +4888,20 @@ const STR = {
     howToShort: "How to", demoExercisesLabel: "How to do each exercise",
     ckTitle: "Getting started", ckCount: "{n} of {total}", ckHide: "Hide",
     ckWorkout: "Do your first workout", ckLocation: "Allow location for runs and weather", ckReminders: "Turn on workout reminders", ckStrava: "Connect Strava (optional)", ckHealth: "Connect {name} (optional)",
+    foundingEyebrow: "Founding members", foundingTitle: "{left} of {spots} spots left",
+    foundingSub: "The first {spots} members get Altiro Pro free for life. Finish these three steps to claim your spot.",
+    foundingLastStep: "Log your first workout to claim your spot. {left} left.",
+    foundingNote: "If all {spots} spots fill first, you still get the free week, then Altiro Pro is a subscription.",
+    foundingStepVerify: "Verify your email", foundingStepPlan: "Build your plan", foundingStepWorkout: "Log your first workout",
+    foundingBadgeEyebrow: "Founding member", foundingBadgeTitle: "Founding Member #{n}",
+    foundingBadgeText: "Thank you for choosing Altiro early in the journey. Altiro Pro is yours for life.", foundingBadgeSign: "– The Altiro team",
+    foundingShareBtn: "Share", foundingShareLine: "Founding member #{n} of Altiro", foundingShareSub: "One of the first {spots} members",
+    foundingShareText: "I'm Founding member #{n} of Altiro.",
+    foundingPaying: "You also have a subscription through {store}. Cancel it there so you aren't charged again; Pro stays yours for life.",
+    foundingManage: "Manage subscription", foundingTrophyGroup: "Founding member", foundingTrophyName: "Founding member #{n}",
+    proStatusFounding: "Free for life", proStatusFoundingSub: "Founding member #{n} of {spots}",
+    welcomeFoundingTitle: "FOUNDING MEMBERS: {left} OF {spots} SPOTS LEFT",
+    welcomeFoundingSub: "The first {spots} members get Altiro Pro free for life. Sign up, build your plan and log your first workout to claim a spot.",
     promoHaveCode: "Have a promo code?", promoPlaceholder: "Promo code", promoApplyBtn: "Apply", promoChecking: "Checking the code...",
     promoOk: "Code {code}: {extra} of Pro, on top of the free week.", promoBad: "That code isn't valid. Check the spelling.",
     promoSaved: "Code {code} saved. It's added once your account is made.", promoMonth: "an extra free month", promoDays: "{n} extra free days",
@@ -5756,6 +5789,20 @@ const STR = {
     howToShort: "Cómo", demoExercisesLabel: "Cómo hacer cada ejercicio",
     ckTitle: "Primeros pasos", ckCount: "{n} de {total}", ckHide: "Ocultar",
     ckWorkout: "Haz tu primer entrenamiento", ckLocation: "Permite la ubicación para carreras y clima", ckReminders: "Activa los recordatorios", ckStrava: "Conecta Strava (opcional)", ckHealth: "Conecta {name} (opcional)",
+    foundingEyebrow: "Miembros fundadores", foundingTitle: "Quedan {left} de {spots} lugares",
+    foundingSub: "Los primeros {spots} miembros tienen Altiro Pro gratis de por vida. Completa estos tres pasos para obtener tu lugar.",
+    foundingLastStep: "Registra tu primer entrenamiento para obtener tu lugar. Quedan {left}.",
+    foundingNote: "Si los {spots} lugares se llenan antes, igual tienes la semana gratis y después Altiro Pro es una suscripción.",
+    foundingStepVerify: "Verifica tu correo", foundingStepPlan: "Crea tu plan", foundingStepWorkout: "Registra tu primer entrenamiento",
+    foundingBadgeEyebrow: "Miembro fundador", foundingBadgeTitle: "Miembro fundador #{n}",
+    foundingBadgeText: "Gracias por elegir Altiro desde el principio. Altiro Pro es tuyo de por vida.", foundingBadgeSign: "– El equipo de Altiro",
+    foundingShareBtn: "Compartir", foundingShareLine: "Miembro fundador #{n} de Altiro", foundingShareSub: "Uno de los primeros {spots} miembros",
+    foundingShareText: "Soy miembro fundador #{n} de Altiro.",
+    foundingPaying: "También tienes una suscripción con {store}. Cancélala ahí para que no se te cobre otra vez; Pro sigue siendo tuyo de por vida.",
+    foundingManage: "Administrar suscripción", foundingTrophyGroup: "Miembro fundador", foundingTrophyName: "Miembro fundador #{n}",
+    proStatusFounding: "Gratis de por vida", proStatusFoundingSub: "Miembro fundador #{n} de {spots}",
+    welcomeFoundingTitle: "MIEMBROS FUNDADORES: QUEDAN {left} DE {spots} LUGARES",
+    welcomeFoundingSub: "Los primeros {spots} miembros tienen Altiro Pro gratis de por vida. Regístrate, crea tu plan y registra tu primer entrenamiento para obtener un lugar.",
     promoHaveCode: "¿Tienes un código promocional?", promoPlaceholder: "Código promocional", promoApplyBtn: "Aplicar", promoChecking: "Comprobando el código...",
     promoOk: "Código {code}: {extra} de Pro, además de la semana gratis.", promoBad: "Ese código no es válido. Revisa cómo se escribe.",
     promoSaved: "Código {code} guardado. Se añade al crear tu cuenta.", promoMonth: "un mes extra gratis", promoDays: "{n} días extra gratis",
@@ -7697,6 +7744,7 @@ const defaultState = () => ({
   userEmail:'',
 });
 let badgesReady = false, badgeQueue = [], badgePumpTimer = null; // trophies (see checkBadges)
+let founding = null, foundingClaiming = false, foundingTriedAt = 0; // founding members: {open, spots, taken, left, number} (see refreshFounding)
 let state = defaultState();
 state.lang = loadLang();
 state.distUnit = loadDistUnit();
@@ -9061,7 +9109,7 @@ function showScreen(id){
   if(id==='onb-goal'){ const back = document.querySelector('#screen-onb-goal .topbar [data-go="welcome"]'); if(back) back.style.visibility = state.signedIn ? 'hidden' : ''; }
   if(id==='onb-intensity') renderOnbBaseline();
   if(id==='onb-account') loadAuthProviders();
-  if(id==='welcome') loadPublicStats();
+  if(id==='welcome'){ loadPublicStats(); refreshFounding(); }
   if((id==='welcome' || id==='onb-goal') && accountReturning){
     accountReturning = false;
     authMode = 'signup';
@@ -9103,6 +9151,7 @@ function setLang(lang){
   state.lang = lang;
   try{ localStorage.setItem('altiro_lang', lang); }catch(e){}
   applyLang();
+  try{ renderWelcomeFounding(); renderFoundingCard(); }catch(e){}
 }
 function applyLang(){
   applyUnitStrings();
@@ -9905,6 +9954,7 @@ function renderHome(){
   }
   bindClassRows(document.getElementById('homeClassesWrap'), todayKey, ()=> refreshViews());
   renderTodayHero(eff, effL, workoutGoal, focusExtra);
+  renderFoundingCard();
   renderChecklist();
 }
 // ---- first-week checklist: a new account's first few steps, on Home until they're done or hidden ----
@@ -12536,6 +12586,7 @@ async function loadProStatus(){
   proPromo = promo;
   refreshPro();
   if(!promo) redeemPendingPromo(uid);
+  refreshFounding();
   rcCustomerInfo().then(ci=>{ if(ci && state.userId===uid){ proRc = proFromCustomerInfo(ci); refreshPro(); } });
 }
 function forgetProStatus(){ proUser = proSub = proRc = proPromo = null; state.pro = null; }
@@ -12655,6 +12706,180 @@ document.getElementById('promoApplyBtn').addEventListener('click', ()=> applyPro
 document.getElementById('promoInput').addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); applyPromoInput('promoInput', 'promoNote', false); } });
 document.getElementById('promoSettingsApply').addEventListener('click', ()=> applyPromoInput('promoSettingsInput', 'promoSettingsNote', true));
 document.getElementById('promoSettingsInput').addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); applyPromoInput('promoSettingsInput', 'promoSettingsNote', true); } });
+/* ---------------- founding members: the first 100 get Altiro Pro free for life ---------------- */
+// (docs/founding-members.md, supabase/founding-members.sql.) Switched off until launch day: founding_status
+// says whether the offer is open, how many spots are left and the account's number, if it has one. Until the
+// SQL is set up it answers nothing, and none of this shows. A new account claims a spot once it has verified
+// its email, built a plan and logged a first workout -- the database checks all three itself, gives the next
+// number (never twice) and Pro for life. Accounts numbered on launch day get the same welcome, once.
+// (founding, foundingClaiming and foundingTriedAt are declared near the top: Home can draw before this runs.)
+async function loadFounding(){
+  try{
+    const { data, error } = await sb.rpc('founding_status');
+    return !error && data && typeof data==='object' ? data : null;
+  }catch(e){ return null; }
+}
+async function refreshFounding(){
+  const uid = state.userId, f = await loadFounding();
+  if(state.userId!==uid) return;
+  founding = f;
+  renderWelcomeFounding();
+  renderFoundingCard();
+  if(f && f.number && uid){
+    renderProSettings();
+    renderTrophyCase();
+    maybeFoundingWelcome(uid);
+  }
+}
+function foundingFill(t){ const f = founding || {}; return t.replace(/\{left\}/g, f.left).replace(/\{spots\}/g, f.spots || 100); }
+// The three steps, as this device sees them (the database checks them again when claiming).
+function foundingSteps(){
+  const u = proUser || {}, provider = (u.app_metadata && u.app_metadata.provider) || 'email';
+  let workout = !!(state.badges && state.badges.first_workout);
+  if(!workout){ try{ workout = computeDoneCount() > 0; }catch(e){} }
+  return {verify: !!u.email_confirmed_at || provider!=='email', plan: !!(state.goal || state.ownWorkouts), workout};
+}
+// Home: "X of 100 spots left", and the three steps.
+function renderFoundingCard(){
+  const el = document.getElementById('foundingCard');
+  if(!el) return;
+  const f = founding, show = !!(state.signedIn && state.userId && f && f.open && !f.number && !f.excluded && f.left > 0);
+  el.hidden = !show;
+  if(!show) return;
+  const L = STR[state.lang], st = foundingSteps(), done = [st.verify, st.plan, st.workout].filter(Boolean).length;
+  const item = (label, ok, go)=> `<button class="ck-item${ok ? ' done' : ''}" type="button"${!ok && go ? ` data-fc-go="${go}"` : ''}><span class="ck-dot">${ok ? ICONS.checkSm : ''}</span><span class="ck-label">${escapeHtml(label)}</span>${!ok && go ? '<span class="ck-go">›</span>' : ''}</button>`;
+  el.innerHTML = `<div class="fc-eyebrow">${escapeHtml(L.foundingEyebrow)}</div>
+    <div class="fc-title">${escapeHtml(foundingFill(L.foundingTitle))}</div>
+    <div class="fc-sub">${escapeHtml(foundingFill(st.verify && st.plan && !st.workout ? L.foundingLastStep : L.foundingSub))}</div>
+    <div class="ck-bar"><span style="width:${Math.round(done/3*100)}%"></span></div>
+    ${item(L.foundingStepVerify, st.verify, null)}${item(L.foundingStepPlan, st.plan, null)}${item(L.foundingStepWorkout, st.workout, 'workout')}
+    <div class="fc-note">${escapeHtml(foundingFill(L.foundingNote))}</div>`;
+  el.querySelectorAll('[data-fc-go]').forEach(b=> b.addEventListener('click', ()=> checklistGo('workout')));
+  if(done===3) claimFoundingSpot();
+}
+// The Welcome page: "Founding members: X of 100 spots left", while there are spots.
+function renderWelcomeFounding(){
+  const el = document.getElementById('welcomeFounding');
+  if(!el) return;
+  const f = founding, show = !!(f && f.open && f.left > 0);
+  el.hidden = !show;
+  if(!show) return;
+  const L = STR[state.lang];
+  el.innerHTML = `<div class="t">${escapeHtml(foundingFill(L.welcomeFoundingTitle))}</div><div class="s">${escapeHtml(foundingFill(L.welcomeFoundingSub))}</div>`;
+}
+async function claimFoundingSpot(){
+  if(foundingClaiming || Date.now() - foundingTriedAt < 20000) return; // (not ready yet on the server: tried again later)
+  foundingClaiming = true; foundingTriedAt = Date.now();
+  const uid = state.userId, p = state.pro;
+  // Someone already paying: they'll be told to cancel the store subscription.
+  const paying = p && p.source==='paid' && !p.lifetime && p.willRenew ? {store: p.store, manageUrl: p.manageUrl} : null;
+  let r = null;
+  try{ const { data, error } = await sb.rpc('claim_founding_spot'); r = !error && data ? data : null; }catch(e){}
+  foundingClaiming = false;
+  if(state.userId!==uid || !r) return;
+  if(r.ok){
+    founding = {...(founding || {}), number: r.number, taken: (founding && founding.taken || 0) + (r.already ? 0 : 1), left: Math.max(0, (founding && founding.left || 0) - (r.already ? 0 : 1))};
+    if(!r.already) heycatchCall(a=>{ a.trackEvent('founding_member_claimed', {number: r.number}); a.setPersonProperties({founding_member: r.number}); });
+    try{ localStorage.setItem('altiro_founding_seen_' + uid, '1'); }catch(e){}
+    renderFoundingCard();
+    loadProStatus(); // (Pro for life, now)
+    badgeQueue.push({type: 'founder', number: r.number, paying});
+    pumpBadgeQueue();
+  } else if(r.reason==='full' || r.reason==='closed' || r.reason==='excluded'){
+    founding = {...(founding || {}), ...(r.reason==='full' ? {left: 0} : r.reason==='closed' ? {open: false} : {excluded: true})};
+    renderFoundingCard();
+  }
+}
+// A number given on launch day: the same welcome as claiming one, the first time the app opens after.
+function maybeFoundingWelcome(uid){
+  const key = 'altiro_founding_seen_' + uid;
+  try{ if(localStorage.getItem(key)) return; localStorage.setItem(key, '1'); }catch(e){ return; }
+  badgeQueue.push({type: 'founder', number: founding.number});
+  pumpBadgeQueue();
+}
+// The founding badge: the gold shield with a red edge and the member's number, apart from the workout badges.
+function founderBadgeSvg(n, size){
+  const id = 'fb' + (++badgeSvgSeq), label = '#' + n;
+  return `<svg xmlns="http://www.w3.org/2000/svg" class="badge-svg founder" viewBox="0 0 64 72" width="${size}" height="${Math.round(size*72/64)}" aria-hidden="true">
+    <defs><linearGradient id="${id}" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stop-color="#FFE38E"/><stop offset="1" stop-color="#B9860C"/></linearGradient></defs>
+    <path d="M32 2.5 58.5 11.5V36c0 16.5-11.6 27.6-26.5 33.5C17.1 63.6 5.5 52.5 5.5 36V11.5Z" fill="url(#${id})" stroke="#DA1419" stroke-width="2.6" stroke-linejoin="round"/>
+    <path d="M32 7.5 53.5 15V36c0 13.6-9.4 23-21.5 28.2C19.9 59 10.5 49.6 10.5 36V15Z" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.2"/>
+    <path d="M21.5 44 32 17.5 42.5 44" fill="none" stroke="#1B1B1E" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M18.5 39.5C26 33 35 28.5 46.5 26" fill="none" stroke="#DA1419" stroke-width="3" stroke-linecap="round"/><path d="M21 44C28 39.5 35.5 36.6 44 35" fill="none" stroke="#1C9A40" stroke-width="2.2" stroke-linecap="round"/>
+    <text x="32" y="57.5" text-anchor="middle" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="${label.length>3 ? 7.5 : 9}" font-weight="700" fill="#1B1B1E">${escapeHtml(label)}</text>
+  </svg>`;
+}
+function foundingStoreName(store){ return store==='app_store' ? 'the App Store' : store==='play_store' ? 'Google Play' : 'the store'; }
+function foundingManageUrl(paying){
+  if(paying && paying.manageUrl) return paying.manageUrl;
+  return paying && paying.store==='app_store' ? 'https://apps.apple.com/account/subscriptions' : 'https://play.google.com/store/account/subscriptions?package=com.altiro.app';
+}
+// The badge's own share card: "Founding member #51 of Altiro".
+function svgToImage(svg){
+  return new Promise(res=>{
+    try{ const i = new Image(); i.onload = ()=> res(i); i.onerror = ()=> res(null); i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); }catch(e){ res(null); }
+  });
+}
+async function drawFounderCard(n){
+  const L = STR[state.lang], spots = (founding && founding.spots) || 100;
+  await shareFontsReady();
+  const W = 1080, H = 1350, P = 80, c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  const x = c.getContext('2d');
+  if(!x) return null;
+  x.fillStyle = '#0B0B0C'; x.fillRect(0, 0, W, H);
+  let g = x.createRadialGradient(W*0.85, 0, 0, W*0.85, 0, 900);
+  g.addColorStop(0, 'rgba(218,20,25,0.38)'); g.addColorStop(1, 'rgba(218,20,25,0)'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  g = x.createRadialGradient(0, H, 0, 0, H, 820);
+  g.addColorStop(0, 'rgba(46,204,113,0.20)'); g.addColorStop(1, 'rgba(46,204,113,0)'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  const logo = document.getElementById('brandLogoFull');
+  if(logo && logo.naturalWidth){ try{ x.save(); x.globalCompositeOperation = 'lighten'; x.drawImage(logo, P - 6, 80, 118*logo.naturalWidth/logo.naturalHeight, 118); x.restore(); }catch(e){} }
+  const badge = await svgToImage(founderBadgeSvg(n, 360));
+  if(badge) x.drawImage(badge, (W - 360)/2, 270, 360, 405);
+  x.textAlign = 'center'; x.textBaseline = 'alphabetic';
+  const fit = (text, px, weight, family)=>{ let s = px; x.font = `${weight} ${s}px ${family}`; while(s > 20 && x.measureText(text).width > W - 2*P){ s -= 2; x.font = `${weight} ${s}px ${family}`; } };
+  x.fillStyle = '#FF5257'; fit(L.foundingBadgeEyebrow.toUpperCase(), 34, 700, 'Montserrat, Arial, sans-serif');
+  try{ x.letterSpacing = '6px'; }catch(e){}
+  x.fillText(L.foundingBadgeEyebrow.toUpperCase(), W/2, 780);
+  try{ x.letterSpacing = '0px'; }catch(e){}
+  const title = L.foundingShareLine.replace('{n}', n);
+  x.fillStyle = '#F5F5F5'; fit(title, 76, 800, 'Montserrat, "Arial Black", sans-serif'); x.fillText(title, W/2, 880);
+  const sub = L.foundingShareSub.replace('{spots}', spots);
+  x.fillStyle = '#A8A8AC'; fit(sub, 40, 500, '"IBM Plex Sans", Arial, sans-serif'); x.fillText(sub, W/2, 950);
+  g = x.createLinearGradient(P, 0, W - P, 0); g.addColorStop(0, '#DA1419'); g.addColorStop(1, '#2ECC71');
+  x.fillStyle = g; x.fillRect(P, 1170, W - 2*P, 4);
+  x.textAlign = 'left'; x.fillStyle = '#A8A8AC'; x.font = '500 30px "IBM Plex Mono", monospace';
+  x.fillText('getaltiro.app', P, 1236);
+  return c;
+}
+// A picture handed to the phone's share sheet (store app), the browser's, or saved as a download.
+async function shareImageBlob(blob, name, title, text){
+  const L = STR[state.lang];
+  if(!blob){ showToast(L.shareCardFailed); return; }
+  const plugins = isNativeShell() && window.Capacitor.Plugins;
+  try{
+    if(plugins && plugins.Share && plugins.Filesystem){
+      const file = await plugins.Filesystem.writeFile({path: name, data: await blobToBase64(blob), directory: 'CACHE'});
+      await plugins.Share.share({title, text, files: [file.uri], dialogTitle: title});
+      return;
+    }
+    const file = typeof File==='function' ? new File([blob], name, {type: blob.type || 'image/png'}) : null;
+    if(file && navigator.canShare && navigator.canShare({files: [file]}) && navigator.share){ await navigator.share({files: [file], title, text}); return; }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    showToast(L.shareCardSavedDownload);
+  }catch(e){
+    if(e && (e.name==='AbortError' || /cancel/i.test(String(e.message || e)))) return;
+    showToast(L.shareCardFailed);
+  }
+}
+async function shareFounderCard(n){
+  const L = STR[state.lang], c = await drawFounderCard(n);
+  const blob = c ? await new Promise(res=>{ try{ c.toBlob(b=> res(b), 'image/png'); }catch(e){ res(null); } }) : null;
+  await shareImageBlob(blob, `altiro-founding-member-${n}.png`, L.foundingShareLine.replace('{n}', n), L.foundingShareText.replace('{n}', n));
+}
+
 // A code from a link: checked once, so the sign-up screen can say what it gives (or drop a wrong one).
 if(pendingPromo()) checkPromoCode(pendingPromo()).then(c=>{
   if(c===false) setPendingPromo('');
@@ -12841,6 +13066,8 @@ function renderProSettings(){
     const st = p.store==='app_store' ? 'App Store' : p.store==='play_store' ? 'Google Play' : '';
     sub = st ? L.proStatusPaidSub.replace('{store}', st) : '';
   } else { title = L.proStatusFree; sub = L.proStatusFreeSub; btn = L.proGetPro; }
+  // A founding member: "Free for life · Founding member #51 of 100".
+  if(founding && founding.number){ title = L.proStatusFounding; sub = L.proStatusFoundingSub.replace('{n}', founding.number).replace('{spots}', founding.spots || 100); btn = ''; }
   document.getElementById('proStatusTitle').textContent = title;
   document.getElementById('proStatusSub').textContent = sub;
   const b = document.getElementById('proStatusBtn');
@@ -14890,7 +15117,17 @@ function pumpBadgeQueue(){
 // The big moment: the badge (or the retro summary, or a new best), with a way to the trophy case.
 function openBadgeMoment(item){
   const L = STR[state.lang], body = document.getElementById('badgeBody');
-  if(item.type==='retro'){
+  if(item.type==='founder'){
+    const n = item.number || (founding && founding.number);
+    body.innerHTML = `<div class="badge-hero">${founderBadgeSvg(n, 116)}</div>
+      <div class="badge-eyebrow">${escapeHtml(L.foundingBadgeEyebrow)}</div>
+      <div class="badge-title">${escapeHtml(L.foundingBadgeTitle.replace('{n}', n))}</div>
+      <p class="badge-desc">${escapeHtml(L.foundingBadgeText)}</p>
+      <div class="founder-sign">${escapeHtml(L.foundingBadgeSign)}</div>
+      <button class="btn btn-ghost founder-share" id="founderShareBtn" type="button">${escapeHtml(L.foundingShareBtn)}</button>
+      ${item.paying ? `<p class="founder-paying">${escapeHtml(L.foundingPaying.replace('{store}', foundingStoreName(item.paying.store)))} <a href="${escapeHtml(foundingManageUrl(item.paying))}" target="_blank" rel="noopener">${escapeHtml(L.foundingManage)}</a></p>` : ''}`;
+    body.querySelector('#founderShareBtn').addEventListener('click', ()=> shareFounderCard(n));
+  } else if(item.type==='retro'){
     const shown = item.ids.slice(0, 8);
     body.innerHTML = `<div class="badge-eyebrow">${L.trophiesLabel}</div>
       <div class="badge-title">${(item.ids.length===1 ? L.badgeRetroTitle1 : L.badgeRetroTitle).replace('{n}', item.ids.length)}</div>
@@ -14991,6 +15228,7 @@ function renderTrophyCase(){
       <svg class="tt-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg>
     </button>
     <div class="trophy-body" id="trophyBody"${trophiesOpen ? '' : ' hidden'}>
+    ${founding && founding.number ? `<div class="trophy-group"><div class="trophy-group-label">${escapeHtml(L.foundingTrophyGroup)}</div><div class="trophy-grid"><button class="trophy founder" type="button" data-founder="1">${founderBadgeSvg(founding.number, 52)}<span class="trophy-name">${escapeHtml(L.foundingTrophyName.replace('{n}', founding.number))}</span></button></div></div>` : ''}
     <div class="trophy-group"><div class="trophy-group-label">${L.bestEffortsLabel}</div>${efforts}<div class="lift-note">${L.bestNote.replace('{health}', healthLabel())}</div></div>
     ${group(L.trophyFirsts, BADGES.filter(b=>b.g==='firsts'))}
     ${group(L.trophyStreaks, BADGES.filter(b=>b.g==='streaks'))}
@@ -14998,6 +15236,8 @@ function renderTrophyCase(){
     ${group(L.trophyMonths, monthDefs)}
     </div>`;
   el.querySelector('#trophyToggle').addEventListener('click', ()=>{ setTrophiesOpen(!trophiesOpen); if(trophiesOpen) revealOpened(document.getElementById('trophyBody'), true); });
+  const fb = el.querySelector('[data-founder]');
+  if(fb) fb.addEventListener('click', ()=> openBadgeMoment({type: 'founder', number: founding.number, detail: true}));
   el.querySelectorAll('[data-badge]').forEach(b=> b.addEventListener('click', ()=>{
     const id = b.dataset.badge;
     openBadgeMoment({type:'badge', id, detail:true, progress: b.dataset.progress});

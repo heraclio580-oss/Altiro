@@ -59,7 +59,9 @@ const UA = {
   {
     const {ctx, page, errors} = await open('android');
     const w = await page.evaluate(()=>{ const a = document.querySelector('#welcomePlayLink'), img = a && a.querySelector('img'); return {href: a && a.href, target: a && a.target, src: img && img.getAttribute('src'), alt: img && img.alt}; });
-    check('Android browser: the welcome screen has "Get the Android app" and Google Play\'s badge', await shown(page, '#welcomePlay') && /Get the Android app/.test(await txt(page, '#welcomePlay')), await txt(page, '#welcomePlay'));
+    check('Android browser: the welcome screen says "Now on iPhone and Android", "Get the app", with both badges', await shown(page, '#welcomePlay') && await txt(page, '#welcomeStoreNews')==='Now on iPhone and Android' && await txt(page, '#welcomeStoreTitle')==='Get the app'
+      && await shown(page, '#welcomePlayLink') && await shown(page, '#welcomeAppStore'), await txt(page, '#welcomePlay'));
+    check('...Google Play first (their own store), then the App Store', await page.evaluate(()=> document.getElementById('welcomePlayLink').getBoundingClientRect().left < document.getElementById('welcomeAppStore').getBoundingClientRect().left || document.getElementById('welcomePlayLink').getBoundingClientRect().top < document.getElementById('welcomeAppStore').getBoundingClientRect().top));
     check('...linking to the Play Store listing (in a new tab), Google\'s own English badge', w.href===PLAY && w.target==='_blank' && /badges\/en_badge_web_generic\.png$/.test(w.src) && w.alt==='Get it on Google Play', JSON.stringify(w));
     check('No page errors', !errors.length, errors.join(' | '));
     await ctx.close();
@@ -78,7 +80,7 @@ const UA = {
   {
     const {ctx, page} = await open('android', {lang: 'es'});
     const src = await page.evaluate(()=> document.querySelector('#welcomePlayLink img').getAttribute('src'));
-    check('In Spanish: "Descarga la app para Android" and Google\'s Spanish badge', /Descarga la app para Android/.test(await txt(page, '#welcomePlay')) && /badges\/es-419_badge_web_generic\.png$/.test(src) && (await page.evaluate(()=> document.querySelector('#welcomePlayLink img').alt))==='Disponible en Google Play', src);
+    check('In Spanish: "Ya en iPhone y Android", "Descarga la app" and Google\'s Spanish badge', await txt(page, '#welcomeStoreNews')==='Ya en iPhone y Android' && await txt(page, '#welcomeStoreTitle')==='Descarga la app' && /badges\/es-419_badge_web_generic\.png$/.test(src) && (await page.evaluate(()=> document.querySelector('#welcomePlayLink img').alt))==='Disponible en Google Play', src);
     await page.evaluate(()=> document.querySelector('.lang-btn[data-lang="en"]').click()); await sleep(100);
     check('...switched to English: the English badge', /badges\/en_badge_web_generic\.png$/.test(await page.evaluate(()=> document.querySelector('#welcomePlayLink img').getAttribute('src'))));
     await ctx.close();
@@ -88,7 +90,8 @@ const UA = {
   {
     const {ctx, page} = await open('iphone', {proto: true});
     const w = await page.evaluate(()=>{ const a = document.getElementById('welcomeAppStore'), img = a && a.querySelector('img'); return {href: a && a.href, target: a && a.target, src: img && img.getAttribute('src'), alt: img && img.alt}; });
-    check('iPhone browser: "Get the iPhone app" with Apple\'s App Store badge, no Google Play', await shown(page, '#welcomeAppStore') && !(await shown(page, '#welcomePlayLink')) && await txt(page, '#welcomeStoreTitle')==='Get the iPhone app');
+    check('iPhone browser: "Get the app" with both badges, the App Store first', await shown(page, '#welcomeAppStore') && await shown(page, '#welcomePlayLink') && await txt(page, '#welcomeStoreTitle')==='Get the app'
+      && await page.evaluate(()=>{ const a = document.getElementById('welcomeAppStore').getBoundingClientRect(), p = document.getElementById('welcomePlayLink').getBoundingClientRect(); return a.left < p.left || a.top < p.top; }));
     check('...linking to the App Store listing (in a new tab), Apple\'s own English badge', w.href==='https://apps.apple.com/app/altiro-run-strength-plans/id6840811282' && w.target==='_blank' && /download-on-the-app-store\/black\/en-us/.test(w.src) && w.alt==='Download on the App Store', JSON.stringify(w));
     await goto(page, 'home'); await sleep(200);
     check('...Today\'s banner offers the iPhone app, "Get it" to the App Store', await shown(page, '#installNudge') && /Get the Altiro app/.test(await txt(page, '#installNudge')) && /Apple Health/.test(await txt(page, '#installNudge'))
@@ -99,7 +102,7 @@ const UA = {
   }
   {
     const {ctx, page} = await open('iphone', {lang: 'es'});
-    check('iPhone in Spanish: "Descarga la app para iPhone" and Apple\'s Spanish badge', await txt(page, '#welcomeStoreTitle')==='Descarga la app para iPhone'
+    check('iPhone in Spanish: "Descarga la app" and Apple\'s Spanish badge', await txt(page, '#welcomeStoreTitle')==='Descarga la app'
       && /black\/es-mx/.test(await page.evaluate(()=> document.querySelector('#welcomeAppStore img').getAttribute('src'))));
     await ctx.close();
   }

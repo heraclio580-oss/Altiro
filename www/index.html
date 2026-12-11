@@ -1074,8 +1074,11 @@ textarea.text-input{height:auto;min-height:64px;padding:10px 12px;resize:vertica
 .play-badge img{height:70px;width:auto;display:block;}
 #settingsPlay{margin:-6px 0 6px -10px;}
 .store-badges{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 14px;}
+.store-badges.play-first .play-badge{order:-1;}
+@media (max-width:380px){ #welcomeStoreBadges{gap:4px 8px;} #welcomeStoreBadges .play-badge img{height:62px;} #welcomeStoreBadges .app-store-badge img{height:44px;} }
+.store-news{font-size:calc(12px * var(--fs, 1));font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-hover);margin-bottom:4px;}
 .app-store-badge{display:inline-block;line-height:0;}
-.app-store-badge img{height:50px;width:auto;}
+.app-store-badge img{height:50px;width:auto;display:block;}
 .app-store-badge[hidden],.play-badge[hidden]{display:none;}
 #settingsAppStore{margin:0 0 8px 0;}
 a.install-nudge-add{text-decoration:none;}
@@ -2052,10 +2055,11 @@ a.install-nudge-add{text-decoration:none;}
         <h2 class="welcome-h2" id="testerQuotesTitle" data-i18n="testerQuotesTitle">From our beta testers</h2>
         <div class="quote-row" id="testerQuoteRow"></div>
       </section>
-      <!-- The apps: the App Store on an iPhone, Google Play on Android, both on a computer (not in the store apps). -->
+      <!-- The apps: both stores on every phone and computer, the visitor's own store first (not in the store apps). -->
       <div class="play-get" id="welcomePlay" hidden>
-        <div class="play-get-t" id="welcomeStoreTitle" data-i18n="playGetTitle">Get the Android app</div>
-        <div class="store-badges">
+        <div class="store-news" id="welcomeStoreNews" data-i18n="storeNews">Now on iPhone and Android</div>
+        <div class="play-get-t" id="welcomeStoreTitle" data-i18n="storeGetTitle">Get the app</div>
+        <div class="store-badges" id="welcomeStoreBadges">
           <a class="app-store-badge" id="welcomeAppStore" data-appstore-link href="https://apps.apple.com/app/altiro-run-strength-plans/id6840811282" target="_blank" rel="noopener" hidden><img data-appstore-badge alt="Download on the App Store" width="150" height="50"></a>
           <a class="play-badge" id="welcomePlayLink" data-play-link href="https://play.google.com/store/apps/details?id=com.altiro.app" target="_blank" rel="noopener"><img data-play-badge alt="Get it on Google Play" width="180" height="70"></a>
         </div>
@@ -4851,7 +4855,7 @@ const STR = {
     remindersIosNote: "On iPhone, reminders work once Altiro is on your Home Screen. Tap Add to Home Screen below, then open Altiro from there and turn this on.",
     remindersDeviceNote: "Reminders are on for your account. To get them on this device too, turn them off and on again here.",
     installLabel: "Get the app",
-    playGetTitle: "Get the Android app", appStoreGetTitle: "Get the iPhone app", storeGetTitle: "Get the app",
+    playGetTitle: "Get the Android app", appStoreGetTitle: "Get the iPhone app", storeGetTitle: "Get the app", storeNews: "Now on iPhone and Android",
     appStoreBadgeAlt: "Download on the App Store", appStoreNudgeSub: "GPS that keeps tracking with your screen off, Apple Health and reminders.",
     appHandoffAppStoreBtn: "Get Altiro on the App Store", playNudgeTitle: "Get the Altiro app", playNudgeSub: "GPS that keeps tracking with your screen off, Health Connect and reminders.",
     playNudgeGet: "Get it", playBadgeAlt: "Get it on Google Play",
@@ -5745,7 +5749,7 @@ const STR = {
     remindersIosNote: "En iPhone, los recordatorios funcionan cuando Altiro está en tu pantalla de inicio. Toca Añadir a pantalla de inicio abajo, abre Altiro desde ahí y actívalos.",
     remindersDeviceNote: "Los recordatorios están activados en tu cuenta. Para recibirlos también en este dispositivo, desactívalos y vuelve a activarlos aquí.",
     installLabel: "Descarga la app",
-    playGetTitle: "Descarga la app para Android", appStoreGetTitle: "Descarga la app para iPhone", storeGetTitle: "Descarga la app",
+    playGetTitle: "Descarga la app para Android", appStoreGetTitle: "Descarga la app para iPhone", storeGetTitle: "Descarga la app", storeNews: "Ya en iPhone y Android",
     appStoreBadgeAlt: "Descárgalo en el App Store", appStoreNudgeSub: "GPS que sigue con la pantalla apagada, Apple Health y recordatorios.",
     appHandoffAppStoreBtn: "Descarga Altiro en el App Store", playNudgeTitle: "Descarga la app de Altiro", playNudgeSub: "GPS que sigue con la pantalla apagada, Health Connect y recordatorios.",
     playNudgeGet: "Descargar", playBadgeAlt: "Disponible en Google Play",
@@ -23118,12 +23122,12 @@ function renderInstallUI(){
     if(img.getAttribute('src')!==src) img.setAttribute('src', src);
     img.alt = L.appStoreBadgeAlt;
   });
-  document.getElementById('welcomePlay').hidden = !(play || appStore);
-  document.getElementById('welcomePlayLink').hidden = !play;
-  document.getElementById('welcomeAppStore').hidden = !appStore;
-  const storeTitle = document.getElementById('welcomeStoreTitle');
-  storeTitle.setAttribute('data-i18n', play && appStore ? 'storeGetTitle' : appStore ? 'appStoreGetTitle' : 'playGetTitle');
-  storeTitle.textContent = L[storeTitle.getAttribute('data-i18n')];
+  // The homepage: both stores on every phone and computer (the visitor's own store first); not in the store apps.
+  const web = !isNativeShell();
+  document.getElementById('welcomePlay').hidden = !web;
+  document.getElementById('welcomePlayLink').hidden = !web;
+  document.getElementById('welcomeAppStore').hidden = !web;
+  document.getElementById('welcomeStoreBadges').classList.toggle('play-first', isAndroid());
   document.getElementById('settingsPlay').hidden = !play;
   document.getElementById('settingsAppStore').hidden = !appStore;
   document.getElementById('installSection').hidden = !(show || play || appStore);

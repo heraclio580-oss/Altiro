@@ -182,7 +182,7 @@ for(const f of ['hybrid-training.html', 'changelog.html']){
   {
     const {ctx, page} = await open('iphone', {launch: '2026-01-01T00:00:00Z'});
     check('iPhone: subscribe in the app on your phone (no more "free in the browser")', /subscribe in the Altiro app on your phone/.test(await txt(page, '#trialPrice')) && !/free in the browser/.test(await txt(page, '#trialPrice')));
-    check('iPhone: the App Store badge, not Google Play', await shown(page, '#welcomeAppStore') && !(await shown(page, '#welcomePlayLink')));
+    check('iPhone: both store badges, "Now on iPhone and Android"', await shown(page, '#welcomeAppStore') && await shown(page, '#welcomePlayLink') && await txt(page, '#welcomeStoreNews')==='Now on iPhone and Android');
     await ctx.close();
   }
   // ---- In Spanish ----

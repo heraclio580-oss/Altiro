@@ -21,7 +21,7 @@ workflows:
         bundle_identifier: com.altiro.app
       vars:
         # The version people see in the App Store. Each build gets a higher build number by itself.
-        VERSION_NAME: "1.0.11"
+        VERSION_NAME: "1.0.12"
       node: 22
       xcode: latest
     scripts:

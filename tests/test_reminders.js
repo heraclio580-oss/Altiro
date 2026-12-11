@@ -236,7 +236,8 @@ function openSession(backend, opts = {}){
   await wait(250);
   const doc5 = dom5.window.document;
   [...doc5.querySelectorAll('.proto-pill')].find(p => p.dataset.navId === 'settings').click(); await wait(20);
-  check('Opened from the iPhone Home Screen: no install prompt, reminders can be turned on', doc5.getElementById('installSection').hidden && doc5.getElementById('reminderNote').hidden);
+  check('Opened from the iPhone Home Screen: no "Add to Home Screen" (only the App Store app on offer), reminders can be turned on',
+    doc5.getElementById('installBtn').hidden && !doc5.getElementById('settingsAppStore').hidden && doc5.getElementById('reminderNote').hidden);
   doc5.getElementById('notifToggle').click(); await wait(50);
   check('...and they turn on', doc5.getElementById('notifToggle').classList.contains('on'));
 

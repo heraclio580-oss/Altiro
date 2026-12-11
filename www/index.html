@@ -3903,7 +3903,9 @@ let saveInFlight = 0, saveFailed = false, saveChipTimer = null, savingShowTimer 
 function trackedFetch(input, init){
   const url = typeof input==='string' ? input : (input && input.url) || '';
   const method = String((init && init.method) || (input && input.method) || 'GET').toUpperCase();
-  if(!/\/rest\/v1\//.test(url) || method==='GET' || method==='HEAD') return fetch(input, init);
+  // (Database functions -- promo codes, founding members -- answer for themselves: a lookup that can't connect
+  // isn't a change that didn't save.)
+  if(!/\/rest\/v1\//.test(url) || /\/rest\/v1\/rpc\//.test(url) || method==='GET' || method==='HEAD') return fetch(input, init);
   saveInFlight++;
   clearTimeout(savingShowTimer);
   savingShowTimer = setTimeout(()=>{ if(saveInFlight>0) showSaveChip('saving'); }, 600);

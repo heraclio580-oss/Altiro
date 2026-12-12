@@ -23134,10 +23134,11 @@ function renderInstallUI(){
     const src = `https://play.google.com/intl/en_us/badges/static/images/badges/${state.lang==='es' ? 'es-419' : 'en'}_badge_web_generic.png`;
     setBadgeSrc(img, src, L.playBadgeAlt);
   });
-  // (Apple's own badge, in the app's language.)
+  // (Apple's own badge, in the app's language: Apple's official artwork, kept on this site -- its badge
+  // server didn't load in some browsers.)
   const appStore = appStoreOffered();
   document.querySelectorAll('img[data-appstore-badge]').forEach(img=>{
-    const src = `https://tools.applemarketingtools.com/api/badges/download-on-the-app-store/black/${state.lang==='es' ? 'es-mx' : 'en-us'}?size=250x83`;
+    const src = `img/app-store-badge-${state.lang==='es' ? 'es' : 'en'}.svg`;
     setBadgeSrc(img, src, L.appStoreBadgeAlt);
   });
   // The homepage: both stores on every phone and computer (the visitor's own store first); not in the store apps.

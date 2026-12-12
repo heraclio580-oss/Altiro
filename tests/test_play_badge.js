@@ -28,7 +28,7 @@ const UA = {
 };
 
 (async () => {
-  const types = {'.html':'text/html', '.js':'text/javascript', '.css':'text/css', '.png':'image/png', '.webmanifest':'application/manifest+json'};
+  const types = {'.html':'text/html', '.js':'text/javascript', '.css':'text/css', '.png':'image/png', '.svg':'image/svg+xml', '.webmanifest':'application/manifest+json'};
   const server = http.createServer((req, res)=>{
     let f = path.join(www, decodeURIComponent(req.url.split('?')[0].split('#')[0]).replace(/^\/+/, ''));
     if(fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, 'index.html');
@@ -69,9 +69,12 @@ const UA = {
   // ---- A badge picture that doesn't load (here every outside request fails): a plain button instead ----
   {
     const {ctx, page} = await open('android');
-    const fb = await page.evaluate(()=>{ const a = document.getElementById('welcomeAppStore'), f = a.querySelector('.store-fallback'), r = f && f.getBoundingClientRect();
+    const fb = await page.evaluate(()=>{ const a = document.getElementById('welcomePlayLink'), f = a.querySelector('.store-fallback'), r = f && f.getBoundingClientRect();
       return {failed: a.classList.contains('badge-failed'), text: f && f.textContent, h: r && r.height, imgShown: getComputedStyle(a.querySelector('img')).display!=='none'}; });
-    check('Apple\'s badge didn\'t load: a plain "Download on the App Store" button, no broken picture', fb.failed && fb.text==='Download on the App Store' && fb.h>=44 && !fb.imgShown, JSON.stringify(fb));
+    check('Google\'s badge didn\'t load: a plain "Get it on Google Play" button, no broken picture', fb.failed && fb.text==='Get it on Google Play' && fb.h>=44 && !fb.imgShown, JSON.stringify(fb));
+    const apple = await page.evaluate(()=>{ const a = document.getElementById('welcomeAppStore'), img = a.querySelector('img'), r = img.getBoundingClientRect();
+      return {failed: a.classList.contains('badge-failed'), loaded: img.complete && img.naturalWidth>0, w: Math.round(r.width), h: Math.round(r.height)}; });
+    check('Apple\'s badge comes from this site, so it loads even with every outside request failing (150 x 50)', !apple.failed && apple.loaded && apple.h===50 && Math.abs(apple.w-150)<=1, JSON.stringify(apple));
     await ctx.close();
   }
   {
@@ -79,7 +82,7 @@ const UA = {
     const ctx = await browser.newContext({ viewport: {width:390, height:844}, isMobile: true, hasTouch: true, userAgent: UA.android });
     const page = await ctx.newPage();
     const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
-    await page.route(u=> !u.href.startsWith(base), r=> /play\.google\.com|applemarketingtools/.test(r.request().url()) ? r.fulfill({contentType:'image/png', body: png}) : r.abort());
+    await page.route(u=> !u.href.startsWith(base), r=> /play\.google\.com/.test(r.request().url()) ? r.fulfill({contentType:'image/png', body: png}) : r.abort());
     await page.goto(base + 'index.html'); await sleep(900);
     check('...and when the pictures load, the badges show (no plain buttons)', await page.evaluate(()=> !document.querySelector('#welcomePlay .badge-failed') && getComputedStyle(document.querySelector('#welcomeAppStore img')).display!=='none'));
     await ctx.close();
@@ -110,7 +113,7 @@ const UA = {
     const w = await page.evaluate(()=>{ const a = document.getElementById('welcomeAppStore'), img = a && a.querySelector('img'); return {href: a && a.href, target: a && a.target, src: img && img.getAttribute('src'), alt: img && img.alt}; });
     check('iPhone browser: "Get the app" with both badges, the App Store first', await shown(page, '#welcomeAppStore') && await shown(page, '#welcomePlayLink') && await txt(page, '#welcomeStoreTitle')==='Get the app'
       && await page.evaluate(()=>{ const a = document.getElementById('welcomeAppStore').getBoundingClientRect(), p = document.getElementById('welcomePlayLink').getBoundingClientRect(); return a.left < p.left || a.top < p.top; }));
-    check('...linking to the App Store listing (in a new tab), Apple\'s own English badge', w.href==='https://apps.apple.com/app/altiro-run-strength-plans/id6840811282' && w.target==='_blank' && /download-on-the-app-store\/black\/en-us/.test(w.src) && w.alt==='Download on the App Store', JSON.stringify(w));
+    check('...linking to the App Store listing (in a new tab), Apple\'s own English badge', w.href==='https://apps.apple.com/app/altiro-run-strength-plans/id6840811282' && w.target==='_blank' && /(^|\/)img\/app-store-badge-en\.svg$/.test(w.src) && w.alt==='Download on the App Store', JSON.stringify(w));
     await goto(page, 'home'); await sleep(200);
     check('...Today\'s banner offers the iPhone app, "Get it" to the App Store', await shown(page, '#installNudge') && /Get the Altiro app/.test(await txt(page, '#installNudge')) && /Apple Health/.test(await txt(page, '#installNudge'))
       && await shown(page, '#playNudgeGet') && await page.evaluate(()=> document.getElementById('playNudgeGet').href)==='https://apps.apple.com/app/altiro-run-strength-plans/id6840811282', await txt(page, '#installNudge'));
@@ -121,7 +124,7 @@ const UA = {
   {
     const {ctx, page} = await open('iphone', {lang: 'es'});
     check('iPhone in Spanish: "Descarga la app" and Apple\'s Spanish badge', await txt(page, '#welcomeStoreTitle')==='Descarga la app'
-      && /black\/es-mx/.test(await page.evaluate(()=> document.querySelector('#welcomeAppStore img').getAttribute('src'))));
+      && /img\/app-store-badge-es\.svg$/.test(await page.evaluate(()=> document.querySelector('#welcomeAppStore img').getAttribute('src'))));
     await ctx.close();
   }
 

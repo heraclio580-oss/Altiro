@@ -28,6 +28,12 @@ function wait(ms){ return new Promise(r=>setTimeout(r,ms)); }
   console.log('Focus -> Continue lands on Intensity:', visible('onb-intensity') ? 'OK' : 'FAIL');
   console.log('Intensity step tag reads "Step 5 of 7":', stepTagText()==='Step 5 of 7' ? 'OK' : `FAIL (${stepTagText()})`);
 
+  // A tap on the greyed Continue isn't lost: "Pick one to continue", and the tiers pulse.
+  doc.querySelector('.cta-catch[data-for="intensityNext"]').click();
+  await wait(10);
+  console.log('Greyed Continue tapped: "Pick one to continue" shows and the choices pulse:',
+    !doc.getElementById('intensityNextHint').hidden && doc.getElementById('intensityNextHint').textContent==='Pick one to continue'
+    && doc.getElementById('intensityList').classList.contains('needs-pick') ? 'OK' : 'FAIL');
   // Intensity's continue is disabled until a tier is picked.
   const intensityCard = doc.querySelector('#intensityList .option-card');
   intensityCard.click();
@@ -36,12 +42,17 @@ function wait(ms){ return new Promise(r=>setTimeout(r,ms)); }
   console.log('Balanced plan asks both current miles and equipment:',
     !doc.getElementById('onbMilesSection').hidden && !doc.getElementById('onbEquipSection').hidden ? 'OK' : 'FAIL');
   console.log('Continue stays disabled until they are answered:', doc.getElementById('intensityNext').disabled ? 'OK' : 'FAIL');
+  doc.querySelector('.cta-catch[data-for="intensityNext"]').click();
+  await wait(10);
+  console.log('...tapped again with a tier picked: it points at current miles next:', doc.getElementById('onbMilesSection').classList.contains('needs-pick') ? 'OK' : 'FAIL');
   doc.querySelector('#onbMilesChips .chip[data-key="15"]').click();
   await wait(10);
   console.log('...still disabled with only miles answered:', doc.getElementById('intensityNext').disabled ? 'OK' : 'FAIL');
   doc.querySelector('#onbEquipChips .chip[data-key="dumbbells"]').click();
   await wait(10);
   console.log('...enabled once both are answered:', !doc.getElementById('intensityNext').disabled ? 'OK' : 'FAIL');
+  await wait(10);
+  console.log('...and the hint goes away once Continue can be used:', doc.getElementById('intensityNextHint').hidden ? 'OK' : 'FAIL');
   console.log('The chosen answers show as selected:',
     doc.querySelector('#onbMilesChips .chip.sel').dataset.key==='15' && doc.querySelector('#onbEquipChips .chip.sel').dataset.key==='dumbbells' ? 'OK' : 'FAIL');
   doc.getElementById('intensityNext').click();

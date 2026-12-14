@@ -205,7 +205,10 @@ async function app(o){
     check('...yearly first and picked: $49.99, $4.17 a month, "Save 48%"; monthly $7.99',
       a.doc.querySelector('.paywall-plan[data-plan="yearly"]').getAttribute('aria-checked')==='true' && text(a.doc.getElementById('paywallYearlyPrice'))==='$49.99'
       && text(a.doc.getElementById('paywallYearlySub'))==='$4.17 a month, billed yearly' && text(a.doc.getElementById('paywallSave'))==='Save 48%' && text(a.doc.getElementById('paywallMonthlyPrice'))==='$7.99');
-    check('...on the website it can\'t be bought here: it says to subscribe in the app', p.buy.disabled && !p.note.hidden && /Subscribe in the Altiro app/.test(text(p.note)) && p.restore.hidden);
+    check('...on the website it can\'t be bought here: it says to subscribe in the app', !p.note.hidden && /Subscribe in the Altiro app/.test(text(p.note)) && p.restore.hidden);
+    check('...with the App Store and Google Play buttons instead of a Subscribe button that can\'t work', p.buy.hidden && !a.doc.getElementById('paywallStores').hidden
+      && a.doc.querySelector('#paywallStores a[data-appstore-link]').href==='https://apps.apple.com/app/altiro-run-strength-plans/id6840811282'
+      && a.doc.querySelector('#paywallStores a[data-play-link]').href==='https://play.google.com/store/apps/details?id=com.altiro.app');
     check('...with the renewal terms, Terms and Privacy', /renews automatically/.test(text(a.doc.getElementById('paywallFine'))) && /App Store or Google Play/.test(text(a.doc.getElementById('paywallFine'))) && !!a.doc.querySelector('#paywallOverlay a[href="privacy.html"]') && !!a.doc.querySelector('#paywallOverlay .terms-link'));
     a.doc.querySelector('.paywall-plan[data-plan="monthly"]').click(); await wait(10);
     check('Picking monthly', a.doc.querySelector('.paywall-plan[data-plan="monthly"]').getAttribute('aria-checked')==='true' && /\$7\.99 a month/.test(p.buy.textContent), p.buy.textContent);
@@ -275,6 +278,7 @@ async function app(o){
     check('RevenueCat is signed in as the Altiro account, with Google Play\'s key', rc.log.configure.length===1 && rc.log.configure[0].appUserID==='u1' && rc.log.configure[0].apiKey==='goog_test', JSON.stringify(rc.log.configure));
     const p = a.paywall();
     check('...prices from the store, the buy button on, Restore purchases there', !p.buy.disabled && /Subscribe for \$49\.99 a year/.test(p.buy.textContent) && !p.restore.hidden && p.note.hidden && /Google Play/.test(text(a.doc.getElementById('paywallFine'))), p.buy.textContent);
+    check('...and no store buttons in the store app (the Subscribe button instead)', !p.buy.hidden && a.doc.getElementById('paywallStores').hidden);
     p.buy.click(); await wait(80);
     check('Buying yearly buys the yearly plan', JSON.stringify(rc.log.bought)==='["altiro_pro_yearly"]');
     check('...Pro straight away: the paywall closes, "Welcome to Altiro Pro"', !a.paywall().open && /Welcome to Altiro Pro/.test(text(a.doc.getElementById('toastMsg'))));

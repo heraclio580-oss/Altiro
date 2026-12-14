@@ -328,6 +328,14 @@ html.boot-signed-in #screen-welcome{visibility:hidden;}
 .btn-text:hover{color:var(--text-2);}
 
 .footer-cta{padding:14px 20px calc(18px + var(--sab));border-top:1px solid var(--nav-divider);background:var(--screen-bg);display:flex;flex-direction:column;gap:8px;}
+/* A greyed Continue still answers a tap: it says what's missing and points at it. */
+.cta-wrap{position:relative;display:flex;flex-direction:column;}
+.cta-catch{display:none;position:absolute;inset:0;cursor:pointer;}
+.cta-wrap .btn:disabled + .cta-catch{display:block;}
+.cta-hint{margin:0;text-align:center;font-size:calc(13px * var(--fs, 1));font-weight:600;color:var(--accent-hover);}
+.cta-hint[hidden]{display:none;}
+.needs-pick{animation:needsPick .9s ease-in-out 2;border-radius:var(--r-lg);}
+@keyframes needsPick{0%,100%{box-shadow:0 0 0 0 transparent;}50%{box-shadow:0 0 0 3px var(--accent-hover);}}
 .footer-note{font-size:calc(11px * var(--fs, 1));color:var(--text-3);text-align:center;}
 
 /* ---------- option cards ---------- */
@@ -1075,6 +1083,8 @@ textarea.text-input{height:auto;min-height:64px;padding:10px 12px;resize:vertica
 #settingsPlay{margin:-6px 0 6px -10px;}
 .store-badges{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 14px;}
 .store-badges.play-first .play-badge{order:-1;}
+.paywall-stores{margin:4px 0 6px;}
+.paywall-stores[hidden],#paywallBuyBtn[hidden]{display:none;}
 @media (max-width:380px){ #welcomeStoreBadges{gap:4px 8px;} #welcomeStoreBadges .play-badge img{height:62px;} #welcomeStoreBadges .app-store-badge img{height:44px;} }
 .store-news{font-size:calc(12px * var(--fs, 1));font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-hover);margin-bottom:4px;}
 .app-store-badge{display:inline-block;line-height:0;}
@@ -2127,7 +2137,8 @@ a.install-nudge-add{text-decoration:none;}
       </div>
     </div>
     <div class="footer-cta">
-      <button class="btn btn-primary" id="goalNext" data-i18n="continueBtn" disabled data-go="onb-level"></button>
+      <p class="cta-hint" id="goalNextHint" role="status" hidden></p>
+      <div class="cta-wrap"><button class="btn btn-primary" id="goalNext" data-i18n="continueBtn" disabled data-go="onb-level"></button><div class="cta-catch" data-for="goalNext" aria-hidden="true"></div></div>
     </div>
   </section>
 
@@ -2145,7 +2156,8 @@ a.install-nudge-add{text-decoration:none;}
       <div class="option-list" id="levelList"></div>
     </div>
     <div class="footer-cta">
-      <button class="btn btn-primary" id="levelNext" data-i18n="continueBtn" disabled data-go="onb-days"></button>
+      <p class="cta-hint" id="levelNextHint" role="status" hidden></p>
+      <div class="cta-wrap"><button class="btn btn-primary" id="levelNext" data-i18n="continueBtn" disabled data-go="onb-days"></button><div class="cta-catch" data-for="levelNext" aria-hidden="true"></div></div>
     </div>
   </section>
 
@@ -2278,7 +2290,8 @@ a.install-nudge-add{text-decoration:none;}
       </div>
     </div>
     <div class="footer-cta">
-      <button class="btn btn-primary" id="intensityNext" data-i18n="continueBtn" disabled data-go="onb-info"></button>
+      <p class="cta-hint" id="intensityNextHint" role="status" hidden></p>
+      <div class="cta-wrap"><button class="btn btn-primary" id="intensityNext" data-i18n="continueBtn" disabled data-go="onb-info"></button><div class="cta-catch" data-for="intensityNext" aria-hidden="true"></div></div>
     </div>
   </section>
 
@@ -2956,6 +2969,11 @@ a.install-nudge-add{text-decoration:none;}
       </div>
       <button class="btn btn-primary" id="paywallBuyBtn" type="button"></button>
       <p class="paywall-note" id="paywallNote" hidden></p>
+      <!-- On the website: Pro is bought in the apps, so the stores instead of a Subscribe button that can't work. -->
+      <div class="store-badges paywall-stores" id="paywallStores" hidden>
+        <a class="app-store-badge" data-appstore-link href="https://apps.apple.com/app/altiro-run-strength-plans/id6840811282" target="_blank" rel="noopener"><img data-appstore-badge alt="Download on the App Store" width="150" height="50"></a>
+        <a class="play-badge" data-play-link href="https://play.google.com/store/apps/details?id=com.altiro.app" target="_blank" rel="noopener"><img data-play-badge alt="Get it on Google Play" width="180" height="70"></a>
+      </div>
       <p class="paywall-error" id="paywallError" hidden></p>
       <button class="btn-text paywall-restore" id="paywallRestoreBtn" type="button" data-i18n="paywallRestore" hidden></button>
       <p class="paywall-fine" id="paywallFine"></p>
@@ -4929,6 +4947,7 @@ const STR = {
     paywallBuyYearly: "Subscribe for {p} a year", paywallBuyMonthly: "Subscribe for {p} a month", paywallBuying: "Opening the store…",
     paywallRestore: "Restore purchases",
     paywallWebNote: "Subscribe in the Altiro app on your iPhone or Android phone. Pro then works here too, with the same account.",
+    pickToContinue: "Pick one to continue",
    
     paywallNotReady: "Subscriptions aren't open yet. Check back soon.",
     paywallBuyFailed: "The purchase didn't go through. Nothing was charged. Try again in a moment.",
@@ -5823,6 +5842,7 @@ const STR = {
     paywallBuyYearly: "Suscribirse por {p} al año", paywallBuyMonthly: "Suscribirse por {p} al mes", paywallBuying: "Abriendo la tienda…",
     paywallRestore: "Restaurar compras",
     paywallWebNote: "Suscríbete en la app de Altiro en tu iPhone o teléfono Android. Después Pro también funciona aquí, con la misma cuenta.",
+    pickToContinue: "Elige una opción para continuar",
    
     paywallNotReady: "Las suscripciones aún no están abiertas. Vuelve pronto.",
     paywallBuyFailed: "La compra no se completó. No se cobró nada. Inténtalo de nuevo en un momento.",
@@ -9350,6 +9370,26 @@ function selectGoal(k){
   renderOptionList('goalList', GOALS, state.goal, selectGoal);
   document.getElementById('goalNext').disabled=false;
 }
+// A tap on a greyed Continue: "Pick one to continue" over it, and the part still to answer pulses (scrolled
+// into view). The hint goes once the button can be used.
+function ctaNeeds(bid){
+  if(bid==='goalNext') return document.getElementById('goalList');
+  if(bid==='levelNext') return document.getElementById('levelList');
+  if(!state._intensityChosen) return document.getElementById('intensityList');
+  if(state.focusRatio<4 && state.weeklyMiles==null) return document.getElementById('onbMilesSection');
+  if(state.focusRatio>0 && !state.equipment) return document.getElementById('onbEquipSection');
+  return null;
+}
+document.querySelectorAll('.cta-catch').forEach(c=> c.addEventListener('click', ()=>{
+  const bid = c.dataset.for, hint = document.getElementById(bid + 'Hint'), el = ctaNeeds(bid);
+  hint.textContent = STR[state.lang].pickToContinue; hint.hidden = false;
+  if(el){
+    el.classList.remove('needs-pick'); void el.offsetWidth; el.classList.add('needs-pick');
+    try{ el.scrollIntoView({behavior:'smooth', block:'center'}); }catch(e){ el.scrollIntoView(); }
+  }
+}));
+new MutationObserver(ms=> ms.forEach(m=>{ if(!m.target.disabled){ const h = document.getElementById(m.target.id + 'Hint'); if(h) h.hidden = true; } }))
+  .observe(document.body, {subtree: true, attributes: true, attributeFilter: ['disabled']});
 function selectLevel(k){
   state.level=k;
   renderOptionList('levelList', LEVELS, state.level, selectLevel);
@@ -12978,6 +13018,10 @@ function renderPaywall(){
   const btn = document.getElementById('paywallBuyBtn');
   btn.textContent = paywallBusy ? L.paywallBuying : (paywallPlan==='yearly' ? L.paywallBuyYearly : L.paywallBuyMonthly).replace('{p}', (paywallPlan==='yearly' ? y : m).text);
   btn.disabled = paywallBusy || !canBuy || !pkg;
+  btn.hidden = !store;
+  const stores = document.getElementById('paywallStores');
+  stores.hidden = store;
+  stores.classList.toggle('play-first', isAndroid());
   const note = document.getElementById('paywallNote');
   // (The website can't sell it; the store app can once RevenueCat is set up and has the plans.)
   note.textContent = !store ? L.paywallWebNote : !canBuy || (paywallLoaded && !paywallPkgs) ? L.paywallNotReady : '';

@@ -208,6 +208,9 @@ html.proto-on .proto-nav{display:flex;}
 .device-wrap{width:100%;max-width:390px;margin-bottom:28px;}
 html:not(.proto-on) .device-wrap{margin-top:28px;}
 .device{
+  /* Text that doesn't set its own colour follows the theme (the page's fixed near-white is dark mode's:
+     unchanged there, and light mode no longer gets white-on-white). */
+  color:var(--text);
   position:relative;width:100%;aspect-ratio:390/844;
   background:var(--bg-outer-2);border:10px solid #0d0e10;border-radius:34px;
   box-shadow:0 30px 60px -20px rgba(0,0,0,0.6), inset 0 0 0 1px #2A2A2C;

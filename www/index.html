@@ -1616,6 +1616,10 @@ a.install-nudge-add{text-decoration:none;}
 .gps-indoor-row[hidden],.gps-map[hidden],#gpsOverlay .gps-grid[hidden]{display:none;}
 .gps-indoor-box{flex:1 1 0;min-height:120px;margin:0 16px;border-radius:20px;border:1px solid var(--border);background:var(--well);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px 22px;text-align:center;color:var(--text-2);}
 .gps-indoor-box[hidden]{display:none;}
+.gps-indoor-box .ib-timer,.gps-indoor-box.timer-only .ib-tread{display:none;}
+.gps-indoor-box.timer-only .ib-timer{display:block;}
+.gps-timer-only{display:block;margin:0 auto 10px;font-size:calc(13.5px * var(--fs, 1));font-weight:600;color:var(--accent-hover);min-height:44px;}
+.gps-timer-only[hidden]{display:none;}
 .gps-indoor-box svg{width:44px;height:44px;color:var(--text-3);}
 .gps-indoor-box p{margin:0;font-size:calc(13px * var(--fs, 1));line-height:1.45;max-width:300px;}
 .gps-signal.indoor::before{background:var(--text-3);}
@@ -3586,7 +3590,7 @@ a.install-nudge-add{text-decoration:none;}
     </div>
     <div class="gps-map route-map" id="gpsMap"></div>
     <!-- Indoors (treadmill, spin bike): no GPS, no map -- just the timer; the distance comes from the machine at the end. -->
-    <div class="gps-indoor-box" id="gpsIndoorBox" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18h13l4-9"/><path d="M5 18l-1 3M15 18l1 3"/><circle cx="13" cy="5" r="1.6"/><path d="M11 13l1.5-4 2.5 2 2 .5M12.5 9l-2 1-1 2"/></svg><p id="gpsIndoorNote"></p></div>
+    <div class="gps-indoor-box" id="gpsIndoorBox" hidden><svg class="ib-timer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M10 2.5h4M12 2.5v3.5M18.5 6.5l1.5-1.5"/></svg><svg class="ib-tread" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18h13l4-9"/><path d="M5 18l-1 3M15 18l1 3"/><circle cx="13" cy="5" r="1.6"/><path d="M11 13l1.5-4 2.5 2 2 .5M12.5 9l-2 1-1 2"/></svg><p id="gpsIndoorNote"></p></div>
     <button class="gps-recenter" id="gpsRecenter" type="button" hidden><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 18s5.5-5.2 5.5-9.5a5.5 5.5 0 0 0-11 0C4.5 12.8 10 18 10 18z"/><circle cx="10" cy="8.5" r="2"/></svg><span data-i18n="gpsRecenter"></span></button>
     <div class="gps-panel">
       <div class="gps-status" id="gpsStatus"></div>
@@ -3604,6 +3608,8 @@ a.install-nudge-add{text-decoration:none;}
         <div class="tt" id="gpsIndoorLabel"></div>
         <div class="toggle" id="gpsIndoorToggle" role="switch" tabindex="0" aria-checked="false"><div class="knob"></div></div>
       </div>
+      <!-- No GPS signal (or location off): just the timer, the distance added at the end. Before Start only. -->
+      <button class="btn-text gps-timer-only" id="gpsTimerOnlyBtn" type="button" hidden></button>
       <button class="btn btn-primary" id="gpsStartBtn" type="button"></button>
       <button class="hold-end-btn" id="gpsHoldFinish" type="button" style="margin-top:10px;" hidden><span class="hold-end-fill"></span><span class="hold-end-label" data-i18n="gpsHoldFinish"></span></button>
       <div class="gps-confirm" id="gpsDiscardConfirm" hidden>
@@ -4627,6 +4633,9 @@ const STR = {
     gpsIndoorNoteRun: "No GPS needed indoors: just the timer. When you finish, add the distance from the treadmill's screen.",
     gpsIndoorNoteRide: "No GPS needed indoors: just the timer. When you finish, add the distance from the bike's screen.",
     gpsIndoorTooShort: "Keep going a little longer first. There's nothing to save yet.",
+    gpsTimerOnlyBtn: "No GPS signal? Use the timer only", gpsUseGpsBtn: "Use GPS instead", gpsTimerOnlySignal: "Timer only",
+    gpsTimerOnlyNote: "Just the timer: when you finish, add the distance from your watch or a map.",
+    gpsNoSignalAddDist: "GPS didn't pick up this run. Add the distance from your watch or a map.",
     indoorNameRun: "Treadmill run", indoorNameWalk: "Treadmill walk", indoorNameRide: "Indoor ride", indoorTagTread: "Treadmill", indoorTagRide: "Indoor",
     indoorAddDistRun: "Add the distance from the treadmill's screen.", indoorAddDistRide: "Add the distance from the bike's screen.",
     gpsNotifTitle: "Altiro is tracking your run", gpsNotifMsg: "Tap to go back to your run.", gpsRunTitle: "Run", loggedLiftTitle: "Lifting workout",
@@ -5522,6 +5531,9 @@ const STR = {
     gpsIndoorNoteRun: "En interior no hace falta GPS: solo el cronómetro. Al terminar, añade la distancia que marca la caminadora.",
     gpsIndoorNoteRide: "En interior no hace falta GPS: solo el cronómetro. Al terminar, añade la distancia que marca la bici.",
     gpsIndoorTooShort: "Sigue un poco más primero. Aún no hay nada que guardar.",
+    gpsTimerOnlyBtn: "¿Sin señal de GPS? Usa solo el cronómetro", gpsUseGpsBtn: "Usar GPS", gpsTimerOnlySignal: "Solo cronómetro",
+    gpsTimerOnlyNote: "Solo el cronómetro: al terminar, añade la distancia de tu reloj o de un mapa.",
+    gpsNoSignalAddDist: "El GPS no registró esta carrera. Añade la distancia de tu reloj o de un mapa.",
     indoorNameRun: "Carrera en caminadora", indoorNameWalk: "Caminata en caminadora", indoorNameRide: "Bici estática", indoorTagTread: "Caminadora", indoorTagRide: "Interior",
     indoorAddDistRun: "Añade la distancia que marca la caminadora.", indoorAddDistRide: "Añade la distancia que marca la bici.",
     gpsNotifTitle: "Altiro está registrando tu carrera", gpsNotifMsg: "Toca para volver a tu carrera.", gpsRunTitle: "Carrera", loggedLiftTitle: "Entrenamiento de pesas",
@@ -11578,7 +11590,7 @@ document.getElementById('saveLogPerf').addEventListener('click', function(){
   if(!logged.startedAt && prevPerf && prevPerf.startedAt){ logged.startedAt = prevPerf.startedAt; if(prevPerf.finishedAt) logged.finishedAt = prevPerf.finishedAt; }
   // A run tracked with GPS keeps its route and splits -- fresh from the tracker, or from when it was saved.
   const gpsRes = isCardio(eff.t) ? gpsHandoffFor(logTarget) : null;
-  const routeFrom = (gpsRes && !gpsRes.indoor ? gpsRes : null) || (isCardio(eff.t) && prevPerf && prevPerf.route ? prevPerf : null);
+  const routeFrom = (gpsRes && !gpsRes.indoor && !gpsRes.noGps ? gpsRes : null) || (isCardio(eff.t) && prevPerf && prevPerf.route ? prevPerf : null);
   // Indoors (timed here, or from a watch): kept with it, through any later edit.
   if(isCardio(eff.t) && ((gpsRes && gpsRes.indoor) || (prevPerf && prevPerf.indoor))){
     logged.indoor = true;
@@ -11588,6 +11600,13 @@ document.getElementById('saveLogPerf').addEventListener('click', function(){
       if(gpsRes.finishedAt) logged.finishedAt = gpsRes.finishedAt;
       logged.source = logged.source || 'timer';
     }
+  }
+  // Timed without GPS (outdoors): the times and what it was; the distance is whatever was typed in.
+  if(gpsRes && gpsRes.noGps){
+    if(gpsRes.activity) logged.activity = gpsRes.activity;
+    if(gpsRes.startedAt) logged.startedAt = gpsRes.startedAt;
+    if(gpsRes.finishedAt) logged.finishedAt = gpsRes.finishedAt;
+    logged.source = logged.source || 'timer';
   }
   if(routeFrom){
     logged.route = routeFrom.route; logged.splits = routeFrom.splits || [];
@@ -17729,6 +17748,7 @@ function drawRouteSvg(el, segs){
 // ---- the tracker ----
 let gps = null;          // the run being tracked (see newGpsRun)
 let gpsWatch = null;     // {kind:'web', id} | {kind:'native', id}
+let gpsOpenedAt = 0, gpsLocErr = null; // (for "Use the timer only": how long it's looked for GPS, and a location error)
 let gpsMap = null, gpsMapReady = false, gpsMapFollow = true, gpsTick = null, gpsWakeLock = null, gpsLastFix = null, gpsSaveAt = 0;
 // What's being tracked: a run, walk, hike or bike ride (activity). A ride's splits are every 5 miles (or km).
 const gpsSplitEvery = act => act==='ride' ? 5 : 1;
@@ -17787,6 +17807,7 @@ function loadGpsRun(){
     if(!g.splitM){ g.splitM = MI_M; g.splitUnit = 'mi'; }
     if(!isCardio(g.activity)){ g.activity = 'run'; g.splitEvery = 1; }
     g.indoor = !!g.indoor && indoorOk(g.activity);
+    g.timerOnly = !!g.timerOnly && !g.indoor;
     g.stats = {...newGpsStats(), ...(g.stats || {})}; g.lastGoodT = null; g.hiddenAt = null;
     return g;
   }catch(e){ return null; }
@@ -17802,7 +17823,7 @@ function gpsSignalState(){
 // distance from GPS wobble).
 function onGpsFix(lat, lng, acc, time, alt, altAcc, speed, bearing){
   if(!isFinite(lat) || !isFinite(lng)) return;
-  if(gps && gps.indoor) return; // (one still on its way after Indoor was switched on)
+  if(gps && (gps.indoor || gps.timerOnly)) return; // (one still on its way after Indoor or the timer was switched on)
   gpsLastFix = {lat, lng, acc: acc || 0, at: Date.now()};
   if(gps && gps.status==='running'){
     gps.stats.fixes++;
@@ -17874,6 +17895,8 @@ function gpsLiveDistM(){
 }
 function onGpsError(code){
   const L = STR[state.lang];
+  gpsLocErr = code;
+  if(gps && gps.timerOnly) return; // (it isn't using GPS)
   const note = document.getElementById('gpsNote');
   if(code==='denied'){
     note.innerHTML = `${escapeHtml(L.gpsDenied)}${nativeGeo() ? ` <button type="button" class="link-btn" id="gpsOpenSettings">${L.gpsOpenSettings}</button>` : ''}`;
@@ -17882,6 +17905,7 @@ function onGpsError(code){
   } else if(code==='unsupported') note.textContent = L.gpsUnsupported;
   note.hidden = false;
   note.classList.add('alert'); note.classList.remove('closable');
+  renderGps(); // (offers "Use the timer only" right away)
 }
 async function startGpsWatch(){
   if(gpsWatch) return;
@@ -17948,6 +17972,7 @@ function openGpsTracker(target){
     gps = newGpsRun(target, isCardio(t) ? t : 'run');
   }
   gpsMapFollow = true;
+  gpsOpenedAt = Date.now(); gpsLocErr = null;
   document.getElementById('gpsOverlay').hidden = false;
   document.getElementById('gpsDiscardConfirm').hidden = true;
   const note = document.getElementById('gpsNote');
@@ -17969,7 +17994,7 @@ function openGpsTracker(target){
   wireX();
   note.hidden = !web;
   renderGps();
-  if(!gps.indoor) startGpsWatch();
+  if(!gps.indoor && !gps.timerOnly) startGpsWatch();
   clearInterval(gpsTick);
   gpsTick = setInterval(renderGps, 1000);
   const mapEl = document.getElementById('gpsMap');
@@ -18029,7 +18054,8 @@ function renderGps(){
   document.getElementById('gpsAvgPaceLabel').textContent = ride ? L.statAvgSpeed : L.gpsStatAvgPace;
   renderGpsActivity();
   // (The header says what's being tracked: "GPS run", or "Bike ride · GPS".)
-  document.getElementById('gpsTitleEl').textContent = gps.indoor ? indoorName(gps.activity) : gps.activity && gps.activity!=='run' ? `${cardioName(gps.activity)} · GPS` : L.gpsTitle;
+  document.getElementById('gpsTitleEl').textContent = gps.indoor ? indoorName(gps.activity)
+    : gps.timerOnly ? `${gps.activity && gps.activity!=='run' ? cardioName(gps.activity) : L.gpsRunTitle} · ${L.gpsTimerOnlySignal}` : gps.activity && gps.activity!=='run' ? `${cardioName(gps.activity)} · GPS` : L.gpsTitle;
   const ev = document.getElementById('gpsElev');
   ev.hidden = !gps.elevSeen;
   if(gps.elevSeen) ev.innerHTML = `${L.gpsElevLabel}: <b>↑ ${fmtElev(gps.elevGain)}</b> · <b>↓ ${fmtElev(gps.elevLoss)}</b>`;
@@ -18049,8 +18075,13 @@ function renderGps(){
   if(ride && cur==='--:--') cur = '--';
   document.getElementById('gpsPace').textContent = cur;
   const sig = gpsSignalState(), sigEl = document.getElementById('gpsSignal');
-  sigEl.className = 'gps-signal ' + (gps.indoor ? 'indoor' : sig);
-  sigEl.textContent = gps.indoor ? L.gpsIndoorSignal : sig==='good' ? L.gpsGood : sig==='weak' ? L.gpsWeak : L.gpsFinding;
+  sigEl.className = 'gps-signal ' + (gps.indoor || gps.timerOnly ? 'indoor' : sig);
+  sigEl.textContent = gps.indoor ? L.gpsIndoorSignal : gps.timerOnly ? L.gpsTimerOnlySignal : sig==='good' ? L.gpsGood : sig==='weak' ? L.gpsWeak : L.gpsFinding;
+  // "Use the timer only": before Start, once it's looked for GPS 15 seconds without a fix, or location is off
+  // or not allowed. On, it offers GPS back.
+  const tob = document.getElementById('gpsTimerOnlyBtn');
+  tob.hidden = gps.status!=='idle' || gps.indoor || !(gps.timerOnly || gpsLocErr || (sig==='finding' && Date.now() - gpsOpenedAt >= 15000));
+  tob.textContent = gps.timerOnly ? L.gpsUseGpsBtn : L.gpsTimerOnlyBtn;
   const btn = document.getElementById('gpsStartBtn');
   btn.textContent = gps.status==='running' ? L.gpsPause : gps.status==='paused' ? L.gpsResume : L.gpsStart;
   btn.classList.toggle('btn-primary', gps.status!=='running');
@@ -18058,7 +18089,7 @@ function renderGps(){
   document.getElementById('gpsHoldFinish').hidden = gps.status==='idle';
   // Pocket lock: only where GPS needs the screen on (the browser), once the run has started.
   const lockBtn = document.getElementById('gpsLockBtn');
-  lockBtn.hidden = !!nativeGeo() || gps.status==='idle' || gps.indoor; // (indoors there's no GPS to keep going)
+  lockBtn.hidden = !!nativeGeo() || gps.status==='idle' || gps.indoor || gps.timerOnly; // (indoors there's no GPS to keep going)
   lockBtn.setAttribute('aria-label', L.gpsLockLabel);
   if(!document.getElementById('gpsPocket').hidden){
     document.getElementById('gpsPocketTime').textContent = fmtRunClock(ms);
@@ -18070,7 +18101,7 @@ function renderGps(){
   mapEl.querySelectorAll('svg.route-svg').forEach(s=> s.remove());
   let mapReady = false;
   try{ mapReady = !!(gpsMapReady && gpsMap && gpsMap.getSource('route')); }catch(e){}
-  document.getElementById('gpsRecenter').hidden = !mapReady || gpsMapFollow || gps.indoor;
+  document.getElementById('gpsRecenter').hidden = !mapReady || gpsMapFollow || gps.indoor || gps.timerOnly;
   if(mapReady){
     setRouteData(gpsMap, gps.segs);
     const here = gps.lastPt || (gpsLastFix && [gpsLastFix.lat, gpsLastFix.lng]);
@@ -18092,15 +18123,16 @@ function renderGpsActivity(){
 // no distance or pace while it runs -- the machine's distance is added at the end.
 function renderGpsIndoor(){
   const L = STR[state.lang], row = document.getElementById('gpsIndoorRow');
-  row.hidden = !gps || gps.status!=='idle' || !indoorOk(gps.activity);
+  row.hidden = !gps || gps.status!=='idle' || !indoorOk(gps.activity) || gps.timerOnly;
   const ride = gps && gps.activity==='ride';
   document.getElementById('gpsIndoorLabel').textContent = ride ? L.gpsIndoorRide : L.gpsIndoorRun;
-  const t = document.getElementById('gpsIndoorToggle'), on = !!(gps && gps.indoor);
-  t.classList.toggle('on', on); t.setAttribute('aria-checked', String(on));
+  const t = document.getElementById('gpsIndoorToggle'), indoorOn = !!(gps && gps.indoor), on = indoorOn || !!(gps && gps.timerOnly);
+  t.classList.toggle('on', indoorOn); t.setAttribute('aria-checked', String(indoorOn));
   t.setAttribute('aria-label', ride ? L.gpsIndoorRide : L.gpsIndoorRun);
   document.getElementById('gpsIndoorBox').hidden = !on;
   document.getElementById('gpsMap').hidden = on;
-  document.getElementById('gpsIndoorNote').textContent = ride ? L.gpsIndoorNoteRide : L.gpsIndoorNoteRun;
+  document.getElementById('gpsIndoorNote').textContent = indoorOn ? (ride ? L.gpsIndoorNoteRide : L.gpsIndoorNoteRun) : L.gpsTimerOnlyNote;
+  document.getElementById('gpsIndoorBox').classList.toggle('timer-only', on && !indoorOn);
   document.querySelector('#gpsOverlay .gps-grid').hidden = on;
   // (The keep-the-screen-on note is about GPS: not indoors.)
   const note = document.getElementById('gpsNote');
@@ -18115,6 +18147,16 @@ function setGpsIndoor(on){
   saveGpsRun(true);
   renderGps();
 }
+function setGpsTimerOnly(on){
+  if(!gps || gps.status!=='idle') return;
+  gps.timerOnly = !!on && !gps.indoor;
+  if(gps.timerOnly) stopGpsWatch(); else { gpsOpenedAt = Date.now(); startGpsWatch(); }
+  const note = document.getElementById('gpsNote');
+  if(gps.timerOnly && note.classList.contains('alert')) note.hidden = true;
+  saveGpsRun(true);
+  renderGps();
+}
+document.getElementById('gpsTimerOnlyBtn').addEventListener('click', ()=> setGpsTimerOnly(!(gps && gps.timerOnly)));
 document.getElementById('gpsIndoorToggle').addEventListener('click', ()=> setGpsIndoor(!(gps && gps.indoor)));
 document.getElementById('gpsIndoorToggle').addEventListener('keydown', e=>{ if(e.key==='Enter' || e.key===' '){ e.preventDefault(); setGpsIndoor(!(gps && gps.indoor)); } });
 document.getElementById('gpsActRow').addEventListener('click', e=>{
@@ -18142,7 +18184,7 @@ document.getElementById('gpsStartBtn').addEventListener('click', ()=>{
     gps.status = 'running'; gps.runningSince = Date.now(); gps.newSeg = true; gps.lastPt = null;
     gps.lastGoodT = Date.now();
     gpsMapFollow = true;
-    if(!gps.indoor){ gpsKeepAwake(true); startGpsWatch(); }
+    if(!gps.indoor && !gps.timerOnly){ gpsKeepAwake(true); startGpsWatch(); }
   }
   saveGpsRun(true);
   renderGps();
@@ -18280,7 +18322,10 @@ function finishGpsRun(msAtPress){
   if(gps.hiddenAt){ gps.stats.hiddenS += (Date.now() - gps.hiddenAt)/1000; gps.hiddenAt = null; }
   const ms = msAtPress || gpsElapsedMs(), mi = gps.distM/MI_M;
   if(gps.indoor){ finishIndoorRun(ms); return; }
-  if(mi < 0.01){ showToast(L.gpsTooShort); return; }
+  // Timer only, or GPS never picked it up: the time is kept, the distance added in Log Performance. (Under a
+  // minute, there's nothing to save yet.)
+  if(gps.timerOnly){ if(ms < 60000) showToast(L.gpsIndoorTooShort); else finishNoGpsRun(ms); return; }
+  if(mi < 0.01){ if(ms >= 60000) finishNoGpsRun(ms); else showToast(L.gpsTooShort); return; }
   const lastPart = gps.distM/gps.splitM - gps.splits.length;
   const result = {
     distance: Math.round(mi*100)/100,
@@ -18334,6 +18379,22 @@ function finishIndoorRun(ms){
   refreshViews();
   openLogPerformanceFor(target, 'record');
 }
+function finishNoGpsRun(ms){
+  const L = STR[state.lang], act = gps.activity || 'run';
+  const result = {noGps: true, distance: null, time: Math.round(ms/1000)/60, startedAt: gps.startedAt, finishedAt: Date.now(), ...(act!=='run' ? {activity: act} : {})};
+  let target = gps.target;
+  if(!target){
+    const key = dateKey(TODAY_DATE);
+    const where = planCustomWorkout(key, {title: act==='run' ? L.gpsRunTitle : cardioName(act), type: act, detail: '', alongside: true});
+    target = {dayKey: key, kind: where.kind, id: where.id};
+  }
+  announceRun('finished', {indoor: true, ms}, act);
+  setGpsHandoff({target, result});
+  clearGpsRun(); gps = null;
+  closeGpsTracker();
+  refreshViews();
+  openLogPerformanceFor(target, 'record');
+}
 // A finished GPS run waiting to be saved in Log Performance -- kept on the phone until it is, so
 // closing Log Performance doesn't lose it (reopening that workout brings it back).
 let gpsHandoff = null;
@@ -18355,13 +18416,13 @@ function applyGpsToLogPerf(logTarget, mode, eff, perf){
   // Indoors: the time from the tracker, and the distance from the machine still to add.
   const indoorNote = document.getElementById('logPerfIndoorNote');
   const indoor = isRun && !!((res && res.indoor) || (perf && perf.indoor));
-  indoorNote.hidden = !(res && res.indoor);
-  if(res && res.indoor){
-    indoorNote.textContent = eff.t==='ride' ? L.indoorAddDistRide : L.indoorAddDistRun;
+  indoorNote.hidden = !(res && (res.indoor || res.noGps));
+  if(res && (res.indoor || res.noGps)){
+    indoorNote.textContent = res.noGps ? L.gpsNoSignalAddDist : eff.t==='ride' ? L.indoorAddDistRide : L.indoorAddDistRun;
     document.getElementById('logPerfDistanceInput').value = '';
     writeHmsMinutes('logPerfTime', res.time);
   }
-  if(indoor){ document.getElementById('logPerfRoute').hidden = true; return; }
+  if(indoor || (res && res.noGps)){ document.getElementById('logPerfRoute').hidden = true; return; }
   const route = res ? res.route : (perf && perf.route) || null;
   const box = document.getElementById('logPerfRoute');
   box.hidden = !(isRun && route);

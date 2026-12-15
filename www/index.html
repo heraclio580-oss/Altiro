@@ -333,6 +333,13 @@ html.boot-signed-in #screen-welcome{visibility:hidden;}
 .footer-cta{padding:14px 20px calc(18px + var(--sab));border-top:1px solid var(--nav-divider);background:var(--screen-bg);display:flex;flex-direction:column;gap:8px;}
 /* A greyed Continue still answers a tap: it says what's missing and points at it. */
 .cta-wrap{position:relative;display:flex;flex-direction:column;}
+.round-set{margin-top:16px;padding-top:12px;border-top:1px solid var(--divider);}
+.round-set-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px;}
+.round-set-grid .st-label{margin-bottom:4px;}
+.round-set-tools{display:flex;gap:4px;justify-content:flex-end;}
+.timer-next{margin-top:6px;font-weight:600;color:var(--accent-hover);min-height:1.4em;}
+.timer-announce{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px 0 16px;font-size:calc(13px * var(--fs, 1));color:var(--text-2);}
+.timer-announce input{width:18px;height:18px;accent-color:var(--accent);}
 .cta-catch{display:none;position:absolute;inset:0;cursor:pointer;}
 .cta-wrap .btn:disabled + .cta-catch{display:block;}
 .cta-hint{margin:0;text-align:center;font-size:calc(13px * var(--fs, 1));font-weight:600;color:var(--accent-hover);}
@@ -3460,12 +3467,20 @@ a.install-nudge-add{text-decoration:none;}
       </div>
 
       <div class="sheet-section" id="createIntervalSection">
-        <div class="st-label" data-i18n="intervalRoundsLabel"></div>
+        <!-- Sets of rounds (shadow boxing x2, heavy bag x3...): the fields below are the first set; more go in
+             createMoreRoundSets (see readRoundSets). -->
+        <div class="st-label" id="roundSet1Label" data-i18n="roundSetNameLabel"></div>
+        <input type="text" class="text-input" id="createRoundSetName0" maxlength="40" autocomplete="off">
+        <div class="st-label" style="margin-top:12px;" data-i18n="intervalRoundsLabel"></div>
         <input type="number" inputmode="numeric" class="text-input" id="createRoundsInput" min="1" value="6">
         <div class="st-label" style="margin-top:12px;" data-i18n="intervalWorkLabel"></div>
         <input type="text" class="text-input" id="createWorkDurationInput" placeholder="3:00">
         <div class="st-label" style="margin-top:12px;" data-i18n="intervalRestLabel"></div>
         <input type="text" class="text-input" id="createRestDurationInput" placeholder="1:00">
+        <div id="createMoreRoundSets"></div>
+        <button class="btn-text" id="addRoundSetBtn" type="button" data-i18n="addRoundSetBtn"></button>
+        <div class="footer-note" style="text-align:left;margin-top:6px;" id="roundSetsTotal"></div>
+        <button class="btn-text" id="useLastRoundsBtn" type="button" data-i18n="useLastRoundsBtn" hidden></button>
       </div>
 
       <div class="sheet-section" id="createExercisesSection">
@@ -3645,6 +3660,7 @@ a.install-nudge-add{text-decoration:none;}
       <div class="timer-phase" id="timerPhaseLabel"></div>
       <div class="timer-round" id="timerRoundLabel"></div>
       <div class="timer-display" id="timerDisplay">0:00</div>
+      <div class="timer-next" id="timerNextLabel"></div>
       <div class="timer-config" id="timerConfigRow">
         <div class="timer-config-item">
           <div class="st-label" data-i18n="intervalRoundsLabel"></div>
@@ -3659,6 +3675,7 @@ a.install-nudge-add{text-decoration:none;}
           <div class="stepper"><button type="button" data-field="rest" data-step="-15">−</button><span id="timerRestVal"></span><button type="button" data-field="rest" data-step="15">+</button></div>
         </div>
       </div>
+      <label class="timer-announce" id="timerAnnounceRow" hidden><input type="checkbox" id="timerAnnounceToggle"><span data-i18n="timerAnnounce"></span></label>
       <div class="timer-controls">
         <button class="btn btn-primary" id="timerStartPauseBtn" data-i18n="timerStartBtn"></button>
         <button class="btn btn-ghost" id="timerResetBtn" data-i18n="timerResetBtn"></button>
@@ -5058,6 +5075,10 @@ const STR = {
     planTargetRepsLabel: "Target Reps",
     planPaceLabel: "Target Pace (min/mi, e.g. 9:30)",
     intervalRoundsLabel: "Rounds",
+    roundSetNameLabel: "Name (optional)", roundSetNamePh: "e.g. Shadow boxing", addRoundSetBtn: "+ Add another set of rounds",
+    roundSetN: "Set {n}", roundSetRemove: "Remove", roundSetUp: "Move up", roundsTotal: "{n} rounds · about {time} in all",
+    useLastRoundsBtn: "Use my last setup", timerNextSet: "Next: {name}", timerSetRound: "Round {n} of {total}", timerOverall: "{n} of {total} overall",
+    timerAnnounce: "Say the next set's name", roundSetsStat: "Sets",
     intervalWorkLabel: "Round Duration (min:sec)",
     intervalRestLabel: "Rest Duration (min:sec)",
     exercisesLabel: "Exercises (optional)",
@@ -5960,6 +5981,10 @@ const STR = {
     planTargetRepsLabel: "Repeticiones objetivo",
     planPaceLabel: "Ritmo objetivo (min/mi, ej. 9:30)",
     intervalRoundsLabel: "Rondas",
+    roundSetNameLabel: "Nombre (opcional)", roundSetNamePh: "ej. Sombra", addRoundSetBtn: "+ Añadir otro bloque de rondas",
+    roundSetN: "Bloque {n}", roundSetRemove: "Quitar", roundSetUp: "Subir", roundsTotal: "{n} rondas · unos {time} en total",
+    useLastRoundsBtn: "Usar mi última configuración", timerNextSet: "Sigue: {name}", timerSetRound: "Ronda {n} de {total}", timerOverall: "{n} de {total} en total",
+    timerAnnounce: "Decir el nombre del siguiente bloque", roundSetsStat: "Bloques",
     intervalWorkLabel: "Duración de la ronda (min:seg)",
     intervalRestLabel: "Duración del descanso (min:seg)",
     exercisesLabel: "Ejercicios (opcional)",
@@ -11891,13 +11916,13 @@ function getAudioCtx(){
   }
   return audioCtx;
 }
-function playTone(freq, durationMs, peak){
+function playTone(freq, durationMs, peak, wave){
   try{
     const ctx = getAudioCtx();
     if(!ctx) return;
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
-    osc.type = 'sine';
+    osc.type = wave || 'sine';
     osc.frequency.value = freq;
     // Quick attack up to a loud peak, HOLD there for most of the tone's length (rather than an
     // instant spike-and-decay), then a short fade-out -- makes it read as a genuinely loud tone
@@ -11917,6 +11942,10 @@ function playTone(freq, durationMs, peak){
 }
 function playBeep(){ playTone(880, 140); }
 function playBell(peak){ playTone(1200, 500, peak); }
+// Boxing's end-of-round bell: two strikes ("ding-ding").
+function playDoubleBell(peak){ playBell(peak); setTimeout(()=> playBell(peak), 330); }
+// Boxing's 10-second warning: three quick wooden taps of the clapper.
+function playClapper(){ [0, 130, 260].forEach(t=> setTimeout(()=> playTone(1900, 45, 0.9, 'triangle'), t)); }
 // "Ready", "Go" and "Stop" are recorded clips (www/audio, a deep, firm male voice made quick, punchy and loud), so
 // every phone hears the same commanding voice instead of whatever text-to-speech voice it has.
 // They're decoded once into the timer's AudioContext when the timer opens; until they're ready (or
@@ -11953,6 +11982,20 @@ function playVoiceCue(key){
 }
 // The bell under a recorded "Go"/"Stop" is played softer so the word stays clear on top of it.
 function cueWithBell(key){ playBell(playVoiceCue(key) ? 0.3 : undefined); }
+function cueWithDoubleBell(key){ playDoubleBell(playVoiceCue(key) ? 0.3 : undefined); }
+// The next set's name, in the phone's own voice and the app's language (the recorded voice only says Ready,
+// Go and Stop), during the rest before it. On unless turned off on the timer.
+const TIMER_ANNOUNCE_KEY = 'altiro_timer_announce';
+function timerAnnounceOn(){ try{ return localStorage.getItem(TIMER_ANNOUNCE_KEY)!=='0'; }catch(e){ return true; } }
+function speakNextSet(name){
+  try{
+    if(!window.speechSynthesis || typeof SpeechSynthesisUtterance==='undefined') return;
+    const u = new SpeechSynthesisUtterance(STR[state.lang].timerNextSet.replace('{name}', name));
+    u.lang = state.lang==='es' ? 'es-MX' : 'en-US'; u.rate = 1.05; u.volume = 1;
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(u);
+  }catch(e){}
+}
 // "Ready"/"Go"/"Stop" are always spoken in English regardless of the app's display language --
 // they're short, universal gym-timer commands, not content that needs translating.
 const TIMER_VOICE_CUES = {ready:'Ready', go:'Go', stop:'Stop'};
@@ -11988,18 +12031,41 @@ function speakCue(text){
 }
 
 const TIMER_COUNTDOWN_SEC = 5;
+// A round workout's sets of rounds -- [{name, rounds, workSec, restSec}] -- from its settings: its own
+// sets, or (one set, no name) its rounds, work and rest.
+function roundSetsOf(cfg){
+  cfg = cfg || {};
+  if(Array.isArray(cfg.sets) && cfg.sets.length) return cfg.sets.map(st=>({name: String(st.name || '').slice(0, 40),
+    rounds: Math.max(1, Math.round(+st.rounds) || 1), workSec: Math.max(1, Math.round(+st.workSec) || 180), restSec: Math.max(0, Math.round(+st.restSec) || 0)}));
+  return [{name:'', rounds: Math.max(1, +cfg.rounds || 6), workSec: Math.max(1, +cfg.workSec || 180), restSec: Math.max(0, cfg.restSec==null ? 60 : +cfg.restSec)}];
+}
+// Every round in order: {set, name, n (of its set), of, workSec, restSec}.
+function roundSeq(sets){
+  const out = [];
+  sets.forEach((st, si)=>{ for(let n=1; n<=st.rounds; n++) out.push({set: si, name: st.name, n, of: st.rounds, workSec: st.workSec, restSec: st.restSec}); });
+  return out;
+}
+const namedSets = sets => sets.length>1 || !!sets[0].name;
+// "Shadow boxing 2 · Heavy bag 3 · Jump rope 3" (a set with no name: "Set 2").
+function roundSetsSummary(sets, lang){
+  const L = STR[lang || state.lang];
+  return sets.map((st, i)=> `${st.name || L.roundSetN.replace('{n}', i+1)} ${st.rounds}`).join(' · ');
+}
 function defaultTimerState(cfg){
+  const sets = roundSetsOf(cfg), seq = roundSeq(sets);
   return {
-    rounds: cfg.rounds, workSec: cfg.workSec, restSec: cfg.restSec,
+    sets, seq, rounds: seq.length, workSec: seq[0].workSec, restSec: seq[0].restSec,
     roundNum: 1, phase: 'countdown', remainingMs: TIMER_COUNTDOWN_SEC*1000,
-    running: false, started: false, tickHandle: null, lastBeepSecond: null,
+    running: false, started: false, tickHandle: null, lastBeepSecond: null, clapRound: 0,
   };
 }
+const timerRound = ts => ts.seq[Math.min(ts.roundNum, ts.seq.length) - 1];
 function openIntervalTimer(extraId){
   state._activeExtraId = extraId || null;
   const eff = activeSession();
   const cfg = eff.interval || {rounds:6, workSec:180, restSec:60};
   timerState = defaultTimerState(cfg);
+  document.getElementById('timerAnnounceToggle').checked = timerAnnounceOn();
   loadVoiceClips(); // opening the timer is a tap, so the AudioContext made here is allowed to play
   renderTimerUI();
   document.getElementById('intervalTimerOverlay').hidden = false;
@@ -12015,10 +12081,15 @@ function renderTimerUI(){
   const L = STR[state.lang];
   const ts = timerState;
   if(!ts) return;
+  const multi = namedSets(ts.sets) && ts.sets.length>1;
   document.getElementById('timerRoundsVal').textContent = ts.rounds;
   document.getElementById('timerWorkVal').textContent = fmtClock(ts.workSec);
   document.getElementById('timerRestVal').textContent = fmtClock(ts.restSec);
-  document.getElementById('timerConfigRow').style.display = ts.started ? 'none' : 'flex';
+  // (Several sets: set up in Create Workout, so no steppers here.)
+  document.getElementById('timerConfigRow').style.display = ts.started || ts.sets.length>1 ? 'none' : 'flex';
+  document.getElementById('timerAnnounceRow').hidden = ts.started || !multi;
+  const nextEl = document.getElementById('timerNextLabel');
+  nextEl.textContent = '';
   const phaseEl = document.getElementById('timerPhaseLabel');
   const roundEl = document.getElementById('timerRoundLabel');
   const displayEl = document.getElementById('timerDisplay');
@@ -12045,9 +12116,15 @@ function renderTimerUI(){
   // Ending the workout early doesn't make sense during the pre-start countdown -- nothing has
   // actually started yet, so Reset/close are the only exits there.
   holdEndBtn.hidden = !ts.started || ts.phase==='countdown';
-  phaseEl.textContent = ts.phase==='countdown' ? L.timerGetReadyLabel : (ts.phase==='work' ? L.timerWorkPhase : L.timerRestPhase);
+  const cur = timerRound(ts);
+  phaseEl.textContent = ts.phase==='countdown' ? L.timerGetReadyLabel : (ts.phase==='work' ? (cur.name || L.timerWorkPhase) : L.timerRestPhase);
   phaseEl.className = 'timer-phase ' + ts.phase;
-  roundEl.textContent = L.timerRoundOf.replace('{n}', ts.roundNum).replace('{total}', ts.rounds);
+  roundEl.textContent = multi
+    ? `${L.timerSetRound.replace('{n}', cur.n).replace('{total}', cur.of)} · ${L.timerOverall.replace('{n}', ts.roundNum).replace('{total}', ts.rounds)}`
+    : L.timerRoundOf.replace('{n}', ts.roundNum).replace('{total}', ts.rounds);
+  // Before a set starts (and before the first): what's coming.
+  const next = ts.phase==='countdown' ? ts.seq[0] : ts.phase==='rest' ? ts.seq[ts.roundNum] : null;
+  if(multi && next && (ts.phase==='countdown' || next.set!==cur.set)) nextEl.textContent = L.timerNextSet.replace('{name}', next.name || L.roundSetN.replace('{n}', next.set+1));
   const secLeft = Math.max(0, Math.ceil(ts.remainingMs/1000));
   displayEl.textContent = fmtClock(secLeft);
   displayEl.classList.toggle('urgent', secLeft<=3);
@@ -12061,26 +12138,30 @@ function advanceTimerPhase(){
   ts.lastBeepSecond = null;
   // The voice cue goes first (before the tone): a recorded clip starts instantly, and the speech
   // fallback has a startup delay, so firing it first lands the word and the bell close together.
+  // Each round: "Go" and the bell to start, the clapper 10 seconds before the end (see startTimerTick), and
+  // "Stop" with the double bell at the end -- the last round's ends the workout (no rest after it).
+  const cur = timerRound(ts);
+  const startRound = ()=>{ cueWithBell('go'); ts.phase = 'work'; ts.workSec = timerRound(ts).workSec; ts.restSec = timerRound(ts).restSec; ts.remainingMs = ts.workSec*1000; };
   if(ts.phase==='countdown'){
-    cueWithBell('go');
-    ts.phase = 'work';
-    ts.remainingMs = ts.workSec*1000;
+    startRound();
   } else if(ts.phase==='work'){
-    cueWithBell('stop');
+    cueWithDoubleBell('stop');
+    if(ts.roundNum >= ts.rounds){
+      stopTimerTick();
+      ts.phase = 'done';
+      ts.running = false;
+      renderTimerUI();
+      return;
+    }
+    const next = ts.seq[ts.roundNum];
+    if(!cur.restSec){ ts.roundNum += 1; startRound(); renderTimerUI(); return; }
     ts.phase = 'rest';
-    ts.remainingMs = ts.restSec*1000;
-  } else if(ts.roundNum >= ts.rounds){
-    playBell();
-    stopTimerTick();
-    ts.phase = 'done';
-    ts.running = false;
-    renderTimerUI();
-    return;
+    ts.remainingMs = cur.restSec*1000;
+    // A new set next: its name, once the bell has rung.
+    if(next && next.set!==cur.set && next.name && timerAnnounceOn()) setTimeout(()=>{ if(timerState===ts && ts.phase==='rest') speakNextSet(next.name); }, 1400);
   } else {
-    cueWithBell('go');
     ts.roundNum += 1;
-    ts.phase = 'work';
-    ts.remainingMs = ts.workSec*1000;
+    startRound();
   }
   renderTimerUI();
 }
@@ -12102,6 +12183,11 @@ function startTimerTick(){
       ts.lastBeepSecond = secLeft;
       playBeep();
     }
+    // The clapper: 10 seconds left in the round (a round of 20 seconds or more).
+    if(ts.phase==='work' && secLeft===10 && ts.workSec>=20 && ts.clapRound!==ts.roundNum){
+      ts.clapRound = ts.roundNum;
+      playClapper();
+    }
     if(ts.remainingMs<=0){ advanceTimerPhase(); return; }
     renderTimerUI();
   }, 200);
@@ -12120,7 +12206,7 @@ document.getElementById('timerResetBtn').addEventListener('click', ()=>{
   if(!timerState) return;
   stopTimerTick();
   cancelHoldEnd();
-  timerState = defaultTimerState({rounds:timerState.rounds, workSec:timerState.workSec, restSec:timerState.restSec});
+  timerState = defaultTimerState({sets: timerState.sets});
   renderTimerUI();
 });
 // Ending mid-workout requires a deliberate press-and-hold (rather than a single tap) so an
@@ -12142,15 +12228,26 @@ function tickHoldEndFill(){
 // An interval workout's time: every round's work, and the rests between them (not after the last) -- in
 // minutes. cfg: {rounds, workSec, restSec}.
 function intervalMinutes(cfg, rounds){
+  if(Array.isArray(cfg.sets) && cfg.sets.length){
+    const seq = roundSeq(roundSetsOf(cfg)), done = seq.slice(0, rounds!=null ? rounds : seq.length);
+    return done.reduce((t, r, i)=> t + r.workSec + (i < done.length-1 ? r.restSec : 0), 0)/60;
+  }
   const r = rounds!=null ? rounds : cfg.rounds;
   return (r*cfg.workSec + Math.max(0, r-1)*cfg.restSec)/60;
+}
+// What a round workout keeps: its rounds and time, and -- with named sets -- each set and the rounds done in it.
+function intervalLogged(ts, rounds, time){
+  const out = {rounds, workSec: ts.seq[0].workSec, restSec: ts.seq[0].restSec, time};
+  if(namedSets(ts.sets)) out.sets = ts.sets.map((st, i)=>({...st, done: ts.seq.slice(0, rounds).filter(r=> r.set===i).length}));
+  return out;
 }
 // Ended early (the hold): the time actually done, to the second -- the rounds before this one, and this
 // one so far.
 function intervalElapsedMin(ts){
   if(ts.phase==='countdown') return 0;
-  const done = (ts.roundNum-1)*(ts.workSec + ts.restSec);
-  const now = ts.phase==='work' ? ts.workSec - ts.remainingMs/1000 : ts.workSec + Math.max(0, ts.restSec - ts.remainingMs/1000);
+  const done = ts.seq.slice(0, ts.roundNum-1).reduce((t, r)=> t + r.workSec + r.restSec, 0);
+  const cur = timerRound(ts);
+  const now = ts.phase==='work' ? cur.workSec - ts.remainingMs/1000 : cur.workSec + Math.max(0, cur.restSec - ts.remainingMs/1000);
   return Math.max(0, Math.round(done + now))/60;
 }
 // Kept with the workout -- its rounds, work, rest and time -- so Progress counts its time (it used to
@@ -12164,7 +12261,7 @@ function saveIntervalDone(logged){
 function concludeWorkoutEarly(){
   if(!timerState) return;
   const ts = timerState, rounds = ts.roundNum;
-  const logged = {rounds, workSec: ts.workSec, restSec: ts.restSec, time: +intervalElapsedMin(ts).toFixed(2)};
+  const logged = intervalLogged(ts, rounds, +intervalElapsedMin(ts).toFixed(2));
   stopTimerTick();
   closeIntervalTimer();
   saveIntervalDone(logged);
@@ -12184,15 +12281,20 @@ document.querySelectorAll('#intervalTimerOverlay [data-field]').forEach(btn=>{
     if(!timerState || timerState.started) return; // locked once the timer has actually run
     const field = btn.getAttribute('data-field');
     const step = parseInt(btn.getAttribute('data-step'),10);
-    if(field==='rounds') timerState.rounds = Math.max(1, timerState.rounds+step);
-    if(field==='work'){ timerState.workSec = Math.max(10, timerState.workSec+step); timerState.remainingMs = timerState.workSec*1000; }
-    if(field==='rest') timerState.restSec = Math.max(5, timerState.restSec+step);
+    const one = timerState.sets[0];
+    if(field==='rounds') one.rounds = Math.max(1, one.rounds+step);
+    if(field==='work') one.workSec = Math.max(10, one.workSec+step);
+    if(field==='rest') one.restSec = Math.max(5, one.restSec+step);
+    timerState = defaultTimerState({sets: timerState.sets});
     renderTimerUI();
   });
 });
+document.getElementById('timerAnnounceToggle').addEventListener('change', e=>{
+  try{ localStorage.setItem(TIMER_ANNOUNCE_KEY, e.target.checked ? '1' : '0'); }catch(err){}
+});
 document.getElementById('timerFinishBtn').addEventListener('click', ()=>{
   const ts = timerState, rounds = ts ? ts.rounds : null;
-  const logged = ts ? {rounds, workSec: ts.workSec, restSec: ts.restSec, time: +intervalMinutes(ts, rounds).toFixed(2)} : {rounds};
+  const logged = ts ? intervalLogged(ts, rounds, +intervalMinutes({sets: ts.sets}, rounds).toFixed(2)) : {rounds};
   closeIntervalTimer();
   if(ts) saveIntervalDone(logged);
   // Interval workouts have no weight/reps/time to capture -- the round count from the timer itself
@@ -14439,6 +14541,12 @@ function openManualEntry(){
   document.getElementById('createWorkDurationInput').placeholder = '3:00';
   document.getElementById('createRestDurationInput').value = '';
   document.getElementById('createRestDurationInput').placeholder = '1:00';
+  document.getElementById('createRoundSetName0').value = '';
+  document.getElementById('createRoundSetName0').placeholder = L.roundSetNamePh;
+  document.getElementById('createMoreRoundSets').innerHTML = '';
+  document.getElementById('roundSet1Label').textContent = L.roundSetNameLabel;
+  document.getElementById('useLastRoundsBtn').hidden = !lastRoundSets();
+  renderRoundSetsTotal();
   document.getElementById('manualDateInput').value = state.openDayKey || '';
   writeHmsMinutes('manualDuration', null);
   document.getElementById('manualDistanceInput').value = '';
@@ -14475,11 +14583,70 @@ function parseMinSec(str, fallbackSec){
   const m = str.trim().match(/^(\d+):(\d\d)$/);
   return m ? parseInt(m[1],10)*60 + parseInt(m[2],10) : fallbackSec;
 }
+// The round workout's sets, as filled in: the first set's fields, then each added set's.
+function readRoundSets(){
+  const sets = [{
+    name: document.getElementById('createRoundSetName0').value.trim(),
+    rounds: Math.max(1, parseInt(document.getElementById('createRoundsInput').value,10) || 6),
+    workSec: parseMinSec(document.getElementById('createWorkDurationInput').value || document.getElementById('createWorkDurationInput').placeholder, 180),
+    restSec: parseMinSec(document.getElementById('createRestDurationInput').value || document.getElementById('createRestDurationInput').placeholder, 60),
+  }];
+  document.querySelectorAll('#createMoreRoundSets .round-set').forEach(el=>{
+    const f = k=> el.querySelector(`[data-rs="${k}"]`);
+    sets.push({name: f('name').value.trim(), rounds: Math.max(1, parseInt(f('rounds').value,10) || 1),
+      workSec: parseMinSec(f('work').value || f('work').placeholder, 180), restSec: parseMinSec(f('rest').value || f('rest').placeholder, 60)});
+  });
+  return sets;
+}
+// Shows `sets`: the first in the main fields, the rest as added sets, and the whole session's length.
+function setRoundSets(sets){
+  const L = STR[state.lang], first = sets[0];
+  document.getElementById('createRoundSetName0').value = first.name || '';
+  document.getElementById('createRoundsInput').value = String(first.rounds);
+  document.getElementById('createWorkDurationInput').value = fmtClock(first.workSec);
+  document.getElementById('createRestDurationInput').value = fmtClock(first.restSec);
+  const box = document.getElementById('createMoreRoundSets');
+  box.innerHTML = sets.slice(1).map((st, i)=> `<div class="round-set" data-i="${i+1}">
+    <div class="round-set-tools"><span class="st-label" style="flex:1;margin:0;">${escapeHtml(L.roundSetN.replace('{n}', i+2))}</span>
+      <button class="btn-text" type="button" data-rs-up="${i+1}">${escapeHtml(L.roundSetUp)}</button>
+      <button class="btn-text" type="button" data-rs-del="${i+1}">${escapeHtml(L.roundSetRemove)}</button></div>
+    <input type="text" class="text-input" data-rs="name" maxlength="40" autocomplete="off" placeholder="${escapeHtml(L.roundSetNamePh)}" aria-label="${escapeHtml(L.roundSetNameLabel)}" value="${escapeHtml(st.name || '')}">
+    <div class="round-set-grid">
+      <div><div class="st-label">${escapeHtml(L.intervalRoundsLabel)}</div><input type="number" inputmode="numeric" min="1" class="text-input" data-rs="rounds" value="${st.rounds}"></div>
+      <div><div class="st-label">${escapeHtml(L.timerWorkShort)}</div><input type="text" class="text-input" data-rs="work" placeholder="3:00" value="${fmtClock(st.workSec)}"></div>
+      <div><div class="st-label">${escapeHtml(L.timerRestShort)}</div><input type="text" class="text-input" data-rs="rest" placeholder="1:00" value="${fmtClock(st.restSec)}"></div>
+    </div></div>`).join('');
+  document.getElementById('roundSet1Label').textContent = sets.length>1 ? `${L.roundSetN.replace('{n}', 1)} · ${L.roundSetNameLabel}` : L.roundSetNameLabel;
+  renderRoundSetsTotal();
+}
+function renderRoundSetsTotal(){
+  const sets = readRoundSets(), L = STR[state.lang], n = sets.reduce((t, st)=> t + st.rounds, 0);
+  document.getElementById('roundSetsTotal').textContent = L.roundsTotal.replace('{n}', n).replace('{time}', fmtTime(intervalMinutes({sets})));
+}
+const LAST_ROUNDS_KEY = 'altiro_last_round_sets';
+function lastRoundSets(){ try{ const v = JSON.parse(localStorage.getItem(LAST_ROUNDS_KEY) || 'null'); return Array.isArray(v) && v.length ? roundSetsOf({sets: v}) : null; }catch(e){ return null; } }
+document.getElementById('addRoundSetBtn').addEventListener('click', ()=>{
+  const sets = readRoundSets(), last = sets[sets.length-1];
+  setRoundSets([...sets, {name:'', rounds: 3, workSec: last.workSec, restSec: last.restSec}]);
+  const inputs = document.querySelectorAll('#createMoreRoundSets [data-rs="name"]');
+  if(inputs.length) inputs[inputs.length-1].focus();
+});
+document.getElementById('createMoreRoundSets').addEventListener('click', e=>{
+  const up = e.target.closest('[data-rs-up]'), del = e.target.closest('[data-rs-del]');
+  if(!up && !del) return;
+  const sets = readRoundSets(), i = +(up || del).getAttribute(up ? 'data-rs-up' : 'data-rs-del');
+  if(up) [sets[i-1], sets[i]] = [sets[i], sets[i-1]];
+  else sets.splice(i, 1);
+  setRoundSets(sets);
+});
+document.getElementById('createIntervalSection').addEventListener('input', renderRoundSetsTotal);
+document.getElementById('useLastRoundsBtn').addEventListener('click', ()=>{ const v = lastRoundSets(); if(v) setRoundSets(v); });
+// Kept with the workout: the total rounds and the first set's times (what older versions of the app read),
+// and the sets themselves when there are several or the set has a name. Remembered for "Use my last setup".
 function readIntervalConfig(){
-  const rounds = Math.max(1, parseInt(document.getElementById('createRoundsInput').value,10) || 6);
-  const workSec = parseMinSec(document.getElementById('createWorkDurationInput').value || document.getElementById('createWorkDurationInput').placeholder, 180);
-  const restSec = parseMinSec(document.getElementById('createRestDurationInput').value || document.getElementById('createRestDurationInput').placeholder, 60);
-  return {rounds, workSec, restSec};
+  const sets = readRoundSets();
+  try{ localStorage.setItem(LAST_ROUNDS_KEY, JSON.stringify(sets)); }catch(e){}
+  return {rounds: sets.reduce((t, st)=> t + st.rounds, 0), workSec: sets[0].workSec, restSec: sets[0].restSec, ...(namedSets(sets) ? {sets} : {})};
 }
 // Files a workout that already happened onto a day as a "Logged Workout" -- from Create Workout with
 // "already done" on, or a run imported from Strava with no planned run to attach to (fileStravaRun).
@@ -14608,7 +14775,8 @@ document.getElementById('saveManualEntry').addEventListener('click', ()=>{
   if(manualEntryType==='interval'){
     // An interval workout is completed by running its timer, not logged as an instant fact --
     // it always becomes the day's actual planned session (like Plan a Workout), never a plain entry.
-    planCustomWorkout(state.openDayKey, {title:name, type:'interval', detail:volume, target:null, interval:readIntervalConfig()});
+    const icfg = readIntervalConfig();
+    planCustomWorkout(state.openDayKey, {title:name, type:'interval', detail: volume || (icfg.sets ? roundSetsSummary(icfg.sets) : ''), target:null, interval:icfg});
     closeManualEntry();
     refreshViews();
     showToast(STR[state.lang].workoutPlannedToast);
@@ -16464,6 +16632,13 @@ function getSummaryStats(session, intensityIdx, logged){
     const cfg = {...base, ...(logged && logged.workSec ? {workSec: logged.workSec} : {}), ...(logged && logged.restSec ? {restSec: logged.restSec} : {})};
     const rounds = (logged && logged.rounds) || cfg.rounds;
     const totalMin = logged && logged.time>0 ? logged.time : intervalMinutes(cfg, rounds);
+    const sets = logged && Array.isArray(logged.sets) ? logged.sets : base.sets;
+    // (Named sets: the sets, rounds and time -- their own timings vary.)
+    if(Array.isArray(sets) && sets.length) return [
+      {l:L.intervalRoundsLabel, v: rounds},
+      {l:L.roundSetsStat, v: roundSetsSummary(sets.map(st=>({...st, rounds: st.done!=null ? st.done : st.rounds})))},
+      {l:L.statTime, v: fmtTime(totalMin)},
+    ];
     return [
       {l:L.intervalRoundsLabel, v: rounds},
       {l:L.timerWorkShort, v: fmtClock(cfg.workSec)},
@@ -16801,8 +16976,10 @@ function shareCardData(){
     const cfg = {...base, ...(logged.workSec ? {workSec: logged.workSec} : {}), ...(logged.restSec ? {restSec: logged.restSec} : {})};
     const rounds = logged.rounds || cfg.rounds;
     stats.push({l:L.intervalRoundsLabel, v:String(rounds)});
-    stats.push({l:L.timerWorkShort, v:fmtClock(cfg.workSec)});
-    stats.push({l:L.timerRestShort, v:fmtClock(cfg.restSec)});
+    if(!(Array.isArray(logged.sets) && logged.sets.length>1) && !(Array.isArray(base.sets) && base.sets.length>1)){
+      stats.push({l:L.timerWorkShort, v:fmtClock(cfg.workSec)});
+      stats.push({l:L.timerRestShort, v:fmtClock(cfg.restSec)});
+    }
     stats.push({l:L.statTime, v:fmtDurationClock(logged.time>0 ? logged.time : intervalMinutes(cfg, rounds))});
   } else {
     if(min>=1) stats.push({l:L.statTime, v:fmtActiveTime(min)});
@@ -19543,14 +19720,18 @@ async function cloudInsertExtraWorkout(dateStr, entry){
   if(!state.userId) return null;
   try{
     const s = entry.session;
-    const { data, error } = await sb.from('planned_workouts').insert({
+    const row = {
       user_id: state.userId, log_date: dateStr, session_type: s.t, title: s.en.title, detail: s.en.detail || null,
       exercises: s.exercises || null,
       interval_rounds: s.interval ? s.interval.rounds : null,
       interval_work_sec: s.interval ? s.interval.workSec : null,
       interval_rest_sec: s.interval ? s.interval.restSec : null,
+      ...(s.interval && s.interval.sets ? {interval_sets: s.interval.sets} : {}),
       completed: !!entry.completed,
-    }).select('id').maybeSingle();
+    };
+    let { data, error } = await sb.from('planned_workouts').insert(row).select('id').maybeSingle();
+    // (interval_sets may not exist yet on this database: the rest still saves.)
+    if(error && row.interval_sets){ delete row.interval_sets; ({ data, error } = await sb.from('planned_workouts').insert(row).select('id').maybeSingle()); }
     if(error) throw error;
     return data ? data.id : null;
   }catch(e){ return null; }
@@ -19680,8 +19861,10 @@ async function cloudSavePlannedSession(dateStr, session){
       planned_interval_work_sec: session.interval ? session.interval.workSec : null,
       planned_interval_rest_sec: session.interval ? session.interval.restSec : null,
       planned_exercises: session.exercises || null, // the workout's own exercise list, when the user built or changed it
+      ...(session.interval && session.interval.sets ? {planned_interval_sets: session.interval.sets} : {}),
     };
-    const { error } = await sb.from('workout_logs').update(fields).eq('id', row.id);
+    let { error } = await sb.from('workout_logs').update(fields).eq('id', row.id);
+    if(error && fields.planned_interval_sets){ delete fields.planned_interval_sets; ({ error } = await sb.from('workout_logs').update(fields).eq('id', row.id)); }
     if(error){
       // planned_exercises may not exist yet on this project's live database -- save the rest regardless.
       delete fields.planned_exercises;
@@ -19722,13 +19905,14 @@ async function loadWorkoutDataFromCloud(){
     const EXTRA_COLS = 'id, log_date, session_type, title, detail, exercises, interval_rounds, interval_work_sec, interval_rest_sec, completed';
     const [logsRes, extrasRes, targetsRes] = await Promise.all([
       selectOwnRows('workout_logs', [
+        `${LOG_COLS}, planned_interval_sets, actual_run_distance, performance, planned_exercises, missed_reason, missed_note, manual_entries(id, name, type, volume, notes, distance, duration_min, performance)`,
         `${LOG_COLS}, actual_run_distance, performance, planned_exercises, missed_reason, missed_note, manual_entries(id, name, type, volume, notes, distance, duration_min, performance)`,
         `${LOG_COLS}, actual_run_distance, performance, planned_exercises, manual_entries(id, name, type, volume, notes, distance, duration_min, performance)`,
         `${LOG_COLS}, actual_run_distance, performance, manual_entries(id, name, type, volume, notes, distance, duration_min, performance)`,
         `${LOG_COLS}, actual_run_distance, manual_entries(id, name, type, volume, notes, distance, duration_min)`,
         `${LOG_COLS}, manual_entries(id, name, type, volume, notes)`,
       ]),
-      selectOwnRows('planned_workouts', [`${EXTRA_COLS}, actual_distance, performance`, `${EXTRA_COLS}, actual_distance`, EXTRA_COLS]),
+      selectOwnRows('planned_workouts', [`${EXTRA_COLS}, interval_sets, actual_distance, performance`, `${EXTRA_COLS}, actual_distance, performance`, `${EXTRA_COLS}, actual_distance`, EXTRA_COLS]),
       sb.from('progression_targets').select('*').eq('user_id', state.userId),
     ]);
     const logs = logsRes.data;
@@ -19742,7 +19926,8 @@ async function loadWorkoutDataFromCloud(){
         // (Kept even when empty: a "log as you go" workout started before its first exercise was added.)
         if(customSession && Array.isArray(row.planned_exercises) && (row.planned_exercises.length || row.planned_type==='strength')) customSession.exercises = row.planned_exercises;
         if(customSession && row.planned_type==='interval' && row.planned_interval_rounds!=null){
-          customSession.interval = {rounds: row.planned_interval_rounds, workSec: row.planned_interval_work_sec, restSec: row.planned_interval_rest_sec};
+          customSession.interval = {rounds: row.planned_interval_rounds, workSec: row.planned_interval_work_sec, restSec: row.planned_interval_rest_sec,
+            ...(Array.isArray(row.planned_interval_sets) && row.planned_interval_sets.length ? {sets: row.planned_interval_sets} : {})};
         }
         state.dayLog[key] = {
           completedOverride: row.completed_override,
@@ -19789,7 +19974,8 @@ async function loadWorkoutDataFromCloud(){
         const session = ses(row.session_type, row.title, row.detail||'', row.title, row.detail||'');
         if(row.exercises) session.exercises = row.exercises;
         if(row.session_type==='interval' && row.interval_rounds!=null){
-          session.interval = {rounds: row.interval_rounds, workSec: row.interval_work_sec, restSec: row.interval_rest_sec};
+          session.interval = {rounds: row.interval_rounds, workSec: row.interval_work_sec, restSec: row.interval_rest_sec,
+            ...(Array.isArray(row.interval_sets) && row.interval_sets.length ? {sets: row.interval_sets} : {})};
         }
         const log = ensureDayLog(key);
         log.extraWorkouts.push({ id:'w'+row.id, supabaseId: row.id, session, completed: !!row.completed, notes:'', actualDistance: row.actual_distance ?? null, performance: row.performance ?? null });

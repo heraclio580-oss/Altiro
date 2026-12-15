@@ -67,6 +67,7 @@ alter table workout_logs add column if not exists planned_detail text;
 alter table workout_logs add column if not exists planned_interval_rounds int;
 alter table workout_logs add column if not exists planned_interval_work_sec int;
 alter table workout_logs add column if not exists planned_interval_rest_sec int;
+alter table workout_logs add column if not exists planned_interval_sets jsonb; -- round timer: named sets [{name, rounds, workSec, restSec}]
 alter table workout_logs add column if not exists actual_run_distance numeric; -- what was actually run, from Log Performance -- distinct from the plan's prescribed distance
 alter table workout_logs add column if not exists performance jsonb; -- what was logged for the day's own planned workout in Log Performance (sets/weights, distance/time, notes), shown again when it's reopened
 alter table workout_logs add column if not exists planned_exercises jsonb; -- the day's own workout's exercise list, when the user built or changed it
@@ -131,6 +132,7 @@ create table if not exists planned_workouts (
 );
 alter table planned_workouts add column if not exists actual_distance numeric; -- run extras: the actual distance covered, same idea as workout_logs.actual_run_distance
 alter table planned_workouts add column if not exists performance jsonb; -- same as workout_logs.performance, for an additional workout
+alter table planned_workouts add column if not exists interval_sets jsonb; -- round timer: named sets [{name, rounds, workSec, restSec}]
 alter table planned_workouts enable row level security;
 drop policy if exists "own planned workouts" on planned_workouts;
 create policy "own planned workouts" on planned_workouts

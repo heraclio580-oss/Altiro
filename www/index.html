@@ -14088,10 +14088,10 @@ function renderDayDetail(){
   const extraSection = document.getElementById('dayDetailExtraSection');
   const extraWrap = document.getElementById('dayDetailExtraWorkouts');
   // (Classes have their own section.)
-  // (The one standing in as the day's workout is shown above, not again here. Still to do first; the ones
-  // already done at the bottom, under "Done".)
-  // (A past day keeps it in the list too: that's where a forgotten one gets marked done.)
-  const ddExtrasAll = dd.extraWorkouts.filter(w=> !(w.session && w.session.t==='class') && (dd.isPast || w.id!==dd.primaryExtraId) && w!==ddPending);
+  // (The one standing in as the day's workout is shown above, not again here -- on any day. A past day's
+  // "Completed" switch marks it done or not. Still to do first; the ones already done at the bottom,
+  // under "Done".)
+  const ddExtrasAll = dd.extraWorkouts.filter(w=> !(w.session && w.session.t==='class') && w.id!==dd.primaryExtraId && w!==ddPending);
   // (A run + lift day's lifting workout, not started yet, first.)
   const ddLift = pendingPlanLift(dd.key);
   const ddExtras = [...(ddLift ? [ddLift] : []), ...ddExtrasAll.filter(w=>!w.completed), ...ddExtrasAll.filter(w=>w.completed)];

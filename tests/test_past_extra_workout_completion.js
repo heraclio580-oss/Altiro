@@ -177,7 +177,11 @@ function wait(ms){ return new Promise(r=>setTimeout(r,ms)); }
   await wait(20);
   doc2.querySelector('#weekStrip .day-cell[data-date="2026-09-24"]').click();
   await wait(20);
-  console.log('Stale incomplete extra loaded from the cloud shows a "Mark Done" button:', !!doc2.querySelector('[data-mark-extra-done]') ? 'OK' : 'FAIL');
+  // A rest day whose only workout is this one: it stands in as the day's workout, shown once under
+  // Scheduled (not again under Additional Workouts), and the day's "Completed" switch marks it done.
+  const planRowText = doc2.getElementById('dayDetailPlanRow').textContent;
+  console.log('The stale workout shows as the day\'s workout under Scheduled:', planRowText.includes('Back Day') ? 'OK' : `FAIL (${planRowText})`);
+  console.log('...and only once (not repeated under Additional Workouts):', doc2.getElementById('dayDetailExtraSection').hidden && !doc2.getElementById('dayDetailExtraWorkouts').textContent.includes('Back Day') ? 'OK' : `FAIL (${doc2.getElementById('dayDetailExtraWorkouts').textContent})`);
   console.log('Calendar has NOT yet counted it as done:', (() => {
     goPill2('calendar');
     const c = doc2.querySelector('#calGrid .mo-cell[data-date="2026-09-24"]');
@@ -186,9 +190,9 @@ function wait(ms){ return new Promise(r=>setTimeout(r,ms)); }
     return c && !c.classList.contains('done');
   })() ? 'OK' : 'FAIL');
 
-  doc2.querySelector('[data-mark-extra-done]').click();
+  doc2.getElementById('dayCompleteToggle').click();
   await wait(20);
-  console.log('Clicking "Mark Done" flips it to a Completed badge:', doc2.getElementById('dayDetailExtraWorkouts').textContent.includes('Completed') ? 'OK' : `FAIL (${doc2.getElementById('dayDetailExtraWorkouts').textContent})`);
+  console.log('The "Completed" switch marks it done:', doc2.querySelector('#dayDetailPlanRow .stpill')?.textContent.trim()==='Done' ? 'OK' : `FAIL (${doc2.querySelector('#dayDetailPlanRow .stpill')?.textContent})`);
   console.log('The fix persisted to the cloud (completed:true written to the row):', db.planned_workouts.pw1.completed===true ? 'OK' : 'FAIL');
 
   goPill2('calendar');

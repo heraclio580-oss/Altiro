@@ -1541,6 +1541,7 @@ a.install-nudge-add{text-decoration:none;}
 .founding-banner .s{font-size:calc(12px * var(--fs, 1));line-height:1.45;color:var(--text-2);margin-top:3px;}
 .founder-sign{font-size:calc(13px * var(--fs, 1));color:var(--text-2);font-style:italic;margin-top:10px;}
 .founder-share{width:auto;margin:14px auto 0;padding:0 22px;display:flex;align-items:center;gap:8px;}
+.founder-share.busy{opacity:0.7;cursor:progress;}
 .founder-paying{font-size:calc(12.5px * var(--fs, 1));line-height:1.5;color:var(--text-2);background:var(--well);border-radius:var(--r-md, 12px);padding:10px 12px;margin:14px 0 0;text-align:left;}
 .founder-paying a{color:var(--text);font-weight:600;}
 .trophy.founder .trophy-name{color:var(--accent);}
@@ -4920,7 +4921,7 @@ const STR = {
     foundingStepVerify: "Verify your email", foundingStepPlan: "Build your plan", foundingStepWorkout: "Log your first workout",
     foundingBadgeEyebrow: "Founding member", foundingBadgeTitle: "Founding Member #{n}",
     foundingBadgeText: "Thank you for choosing Altiro early in the journey. Altiro Pro is yours for life.", foundingBadgeSign: "– The Altiro team",
-    foundingShareBtn: "Share", foundingShareLine: "Founding member #{n} of Altiro", foundingShareSub: "One of the first {spots} members",
+    foundingShareBtn: "Share", foundingSharePreparing: "Preparing…", foundingShareLine: "Founding member #{n} of Altiro", foundingShareSub: "One of the first {spots} members",
     foundingShareText: "I'm Founding member #{n} of Altiro.",
     foundingPaying: "You also have a subscription through {store}. Cancel it there so you aren't charged again; Pro stays yours for life.",
     foundingManage: "Manage subscription", foundingTrophyGroup: "Founding member", foundingTrophyName: "Founding member #{n}",
@@ -5815,7 +5816,7 @@ const STR = {
     foundingStepVerify: "Verifica tu correo", foundingStepPlan: "Crea tu plan", foundingStepWorkout: "Registra tu primer entrenamiento",
     foundingBadgeEyebrow: "Miembro fundador", foundingBadgeTitle: "Miembro fundador #{n}",
     foundingBadgeText: "Gracias por elegir Altiro desde el principio. Altiro Pro es tuyo de por vida.", foundingBadgeSign: "– El equipo de Altiro",
-    foundingShareBtn: "Compartir", foundingShareLine: "Miembro fundador #{n} de Altiro", foundingShareSub: "Uno de los primeros {spots} miembros",
+    foundingShareBtn: "Compartir", foundingSharePreparing: "Preparando…", foundingShareLine: "Miembro fundador #{n} de Altiro", foundingShareSub: "Uno de los primeros {spots} miembros",
     foundingShareText: "Soy miembro fundador #{n} de Altiro.",
     foundingPaying: "También tienes una suscripción con {store}. Cancélala ahí para que no se te cobre otra vez; Pro sigue siendo tuyo de por vida.",
     foundingManage: "Administrar suscripción", foundingTrophyGroup: "Miembro fundador", foundingTrophyName: "Miembro fundador #{n}",
@@ -12846,6 +12847,7 @@ function foundingManageUrl(paying){
 // The badge's own share card: "Founding member #51 of Altiro".
 function svgToImage(svg){
   return new Promise(res=>{
+    setTimeout(()=> res(null), 3000); // (never stuck waiting on a picture)
     try{ const i = new Image(); i.onload = ()=> res(i); i.onerror = ()=> res(null); i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); }catch(e){ res(null); }
   });
 }
@@ -12881,15 +12883,16 @@ async function drawFounderCard(n){
   x.fillText('getaltiro.app', P, 1236);
   return c;
 }
-// A picture handed to the phone's share sheet (store app), the browser's, or saved as a download.
-async function shareImageBlob(blob, name, title, text){
+// A picture handed to the phone's share sheet (store app), the browser's, or saved as a download. `uri`: the
+// picture already saved in the app's cache folder (the store app), so the share sheet opens at once.
+async function shareImageBlob(blob, name, title, text, uri){
   const L = STR[state.lang];
   if(!blob){ showToast(L.shareCardFailed); return; }
   const plugins = isNativeShell() && window.Capacitor.Plugins;
   try{
     if(plugins && plugins.Share && plugins.Filesystem){
-      const file = await plugins.Filesystem.writeFile({path: name, data: await blobToBase64(blob), directory: 'CACHE'});
-      await plugins.Share.share({title, text, files: [file.uri], dialogTitle: title});
+      if(!uri) uri = (await plugins.Filesystem.writeFile({path: name, data: await blobToBase64(blob), directory: 'CACHE'})).uri;
+      await plugins.Share.share({title, text, files: [uri], dialogTitle: title});
       return;
     }
     const file = typeof File==='function' ? new File([blob], name, {type: blob.type || 'image/png'}) : null;
@@ -12903,10 +12906,42 @@ async function shareImageBlob(blob, name, title, text){
     showToast(L.shareCardFailed);
   }
 }
-async function shareFounderCard(n){
-  const L = STR[state.lang], c = await drawFounderCard(n);
-  const blob = c ? await new Promise(res=>{ try{ c.toBlob(b=> res(b), 'image/png'); }catch(e){ res(null); } }) : null;
-  await shareImageBlob(blob, `altiro-founding-member-${n}.png`, L.foundingShareLine.replace('{n}', n), L.foundingShareText.replace('{n}', n));
+// The founding card is made while the badge is on screen (drawn, turned into a PNG and, in the store app,
+// saved to the cache folder), so Share opens the share sheet straight away. Tapped before it's ready, the
+// button says "Preparing…"; more taps while it works do nothing (never two share sheets).
+let founderPrep = null, founderSharing = false;
+function prepareFounderShare(n){
+  if(founderPrep && founderPrep.n===n && founderPrep.lang===state.lang) return founderPrep.promise;
+  const prep = {n, lang: state.lang, done: false}, name = `altiro-founding-member-${n}.png`;
+  prep.promise = (async ()=>{
+    const c = await drawFounderCard(n);
+    const blob = c ? await new Promise(res=>{ try{ c.toBlob(b=> res(b), 'image/png'); }catch(e){ res(null); } }) : null;
+    if(!blob) return null;
+    let uri = null;
+    const plugins = isNativeShell() && window.Capacitor.Plugins;
+    if(plugins && plugins.Share && plugins.Filesystem){
+      try{ uri = (await plugins.Filesystem.writeFile({path: name, data: await blobToBase64(blob), directory: 'CACHE'})).uri; }catch(e){}
+    }
+    return {blob, uri, name};
+  })().catch(()=> null).then(r=>{ prep.done = true; if(!r && founderPrep===prep) founderPrep = null; return r; });
+  founderPrep = prep;
+  return prep.promise;
+}
+async function shareFounderCard(n, btn){
+  if(founderSharing) return;
+  founderSharing = true;
+  const L = STR[state.lang];
+  const waiting = btn && !(founderPrep && founderPrep.n===n && founderPrep.lang===state.lang && founderPrep.done);
+  const label = btn ? btn.textContent : '';
+  if(waiting){ btn.textContent = L.foundingSharePreparing; btn.classList.add('busy'); btn.setAttribute('aria-busy', 'true'); }
+  try{
+    const r = await prepareFounderShare(n);
+    if(!r){ showToast(L.shareCardFailed); return; }
+    await shareImageBlob(r.blob, r.name, L.foundingShareLine.replace('{n}', n), L.foundingShareText.replace('{n}', n), r.uri);
+  }finally{
+    founderSharing = false;
+    if(waiting){ btn.textContent = label; btn.classList.remove('busy'); btn.removeAttribute('aria-busy'); }
+  }
 }
 
 // A code from a link: checked once, so the sign-up screen can say what it gives (or drop a wrong one).
@@ -15158,7 +15193,9 @@ function openBadgeMoment(item){
       <div class="founder-sign">${escapeHtml(L.foundingBadgeSign)}</div>
       <button class="btn btn-ghost founder-share" id="founderShareBtn" type="button">${escapeHtml(L.foundingShareBtn)}</button>
       ${item.paying ? `<p class="founder-paying">${escapeHtml(L.foundingPaying.replace('{store}', foundingStoreName(item.paying.store)))} <a href="${escapeHtml(foundingManageUrl(item.paying))}" target="_blank" rel="noopener">${escapeHtml(L.foundingManage)}</a></p>` : ''}`;
-    body.querySelector('#founderShareBtn').addEventListener('click', ()=> shareFounderCard(n));
+    const shareBtn = body.querySelector('#founderShareBtn');
+    shareBtn.addEventListener('click', ()=> shareFounderCard(n, shareBtn));
+    setTimeout(()=> prepareFounderShare(n), 400); // (after the badge's pop-in, so it stays smooth)
   } else if(item.type==='retro'){
     const shown = item.ids.slice(0, 8);
     body.innerHTML = `<div class="badge-eyebrow">${L.trophiesLabel}</div>

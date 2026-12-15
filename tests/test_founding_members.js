@@ -62,6 +62,17 @@ async function app(o = {}){
       if(o.lang) w.localStorage.setItem('altiro_lang', o.lang);
       if(o.seen) w.localStorage.setItem('altiro_founding_seen_u1', '1');
       if(o.firstWorkoutDone) w.localStorage.setItem('altiro_badges', JSON.stringify({uid:'u1', badges:{day_one:'2026-09-16', first_workout:'2026-09-17'}}));
+      if(o.canvas){
+        // A drawing surface that does nothing, a PNG that takes o.canvas ms to make, and the browser's share
+        // sheet -- each counted.
+        const ctx = new Proxy({}, {get: (t, k)=> k==='measureText' ? ()=>({width: 10}) : (k==='createRadialGradient' || k==='createLinearGradient') ? ()=>({addColorStop(){}}) : (k in t ? t[k] : ()=>{}), set: (t, k, v)=>{ t[k] = v; return true; }});
+        w.HTMLCanvasElement.prototype.getContext = ()=> ctx;
+        w.HTMLCanvasElement.prototype.toBlob = function(cb){ b.pngs = (b.pngs||0) + 1; setTimeout(()=> cb(new w.Blob(['png'], {type:'image/png'})), o.canvas); };
+        w.Image = class { set src(v){ setTimeout(()=> this.onload && this.onload(), 5); } };
+        b.shares = [];
+        w.navigator.canShare = ()=> true;
+        w.navigator.share = d=> new Promise(r=>{ b.shares.push(d); setTimeout(r, 200); });
+      }
     }});
   await wait(o.user ? 1000 : 200);
   const doc = dom.window.document, go = id => [...doc.querySelectorAll('.proto-pill')].find(p => p.dataset.navId === id).click();
@@ -100,6 +111,31 @@ async function logWorkout(a){
     c.go('home'); await wait(30);
     check('Set up but not launched (closed): no founding card', c.doc.getElementById('foundingCard').hidden && c.b.claims===0);
     c.dom.window.close();
+  }
+  // ---- Share on the founding badge: the card is made while the badge shows, so Share is instant ----
+  {
+    const a = await app({user: user(2), canvas: 120});
+    await logWorkout(a);
+    await wait(300);
+    const btn = a.doc.getElementById('founderShareBtn');
+    btn.click();
+    check('Tapped before the card is ready: "Preparing…" on the button', btn.textContent==='Preparing…' && btn.classList.contains('busy'), btn.textContent);
+    btn.click(); btn.click(); await wait(600);
+    check('...more taps do nothing: one card made, one share sheet', a.b.pngs===1 && a.b.shares.length===1 && a.b.shares[0].files[0].name==='altiro-founding-member-64.png', JSON.stringify({pngs: a.b.pngs, shares: a.b.shares.length}));
+    check('...and the button says "Share" again', btn.textContent==='Share' && !btn.classList.contains('busy'));
+    btn.click(); await wait(20);
+    check('Shared again: the card already made is reused, the share sheet opens straight away', a.b.pngs===1 && a.b.shares.length===2 && btn.textContent==='Share');
+    a.dom.window.close();
+  }
+  {
+    const a = await app({user: user(2), canvas: 120});
+    await logWorkout(a);
+    await wait(1200);
+    check('The card is made while the badge is on screen, before any tap', a.b.pngs===1 && a.b.shares.length===0);
+    const btn = a.doc.getElementById('founderShareBtn');
+    btn.click(); await wait(20);
+    check('...so Share opens the share sheet straight away (no "Preparing…")', a.b.shares.length===1 && btn.textContent==='Share');
+    a.dom.window.close();
   }
   // ---- Signed out: the Welcome page says how many spots are left ----
   {

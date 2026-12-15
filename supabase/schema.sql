@@ -39,7 +39,7 @@ alter table profiles add column if not exists jog_baseline jsonb;   -- a new run
 alter table profiles add column if not exists mile_time_sec int;   -- a recent mile time (seconds) the run paces are based on
 alter table profiles add column if not exists plan_start_date date;   -- the day the plan begins (today or a later date the user chose)
 alter table profiles add column if not exists lift_intensity_idx int;   -- lifting's own intensity (0 light, 1 moderate, 2 high); null = same as intensity_idx (running's)
-alter table profiles add column if not exists lift_split text;   -- how lifting days are split: auto | full | ppl (push/pull/legs) | bodypart (one muscle group a day)
+alter table profiles add column if not exists lift_split text;   -- how lifting days are split: auto | full | ppl (push/pull/legs) | bodypart (one muscle group a day), or p:<program key> (a program from workout_programs)
 alter table profiles add column if not exists classes jsonb not null default '[]'::jsonb; -- weekly classes: [{id, kind, name, days (0=Mon), time 'HH:MM', minutes, from, skips}]
 alter table profiles add column if not exists own_since date; -- "Create my own workouts": from this day on no generated plan, every day open for the user's own (null = plan on)
 alter table profiles add column if not exists distance_unit text; -- 'mi' | 'km': how distances are shown and typed (null = by the phone's region); everything is stored in miles

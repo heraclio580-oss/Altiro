@@ -7135,6 +7135,8 @@ const MACHINE_WEEKS = 4;
 // a bodyweight move or one listed for their equipment (or what it also covers, see EQUIP_ACCESS) -- so a
 // barbell, cable or machine lift kept or swapped in at the gym doesn't follow them home.
 function fitsVenue(key, equipment){
+  const cdef = EXERCISES[key];
+  if(cdef && cdef.venues) return cdef.bodyweight || (EQUIP_ACCESS[equipment] || [equipment]).some(eq=> cdef.venues.includes(eq));
   if(equipment==='gym') return !HOME_ONLY.has(key);
   if(GYM_ONLY.has(key)) return false;
   const def = EXERCISES[key];
@@ -7418,7 +7420,7 @@ function plannedExercises(session, date){
   if(!slots) return null;
   // A recovery day (the last of 5 or more lifting days) is short -- the main lift, the next one and the
   // last (arms stay last), then the core -- since the mobility work is the main part of it.
-  if(wave && wave.pos==='recovery'){
+  if(wave && wave.pos==='recovery' && !(liftTemplateFor(title) || {}).program){
     const lifts = slots.slice(0, -1);
     if(lifts.length>3) slots = [lifts[0], lifts[1], lifts[lifts.length-1], slots[slots.length-1]];
   }
@@ -7445,6 +7447,23 @@ function plannedExercises(session, date){
     return null;
   };
   const list = slots.map((slot, i)=>{
+    // A coach's program: that exercise (or its stand-in when the user hasn't the equipment), with the sets,
+    // reps or hold they wrote -- one set fewer in a recovery week.
+    if(slot.ex){
+      let key = slot.ex;
+      if(!EXERCISES[key] || !fitsVenue(key, equipment)){
+        const sub = EXERCISES[key] && EXERCISES[key].substitute;
+        if(sub && EXERCISES[sub] && fitsVenue(sub, equipment)) key = sub;
+      }
+      if(!EXERCISES[key]) return null;
+      used.add(key);
+      const base = EXERCISES[key];
+      const sets = Math.max(2, (slot.sets || base.sets) - (recovery ? 1 : 0));
+      const ex = {...base, key, sets, fromPlan:true, movement: base.movement || 'program'}; // (no pyramid: their sets)
+      if(key===slot.ex){ if(slot.reps) ex.reps = slot.reps; if(slot.durationSec){ ex.durationSec = slot.durationSec; delete ex.reps; } }
+      delete ex.minLevel; delete ex.beginnerOnly; delete ex.machine; delete ex.venues; delete ex.substitute;
+      return localizedExercise(ex);
+    }
     const options = homeBackOptions(slot.m, equipment, i===0 ? movementOptions(slot.m, equipment, level) : supportingOptions(slot.m, equipment, level));
     // The main lift changes every time its movement leads a workout (bench press, then dumbbell press,
     // then incline press...); the second lift with each of the plan's 4-week cycles; the rest every week.
@@ -7472,7 +7491,7 @@ function plannedExercises(session, date){
     return localizedExercise(ex);
   });
   // The focus lift can land on a move another slot also picked -- keep the first.
-  return list.filter((ex,i)=> list.findIndex(o=>o.key===ex.key)===i);
+  return list.filter((ex,i)=> ex && list.findIndex(o=>o && o.key===ex.key)===i);
 }
 // A generated lifting workout's movement slots, in order: the level's share of its template (see
 // LIFT_TEMPLATES), the week's focus lift worked in, and the core finisher last. null when it isn't a
@@ -7483,6 +7502,7 @@ function liftSlotsFor(session, focus, level){
   if(!template) return null;
   const rank = LEVEL_RANK[level] ?? 1;
   let slots = template.filter(sl=> !sl.lvl || sl.lvl <= rank);
+  if(template.program) return slots; // (a coach's program: their exercises, as they wrote them)
   if(focus){
     if(ARM_MOVEMENTS.has(focus.movement) && !ARM_MOVEMENTS.has(slots[0].m)){
       // Arms stay last even in an arm-strength week: the arm lift takes the last arm slot, as the finisher.
@@ -7617,7 +7637,7 @@ function pyramidSteps(ladder, top){
 }
 function applyPyramid(list, session, date){
   const ex = list[0];
-  if(!ex || !ex.fromPlan || ex.bodyweight || ex.durationSec!=null || !liftTemplateFor(session.en.title)) return list;
+  if(!ex || !ex.fromPlan || ex.bodyweight || ex.durationSec!=null || !liftTemplateFor(session.en.title) || liftTemplateFor(session.en.title).program) return list; // (a coach's program: their sets as written)
   const target = getExerciseTarget(ex, state.intensityIdx);
   if(!target || !target.weight) return list;
   const d = date || TODAY_DATE;
@@ -9552,6 +9572,7 @@ function renderLiftSplitNote(prefix, holder){
   if(!lifts){ el.textContent = ''; return; }
   const level = LEVEL_PLAN[state.level] ? state.level : 'intermediate';
   const names = liftSplitFor(lifts, level, holder.liftSplit || 'auto').map(k=>{
+    if(LIFT_SESSIONS[k].group==='program') return LIFT_SESSIONS[k][state.lang]; // (a coach's day: its own name)
     const t = LIFT_SESSIONS[k][state.lang].replace(/ B$| C$/, '');
     return t.replace(/^Fuerza – /, '').replace(/ Strength$/, '').replace(/^Fuerza de /, '');
   });
@@ -22027,13 +22048,127 @@ const HOWTO = {
 const hasDemo = key => DEMO_PHOTOS.has(key) || !!MOVES[key];
 // Every exercise can say how it's done: with a picture when there is one, or just its steps.
 const hasHowTo = key => hasDemo(key) || !!HOWTO[key];
+
+/* ---------------- workout content from the database ---------------- */
+// Exercises and coaches' programs kept in Supabase (supabase/workout-content.sql, docs/workout-content.md),
+// so new ones go live without an app update. The last copy is kept on the phone and applied straight away
+// at start (offline too, and before any plan is drawn); a fresh copy is fetched once Supabase is ready.
+// - An exercise the app already has: only its names, cues and photos change (its sets, reps and weights
+//   stay, so nobody's plan shifts). A new one is added for programs to use -- and to everyone's rotation
+//   for its movement only when in_rotation is set.
+// - A program becomes a lifting split to pick ("Arm wrestling · by ..."): its days in order, each exactly
+//   the coach's exercises, sets and reps or holds.
+// Re-applying first undoes the last copy, so an exercise or program taken off (approved = false) goes.
+const WORKOUT_CONTENT_KEY = 'altiro_workout_content_v1';
+let workoutContentUndo = [];
+function undoWorkoutContent(){
+  while(workoutContentUndo.length){ try{ workoutContentUndo.pop()(); }catch(e){} }
+}
+function clearPlanCaches(){
+  planWeekCache.clear(); placementCache.clear(); liftPlacementCache.clear(); leadCountCache.clear();
+  Object.keys(venueLiftSets).forEach(k=> delete venueLiftSets[k]);
+}
+function applyWorkoutContent(content){
+  undoWorkoutContent();
+  if(!content || typeof content!=='object') return;
+  const undo = f=> workoutContentUndo.push(f);
+  const setKey = (obj, k, v)=>{ const had = Object.prototype.hasOwnProperty.call(obj, k), old = obj[k]; obj[k] = v; undo(()=>{ if(had) obj[k] = old; else delete obj[k]; }); };
+  const EQUIPS = ['gym','dumbbells','kettlebells','bodyweight'];
+  const list = a=> Array.isArray(a) ? a.filter(x=> typeof x==='string' && x.trim()) : [];
+  (Array.isArray(content.exercises) ? content.exercises : []).forEach(r=>{
+    if(!r || typeof r.key!=='string' || !r.name_en || !r.name_es) return;
+    const key = r.key, builtIn = !!EXERCISES[key] && !EXERCISES[key].fromContent;
+    if(builtIn){
+      setKey(EXERCISES, key, {...EXERCISES[key], en: r.name_en, es: r.name_es});
+    } else {
+      const def = {en: r.name_en, es: r.name_es, sets: Math.min(10, Math.max(1, +r.sets || 3)), fromContent: true,
+        venues: list(r.equipment).filter(e=> EQUIPS.includes(e))};
+      if(r.duration_sec) def.durationSec = +r.duration_sec; else def.reps = +r.reps || 10;
+      if(r.seed_factor) def.seedFactor = +r.seed_factor;
+      if(r.bodyweight) def.bodyweight = true;
+      if(r.min_level) def.minLevel = r.min_level;
+      if(r.movement && MOVEMENTS[r.movement]) def.movement = r.movement;
+      if(r.substitute) def.substitute = r.substitute;
+      if(!def.venues.length) def.venues = ['gym'];
+      setKey(EXERCISES, key, def);
+      if(r.in_rotation && def.movement){
+        def.venues.forEach(eq=>{
+          const pool = MOVEMENTS[def.movement][eq] || (MOVEMENTS[def.movement][eq] = []);
+          if(!pool.includes(key)){ pool.push(key); undo(()=>{ const i = pool.indexOf(key); if(i>=0) pool.splice(i, 1); }); }
+        });
+      }
+    }
+    const en = list(r.cues_en), es = list(r.cues_es);
+    if(en.length) setKey(HOWTO, key, {en, es: es.length ? es : en});
+    if(r.photo_start && /^https:\/\//.test(r.photo_start)){
+      const had = DEMO_PHOTOS.has(key), old = DEMO_PHOTOS.get(key);
+      const ratio = +r.photo_ratio > 0 ? +r.photo_ratio : 1;
+      const ph = {ratio, focus: '50% 50%', start: r.photo_start, ...(r.photo_end && /^https:\/\//.test(r.photo_end) ? {end: r.photo_end} : {still: true})};
+      if(en.length) ph.cues = {en, es: es.length ? es : en};
+      DEMO_PHOTOS.set(key, ph);
+      undo(()=>{ if(had) DEMO_PHOTOS.set(key, old); else DEMO_PHOTOS.delete(key); });
+    }
+  });
+  (Array.isArray(content.programs) ? content.programs : []).forEach(p=>{
+    if(!p || !/^[a-z0-9-]{2,40}$/.test(p.key || '') || !Array.isArray(p.days) || !p.days.length) return;
+    const split = 'p:' + p.key;
+    const days = p.days.slice(0, 7).map(d=> d && d.title_en && d.title_es && Array.isArray(d.exercises) ? {
+      en: String(d.title_en), es: String(d.title_es), min: Math.min(180, Math.max(15, +d.minutes || 45)), legs: !!d.legs,
+      slots: d.exercises.filter(e=> e && EXERCISES[e.key]).map(e=>({ex: e.key, ...(e.sets ? {sets: +e.sets} : {}),
+        ...(e.duration_sec ? {durationSec: +e.duration_sec} : e.reps ? {reps: +e.reps} : {}), ...(e.lvl ? {lvl: +e.lvl} : {})})),
+    } : null);
+    // (A day with a title the app already uses, or with no exercise it knows, and the program is left out.)
+    if(days.some(d=> !d || !d.slots.length || LIFT_TEMPLATES[d.en] || Object.values(LIFT_SESSIONS).some(s=> s.en===d.en))) return;
+    const by = p.by_name ? String(p.by_name) : '';
+    const opt = {key: split, program: true, en: {t: String(p.name_en) + (by ? ` · by ${by}` : '')}, es: {t: String(p.name_es) + (by ? ` · de ${by}` : '')}, by, byUrl: p.by_url || ''};
+    LIFT_SPLIT_OPTIONS.push(opt);
+    undo(()=>{ const i = LIFT_SPLIT_OPTIONS.indexOf(opt); if(i>=0) LIFT_SPLIT_OPTIONS.splice(i, 1); });
+    days.forEach((d, i)=>{
+      setKey(LIFT_SESSIONS, split + ':' + i, {en: d.en, es: d.es, group: 'program', legs: d.legs, min: d.min});
+      const t = d.slots.slice(); t.program = true;
+      setKey(LIFT_TEMPLATES, d.en, t);
+    });
+    setKey(LIFT_SPLIT_STYLES, split, n=> Array.from({length: n}, (_, i)=> split + ':' + (i % days.length)));
+  });
+  clearPlanCaches();
+}
+// The copy kept on the phone, applied now (before anything is drawn).
+let workoutContentRaw = null;
+try{ workoutContentRaw = localStorage.getItem(WORKOUT_CONTENT_KEY); applyWorkoutContent(JSON.parse(workoutContentRaw || 'null')); }catch(e){ workoutContentRaw = null; }
+// A fresh copy: kept, applied and everything redrawn when it changed. At start, and when the app comes
+// back after an hour or more.
+let workoutContentAt = 0;
+async function refreshWorkoutContent(){
+  workoutContentAt = Date.now();
+  try{
+    await supabaseReady;
+    if(!sb || typeof sb.rpc!=='function') return;
+    const {data, error} = await sb.rpc('workout_content');
+    if(error || !data || typeof data!=='object') return;
+    const raw = JSON.stringify(data);
+    if(raw===workoutContentRaw) return;
+    workoutContentRaw = raw;
+    try{ localStorage.setItem(WORKOUT_CONTENT_KEY, raw); }catch(e){}
+    applyWorkoutContent(data);
+    // On a program: the coming week is rebuilt from it (or, taken off, from Altiro's own split -- the
+    // choice is kept, so it comes back if the program does).
+    if(String(state.liftSplit || '').startsWith('p:') && (state.trainingDays || []).length){
+      state.week = regenerateUpcomingWeek();
+      state.doneCount = computeDoneCount();
+    }
+    if(typeof refreshViews==='function') refreshViews();
+  }catch(e){}
+}
+document.addEventListener('visibilitychange', ()=>{
+  if(document.visibilityState==='visible' && Date.now() - workoutContentAt > 3600000) refreshWorkoutContent();
+});
 function moveDemoSvg(key, cls){
   if(DEMO_PHOTOS.has(key)){
     const src = `demos/${demoSlug(key)}`, ph = DEMO_PHOTOS.get(key);
     // A longer move: its pictures in order, the first one showing (mvFrame steps through them).
     if(ph.frames) return `<span class="mv-photo ${cls}" style="--ratio:${ph.ratio.toFixed(3)};--focus:${ph.focus}" data-move="${escapeHtml(key)}" data-frames="${ph.frames}" data-step="${ph.step || 0.8}" aria-hidden="true">${
       Array.from({length: ph.frames}, (_, i)=> `<img class="mv-photo-seq${i ? '' : ' on'}" src="${src}-${i+1}.webp" alt="" loading="lazy" decoding="async">`).join('')}</span>`;
-    return `<span class="mv-photo ${cls}" style="--ratio:${ph.ratio.toFixed(3)};--focus:${ph.focus}" data-move="${escapeHtml(key)}" aria-hidden="true"><img src="${src}-start.webp" alt="" loading="lazy" decoding="async">${ph.mid ? `<img class="mv-photo-mid" src="${src}-mid.webp" alt="" loading="lazy" decoding="async">` : ''}${ph.still ? '' : `<img class="mv-photo-end${ph.mid ? ' mv-photo-end3' : ''}" src="${src}-end.webp" alt="" loading="lazy" decoding="async">`}</span>`;
+    return `<span class="mv-photo ${cls}" style="--ratio:${ph.ratio.toFixed(3)};--focus:${ph.focus}" data-move="${escapeHtml(key)}" aria-hidden="true"><img src="${escapeHtml(ph.start || src+'-start.webp')}" alt="" loading="lazy" decoding="async">${ph.mid ? `<img class="mv-photo-mid" src="${src}-mid.webp" alt="" loading="lazy" decoding="async">` : ''}${ph.still ? '' : `<img class="mv-photo-end${ph.mid ? ' mv-photo-end3' : ''}" src="${escapeHtml(ph.end || src+'-end.webp')}" alt="" loading="lazy" decoding="async">`}</span>`;
   }
   const move = MOVES[key];
   if(!move) return '';
@@ -23371,6 +23506,7 @@ function openAppHandoff(user){
 setupSliders();
 ensureWeek();
 applyLang();
+refreshWorkoutContent(); // (exercises and programs from the database: see applyWorkoutContent)
 if(bootSplashOn()){
   document.getElementById('screen-welcome').hidden = true;
   // Signed in on this device: the logo shows until Today does (see enterSignedIn) -- a spinner joins it if

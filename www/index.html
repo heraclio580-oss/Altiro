@@ -10435,6 +10435,7 @@ function wireSetCheckDot(dot, rowEl, ex){
       if(next){ logPerfSelectedKey = next.key; rest = next.rest; e.stopPropagation(); }
     }
     refreshLogPerfCurrentHighlight();
+    if(checks[idx]) followCurrentExercise(ex.key);
     // A set just done: rest before the next one -- none after the very last set of the workout, and
     // none between the exercises of a superset. (Unticking a set leaves a running rest alone.)
     if(checks[idx]){
@@ -10558,6 +10559,17 @@ function removeLogPerfSet(rowEl, ex){
 // "Select the next workout and sets" -- once an exercise's sets are all checked off, highlight the
 // next not-yet-finished exercise as the current one automatically, unless the user has explicitly
 // picked a different (still-unfinished) one to work on instead.
+// A set just ticked moved the highlight to another exercise (the next in a superset or circuit, or the
+// next exercise once this one is done): the screen follows it, centring it -- not while a weight or reps
+// box is being typed in, and without the slide for "reduce motion".
+function followCurrentExercise(fromKey){
+  const row = document.querySelector('#logPerfExercisesList .exercise-log-row.current-exercise');
+  if(!row || row.getAttribute('data-exercise-key')===fromKey) return;
+  const a = document.activeElement;
+  if(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.closest('#logPerfExercisesList')) return;
+  const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  try{ row.scrollIntoView({behavior: still ? 'auto' : 'smooth', block: 'center'}); }catch(e){ try{ row.scrollIntoView(); }catch(e2){} }
+}
 function refreshLogPerfCurrentHighlight(){
   const rows = [...document.querySelectorAll('#logPerfExercisesList .exercise-log-row')];
   const selectedRow = logPerfSelectedKey

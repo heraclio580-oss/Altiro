@@ -3199,6 +3199,16 @@ a.install-nudge-add{text-decoration:none;}
           <span data-i18n="myLiftsBtn"></span>
         </button>
       </div>
+      <!-- A coach's program added on top of the plan, on days the user picks (see addonItemFor). -->
+      <div class="sheet-section" id="adjAddonSection" hidden>
+        <div class="st-label" data-i18n="addonLabel"></div>
+        <div class="chip-row" id="adjAddonChips"></div>
+        <div id="adjAddonDaysWrap" hidden>
+          <div class="st-label" style="margin-top:12px;" data-i18n="addonDaysLabel"></div>
+          <div class="chip-row" id="adjAddonDays"></div>
+        </div>
+        <div class="footer-note" style="text-align:left;margin-top:8px;" id="adjAddonNote"></div>
+      </div>
 
       </div>
 
@@ -3318,7 +3328,7 @@ a.install-nudge-add{text-decoration:none;}
       </div>
 
       <div class="sheet-section" id="dayDetailClassSection" hidden>
-        <div class="st-label" data-i18n="classesLabel"></div>
+        <div class="st-label" id="dayDetailClassLabel" data-i18n="classesLabel"></div>
         <div id="dayDetailClasses"></div>
       </div>
 
@@ -4327,6 +4337,10 @@ const STR = {
     classRemoveDay: "Just this day",
     classRemoveAll: "Every week",
     myClassesLabel: "My classes",
+    addonLabel: "Add a program to your training", addonNone: "None", addonDaysLabel: "On these days",
+    addonNote: "{program} on {days}, next to your own plan. On those days your lifting leaves out the arm and grip extras.",
+    addonNoteNoSkips: "{program} on {days}, next to your own plan.", addonPickDays: "Pick the days for it.",
+    addonTag: "Add-on · {program}", addonHeading: "Add-on program", addonClassesLabel: "Add-on and classes", addonStart: "Start", addonSkippedToast: "Skipped for today",
     myClassesEmpty: "No classes yet — add one with + Add a workout → Class.",
     classEvery: "Every {days}",
     classDoneMin: "Done · {min}",
@@ -5225,6 +5239,10 @@ const STR = {
     classRemoveDay: "Solo este día",
     classRemoveAll: "Todas las semanas",
     myClassesLabel: "Mis clases",
+    addonLabel: "Añade un programa a tu entrenamiento", addonNone: "Ninguno", addonDaysLabel: "En estos días",
+    addonNote: "{program} los {days}, junto a tu propio plan. Esos días tus pesas dejan fuera los extras de brazo y agarre.",
+    addonNoteNoSkips: "{program} los {days}, junto a tu propio plan.", addonPickDays: "Elige los días.",
+    addonTag: "Complemento · {program}", addonHeading: "Programa complementario", addonClassesLabel: "Complemento y clases", addonStart: "Empezar", addonSkippedToast: "Omitido por hoy",
     myClassesEmpty: "Aún no hay clases: añade una con + Añadir entrenamiento → Clase.",
     classEvery: "Cada {days}",
     classDoneMin: "Hecha · {min}",
@@ -7418,6 +7436,8 @@ function plannedExercises(session, date){
   const wave = liftWaveFor(session, d);
   let slots = liftSlotsFor(session, focus, level);
   if(!slots) return null;
+  const addonDrops = !(liftTemplateFor(title) || {}).program && typeof addonDropsOn==='function' && addonDropsOn(d); // (the plan builder also runs on its own, without the add-on)
+  if(addonDrops) slots = slots.filter((sl, i)=> i===0 || sl.core || !addonDrops.has(sl.m));
   // A recovery day (the last of 5 or more lifting days) is short -- the main lift, the next one and the
   // last (arms stay last), then the core -- since the mobility work is the main part of it.
   if(wave && wave.pos==='recovery' && !(liftTemplateFor(title) || {}).program){
@@ -7762,6 +7782,7 @@ const defaultState = () => ({
   planStartDate:null, // dateKey of the day the plan begins -- nothing is planned before it (see beforePlanStart)
   mileTime:null, // seconds -- a recent mile time the run paces are based on (see mileTimePaces)
   jogBaseline:null, // a new runner's latest longest steady jog {min, week, held} -- see recordJogBaseline()
+  addon:null, // a program added on top of the plan: {key, days (0 = Mon), from, skips} -- see addonItemFor()
   classes:[], // recurring classes {id, kind, name, days (0 = Mon), time 'HH:MM', minutes, from, skips} -- see classItemsFor()
   badges:null, // earned badges {id: dateKey} and the best efforts' top three; null until worked out (see checkBadges)
   hiddenLifts:[], // lift keys taken off Progress -> Your lifts; their logged workouts stay
@@ -8217,12 +8238,56 @@ function classItemsFor(key){
   extras.filter(w=>!used.has(w)).forEach(w=> items.push({id:'w:'+w.id, cls:null, extra:w, session:w.session, time:timeOf(w), minutes:minutesOf(w), done:!!w.completed}));
   return items.sort((a,b)=> (a.time||'99').localeCompare(b.time||'99'));
 }
+// A program added on top of the plan (state.addon): on each picked weekday from the day it was added
+// (minus skipped days), the program's next day in turn -- A, B, A... -- shown above the classes until it's
+// started; started, it's an ordinary added lifting workout with the coach's exercises (its title is the
+// program day's, see LIFT_TEMPLATES). null when the day has none.
+function addonProgram(){ return state.addon ? ADDON_PROGRAMS.find(p=> p.key===state.addon.key) || null : null; }
+function isAddonDay(key){
+  const a = state.addon, prog = addonProgram();
+  if(!prog || !Array.isArray(a.days) || key < (a.from || '') || (a.skips || []).includes(key)) return false;
+  return a.days.includes((parseDateKey(key).getDay()+6)%7);
+}
+function addonItemFor(key){
+  if(!isAddonDay(key)) return null;
+  const a = state.addon, prog = addonProgram();
+  // (Which day of the program: how many add-on days came before this one.)
+  let n = 0;
+  for(let d = parseDateKey(a.from || key); dateKey(d) < key; d = new Date(d.getFullYear(), d.getMonth(), d.getDate()+1)){ if(isAddonDay(dateKey(d))) n++; }
+  const day = prog.days[n % prog.days.length];
+  const titles = new Set(prog.days.flatMap(x=> [x.en, x.es]));
+  const started = ((state.dayLog[key]||{}).extraWorkouts||[]).some(w=> w.session && w.session.t==='strength' && titles.has(w.session.en.title));
+  if(started) return null;
+  return {prog, session: ses('strength', day.en, `${day.min} min`, day.es, `${day.min} min`)};
+}
+// The movements the plan's own lifting leaves out on an add-on day (the program's choice: arm and grip
+// work for an arm wrestling add-on, so the arms aren't worked twice).
+function addonDropsOn(date){
+  const prog = addonProgram();
+  return prog && prog.skips.length && isAddonDay(dateKey(date)) ? new Set(prog.skips) : null;
+}
+// The heading over a day's add-on and classes: "Add-on program", "Classes", or both.
+function classSectionLabel(key){
+  const L = STR[state.lang], addon = !!addonRowHtml(key), classes = classItemsFor(key).length>0;
+  return addon && classes ? L.addonClassesLabel : addon ? L.addonHeading : L.classesLabel;
+}
+function addonRowHtml(key){
+  const it = addonItemFor(key);
+  if(!it || key < dateKey(TODAY_DATE)) return '';
+  const L = STR[state.lang], sL = ST(it.session);
+  const start = key===dateKey(TODAY_DATE) ? `<button class="btn-text class-start" data-addon-start="${key}" type="button">${L.addonStart}</button>` : '';
+  return `<div class="manual-entry class-entry addon-entry" data-addon="${key}">
+      <span class="ic">${ICONS.class}</span>
+      <div class="body"><div class="n">${escapeHtml(sL.title)}</div><div class="v">${escapeHtml(L.addonTag.replace('{program}', it.prog[state.lang]))} · ${escapeHtml(sL.detail||'')}</div>${start}</div>
+      <button class="del" data-addon-skip="${key}" type="button" aria-label="Skip">${ICONS.trash}</button>
+    </div>`;
+}
 // A day's class rows (Home, Day Detail): Start (today), a done switch (today or a past day -- for a
 // class whose timer never got started, or one marked done by mistake), and delete / skip.
 function classRowsHtml(key){
   const L = STR[state.lang];
   const today = dateKey(TODAY_DATE);
-  return classItemsFor(key).map(it=>{
+  return addonRowHtml(key) + classItemsFor(key).map(it=>{
     const sL = ST(it.session);
     const time = it.extra && it.extra.performance && it.extra.performance.time ? Math.round(it.extra.performance.time) : null;
     const status = it.done ? `<div class="class-done">${ICONS.checkSm}${time ? L.classDoneMin.replace('{min}', fmtClassLength(time)) : L.recordDoneLabel}</div>` : '';
@@ -8239,6 +8304,22 @@ function classRowsHtml(key){
 }
 function bindClassRows(container, key, after){
   if(!container) return;
+  // The add-on: Start makes it today's added lifting workout and opens it; the bin skips it for that day.
+  container.querySelectorAll('[data-addon-start]').forEach(btn=> btn.addEventListener('click', ()=>{
+    const it = addonItemFor(key);
+    if(!it) return;
+    const w = addExtraWorkout(key, it.session);
+    if(!document.getElementById('dayDetailOverlay').hidden) closeDayDetail();
+    after();
+    openWorkoutPreview(key, {kind:'extra', id: w.id});
+  }));
+  container.querySelectorAll('[data-addon-skip]').forEach(btn=> btn.addEventListener('click', ()=>{
+    if(!state.addon) return;
+    state.addon = {...state.addon, skips: [...(state.addon.skips || []), key]};
+    saveProfileToCloud();
+    after();
+    showToast(STR[state.lang].addonSkippedToast);
+  }));
   const item = id => classItemsFor(key).find(it=>it.id===id);
   // The class's own recording for the day, made the first time it's needed.
   const recordingFor = it => it.extra || addExtraWorkout(key, it.session);
@@ -9960,7 +10041,7 @@ function renderHome(){
         <button class="del" data-del="${en.id}" type="button">${ICONS.trash}</button>
       </div>`).join('')}</div>
     </div>
-    ${todayClasses ? `<div class="st-label" style="margin-top:14px;">${L.classesLabel}</div><div id="homeClassesWrap">${todayClasses}</div>` : ''}
+    ${todayClasses ? `<div class="st-label" style="margin-top:14px;">${classSectionLabel(todayKey)}</div><div id="homeClassesWrap">${todayClasses}</div>` : ''}
   `;
   // Tapping the workout description opens the same Day Detail sheet as tapping today's cell in the
   // week strip above -- one consistent way to see the full schedule/actions for today.
@@ -13903,6 +13984,7 @@ function renderDayDetail(){
   extraSection.hidden = ddExtras.length===0 && !ddPending;
   const classesHtml = classRowsHtml(state.openDayKey);
   document.getElementById('dayDetailClassSection').hidden = !classesHtml;
+  document.getElementById('dayDetailClassLabel').textContent = classSectionLabel(state.openDayKey);
   document.getElementById('dayDetailClasses').innerHTML = classesHtml;
   bindClassRows(document.getElementById('dayDetailClasses'), state.openDayKey, ()=>{ refreshViews(); if(!document.getElementById('dayDetailOverlay').hidden) renderDayDetail(); });
   const firstDoneIdx = ddExtras.findIndex(w=>w.completed);
@@ -15876,7 +15958,9 @@ function openAdjustSheet(){
   ensureWeek();
   state.adjustDraft = {own: !!state.ownWorkouts, focusRatio: state.focusRatio, intensityIdx: state.focusRatio>=4 ? liftIntensity() : state.intensityIdx, liftIntensityIdx: state.liftIntensityIdx ?? null, trainingDays: state.trainingDays.slice(), weeklyMiles: state.weeklyMiles, equipment: state.equipment, liftSplit: state.liftSplit, mileTime: state.mileTime, hardRunDay: state.hardRunDay, longRunDay: state.longRunDay, runLiftDays: (state.runLiftDays||[]).slice(),
     // (The days the long run / fast run go on anyway, a hard class that day or not -- see planClassLoad.)
-    longOkDay: runDayOkOf('longRunOkDay', state.longRunDay), hardOkDay: runDayOkOf('fastRunOkDay', state.hardRunDay), askRunDay: null};
+    longOkDay: runDayOkOf('longRunOkDay', state.longRunDay), hardOkDay: runDayOkOf('fastRunOkDay', state.hardRunDay), askRunDay: null,
+    addon: state.addon ? {...state.addon, days: (state.addon.days || []).slice()} : null};
+  renderAdjAddon();
   document.getElementById('adjustOverlay').hidden = false;
   highlightNav('adjust');
   adjSlider.paint();
@@ -15915,6 +15999,38 @@ document.getElementById('adjOwnToggle').addEventListener('click', ()=>{
   state.adjustDraft.own = !state.adjustDraft.own;
   renderAdjOwn();
 });
+// Adjust: a program to add on top of the plan, and its days (spread out by default: the program's
+// suggested number a week, with a day between).
+function renderAdjAddon(){
+  const d = state.adjustDraft, L = STR[state.lang], sec = document.getElementById('adjAddonSection');
+  if(!d) return;
+  sec.hidden = !ADDON_PROGRAMS.length;
+  if(sec.hidden) return;
+  const cur = d.addon && ADDON_PROGRAMS.find(p=> p.key===d.addon.key) ? d.addon : null;
+  const opts = [{key:'', en:{t: STR.en.addonNone}, es:{t: STR.es.addonNone}}, ...ADDON_PROGRAMS.map(p=>({key: p.key, en:{t: p.en}, es:{t: p.es}}))];
+  renderChipRow('adjAddonChips', opts, cur ? cur.key : '', k=>{
+    if(!k){ d.addon = null; return renderAdjAddon(); }
+    if(cur && cur.key===k) return;
+    const prog = ADDON_PROGRAMS.find(p=> p.key===k);
+    const spread = {1:[2], 2:[1,4], 3:[0,2,4], 4:[0,1,3,5], 5:[0,1,2,4,5], 6:[0,1,2,3,4,5], 7:[0,1,2,3,4,5,6]}[prog.perWeek];
+    d.addon = {key: k, days: spread.slice(), from: null, skips: []};
+    renderAdjAddon();
+  });
+  document.getElementById('adjAddonDaysWrap').hidden = !cur;
+  const note = document.getElementById('adjAddonNote');
+  if(!cur){ note.textContent = ''; return; }
+  const el = document.getElementById('adjAddonDays');
+  el.innerHTML = DAY_NAMES_SHORT[state.lang].map((name, i)=> `<div class="chip ${cur.days.includes(i) ? 'sel' : ''}" data-weekday="${i}">${name}</div>`).join('');
+  el.querySelectorAll('.chip').forEach(c=> c.addEventListener('click', ()=>{
+    const i = +c.getAttribute('data-weekday'), at = cur.days.indexOf(i);
+    if(at<0) cur.days.push(i); else cur.days.splice(at, 1);
+    cur.days.sort((a, b)=> a-b);
+    renderAdjAddon();
+  }));
+  const prog = ADDON_PROGRAMS.find(p=> p.key===cur.key);
+  const names = cur.days.map(i=> DAY_NAMES_FULL[state.lang][i]).join(', ');
+  note.textContent = !cur.days.length ? L.addonPickDays : (prog.skips.length ? L.addonNote : L.addonNoteNoSkips).replace('{program}', prog[state.lang]).replace('{days}', names);
+}
 function renderAdjBaseline(){
   if(state.adjustDraft) renderBaselineChips('adj', state.adjustDraft, renderAdjBaseline);
 }
@@ -16068,6 +16184,10 @@ document.getElementById('applyAdjust').addEventListener('click', ()=>{
   else if(ownChanged && !d.own) startPlanOn(dateKey(TODAY_DATE));
   else if(d.weeklyMiles!==state.weeklyMiles && !(state.planStartDate && state.planStartDate > dateKey(TODAY_DATE))) startPlanOn(dateKey(TODAY_DATE));
   state.weeklyMiles = d.weeklyMiles;
+  // The add-on: a new program (or new days) starts its rotation today; none picked, or no days, takes it off.
+  const ad = d.addon && d.addon.days.length ? d.addon : null;
+  const sameAddon = ad && state.addon && state.addon.key===ad.key && String(state.addon.days)===String(ad.days);
+  state.addon = !ad ? null : sameAddon ? state.addon : {key: ad.key, days: ad.days.slice(), from: dateKey(TODAY_DATE), skips: []};
   state.week = regenerateUpcomingWeek();
   state.doneCount = computeDoneCount();
   // Without this, Apply only ever updated local state -- a refresh would reload the profile from
@@ -19241,6 +19361,8 @@ async function loadProfileFromCloud(){
     try{ localStorage.setItem('altiro_hidden_lifts', JSON.stringify(state.hiddenLifts)); }catch(e){}
   }
   if(Array.isArray(data.classes)) state.classes = data.classes;
+  if(data.addon_program && typeof data.addon_program==='object' && data.addon_program.key) state.addon = data.addon_program;
+  else if('addon_program' in data) state.addon = null;
   if('own_since' in data){ state.ownSince = data.own_since || null; state.ownWorkouts = !!state.ownSince; }
   if(data.plan_start) state.planStart = data.plan_start;
   if(data.plan_start_date) state.planStartDate = String(data.plan_start_date).slice(0,10);
@@ -19289,11 +19411,16 @@ async function saveProfileToCloud(){
       mile_time_sec: state.mileTime,
       classes: state.classes,
       own_since: state.ownWorkouts ? state.ownSince : null,
+      addon_program: state.addon,
       updated_at: new Date().toISOString(),
     };
     let { error } = await sb.from('profiles').update(payload).eq('id', state.userId);
-    // The newest columns first (run + lift days, then the run-day choices), so everything else still saves
-    // before they exist.
+    // The newest columns first (the add-on program, run + lift days, then the run-day choices), so
+    // everything else still saves before they exist.
+    if(error){
+      delete payload.addon_program;
+      ({ error } = await sb.from('profiles').update(payload).eq('id', state.userId));
+    }
     if(error){
       delete payload.run_lift_days; delete payload.run_lift_skips;
       ({ error } = await sb.from('profiles').update(payload).eq('id', state.userId));
@@ -22060,6 +22187,7 @@ const hasHowTo = key => hasDemo(key) || !!HOWTO[key];
 //   the coach's exercises, sets and reps or holds.
 // Re-applying first undoes the last copy, so an exercise or program taken off (approved = false) goes.
 const WORKOUT_CONTENT_KEY = 'altiro_workout_content_v1';
+const ADDON_PROGRAMS = []; // programs that can be added on top of the plan: {key, en, es, days [{en, es, min}], perWeek, skips}
 let workoutContentUndo = [];
 function undoWorkoutContent(){
   while(workoutContentUndo.length){ try{ workoutContentUndo.pop()(); }catch(e){} }
@@ -22120,9 +22248,19 @@ function applyWorkoutContent(content){
     // (A day with a title the app already uses, or with no exercise it knows, and the program is left out.)
     if(days.some(d=> !d || !d.slots.length || LIFT_TEMPLATES[d.en] || Object.values(LIFT_SESSIONS).some(s=> s.en===d.en))) return;
     const by = p.by_name ? String(p.by_name) : '';
+    const modes = Array.isArray(p.modes) && p.modes.length ? p.modes : ['plan', 'addon'];
+    if(modes.includes('addon')){
+      const ad = {key: p.key, en: String(p.name_en) + (by ? ` · by ${by}` : ''), es: String(p.name_es) + (by ? ` · de ${by}` : ''),
+        days: days.map(d=>({en: d.en, es: d.es, min: d.min})), perWeek: Math.min(7, Math.max(1, +p.addon_days || 2)),
+        skips: (Array.isArray(p.addon_skips) ? p.addon_skips : []).filter(m=> MOVEMENTS[m])};
+      ADDON_PROGRAMS.push(ad);
+      undo(()=>{ const i = ADDON_PROGRAMS.indexOf(ad); if(i>=0) ADDON_PROGRAMS.splice(i, 1); });
+    }
     const opt = {key: split, program: true, en: {t: String(p.name_en) + (by ? ` · by ${by}` : '')}, es: {t: String(p.name_es) + (by ? ` · de ${by}` : '')}, by, byUrl: p.by_url || ''};
-    LIFT_SPLIT_OPTIONS.push(opt);
-    undo(()=>{ const i = LIFT_SPLIT_OPTIONS.indexOf(opt); if(i>=0) LIFT_SPLIT_OPTIONS.splice(i, 1); });
+    if(modes.includes('plan')){
+      LIFT_SPLIT_OPTIONS.push(opt);
+      undo(()=>{ const i = LIFT_SPLIT_OPTIONS.indexOf(opt); if(i>=0) LIFT_SPLIT_OPTIONS.splice(i, 1); });
+    }
     days.forEach((d, i)=>{
       setKey(LIFT_SESSIONS, split + ':' + i, {en: d.en, es: d.es, group: 'program', legs: d.legs, min: d.min});
       const t = d.slots.slice(); t.program = true;

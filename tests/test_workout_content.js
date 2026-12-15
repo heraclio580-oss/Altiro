@@ -29,10 +29,14 @@ const CONTENT = {
     // A new name for one of the app's own, in Spanish only (its sets and weights stay the app's).
     {key:'Wrist Curl', name_en:'Wrist Curl', name_es:'Curl de muñeca (pulseo)', sets:9, reps:99},
   ],
-  programs: [{key:'arm-wrestling', name_en:'Arm wrestling', name_es:'Pulseo', by_name:'Coach Test', by_url:'https://example.com/coach', pro:true, days:[
+  programs: [{key:'arm-wrestling', name_en:'Arm wrestling', name_es:'Pulseo', by_name:'Coach Test', by_url:'https://example.com/coach', pro:true,
+    modes:['plan','addon'], addon_days:2, addon_skips:['arms','biceps','armstrength','grip'], days:[
     {title_en:'Arm Wrestling A', title_es:'Pulseo A', minutes:50, legs:false, exercises:[{key:'Cupping', sets:4, reps:8}, {key:'Wrist Curl', sets:3, reps:15}, {key:'Dead Hang', sets:3, duration_sec:20}]},
     {title_en:'Arm Wrestling B', title_es:'Pulseo B', minutes:45, legs:false, exercises:[{key:'Hammer Curl', sets:4, reps:10}, {key:'Cupping', sets:3, reps:12}]},
-  ]}],
+  ]},
+  // Only as an add-on: not a split to pick.
+  {key:'grip-finisher', name_en:'Grip finisher', name_es:'Final de agarre', modes:['addon'], addon_days:1, days:[
+    {title_en:'Grip Finisher', title_es:'Final de agarre', minutes:15, legs:false, exercises:[{key:'Dead Hang', sets:3, duration_sec:30}]}]}],
   version: '2026-12-16T10:00:00Z',
 };
 
@@ -146,6 +150,68 @@ async function app(o = {}){
     a.doc.getElementById('closeAdjust') && a.doc.getElementById('closeAdjust').click();
     const t = await a.today();
     check('...and the plan falls back to Altiro\'s own lifting days (no error)', !/Arm Wrestling|Cupping/.test(t) && t.length > 20 && !a.errors.length, t.slice(0, 120) + ' | ' + a.errors.join(' | '));
+    a.dom.window.close();
+  }
+
+  // ---- As an add-on, next to the user's own plan ----
+  {
+    const a = await app({cached: CONTENT});
+    // A lifting plan, full body every day: Friday's workout ends with arm work.
+    await a.adjust('full');
+    const before = await a.today();
+    a.go('adjust'); await wait(30);
+    const sec = a.doc.getElementById('adjAddonSection');
+    const addonChips = [...a.doc.querySelectorAll('#adjAddonChips .chip')].map(text);
+    check('Adjust: "Add a program to your training" -- None, and both add-on programs', !sec.hidden && addonChips.join(' / ')==='None / Arm wrestling · by Coach Test / Grip finisher', addonChips.join(' / '));
+    check('...an add-on-only program isn\'t a lifting split to pick', !a.chips().some(c=> c.startsWith('p:grip-finisher')) && a.chips().some(c=> c.startsWith('p:arm-wrestling')), a.chips().join(' | '));
+    a.doc.querySelector('#adjAddonChips .chip[data-key="arm-wrestling"]').click(); await wait(20);
+    const days = [...a.doc.querySelectorAll('#adjAddonDays .chip.sel')].map(text).join(',');
+    check('Picked: its suggested 2 days a week, spread out (Tuesday, Friday), and what it does', days==='TUE,FRI'
+      && /Arm wrestling · by Coach Test on Tuesday, Friday, next to your own plan\. On those days your lifting leaves out the arm and grip extras\./.test(text(a.doc.getElementById('adjAddonNote'))), days + ' | ' + text(a.doc.getElementById('adjAddonNote')));
+    a.doc.getElementById('applyAdjust').click(); await wait(80);
+    const t = await a.today();
+    check('Today (Friday): the plan\'s workout stays, and "Add-on program: Arm Wrestling A · Add-on · Arm wrestling · by Coach Test" with Start', /Full Body Strength/.test(t)
+      && /Add-on program Arm Wrestling A/.test(t) && /Add-on · Arm wrestling · by Coach Test · 50 min/.test(t) && !!a.doc.querySelector('[data-addon-start]'), t.slice(-260));
+    const armMoves = /Bicep Curl|Hammer Curl|Triceps Pushdown|Reverse Curl|Wrist Curl|Dead Hang/;
+    check('...the plan\'s own workout leaves out its arm work that day (the add-on covers it)', armMoves.test(before) && !armMoves.test(t.split('Add-on program')[0]), before.slice(0, 300) + ' /// ' + t.slice(0, 300));
+    // Next up: Tuesday has the program's next day.
+    a.go('calendar'); await wait(40);
+    a.doc.querySelector('#screen-calendar .mo-cell[data-date="2026-09-22"]').click(); await wait(80);
+    check('Tuesday (Day Detail): its next day, "Arm Wrestling B"', !a.doc.getElementById('dayDetailClassSection').hidden && text(a.doc.getElementById('dayDetailClassLabel'))==='Add-on program'
+      && /Arm Wrestling B/.test(text(a.doc.getElementById('dayDetailClasses'))), text(a.doc.getElementById('dayDetailClasses')));
+    a.doc.getElementById('closeDayDetail').click(); await wait(30);
+    // Start: today's added workout, the coach's exercises.
+    await a.today();
+    a.doc.querySelector('[data-addon-start]').click(); await wait(120);
+    const wp = text(a.doc.getElementById('wpExerciseList'));
+    check('Start: it opens as a workout with the coach\'s exercises (Cupping 4 x 8, Wrist Curl 3 x 15)', /Cupping 4 x 8/.test(wp) && /Wrist Curl 3 x 15/.test(wp), wp.slice(0, 200));
+    const after = await a.today();
+    check('...and it\'s now today\'s added workout (the add-on row gone)', !a.doc.querySelector('[data-addon-start]') && /Arm Wrestling A/.test(after), after.slice(-200));
+    check('No page errors', !a.errors.length, a.errors.join(' | '));
+    a.dom.window.close();
+  }
+  {
+    // Skipped: that day doesn't count, so Tuesday has A.
+    const a = await app({cached: CONTENT});
+    await a.adjust('full');
+    a.go('adjust'); await wait(30);
+    a.doc.querySelector('#adjAddonChips .chip[data-key="arm-wrestling"]').click(); await wait(20);
+    a.doc.getElementById('applyAdjust').click(); await wait(80);
+    await a.today();
+    a.doc.querySelector('[data-addon-skip]').click(); await wait(60);
+    const t = await a.today();
+    check('Skipped today: gone ("Skipped for today"), and the arm work is back in the plan\'s workout', !/Arm Wrestling A/.test(t) && /Skipped for today/.test(text(a.doc.getElementById('toastMsg'))), t.slice(-200));
+    a.go('calendar'); await wait(40);
+    a.doc.querySelector('#screen-calendar .mo-cell[data-date="2026-09-22"]').click(); await wait(80);
+    check('...so Tuesday has "Arm Wrestling A"', /Arm Wrestling A/.test(text(a.doc.getElementById('dayDetailClasses'))), text(a.doc.getElementById('dayDetailClasses')));
+    a.doc.getElementById('closeDayDetail').click(); await wait(30);
+    // Taken off in Adjust (None).
+    a.go('adjust'); await wait(30);
+    a.doc.querySelector('#adjAddonChips .chip[data-key=""]').click(); await wait(20);
+    a.doc.getElementById('applyAdjust').click(); await wait(80);
+    a.go('calendar'); await wait(40);
+    a.doc.querySelector('#screen-calendar .mo-cell[data-date="2026-09-22"]').click(); await wait(80);
+    check('"None" in Adjust: no add-on on Tuesday any more', !/Arm Wrestling/.test(text(a.doc.getElementById('dayDetailClasses'))));
     a.dom.window.close();
   }
 

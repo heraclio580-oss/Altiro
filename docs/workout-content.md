@@ -6,8 +6,14 @@ phone for offline use, and only ever sees rows marked **approved**.
 
 - **The app's own exercises and plans don't change.** A new exercise is only used by the programs that name
   it, unless you also put it in the general rotation (`in_rotation`).
-- **A program** becomes one more lifting split people can pick in setup and in Adjust, next to "Let Altiro
-  choose", "Push / Pull / Legs" and the others, labelled "Name · by Coach".
+- **A program** can be used two ways (the coach decides which, with `modes`):
+  - **As a lifting plan:** one more lifting split to pick in setup and in Adjust, next to "Let Altiro
+    choose", "Push / Pull / Legs" and the others, labelled "Name · by Coach".
+  - **As an add-on:** in Adjust → "Add a program to your training", on the days people pick, next to their
+    own plan. On those days it shows as "Add-on program" on Today and in Day Detail, with Start (it then
+    becomes that day's added workout) and a bin to skip the day. Its days go in turn, A, B, A... and a
+    skipped day doesn't count. On add-on days the plan's own lifting leaves out the movements in
+    `addon_skips` (for arm wrestling: arm and grip work), so nothing is trained twice.
 - **Its days** have exactly the coach's exercises, sets and reps or hold times, in their order: no pyramid
   and no core finisher are added. Weights still start from the lifter's level and move up week by week
   like every other lift, with the plan's lighter days and every 4th week a deload (one set fewer).
@@ -54,8 +60,9 @@ photos.
 ## Add a program
 
 ```sql
-insert into workout_programs (key, name_en, name_es, by_name, by_url, days, approved)
-values ('arm-wrestling', 'Arm wrestling', 'Pulseo', 'Coach Name', 'https://coach.example.com', '[
+insert into workout_programs (key, name_en, name_es, by_name, by_url, modes, addon_days, addon_skips, days, approved)
+values ('arm-wrestling', 'Arm wrestling', 'Pulseo', 'Coach Name', 'https://coach.example.com',
+  '{plan,addon}', 2, '{arms,biceps,armstrength,grip}', '[
   {"title_en": "Arm Wrestling A", "title_es": "Pulseo A", "minutes": 50, "legs": false, "exercises": [
     {"key": "Cupping", "sets": 4, "reps": 8},
     {"key": "Wrist Curl", "sets": 3, "reps": 15},
@@ -69,6 +76,10 @@ values ('arm-wrestling', 'Arm wrestling', 'Pulseo', 'Coach Name', 'https://coach
 ```
 
 - **key:** lowercase letters, digits and dashes.
+- **modes:** `'{plan,addon}'` (both, the default), `'{plan}'` or `'{addon}'`.
+- **addon_days:** as an add-on, the suggested sessions a week (picked for people at first, spread out).
+- **addon_skips:** as an add-on, the movements the plan's own lifting leaves out that day, for example
+  `'{arms,biceps,armstrength,grip}'`.
 - **days:** up to 7, in order. Someone lifting 3 days a week on a 2-day program does A, B, A.
 - **Day titles** must be new: not one of the app's own (like "Arm Day").
 - **lvl** on an exercise: 1 = intermediate and up, 2 = advanced only. Leave it out for everyone.

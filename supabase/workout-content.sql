@@ -44,6 +44,9 @@ create table if not exists public.workout_programs (
   by_url text,                            -- their coaching page
   pro boolean not null default true,      -- part of Altiro Pro
   days jsonb not null check (jsonb_typeof(days) = 'array' and jsonb_array_length(days) between 1 and 7),
+  modes text[] not null default '{plan,addon}', -- plan: a lifting split to follow; addon: added on top of someone's own plan
+  addon_days int check (addon_days between 1 and 7),  -- as an add-on: suggested sessions a week
+  addon_skips text[] not null default '{}',     -- as an add-on: movements the plan's own lifting leaves out that day (arms, biceps, armstrength, grip...)
   sort int not null default 100,
   approved boolean not null default false,
   updated_at timestamptz not null default now()
@@ -58,6 +61,11 @@ drop trigger if exists workout_programs_touch on public.workout_programs;
 create trigger workout_programs_touch before update on public.workout_programs for each row execute function public.workout_content_touch();
 
 alter table public.workout_exercises add column if not exists substitute text; -- (tables made before it)
+alter table public.workout_programs add column if not exists modes text[] not null default '{plan,addon}';
+alter table public.workout_programs add column if not exists addon_days int check (addon_days between 1 and 7);
+alter table public.workout_programs add column if not exists addon_skips text[] not null default '{}';
+-- Someone's add-on program and its days, kept with their profile.
+alter table public.profiles add column if not exists addon_program jsonb;
 alter table public.workout_exercises enable row level security;
 alter table public.workout_programs enable row level security;
 drop policy if exists "approved exercises" on public.workout_exercises;
@@ -76,7 +84,7 @@ returns json language sql stable security invoker set search_path = public as $$
              cues_en, cues_es, photo_start, photo_end, photo_ratio, in_rotation
       from workout_exercises where approved) e), '[]'::json),
     'programs', coalesce((select json_agg(p order by p.sort, p.key) from (
-      select key, name_en, name_es, by_name, by_url, pro, days, sort from workout_programs where approved) p), '[]'::json),
+      select key, name_en, name_es, by_name, by_url, pro, days, modes, addon_days, addon_skips, sort from workout_programs where approved) p), '[]'::json),
     'version', (select max(t) from (select max(updated_at) t from workout_exercises where approved
                                      union all select max(updated_at) from workout_programs where approved) v)
   );

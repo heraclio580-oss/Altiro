@@ -4231,7 +4231,7 @@ const STR = {
     tour_plan_t: "Your plan",
     tour_plan_b: "This week and next. Build and deload weeks are marked, and you can hold and drag a workout to move it to another day.",
     tour_adjust_t: "Make it yours",
-    tour_adjust_b: "This wrench opens Adjust: every choice that shapes your program. Let's go through them now.",
+    tour_adjust_b: "Change your running and lifting mix, intensity, days, miles and equipment any time here.",
     tour_focus_t: "Running or lifting",
     tour_focus_b: "Slide to set your mix: all running, all lifting, or anything in between.",
     tour_intensity_t: "Intensity",
@@ -4257,7 +4257,7 @@ const STR = {
     tour_strava_t: "Strava",
     tour_strava_b: "Connect Strava and your runs come in on their own.",
     tour_end_t: "You're all set",
-    tour_end_b: "Replay this tour any time from Settings, under Help.",
+    tour_end_b: "Reminders, Strava and classes are in Settings. Replay this tour any time from Settings, under Help.",
     tutSkip: "Skip",
     tutBack: "Back",
     tutNext: "Next",
@@ -5126,7 +5126,7 @@ const STR = {
     tour_plan_t: "Tu plan",
     tour_plan_b: "Esta semana y la próxima. Las semanas de carga y descarga están marcadas, y puedes mantener y arrastrar un entrenamiento para moverlo a otro día.",
     tour_adjust_t: "Hazlo tuyo",
-    tour_adjust_b: "Esta llave abre Ajustar: cada elección que da forma a tu programa. Vamos a verlas ahora.",
+    tour_adjust_b: "Cambia aquí cuando quieras tu mezcla de correr y pesas, la intensidad, los días, las millas y el equipo.",
     tour_focus_t: "Correr o pesas",
     tour_focus_b: "Desliza para elegir tu mezcla: solo correr, solo pesas o algo intermedio.",
     tour_intensity_t: "Intensidad",
@@ -5152,7 +5152,7 @@ const STR = {
     tour_strava_t: "Strava",
     tour_strava_b: "Conecta Strava y tus carreras llegan solas.",
     tour_end_t: "¡Todo listo!",
-    tour_end_b: "Repite este recorrido cuando quieras desde Ajustes, en Ayuda.",
+    tour_end_b: "Los recordatorios, Strava y las clases están en Ajustes. Repite este recorrido cuando quieras desde Ajustes, en Ayuda.",
     tutSkip: "Omitir",
     tutBack: "Atrás",
     tutNext: "Siguiente",
@@ -22124,31 +22124,19 @@ function closeTutorial(){
 const TOUR_DONE_KEY = 'altiro_tour_done';
 const adjSection = id => { const el = document.getElementById(id); return el && el.closest('.sheet-section'); };
 const settingsSection = id => { const el = document.getElementById(id); return el && el.closest('.sheet-section'); };
+// Nine stops (it was 22): Today, the week, the plan, where to change it, Calendar and Progress. The Adjust
+// choices aren't walked through -- setup just asked them -- and Settings' extras get a line at the end.
+// (The machinery for stops inside the Adjust sheet -- sheet, try, save -- stays, unused for now.)
 const TOUR_STEPS = [
   {key:'today',    screen:'home', target: ()=> document.getElementById('todayHero')},
   {key:'start',    screen:'home', target: ()=> document.getElementById('recordBtn')},
-  // (The week's numbers, in the Start card: the ring, and the distance when the week has running.)
-  {key:'week',     screen:'home', target: ()=> !document.getElementById('homeOverview').hidden ? document.getElementById('homeOverview') : document.getElementById('thRing')},
   {key:'strip',    screen:'home', target: ()=> document.getElementById('weekStrip')},
   {key:'session',  screen:'home', target: ()=> document.getElementById('sessionCard'), top:true},
-  // (Only on a lifting day: rearranging, adding and supersets.)
-  {key:'arrange',  screen:'home', target: ()=> document.getElementById('changeExercisesBtn')},
   {key:'plan',     screen:'week', target: ()=> document.querySelector('#weekList .plan-row') && [...document.querySelectorAll('#weekList .plan-row[data-week-idx="0"]')], top:true},
   {key:'adjust',   screen:'week', target: ()=> document.querySelector('#screen-week [data-open-adjust]')},
-  {key:'own',      sheet:true, try:true, target: ()=> document.getElementById('adjOwnSection')},
-  {key:'focus',    sheet:true, try:true, target: ()=> adjSection('adjSliderTrack')},
-  {key:'days',     sheet:true, try:true, target: ()=> adjSection('adjWeekdayChips')},
-  {key:'intensity',sheet:true, try:true, target: ()=> adjSection('adjIntensityTabs')},
-  {key:'miles',    sheet:true, try:true, target: ()=> document.getElementById('adjMilesSection')},
-  {key:'mile',     sheet:true, try:true, target: ()=> document.getElementById('adjMileSection')},
-  {key:'equip',    sheet:true, try:true, target: ()=> document.getElementById('adjEquipSection')},
-  {key:'apply',    sheet:true, target: ()=> document.getElementById('applyAdjust'), save:true},
   {key:'calendar', screen:'calendar', target: ()=> document.getElementById('calGrid'), top:true},
   // (Nothing logged yet: the note that stands in for the charts.)
   {key:'progress', screen:'progress', target: ()=> !document.getElementById('progEmpty').hidden ? document.getElementById('progEmpty') : document.getElementById('progWeeksSection'), top:true},
-  {key:'classes',  screen:'settings', target: ()=> settingsSection('myClassesList')},
-  {key:'reminders',screen:'settings', try:true, target: ()=> settingsSection('notifToggle')},
-  {key:'strava',   screen:'settings', target: ()=> settingsSection('stravaConnectBtn')},
   {key:'end',      screen:'home', target: null},
 ];
 const tour = {on:false, i:0, steps:[], adjSnapshot:null, raf:0};

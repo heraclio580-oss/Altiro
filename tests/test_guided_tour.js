@@ -40,34 +40,17 @@ function check(label, ok, detail){
   await back();
   check('Back goes back', title()==="Today's workout");
   const seen = [title()];
-  while(title()!=='Make it yours'){ await next(); seen.push(title()); if(seen.length>12) break; }
-  check('Today\'s stops, then the Plan', seen.join(' > ')==="Today's workout > Start Workout > This week > Your week > The details > Your plan > Make it yours", seen.join(' > '));
-  check('...on the Plan screen', screen()==='screen-week' && section()==='Plan');
-
-  // ---- personalizing: the real Adjust sheet, one choice at a time ----
-  await next();
-  check('Next opens Adjust on its first choice: your own workouts, or the plan', adjustOpen() && title()==='Your own workouts' && /Adjust/i.test(section()), title());
-  check('...which can be changed right there (taps go through)', !tapsBlocked() && /Try it/.test(doc.getElementById('tourTry').textContent) && !doc.getElementById('tourTry').hidden);
-  await back();
-  check('Back out of Adjust closes it, unsaved', !adjustOpen() && title()==='Make it yours');
-  await next();
-  const adjSeen = [title()];
-  while(title()!=='Training days'){ await next(); adjSeen.push(title()); if(adjSeen.length>8) break; }
-  const before = planDays();
-  // Add a fourth training day, inside the spotlight.
-  const free = [...doc.querySelectorAll('#adjWeekdayChips .chip')].find(c=>!c.classList.contains('sel'));
-  free.click(); await wait(20);
-  while(title()!=='Equipment and split'){ await next(); adjSeen.push(title()); if(adjSeen.length>8) break; }
-  check('Each choice in turn, top to bottom', adjSeen.join(' > ')==='Your own workouts > Running or lifting > Training days > Intensity > Weekly miles > Equipment and split', adjSeen.join(' > '));
-  await next();
-  check('Then: save your choices', title()==='Save your choices' && tapsBlocked());
-  await next();
-  check('Next saves the change and rebuilds the plan', !adjustOpen() && planDays()===before+1, `${before} -> ${planDays()}`);
-  check('...and moves on to the Calendar', title()==='Calendar' && screen()==='screen-calendar');
-  const rest = [title()];
-  while(doc.getElementById('tourNext').textContent==='Next'){ await next(); rest.push(title()); if(rest.length>8) break; }
-  check('Then Progress and Settings, and a last word', rest.join(' > ')==="Calendar > Progress > Classes > Reminders > Strava > You're all set", rest.join(' > '));
-  check('...that says where to replay it', /Settings/.test(doc.getElementById('tourBody').textContent) && doc.getElementById('tourNext').textContent==="Let's go" && doc.getElementById('tourSkip').hidden);
+  while(doc.getElementById('tourNext').textContent==='Next'){ await next(); seen.push(title()); if(seen.length>14) break; }
+  check('Nine stops: Today, the week, the plan, where to change it, Calendar, Progress, a last word',
+    seen.join(' > ')==="Today's workout > Start Workout > Your week > The details > Your plan > Make it yours > Calendar > Progress > You're all set", seen.join(' > '));
+  check('...no walk through the Adjust sheet (setup just asked those)', !adjustOpen());
+  check('...the last word points to Settings for reminders, Strava and classes, and how to replay it',
+    /Reminders, Strava and classes are in Settings/.test(doc.getElementById('tourBody').textContent) && /Replay this tour/.test(doc.getElementById('tourBody').textContent)
+    && doc.getElementById('tourNext').textContent==="Let's go" && doc.getElementById('tourSkip').hidden, doc.getElementById('tourBody').textContent);
+  await back(); await back(); await back();
+  check('"Make it yours" says what the wrench changes, on the Plan screen', title()==='Make it yours' && screen()==='screen-week' && section()==='Plan'
+    && /running and lifting mix, intensity, days, miles and equipment/.test(doc.getElementById('tourBody').textContent), doc.getElementById('tourBody').textContent);
+  while(doc.getElementById('tourNext').textContent==='Next'){ await next(); }
   await next();
   check('Let\'s go ends it on Today', ov.hidden && screen()==='screen-home');
 
@@ -76,31 +59,13 @@ function check(label, ok, detail){
   await wait(4200);
   check('It doesn\'t start again by itself', ov.hidden);
 
-  // ---- leaving Adjust without changing anything saves nothing ----
+  // ---- replay, then skip ----
   go('settings'); await wait(20);
   doc.getElementById('settingsTourBtn').click(); await wait(20);
   check('Settings replays it from the start', !ov.hidden && title()==="Today's workout");
-  while(title()!=='Save your choices'){ await next(); if(title()==='Calendar') break; }
-  const toast = doc.getElementById('toast');
-  toast.hidden = true;
-  await next();
-  check('Nothing changed in Adjust: nothing saved (no "updated" message)', toast.hidden && title()==='Calendar');
-
-  // ---- skip ----
+  await next(); await next();
   doc.getElementById('tourSkip').click(); await wait(20);
   check('Skip ends it, back on Today', ov.hidden && screen()==='screen-home');
-
-  // ---- a lifting-only plan has no weekly miles stop ----
-  go('adjust'); await wait(20);
-  for(let i=0;i<4;i++) doc.getElementById('adjSliderThumb').dispatchEvent(new w.KeyboardEvent('keydown', {key:'ArrowRight', bubbles:true}));
-  doc.getElementById('applyAdjust').click(); await wait(20);
-  go('settings'); await wait(20);
-  doc.getElementById('settingsTourBtn').click(); await wait(20);
-  while(title()!=='Running or lifting'){ await next(); if(title()==='Calendar') break; }
-  const liftSeen = [title()];
-  while(title()!=='Save your choices'){ await next(); liftSeen.push(title()); if(liftSeen.length>8) break; }
-  check('A lifting-only plan skips the running stops', !liftSeen.includes('Weekly miles') && liftSeen.includes('Equipment and split'), liftSeen.join(' > '));
-  doc.getElementById('tourSkip').click(); await wait(20);
 
   // ---- in Spanish ----
   go('settings'); await wait(10);
@@ -108,6 +73,8 @@ function check(label, ok, detail){
   doc.getElementById('settingsTourBtn').click(); await wait(20);
   check('In Spanish', title()==='El entrenamiento de hoy' && section()==='Hoy' && doc.getElementById('tourNext').textContent==='Siguiente' && doc.getElementById('tourSkip').textContent==='Saltar', `${title()} | ${section()}`);
   check('...and the Settings button too', /recorrido guiado/.test(doc.getElementById('settingsTourBtn').textContent));
+  while(doc.getElementById('tourNext').textContent==='Siguiente'){ await next(); if(/Ajustes/.test(doc.getElementById('tourBody').textContent) && doc.getElementById('tourNext').textContent!=='Siguiente') break; }
+  check('...its last word in Spanish too', /Los recordatorios, Strava y las clases están en Ajustes/.test(doc.getElementById('tourBody').textContent), doc.getElementById('tourBody').textContent);
 
   console.log(failures ? `${failures} FAILED` : 'ALL DONE');
   process.exit(0);

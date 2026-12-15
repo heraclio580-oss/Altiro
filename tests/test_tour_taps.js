@@ -40,30 +40,22 @@ const sleep = ms => new Promise(r=>setTimeout(r,ms));
   await sleep(300);
   check('On an explaining stop, tapping the spotlighted button does nothing', await page.evaluate(()=> document.getElementById('logPerfOverlay').hidden && !document.getElementById('tourOverlay').hidden));
 
-  // "Try it" stops: real taps change the choice.
-  await nextUntil('Training days');
-  const before = await page.evaluate(()=> document.querySelectorAll('#adjWeekdayChips .chip.sel').length);
-  await page.locator('#adjWeekdayChips .chip:not(.sel)').first().tap();
-  await sleep(200);
-  check('Training days: a tap adds a day', await page.evaluate(()=> document.querySelectorAll('#adjWeekdayChips .chip.sel').length)===before+1);
-  await page.locator('#adjWeekdayChips .chip.sel').first().tap();
-  await sleep(200);
-  check('...and a tap on a chosen day takes it off', await page.evaluate(()=> document.querySelectorAll('#adjWeekdayChips .chip.sel').length)===before);
-  await nextUntil('Intensity');
-  const tab = page.locator('#adjIntensityTabs > *').first();
-  await tab.tap();
-  await sleep(200);
-  check('Intensity: a tap picks it', await tab.evaluate(el=> el.classList.contains('sel') || el.classList.contains('active') || el.getAttribute('aria-selected')==='true'), await tab.evaluate(el=>el.className));
-  await nextUntil('Save your choices');
-  await page.tap('#tourNext');
-  await sleep(400);
-  check('Saving: the plan is updated with the choices tapped', await title()==='Calendar' && /updated/i.test(await page.evaluate(()=> document.getElementById('toastMsg').textContent)));
-  await nextUntil('Reminders');
-  check('Reminders: its switch is reachable', await page.evaluate(()=>{
-    const t = document.getElementById('notifToggle'), r = t.getBoundingClientRect();
-    return document.elementFromPoint(r.left + r.width/2, r.top + r.height/2)?.closest('#notifToggle')===t;
-  }));
-  // And the tour's own buttons always work.
+  // "Make it yours" points at the wrench without opening Adjust: a tap on it does nothing either.
+  await nextUntil('Make it yours');
+  const wrench = await page.locator('#screen-week [data-open-adjust]').boundingBox();
+  await page.touchscreen.tap(wrench.x + wrench.width/2, wrench.y + wrench.height/2);
+  await sleep(300);
+  check('"Make it yours": tapping the wrench doesn\'t open Adjust mid-tour', await page.evaluate(()=> document.getElementById('adjustOverlay').hidden && !document.getElementById('tourOverlay').hidden));
+  // Every stop's Next is a real tap away, to the end.
+  await nextUntil("You're all set");
+  check('Real taps on Next reach the last stop', await title()==="You're all set");
+  await page.tap('#tourNext'); await sleep(300);
+  check('...and "Let\'s go" ends it', await page.evaluate(()=> document.getElementById('tourOverlay').hidden));
+  // Skip, from a stop partway through.
+  await page.evaluate(()=> [...document.querySelectorAll('.proto-pill')].find(p=>p.dataset.navId==='settings').click());
+  await sleep(300);
+  await page.tap('#settingsTourBtn'); await sleep(600);
+  await nextUntil('Your plan');
   await page.tap('#tourSkip');
   await sleep(300);
   check('Skip still works', await page.evaluate(()=> document.getElementById('tourOverlay').hidden));

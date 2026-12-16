@@ -59,7 +59,10 @@ const text = el => (el ? el.textContent : '').replace(/\s+/g,' ').trim();
   check('(set-up) Band Pull-Apart is suggested', !!pick, names().join(', '));
   pick.click(); await wait(30);
   check('Tapping a suggestion adds that exercise, and the box is ready for the next', !![...doc.querySelectorAll('#logPerfExercisesList .exercise-log-row')].find(r=>r.getAttribute('data-exercise-key')==='Band Pull-Apart') && box.value==='' && sug.hidden);
-  [...doc.querySelectorAll('#logPerfExercisesList .exercise-log-row')].find(r=>r.getAttribute('data-exercise-key')==='Band Pull-Apart').querySelector('[data-remove-ex]').click();
+  // (Taken off again: Delete exercises, tap it, Delete.)
+  doc.getElementById('logPerfDelStart').click(); await wait(20);
+  [...doc.querySelectorAll('#logPerfExercisesList .exercise-log-row')].find(r=>r.getAttribute('data-exercise-key')==='Band Pull-Apart').click(); await wait(20);
+  doc.getElementById('logPerfDelGo').click();
   await wait(30);
 
   const add = async name => { type(doc.getElementById('logPerfAddExerciseInput'), name); await click('#logPerfAddExerciseBtn'); };
@@ -85,7 +88,7 @@ const text = el => (el ? el.textContent : '').replace(/\s+/g,' ').trim();
   await click('#recordBtn'); await wait(400);
   check('Back in: both exercises and every set as they were', !sheet.hidden && JSON.stringify(sets('Bench Press'))===JSON.stringify([['135','8'],['135','8']]) && JSON.stringify(sets('Cable Crossover Machine'))===JSON.stringify([['40','12']]));
   await add('Push-Up');
-  row('Push-Up').querySelector('.live-remove').click(); await wait(20);
+  await click('#logPerfDelStart'); await click(row('Push-Up')); await click('#logPerfDelGo');
   check('An exercise added by mistake can be removed', !row('Push-Up') && !!row('Bench Press'));
 
   await click('#saveLogPerf');

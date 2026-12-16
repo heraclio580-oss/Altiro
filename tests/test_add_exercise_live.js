@@ -59,7 +59,7 @@ function makeBackend(){
     await wait(950);
     const plan = keys();
     check('The plan\'s workout can take another exercise', !doc.getElementById('logPerfAddExercise').hidden);
-    check('...its own exercises have no remove button (Change exercises is for those)', !doc.querySelector('#logPerfExercisesList [data-remove-ex]') && !doc.getElementById('logPerfChangeExercisesBtn').hidden);
+    check('...no × beside any exercise\'s set buttons (Change exercises is still there)', !doc.querySelector('#logPerfExercisesList [data-remove-ex], #logPerfExercisesList .live-remove') && !doc.getElementById('logPerfChangeExercisesBtn').hidden);
 
     // Some of the workout done already, and a note.
     row(plan[0]).querySelector('[data-field="weight"]').value = '155';
@@ -74,7 +74,7 @@ function makeBackend(){
     check('Added: it comes last', keys().join()===[...plan, 'Hammer Curl'].join(), keys().join());
     check('...as the one up next', current()==='Hammer Curl', current());
     check('...with its demo (one of the app\'s exercises)', !!row('Hammer Curl').querySelector('.ex-demo-btn'));
-    check('...and a way to take it off again', !!row('Hammer Curl').querySelector('[data-remove-ex]'));
+    check('...no × beside its + (taken off with Delete exercises, under the list)', !row('Hammer Curl').querySelector('[data-remove-ex], .live-remove') && !!doc.getElementById('logPerfDelStart'));
     check('...and a handle to move it', !!row('Hammer Curl').querySelector('.ex-drag'));
     check('What was typed stays', row(plan[0]).querySelector('[data-field="weight"]').value==='155' && row(plan[0]).querySelector('.set-check-dot').classList.contains('checked'));
     check('...and so do the notes', doc.getElementById('logPerfNotesInput').value==='Squat rack busy', doc.getElementById('logPerfNotesInput').value);
@@ -99,7 +99,11 @@ function makeBackend(){
     check('Reopened: still there', keys().includes('Hammer Curl'), keys().join());
 
     doc.getElementById('logPerfNotesInput').value = 'Squat rack busy';
-    row('Hammer Curl').querySelector('[data-remove-ex]').click();
+    doc.getElementById('logPerfDelStart').click();
+    await wait(20);
+    row('Hammer Curl').click();
+    await wait(20);
+    doc.getElementById('logPerfDelGo').click();
     await wait(20);
     check('Taken off again: the plan\'s list as it was', keys().join()===plan.join(), keys().join());
     check('...notes still there', doc.getElementById('logPerfNotesInput').value==='Squat rack busy');

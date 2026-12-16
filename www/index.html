@@ -341,8 +341,6 @@ html.boot-signed-in #screen-welcome{visibility:hidden;}
 .round-set-grid .st-label{margin-bottom:4px;}
 .round-set-tools{display:flex;gap:4px;justify-content:flex-end;}
 .timer-next{margin-top:6px;font-weight:600;color:var(--accent-hover);min-height:1.4em;}
-.timer-announce{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px 0 16px;font-size:calc(13px * var(--fs, 1));color:var(--text-2);}
-.timer-announce input{width:18px;height:18px;accent-color:var(--accent);}
 .cta-catch{display:none;position:absolute;inset:0;cursor:pointer;}
 .cta-wrap .btn:disabled + .cta-catch{display:block;}
 .cta-hint{margin:0;text-align:center;font-size:calc(13px * var(--fs, 1));font-weight:600;color:var(--accent-hover);}
@@ -3714,7 +3712,6 @@ a.install-nudge-add{text-decoration:none;}
           <div class="stepper"><button type="button" data-field="rest" data-step="-15">−</button><span id="timerRestVal"></span><button type="button" data-field="rest" data-step="15">+</button></div>
         </div>
       </div>
-      <label class="timer-announce" id="timerAnnounceRow" hidden><input type="checkbox" id="timerAnnounceToggle"><span data-i18n="timerAnnounce"></span></label>
       <div class="timer-controls">
         <button class="btn btn-primary" id="timerStartPauseBtn" data-i18n="timerStartBtn"></button>
         <button class="btn btn-ghost" id="timerResetBtn" data-i18n="timerResetBtn"></button>
@@ -5126,7 +5123,7 @@ const STR = {
     roundSetNameLabel: "Name (optional)", roundSetNamePh: "e.g. Shadow boxing", addRoundSetBtn: "+ Add another set of rounds",
     roundSetN: "Set {n}", roundSetRemove: "Remove", roundSetUp: "Move up", roundsTotal: "{n} rounds · about {time} in all",
     useLastRoundsBtn: "Use my last setup", timerNextSet: "Next: {name}", timerSetRound: "Round {n} of {total}", timerOverall: "{n} of {total} overall",
-    timerAnnounce: "Say the next set's name", roundSetsStat: "Sets",
+    roundSetsStat: "Sets",
     intervalWorkLabel: "Round Duration (min:sec)",
     intervalRestLabel: "Rest Duration (min:sec)",
     exercisesLabel: "Exercises (optional)",
@@ -6041,7 +6038,7 @@ const STR = {
     roundSetNameLabel: "Nombre (opcional)", roundSetNamePh: "ej. Sombra", addRoundSetBtn: "+ Añadir otro bloque de rondas",
     roundSetN: "Bloque {n}", roundSetRemove: "Quitar", roundSetUp: "Subir", roundsTotal: "{n} rondas · unos {time} en total",
     useLastRoundsBtn: "Usar mi última configuración", timerNextSet: "Sigue: {name}", timerSetRound: "Ronda {n} de {total}", timerOverall: "{n} de {total} en total",
-    timerAnnounce: "Decir el nombre del siguiente bloque", roundSetsStat: "Bloques",
+    roundSetsStat: "Bloques",
     intervalWorkLabel: "Duración de la ronda (min:seg)",
     intervalRestLabel: "Duración del descanso (min:seg)",
     exercisesLabel: "Ejercicios (opcional)",
@@ -12119,19 +12116,6 @@ function playVoiceCue(key){
 // The bell under a recorded "Go"/"Stop" is played softer so the word stays clear on top of it.
 function cueWithBell(key){ playBell(playVoiceCue(key) ? 0.3 : undefined); }
 function cueWithDoubleBell(key){ playDoubleBell(playVoiceCue(key) ? 0.3 : undefined); }
-// The next set's name, in the phone's own voice and the app's language (the recorded voice only says Ready,
-// Go and Stop), during the rest before it. On unless turned off on the timer.
-const TIMER_ANNOUNCE_KEY = 'altiro_timer_announce';
-function timerAnnounceOn(){ try{ return localStorage.getItem(TIMER_ANNOUNCE_KEY)!=='0'; }catch(e){ return true; } }
-function speakNextSet(name){
-  try{
-    if(!window.speechSynthesis || typeof SpeechSynthesisUtterance==='undefined') return;
-    const u = new SpeechSynthesisUtterance(STR[state.lang].timerNextSet.replace('{name}', name));
-    u.lang = state.lang==='es' ? 'es-MX' : 'en-US'; u.rate = 1.05; u.volume = 1;
-    window.speechSynthesis.cancel();
-    window.speechSynthesis.speak(u);
-  }catch(e){}
-}
 // "Ready"/"Go"/"Stop" are always spoken in English regardless of the app's display language --
 // they're short, universal gym-timer commands, not content that needs translating.
 const TIMER_VOICE_CUES = {ready:'Ready', go:'Go', stop:'Stop'};
@@ -12201,7 +12185,6 @@ function openIntervalTimer(extraId){
   const eff = activeSession();
   const cfg = eff.interval || {rounds:6, workSec:180, restSec:60};
   timerState = defaultTimerState(cfg);
-  document.getElementById('timerAnnounceToggle').checked = timerAnnounceOn();
   loadVoiceClips(); // opening the timer is a tap, so the AudioContext made here is allowed to play
   renderTimerUI();
   document.getElementById('intervalTimerOverlay').hidden = false;
@@ -12223,7 +12206,6 @@ function renderTimerUI(){
   document.getElementById('timerRestVal').textContent = fmtClock(ts.restSec);
   // (Several sets: set up in Create Workout, so no steppers here.)
   document.getElementById('timerConfigRow').style.display = ts.started || ts.sets.length>1 ? 'none' : 'flex';
-  document.getElementById('timerAnnounceRow').hidden = ts.started || !multi;
   const nextEl = document.getElementById('timerNextLabel');
   nextEl.textContent = '';
   const phaseEl = document.getElementById('timerPhaseLabel');
@@ -12289,12 +12271,10 @@ function advanceTimerPhase(){
       renderTimerUI();
       return;
     }
-    const next = ts.seq[ts.roundNum];
     if(!cur.restSec){ ts.roundNum += 1; startRound(); renderTimerUI(); return; }
     ts.phase = 'rest';
     ts.remainingMs = cur.restSec*1000;
-    // A new set next: its name, once the bell has rung.
-    if(next && next.set!==cur.set && next.name && timerAnnounceOn()) setTimeout(()=>{ if(timerState===ts && ts.phase==='rest') speakNextSet(next.name); }, 1400);
+    // (A new set next: its name shows on screen -- "Next: Heavy bag" -- and isn't spoken.)
   } else {
     ts.roundNum += 1;
     startRound();
@@ -12424,9 +12404,6 @@ document.querySelectorAll('#intervalTimerOverlay [data-field]').forEach(btn=>{
     timerState = defaultTimerState({sets: timerState.sets});
     renderTimerUI();
   });
-});
-document.getElementById('timerAnnounceToggle').addEventListener('change', e=>{
-  try{ localStorage.setItem(TIMER_ANNOUNCE_KEY, e.target.checked ? '1' : '0'); }catch(err){}
 });
 document.getElementById('timerFinishBtn').addEventListener('click', ()=>{
   const ts = timerState, rounds = ts ? ts.rounds : null;

@@ -160,8 +160,8 @@ async function planRounds(a, name){
 
     // ---- The timer ----
     doc.getElementById('recordBtn').click(); await wait(40);
-    check('Timer: no steppers for several sets, "Next: Shadow boxing", and "Say the next set\'s name" (on)', doc.getElementById('timerConfigRow').style.display==='none'
-      && text(doc.getElementById('timerNextLabel'))==='Next: Shadow boxing' && !doc.getElementById('timerAnnounceRow').hidden && doc.getElementById('timerAnnounceToggle').checked, text(doc.getElementById('timerNextLabel')));
+    check('Timer: no steppers for several sets, "Next: Shadow boxing", and no "Say the next set\'s name" button', doc.getElementById('timerConfigRow').style.display==='none'
+      && text(doc.getElementById('timerNextLabel'))==='Next: Shadow boxing' && !doc.getElementById('timerAnnounceRow') && !doc.getElementById('timerAnnounceToggle'), text(doc.getElementById('timerNextLabel')));
     doc.getElementById('timerStartPauseBtn').click(); await wait(60);
     a.w.__warp(5000); await wait(300);
     const go1 = a.w.Date.now() - 400;
@@ -181,7 +181,7 @@ async function planRounds(a, name){
     a.w.__warp(20000); await wait(300);
     check('Before the heavy bag: "Next: Heavy bag" on screen', text(doc.getElementById('timerNextLabel'))==='Next: Heavy bag', text(doc.getElementById('timerNextLabel')));
     await wait(1600);
-    check('...and said in the phone\'s voice', a.spoken.some(s=> s.text==='Next: Heavy bag' && s.lang==='en-US'), JSON.stringify(a.spoken));
+    check('...shown only: the next set\'s name isn\'t spoken (no "Say the next set\'s name" any more)', !a.spoken.some(s=> /Heavy bag/.test(s.text)), JSON.stringify(a.spoken));
     a.w.__warp(5000); await wait(300);
     check('The heavy bag: "Heavy bag", "Round 1 of 1 · 3 of 3 overall"', text(doc.getElementById('timerPhaseLabel'))==='Heavy bag' && text(doc.getElementById('timerRoundLabel'))==='Round 1 of 1 · 3 of 3 overall');
     const tLast = a.w.Date.now();

@@ -1565,6 +1565,18 @@ a.install-nudge-add{text-decoration:none;}
 .founding-card .ck-item[data-fc-go]{cursor:pointer;}
 .founding-banner{margin:0 0 14px;background:var(--accent-tint);border:1px solid var(--accent);border-radius:var(--r-lg);padding:13px 14px;}
 .founding-banner[hidden]{display:none;}
+.founding-hero{margin:18px 0 6px;border:1.5px solid var(--accent);background:var(--accent-tint);border-radius:var(--r-lg);padding:16px 18px;text-align:center;}
+.founding-hero[hidden]{display:none;}
+.founding-hero .fh-eyebrow{font-family:var(--font-mono);font-size:calc(11px * var(--fs, 1));font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--accent-bright);}
+.founding-hero .fh-big{display:flex;align-items:baseline;justify-content:center;gap:8px;margin:4px 0 2px;}
+.founding-hero .fh-num{font-family:var(--font-display);font-weight:900;font-size:calc(64px * var(--fs, 1));line-height:1;color:var(--text);letter-spacing:-.02em;}
+.founding-hero .fh-of{font-family:var(--font-display);font-weight:700;font-size:calc(18px * var(--fs, 1));color:var(--text-2);}
+.founding-hero .fh-lbl{font-family:var(--font-display);font-weight:800;font-size:calc(17px * var(--fs, 1));color:var(--text);text-transform:uppercase;letter-spacing:.04em;}
+.founding-hero .fh-bar{height:10px;border-radius:var(--r-pill);background:var(--well);overflow:hidden;margin:12px 0 6px;border:1px solid var(--border);}
+.founding-hero .fh-bar i{display:block;height:100%;min-width:6px;background:var(--accent);border-radius:var(--r-pill);}
+.founding-hero .fh-barlbl{display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:calc(11px * var(--fs, 1));color:var(--text-2);}
+.founding-hero .fh-sub{font-size:calc(13px * var(--fs, 1));line-height:1.45;color:var(--text-2);margin-top:10px;}
+.founding-hero .fh-sub b{color:var(--text);}
 .founding-banner .t{font-family:var(--font-display);font-weight:700;font-size:calc(13.5px * var(--fs, 1));letter-spacing:0.02em;color:var(--text);}
 .founding-banner .s{font-size:calc(12px * var(--fs, 1));line-height:1.45;color:var(--text-2);margin-top:3px;}
 .founder-sign{font-size:calc(13px * var(--fs, 1));color:var(--text-2);font-style:italic;margin-top:10px;}
@@ -2043,6 +2055,8 @@ a.install-nudge-add{text-decoration:none;}
         </div>
         <figcaption id="heroWeekCaption" data-i18n="heroWeekCaption">A sample week: runs and lifts together, with the hard days kept apart.</figcaption>
       </figure>
+      <!-- Founding members: how many of the 100 spots are left, big, right above the main button (see renderWelcomeFounding). -->
+      <div class="founding-hero" id="welcomeFoundingHero" hidden></div>
       <div class="hero-cta" id="heroCta">
         <button class="btn btn-primary" data-i18n="startBtn" data-go="onb-goal">Start Free Week</button>
         <button class="btn btn-ghost" id="welcomeSignInBtn" type="button" data-i18n="welcomeSignInBtn">I have an account · Sign in</button>
@@ -4990,6 +5004,9 @@ const STR = {
     foundingManage: "Manage subscription", foundingTrophyGroup: "Founding member", foundingTrophyName: "Founding member #{n}",
     proStatusFounding: "Free for life", proStatusFoundingSub: "Founding member #{n} of {spots}",
     welcomeFoundingTitle: "FOUNDING MEMBERS: {left} OF {spots} SPOTS LEFT",
+    fhEyebrow: "Founding members", fhLeft: "spots left", fhLeftOne: "spot left", fhClaimed: "{n} claimed", fhLeftShort: "{n} left",
+    fhSubA: "The first {spots} members get Altiro Pro", fhFree: "free for life", fhSubB: ". Sign up, build your plan and log a workout to claim yours.",
+    fhAria: "Founding members: {left} of {spots} spots left",
     welcomeFoundingSub: "The first {spots} members get Altiro Pro free for life. Sign up, build your plan and log your first workout to claim a spot.",
     promoHaveCode: "Have a promo code?", promoPlaceholder: "Promo code", promoApplyBtn: "Apply", promoChecking: "Checking the code...",
     promoOk: "Code {code}: {extra} of Pro, on top of the free week.", promoBad: "That code isn't valid. Check the spelling.",
@@ -5902,6 +5919,9 @@ const STR = {
     foundingManage: "Administrar suscripción", foundingTrophyGroup: "Miembro fundador", foundingTrophyName: "Miembro fundador #{n}",
     proStatusFounding: "Gratis de por vida", proStatusFoundingSub: "Miembro fundador #{n} de {spots}",
     welcomeFoundingTitle: "MIEMBROS FUNDADORES: QUEDAN {left} DE {spots} LUGARES",
+    fhEyebrow: "Miembros fundadores", fhLeft: "lugares libres", fhLeftOne: "lugar libre", fhClaimed: "{n} ocupados", fhLeftShort: "quedan {n}",
+    fhSubA: "Los primeros {spots} miembros tienen Altiro Pro", fhFree: "gratis de por vida", fhSubB: ". Regístrate, crea tu plan y registra un entrenamiento para obtener el tuyo.",
+    fhAria: "Miembros fundadores: quedan {left} de {spots} lugares",
     welcomeFoundingSub: "Los primeros {spots} miembros tienen Altiro Pro gratis de por vida. Regístrate, crea tu plan y registra tu primer entrenamiento para obtener un lugar.",
     promoHaveCode: "¿Tienes un código promocional?", promoPlaceholder: "Código promocional", promoApplyBtn: "Aplicar", promoChecking: "Comprobando el código...",
     promoOk: "Código {code}: {extra} de Pro, además de la semana gratis.", promoBad: "Ese código no es válido. Revisa cómo se escribe.",
@@ -13126,13 +13146,26 @@ function renderFoundingCard(){
 }
 // The Welcome page: "Founding members: X of 100 spots left", while there are spots.
 function renderWelcomeFounding(){
-  const el = document.getElementById('welcomeFounding');
+  const el = document.getElementById('welcomeFounding'), hero = document.getElementById('welcomeFoundingHero');
   if(!el) return;
   const f = founding, show = !!(f && f.open && f.left > 0);
   el.hidden = !show;
+  if(hero) hero.hidden = !show;
   if(!show) return;
   const L = STR[state.lang];
   el.innerHTML = `<div class="t">${escapeHtml(foundingFill(L.welcomeFoundingTitle))}</div><div class="s">${escapeHtml(foundingFill(L.welcomeFoundingSub))}</div>`;
+  if(!hero) return;
+  // The big count above Start Free Week: 87 / 100 spots left, and a bar of the ones claimed.
+  const spots = f.spots || 100, left = Math.max(0, Math.min(spots, f.left)), taken = spots - left;
+  const pct = Math.round(taken / spots * 100);
+  hero.setAttribute('role', 'group');
+  hero.setAttribute('aria-label', foundingFill(L.fhAria));
+  hero.innerHTML = `<div class="fh-eyebrow">${escapeHtml(L.fhEyebrow)}</div>
+    <div class="fh-big" aria-hidden="true"><span class="fh-num">${left}</span><span class="fh-of">/ ${spots}</span></div>
+    <div class="fh-lbl" aria-hidden="true">${escapeHtml(left===1 ? L.fhLeftOne : L.fhLeft)}</div>
+    <div class="fh-bar" aria-hidden="true"><i style="width:${pct}%"></i></div>
+    <div class="fh-barlbl" aria-hidden="true"><span>${escapeHtml(L.fhClaimed.replace('{n}', taken))}</span><span>${escapeHtml(L.fhLeftShort.replace('{n}', left))}</span></div>
+    <div class="fh-sub">${escapeHtml(L.fhSubA.replace('{spots}', spots))} <b>${escapeHtml(L.fhFree)}</b>${escapeHtml(L.fhSubB)}</div>`;
 }
 async function claimFoundingSpot(){
   if(foundingClaiming || Date.now() - foundingTriedAt < 20000) return; // (not ready yet on the server: tried again later)

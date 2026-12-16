@@ -142,9 +142,19 @@ async function logWorkout(a){
     const a = await app();
     const ban = a.doc.getElementById('welcomeFounding');
     check('Welcome page: "FOUNDING MEMBERS: 37 OF 100 SPOTS LEFT"', !ban.hidden && /FOUNDING MEMBERS: 37 OF 100 SPOTS LEFT/.test(text(ban)) && /free for life/.test(text(ban)), text(ban));
+    // ...and big, right above Start Free Week.
+    const hero = a.doc.getElementById('welcomeFoundingHero');
+    check('Above Start Free Week: a big "37 / 100 spots left"', !hero.hidden && hero.nextElementSibling.id==='heroCta' && hero.querySelector('.fh-num').textContent==='37' && /\/ 100/.test(text(hero)) && /spots left/i.test(text(hero)), text(hero));
+    check('...a bar of the ones claimed (63 of 100)', hero.querySelector('.fh-bar i').style.width==='63%' && /63 claimed/.test(text(hero)) && /37 left/.test(text(hero)), text(hero));
+    check('...and what a spot gets you', /free for life/.test(text(hero)) && hero.getAttribute('aria-label')==='Founding members: 37 of 100 spots left');
+    a.doc.querySelector('.welcome-lang .lang-btn[data-lang="es"]').click(); await wait(20);
+    check('...in Spanish too', /Miembros fundadores/i.test(text(hero)) && /lugares libres/i.test(text(hero)) && /63 ocupados/.test(text(hero)) && /gratis de por vida/.test(text(hero)), text(hero));
     a.dom.window.close();
+    const one = await app({status: {open: true, spots: 100, taken: 99, left: 1, number: null}});
+    check('One left: "1 / 100 spot left"', /spot left/i.test(text(one.doc.getElementById('welcomeFoundingHero'))) && !/spots left/i.test(text(one.doc.getElementById('welcomeFoundingHero'))), text(one.doc.getElementById('welcomeFoundingHero')));
+    one.dom.window.close();
     const full = await app({status: {open: true, spots: 100, taken: 100, left: 0, number: null}});
-    check('...gone once all 100 are taken', full.doc.getElementById('welcomeFounding').hidden);
+    check('...gone once all 100 are taken', full.doc.getElementById('welcomeFounding').hidden && full.doc.getElementById('welcomeFoundingHero').hidden);
     full.dom.window.close();
   }
   // ---- A new account after launch ----

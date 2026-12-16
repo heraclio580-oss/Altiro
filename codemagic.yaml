@@ -51,4 +51,6 @@ workflows:
     publishing:
       app_store_connect:
         auth: integration
-        submit_to_testflight: true
+        # Uploads only: the build shows in TestFlight for the team. Not sent to Apple's beta review (that's for
+        # testers outside the team, and it failed a build whenever an earlier one of the same version was in it).
+        submit_to_testflight: false

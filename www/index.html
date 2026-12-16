@@ -5121,6 +5121,7 @@ const STR = {
     planPaceLabel: "Target Pace (min/mi, e.g. 9:30)",
     intervalRoundsLabel: "Rounds",
     roundSetNameLabel: "Name (optional)", roundSetNamePh: "e.g. Shadow boxing", addRoundSetBtn: "+ Add another set of rounds",
+    shareRoundsLine: "{rounds} · {work} work · {rest} rest", shareRoundsLineNoRest: "{rounds} · {work} work", shareRoundsN: "{n} rounds", shareRoundOne: "1 round",
     roundSetN: "Set {n}", roundSetRemove: "Remove", roundSetUp: "Move up", roundsTotal: "{n} rounds · about {time} in all",
     useLastRoundsBtn: "Use my last setup", timerNextSet: "Next: {name}", timerSetRound: "Round {n} of {total}", timerOverall: "{n} of {total} overall",
     roundSetsStat: "Sets",
@@ -6036,6 +6037,7 @@ const STR = {
     planPaceLabel: "Ritmo objetivo (min/mi, ej. 9:30)",
     intervalRoundsLabel: "Rondas",
     roundSetNameLabel: "Nombre (opcional)", roundSetNamePh: "ej. Sombra", addRoundSetBtn: "+ Añadir otro bloque de rondas",
+    shareRoundsLine: "{rounds} · {work} de trabajo · {rest} de descanso", shareRoundsLineNoRest: "{rounds} · {work} de trabajo", shareRoundsN: "{n} rondas", shareRoundOne: "1 ronda",
     roundSetN: "Bloque {n}", roundSetRemove: "Quitar", roundSetUp: "Subir", roundsTotal: "{n} rondas · unos {time} en total",
     useLastRoundsBtn: "Usar mi última configuración", timerNextSet: "Sigue: {name}", timerSetRound: "Ronda {n} de {total}", timerOverall: "{n} de {total} en total",
     roundSetsStat: "Bloques",
@@ -14716,9 +14718,10 @@ function parseMinSec(str, fallbackSec){
   return fallbackSec;
 }
 // While a time is typed on the number keypad, the colon goes in by itself: 2, 3, 0 -> "2:30".
-function clockTyped(v){
-  const d = String(v).replace(/\D/g, '').replace(/^0+/, '').slice(0, 4);
-  if(!d) return '';
+// (Only zeros typed: "0:00" -- no rest between rounds. Deleting back to only zeros empties the box.)
+function clockTyped(v, deleting){
+  const all = String(v).replace(/\D/g, ''), d = all.replace(/^0+/, '').slice(0, 4);
+  if(!d) return all && !deleting ? '0:00' : '';
   return d.length>2 ? `${d.slice(0,-2)}:${d.slice(-2)}` : `0:${d.padStart(2,'0')}`;
 }
 // Leaving the box: shown the usual way ("0:90" -> "1:30").
@@ -14786,7 +14789,7 @@ document.getElementById('createMoreRoundSets').addEventListener('click', e=>{
 document.getElementById('createIntervalSection').addEventListener('input', e=>{
   const el = e.target;
   if(el && el.matches && el.matches('[data-clock]')){
-    const v = clockTyped(el.value);
+    const v = clockTyped(el.value, /^delete/.test(e.inputType || ''));
     if(v!==el.value){ el.value = v; try{ el.setSelectionRange(v.length, v.length); }catch(err){} }
   }
   renderRoundSetsTotal();
@@ -17135,6 +17138,18 @@ function shareCardData(){
       stats.push({l:L.timerRestShort, v:fmtClock(cfg.restSec)});
     }
     stats.push({l:L.statTime, v:fmtDurationClock(logged.time>0 ? logged.time : intervalMinutes(cfg, rounds))});
+    // Several sets: one line each, like a lifting card's exercises -- "Heavy bag  3 rounds · 3:00 work · 1:00 rest".
+    // (Rounds as done, if the workout ended early; a set never reached isn't listed.)
+    const setsDone = Array.isArray(logged.sets) && logged.sets.length ? logged.sets : base.sets;
+    if(Array.isArray(setsDone) && setsDone.length>1){
+      roundSetsOf({sets: setsDone}).forEach((st, i)=>{
+        const raw = setsDone[i] || {}, n = raw.done!=null ? Math.max(0, Math.round(+raw.done) || 0) : st.rounds;
+        if(!n) return;
+        const work = fmtClock(st.workSec), rest = fmtClock(st.restSec);
+        const detail = (st.restSec ? L.shareRoundsLine : L.shareRoundsLineNoRest).replace('{rounds}', (n===1 ? L.shareRoundOne : L.shareRoundsN).replace('{n}', n)).replace('{work}', work).replace('{rest}', rest);
+        rows.push({name: st.name || L.roundSetN.replace('{n}', i+1), detail, groupCells: null, short: `${n} × ${work}`});
+      });
+    }
   } else {
     if(min>=1) stats.push({l:L.statTime, v:fmtActiveTime(min)});
     if(session.t==='strength' && logged.weight>0) stats.push({l:L.shareStatTopSet, v:`${fmtShareWeight(logged.weight)} ${unit} × ${logged.reps||0}`});
@@ -17152,6 +17167,7 @@ function shareCardData(){
   const elev = elevAvail && shareShowElev ? {d: prof.d, a: prof.a,
     low: `${state.lang==='es' ? 'Mín' : 'Low'} ${fmtElev(Math.min(...prof.a))}`, high: `${state.lang==='es' ? 'Máx' : 'High'} ${fmtElev(Math.max(...prof.a))}`} : null;
   return {kicker: L.workoutCompleteTitle, title: sessL.title || L.workoutCompleteTitle, stats, rows, splits, elev, elevAvail,
+    rowsLabel: session.t==='interval' && rows.length ? L.roundSetsStat : '',
     streak: state.streak>=1 ? L.shareStreak.replace('{n}', state.streak) : '', footer: L.shareFooter,
     routeSegs: isCardio(session.t) && logged.route ? routeSegments(logged.route) : null};
 }
@@ -17465,7 +17481,7 @@ function drawShareCard(canvas, d, format, clear, panel, style){
   if(d.rows.length){
     y += 64;
     b.fillStyle = TEXT2; b.font = MONO(24); spacing(b, true);
-    b.fillText(STR[state.lang].shareExercisesLabel.toUpperCase(), P, y); spacing(b, false);
+    b.fillText((d.rowsLabel || STR[state.lang].shareExercisesLabel).toUpperCase(), P, y); spacing(b, false);
     y += 18;
     const rowH = story ? 76 : 64, nameMax = story ? 36 : 32, detMax = story ? 32 : 30, detMin = 22;
     const space = areaH - y, lineH = px=> Math.round(px*1.5);

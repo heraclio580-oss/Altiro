@@ -138,6 +138,11 @@ async function planRounds(a, name){
     check('"1:30" typed with the colon still works', rest.value==='1:30', rest.value);
     rest.value = '90'; rest.dispatchEvent(new w.Event('change', {bubbles:true}));
     check('"90" (seconds) is tidied to "1:30" when the box is left', rest.value==='1:30', rest.value);
+    rest.value = ''; typeKeys(rest, '0');
+    check('Typing 0 means no rest: "0:00"', rest.value==='0:00', rest.value);
+    rest.value = '0:0'; rest.dispatchEvent(new w.InputEvent('input', {bubbles:true, inputType:'deleteContentBackward'}));
+    check('...and deleting from "0:00" empties the box', rest.value==='', rest.value);
+    rest.value = '1:30';
     doc.querySelector('[data-rs-up="1"]').click(); await wait(20);
     check('Moving a set keeps every time as typed', doc.getElementById('createWorkDurationInput').value==='3:00' && doc.querySelector('#createMoreRoundSets [data-rs="work"]').value==='2:30', doc.getElementById('createWorkDurationInput').value);
     a.dom.window.close();

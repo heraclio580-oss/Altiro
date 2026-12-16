@@ -106,6 +106,42 @@ async function planRounds(a, name){
 }
 
 (async () => {
+  // ---- Typing the times on the number keypad: the colon goes in by itself, and adding a set keeps them ----
+  {
+    const a = await (async()=>{ const x = app(); await wait(900); return x; })();
+    const {doc, w} = a;
+    a.go('home'); await wait(30);
+    doc.getElementById('addTodayWorkoutBtn').click(); await wait(30);
+    [...doc.querySelectorAll('#manualTypeRow .type-btn')].find(b=> b.dataset.type==='interval').click(); await wait(20);
+    const work = doc.getElementById('createWorkDurationInput'), rest = doc.getElementById('createRestDurationInput');
+    const typeKeys = (el, keys) => { for(const k of keys){ el.value = el.value + k; el.dispatchEvent(new w.Event('input', {bubbles:true})); } };
+    check('The time boxes open the number keypad', work.getAttribute('inputmode')==='numeric' && rest.getAttribute('inputmode')==='numeric');
+    typeKeys(work, '230');
+    check('Typing 2, 3, 0 shows "2:30"', work.value==='2:30', work.value);
+    typeKeys(rest, '45');
+    check('Typing 4, 5 shows "0:45"', rest.value==='0:45', rest.value);
+    work.value = work.value.slice(0, -1); work.dispatchEvent(new w.Event('input', {bubbles:true}));
+    check('Deleting goes back a digit ("2:30" -> "0:23")', work.value==='0:23', work.value);
+    typeKeys(work, '0');
+    const rounds = doc.getElementById('createRoundsInput');
+    rounds.value = '2'; rounds.dispatchEvent(new w.Event('input', {bubbles:true}));
+    doc.getElementById('addRoundSetBtn').click(); await wait(20);
+    check('Adding a set keeps what was typed (2 rounds, 2:30 work, 0:45 rest)', rounds.value==='2' && work.value==='2:30' && rest.value==='0:45', [rounds.value, work.value, rest.value].join(' '));
+    const set2 = doc.querySelector('#createMoreRoundSets .round-set');
+    check('...and the new set starts from the last one\'s times', set2.querySelector('[data-rs="work"]').value==='2:30' && set2.querySelector('[data-rs="rest"]').value==='0:45');
+    typeKeys((()=>{ const el = set2.querySelector('[data-rs="work"]'); el.value = ''; return el; })(), '300');
+    doc.getElementById('addRoundSetBtn').click(); await wait(20);
+    const sets = [...doc.querySelectorAll('#createMoreRoundSets .round-set')];
+    check('Adding another keeps the second set\'s typed time too (3:00)', sets.length===2 && sets[0].querySelector('[data-rs="work"]').value==='3:00' && work.value==='2:30', sets.map(x=> x.querySelector('[data-rs="work"]').value).join(','));
+    // Typed the old way, or with too many seconds: still read, never swapped for 3:00 / 1:00.
+    rest.value = '1:30'; rest.dispatchEvent(new w.Event('input', {bubbles:true}));
+    check('"1:30" typed with the colon still works', rest.value==='1:30', rest.value);
+    rest.value = '90'; rest.dispatchEvent(new w.Event('change', {bubbles:true}));
+    check('"90" (seconds) is tidied to "1:30" when the box is left', rest.value==='1:30', rest.value);
+    doc.querySelector('[data-rs-up="1"]').click(); await wait(20);
+    check('Moving a set keeps every time as typed', doc.getElementById('createWorkDurationInput').value==='3:00' && doc.querySelector('#createMoreRoundSets [data-rs="work"]').value==='2:30', doc.getElementById('createWorkDurationInput').value);
+    a.dom.window.close();
+  }
   // ---- Setting it up ----
   {
     const a = await (async()=>{ const x = app(); await wait(900); return x; })();

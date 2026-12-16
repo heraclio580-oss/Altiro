@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- The phone apps: no zooming at all (their web view honours this; a browser keeps its own zoom for people
+     who need it). -->
+<script>try{ if(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()) document.querySelector('meta[name="viewport"]').setAttribute('content', 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover'); }catch(e){}</script>
 <title>Altiro: The Hybrid Running + Strength Planner</title>
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="description" content="Altiro builds one weekly plan for your runs and lifts, with hard days spaced apart. GPS runs, set logging and Strava sync. First week free, no card.">
@@ -902,7 +905,9 @@ textarea.text-input{height:auto;min-height:64px;padding:10px 12px;resize:vertica
 .del:hover{color:var(--accent-hover);}
 
 /* ---------- sheet ---------- */
-.sheet-overlay{position:absolute;inset:0;background:rgba(10,10,11,0.55);display:flex;align-items:flex-end;z-index:80;}
+.sheet-overlay{position:absolute;inset:0;background:rgba(10,10,11,0.55);display:flex;align-items:flex-end;z-index:80;touch-action:pan-y;}
+/* (No double-tap zoom anywhere: two quick taps on + used to zoom a sheet in, with no way back out.) */
+html{touch-action:manipulation;}
 .sheet-overlay[hidden]{display:none;}
 #workoutPreviewOverlay{z-index:85;}
 #shareCardOverlay{z-index:86;} /* (opened from another sheet -- a Calendar day -- it goes over it) */
@@ -3506,9 +3511,9 @@ a.install-nudge-add{text-decoration:none;}
         <div class="st-label" style="margin-top:12px;" data-i18n="intervalRoundsLabel"></div>
         <input type="number" inputmode="numeric" class="text-input" id="createRoundsInput" min="1" value="6">
         <div class="st-label" style="margin-top:12px;" data-i18n="intervalWorkLabel"></div>
-        <input type="text" class="text-input" id="createWorkDurationInput" placeholder="3:00">
+        <input type="text" inputmode="numeric" class="text-input" id="createWorkDurationInput" data-clock placeholder="3:00" autocomplete="off">
         <div class="st-label" style="margin-top:12px;" data-i18n="intervalRestLabel"></div>
-        <input type="text" class="text-input" id="createRestDurationInput" placeholder="1:00">
+        <input type="text" inputmode="numeric" class="text-input" id="createRestDurationInput" data-clock placeholder="1:00" autocomplete="off">
         <div id="createMoreRoundSets"></div>
         <button class="btn-text" id="addRoundSetBtn" type="button" data-i18n="addRoundSetBtn"></button>
         <div class="footer-note" style="text-align:left;margin-top:6px;" id="roundSetsTotal"></div>
@@ -14723,9 +14728,27 @@ function readCreateTarget(){
   }
   return null;
 }
+// A round's time as typed: "2:30" (or "2.30", "2 30"), or just digits, microwave-style -- the last two
+// are seconds ("230" is 2:30, "45" is 0:45, "300" is 3:00). Anything else: fallbackSec.
 function parseMinSec(str, fallbackSec){
-  const m = str.trim().match(/^(\d+):(\d\d)$/);
-  return m ? parseInt(m[1],10)*60 + parseInt(m[2],10) : fallbackSec;
+  const t = String(str || '').trim();
+  let m = t.match(/^(\d{1,3})\s*[:.\s]\s*(\d{1,2})$/);
+  if(m) return parseInt(m[1],10)*60 + parseInt(m[2],10);
+  m = t.match(/^\d{1,5}$/);
+  if(m){ const d = t.replace(/^0+/, '') || '0'; return (d.length>2 ? parseInt(d.slice(0,-2),10) : 0)*60 + parseInt(d.slice(-2),10); }
+  return fallbackSec;
+}
+// While a time is typed on the number keypad, the colon goes in by itself: 2, 3, 0 -> "2:30".
+function clockTyped(v){
+  const d = String(v).replace(/\D/g, '').replace(/^0+/, '').slice(0, 4);
+  if(!d) return '';
+  return d.length>2 ? `${d.slice(0,-2)}:${d.slice(-2)}` : `0:${d.padStart(2,'0')}`;
+}
+// Leaving the box: shown the usual way ("0:90" -> "1:30").
+function clockTidy(el){
+  if(!el.value.trim()) return;
+  const sec = parseMinSec(el.value, null);
+  if(sec!=null) el.value = fmtClock(sec);
 }
 // The round workout's sets, as filled in: the first set's fields, then each added set's.
 function readRoundSets(){
@@ -14757,8 +14780,8 @@ function setRoundSets(sets){
     <input type="text" class="text-input" data-rs="name" maxlength="40" autocomplete="off" placeholder="${escapeHtml(L.roundSetNamePh)}" aria-label="${escapeHtml(L.roundSetNameLabel)}" value="${escapeHtml(st.name || '')}">
     <div class="round-set-grid">
       <div><div class="st-label">${escapeHtml(L.intervalRoundsLabel)}</div><input type="number" inputmode="numeric" min="1" class="text-input" data-rs="rounds" value="${st.rounds}"></div>
-      <div><div class="st-label">${escapeHtml(L.timerWorkShort)}</div><input type="text" class="text-input" data-rs="work" placeholder="3:00" value="${fmtClock(st.workSec)}"></div>
-      <div><div class="st-label">${escapeHtml(L.timerRestShort)}</div><input type="text" class="text-input" data-rs="rest" placeholder="1:00" value="${fmtClock(st.restSec)}"></div>
+      <div><div class="st-label">${escapeHtml(L.timerWorkShort)}</div><input type="text" inputmode="numeric" class="text-input" data-rs="work" data-clock placeholder="3:00" autocomplete="off" value="${fmtClock(st.workSec)}"></div>
+      <div><div class="st-label">${escapeHtml(L.timerRestShort)}</div><input type="text" inputmode="numeric" class="text-input" data-rs="rest" data-clock placeholder="1:00" autocomplete="off" value="${fmtClock(st.restSec)}"></div>
     </div></div>`).join('');
   document.getElementById('roundSet1Label').textContent = sets.length>1 ? `${L.roundSetN.replace('{n}', 1)} · ${L.roundSetNameLabel}` : L.roundSetNameLabel;
   renderRoundSetsTotal();
@@ -14783,7 +14806,17 @@ document.getElementById('createMoreRoundSets').addEventListener('click', e=>{
   else sets.splice(i, 1);
   setRoundSets(sets);
 });
-document.getElementById('createIntervalSection').addEventListener('input', renderRoundSetsTotal);
+document.getElementById('createIntervalSection').addEventListener('input', e=>{
+  const el = e.target;
+  if(el && el.matches && el.matches('[data-clock]')){
+    const v = clockTyped(el.value);
+    if(v!==el.value){ el.value = v; try{ el.setSelectionRange(v.length, v.length); }catch(err){} }
+  }
+  renderRoundSetsTotal();
+});
+document.getElementById('createIntervalSection').addEventListener('change', e=>{
+  if(e.target && e.target.matches && e.target.matches('[data-clock]')){ clockTidy(e.target); renderRoundSetsTotal(); }
+});
 document.getElementById('useLastRoundsBtn').addEventListener('click', ()=>{ const v = lastRoundSets(); if(v) setRoundSets(v); });
 // Kept with the workout: the total rounds and the first set's times (what older versions of the app read),
 // and the sets themselves when there are several or the set has a name. Remembered for "Use my last setup".
@@ -23341,6 +23374,8 @@ function isStandalone(){
   return navigator.standalone===true;
 }
 function isNativeShell(){ return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()); }
+// (Again here, in case the app's bridge wasn't ready when the page's head ran: no zooming in the apps.)
+try{ if(isNativeShell()) document.querySelector('meta[name="viewport"]').setAttribute('content', 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover'); }catch(e){}
 // ---- New version check (website): Safari and a home-screen app keep running the page they loaded, so
 // a deploy could go unseen for days. Each deploy stamps its build into this page and into version.json;
 // when the app comes back on screen (and every half hour while it's open) it checks version.json and,

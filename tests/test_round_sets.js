@@ -175,6 +175,8 @@ async function planRounds(a, name){
       `${text(doc.getElementById('timerPhaseLabel'))} | ${text(doc.getElementById('timerRoundLabel'))} | ${JSON.stringify(a.spoken.map(s=>s.text))}`);
     const t10 = a.w.Date.now();
     a.w.__warp(10200); await wait(300);
+    // (Its three taps are 130 ms apart in real time: on a busy machine the last can come a little later.)
+    for(let i=0; i<12 && clacks(a.tones, t10)<3; i++) await wait(100);
     check('10 seconds left: the clapper (three quick taps)', clacks(a.tones, t10)===3, clacks(a.tones, t10));
     const tEnd = a.w.Date.now();
     a.w.__warp(10000); await wait(600);

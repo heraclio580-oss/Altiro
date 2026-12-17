@@ -121,7 +121,7 @@ function hcWorkout(id, day, hour, miles, mins, type){
     check('Create workout: one Cardio button, no separate walk/hike/ride buttons', !!cardio() && /Cardio/.test(cardio().textContent) && doc.querySelectorAll('#manualTypeRow > .type-btn').length===3);
     cardio().click(); await wait(10);
     const opts = [...doc.querySelectorAll('#manualTypeRow .type-menu [data-cardio]')].map(b=> b.textContent.trim());
-    check('Tapping it opens the list: Run, Walk, Hike, Bike ride (then the gym machines)', opts.join('|')==='Run|Walk|Hike|Bike ride|Stair climber|Elliptical|Rowing machine', opts.join('|'));
+    check('Tapping it opens the list: Run, Walk, Hike, Bike ride (then the gym machines and Swim)', opts.join('|')==='Run|Walk|Hike|Bike ride|Stair climber|Elliptical|Rowing machine|Swim', opts.join('|'));
     doc.querySelector('#manualTypeRow [data-cardio="hike"]').click(); await wait(10);
     check('Picking Hike: the button says Hike, the list closes', /Hike/.test(cardio().textContent) && cardio().classList.contains('sel') && !doc.querySelector('#manualTypeRow .type-menu'));
     doc.getElementById('createCompletedToggle').click(); await wait(10); // (already done)

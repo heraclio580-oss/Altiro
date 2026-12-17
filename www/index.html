@@ -362,6 +362,24 @@ html.boot-signed-in #screen-welcome{visibility:hidden;}
 .chip-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px;}
 .chip{padding:8px 14px;background:var(--well);border:1px solid var(--border);border-radius:var(--r-pill);font-size:calc(12.5px * var(--fs, 1));color:var(--text-2);cursor:pointer;}
 .chip.sel{border-color:var(--accent);background:var(--accent-tint);color:var(--text);}
+/* A swim's fields (the workout screen, and Add workout for one already done). */
+.swim-fields .chip-row{display:flex;flex-wrap:wrap;gap:8px;}
+.swim-fields .swim-pools{margin-bottom:12px;}
+.swim-dist{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.swim-dist label{display:block;min-width:0;}
+.swim-timed-label{margin-top:16px;}
+.swim-pieces{display:flex;flex-direction:column;gap:8px;margin-bottom:10px;}
+.swim-pieces:empty{display:none;}
+.swim-piece{display:grid;grid-template-columns:76px auto 84px 1fr auto;align-items:center;gap:8px;}
+.swim-piece .text-input{height:40px;padding:0 10px;}
+.swim-u{font-family:var(--font-mono);font-size:calc(12px * var(--fs, 1));color:var(--text-2);}
+.swim-pp{font-family:var(--font-mono);font-size:calc(11.5px * var(--fs, 1));color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.swim-del{padding:0;font-size:calc(12px * var(--fs, 1));}
+.swim-quick .chip{padding:7px 11px;}
+.swim-note{text-align:left;margin-top:8px;}
+.manual-swim{margin-top:12px;}
+.manual-swim[hidden]{display:none;}
+.summary-exercises .se-row.best .se-result{color:var(--ok-icon);}
 .chip:hover{border-color:var(--hover-border);}
 .chip.sel:hover{border-color:var(--accent);}
 .field-row{display:flex;gap:8px;margin-top:9px;}
@@ -3517,6 +3535,8 @@ a.install-nudge-add{text-decoration:none;}
           <span class="sr-label" id="manualPaceLabel" data-i18n="cardioPaceLabel"></span>
           <span class="sr-value" id="manualPaceDisplay">-:--/mi</span>
         </div>
+        <!-- A swim already done: the pool, distance or laps, and timed swims, in the distance's place. -->
+        <div class="swim-fields manual-swim" id="manualSwimFields" hidden></div>
       </div>
 
       <div class="sheet-section" id="manualNotesSection">
@@ -3632,6 +3652,8 @@ a.install-nudge-add{text-decoration:none;}
         <div class="st-label" id="logPerfMachineLabel"></div>
         <input type="number" inputmode="decimal" step="1" min="0" class="text-input" id="logPerfMachineInput">
       </div>
+      <!-- A swim: the pool, the distance or laps, and timed swims (see renderSwimFields). -->
+      <div class="sheet-section" id="logPerfSwimSection" hidden><div class="swim-fields" id="logPerfSwimFields"></div></div>
 
       <div class="sheet-section" id="logPerfElevSection" hidden>
         <div class="st-label" id="logPerfElevLabel"></div>
@@ -4168,6 +4190,7 @@ const ICONS = {
   walk: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="3.6" r="1.4" fill="currentColor" stroke="none"/><path d="M10.5 6.5l-1.2 5 2.7 2.4.8 3.6M9.3 11.5l-1.6 2.1-2.4 3.4M10.5 6.5l2.6 2.4 2.4.6M10.5 6.5L8 8l-1 2.6"/></svg>',
   stairs: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 16.5h4V13h3.5V9.5h3.5V6h4"/><path d="M14 3h3.5"/></svg>',
   elliptical: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="10" cy="13" rx="7" ry="3.5"/><path d="M10 9.5V3M7.5 3h5M6 13h8"/></svg>',
+  swim: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="5" r="1.6"/><path d="M3.5 10.5l4-3 3 2.5 3-1.5"/><path d="M2 14c1.3 0 1.3-1 2.7-1s1.3 1 2.6 1 1.3-1 2.7-1 1.3 1 2.6 1 1.4-1 2.7-1 1.4 1 2.7 1"/><path d="M2 17.2c1.3 0 1.3-1 2.7-1s1.3 1 2.6 1 1.3-1 2.7-1 1.3 1 2.6 1 1.4-1 2.7-1 1.4 1 2.7 1"/></svg>',
   rower: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 16h16M5 16v-2.5h4M13 16l2.5-8"/><circle cx="7" cy="7" r="1.4"/><path d="M7 8.5l1.5 4M8 10.5l4.5-1"/></svg>',
   ride: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="13.5" r="3.2"/><circle cx="15" cy="13.5" r="3.2"/><path d="M5 13.5l3.2-6h5.3L15 13.5M8.2 7.5L10.5 13.5h-5.5M7 5.5h2.6M13 5h1.8l-1.3 2.5"/></svg>',
   class: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="14" height="13" rx="2"/><path d="M3 8h14M7 2.5v3M13 2.5v3"/><path d="M10 10.5v2.5l1.6 1"/></svg>',
@@ -4195,9 +4218,9 @@ const ICONS = {
   gauge: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14a7 7 0 0 1 14 0"/><path d="M10 14l3-4"/><circle cx="10" cy="14" r="1" fill="currentColor" stroke="none"/></svg>'
 };
 const TYPE_ICON = {run: ICONS.run, strength: ICONS.strength, hike: ICONS.hike, walk: ICONS.walk, ride: ICONS.ride, interval: ICONS.interval, rest: ICONS.rest, class: ICONS.class,
-  stairs: ICONS.stairs, elliptical: ICONS.elliptical, rower: ICONS.rower};
+  stairs: ICONS.stairs, elliptical: ICONS.elliptical, rower: ICONS.rower, swim: ICONS.swim};
 const MANUAL_TYPE_ICON = {run: ICONS.run, strength: ICONS.strength, hike: ICONS.hike, walk: ICONS.walk, ride: ICONS.ride, other: ICONS.flame, interval: ICONS.interval, class: ICONS.class,
-  stairs: ICONS.stairs, elliptical: ICONS.elliptical, rower: ICONS.rower};
+  stairs: ICONS.stairs, elliptical: ICONS.elliptical, rower: ICONS.rower, swim: ICONS.swim};
 // Distance workouts: a run, a walk, a hike, a bike ride -- each logged with a distance and a time. Only
 // runs count toward the plan, running miles, run badges and best efforts; the others count as workouts
 // (and toward the weekly streak), with their own totals in Progress.
@@ -4209,20 +4232,23 @@ const usesSpeed = t => t==='ride';
 const CARDIO_PACE = {run: 9.5, walk: 18, hike: 22, ride: 4};
 function cardioName(t, lang){
   const L = STR[lang || state.lang];
-  return ({run: L.actRun, walk: L.actWalk, hike: L.actHike, ride: L.actRide, stairs: L.actStairs, elliptical: L.actElliptical, rower: L.actRower})[t] || L.typeCardio;
+  return ({run: L.actRun, walk: L.actWalk, hike: L.actHike, ride: L.actRide, stairs: L.actStairs, elliptical: L.actElliptical, rower: L.actRower, swim: L.actSwim})[t] || L.typeCardio;
 }
 // Gym cardio machines: a stair climber, an elliptical, a rowing machine. Done for a time -- timed with the
 // workout clock, like a lift (not the GPS tracker) -- with one number of their own when it's known: the
 // floors climbed, the elliptical's distance, the rower's metres (and its pace per 500 m). None counts
 // toward running miles, or another activity's miles.
-const MACHINE_TYPES = ['stairs', 'elliptical', 'rower'];
+// (A swim is done the same way -- for a time, with the workout clock -- with its own numbers: the pool, the
+// distance, and timed swims for its bests. See "Swimming" below.)
+const MACHINE_TYPES = ['stairs', 'elliptical', 'rower', 'swim'];
 const isMachine = t => MACHINE_TYPES.includes(t);
 // The Cardio choices in Add workout: the distance kinds, then the machines.
 const CARDIO_MENU = [...CARDIO_TYPES, ...MACHINE_TYPES];
 // A machine's own number, as kept: perf.floors, perf.distance (miles) or perf.meters.
-const MACHINE_FIELD = {stairs: 'floors', elliptical: 'distance', rower: 'meters'};
+const MACHINE_FIELD = {stairs: 'floors', elliptical: 'distance', rower: 'meters', swim: 'swimDist'};
 function machineFieldLabel(t){
   const L = STR[state.lang];
+  if(t==='swim') return L.swimDistLabel.replace('{u}', lastSwimPool().u);
   return t==='stairs' ? L.machineFloorsLabel : t==='rower' ? L.machineMetersLabel : L.cardioDistanceLabel.replace('(mi)', useKm() ? '(km)' : '(mi)');
 }
 // From what was typed (floors, metres, or a distance in the unit shown) to what's kept; null when empty.
@@ -4239,6 +4265,7 @@ function machineStatText(t, perf){
   if(v==null) return '';
   if(t==='stairs') return `${fmtShareNum(v)} ${v===1 ? L.floorsUnit1 : L.floorsUnit}`;
   if(t==='rower') return `${fmtShareNum(v)} m`;
+  if(t==='swim') return `${fmtShareNum(v)} ${swimUnitOf(perf)}`;
   return distText(v, 2);
 }
 // A rower's pace: the time for each 500 m ("2:05/500m").
@@ -4248,11 +4275,166 @@ function machineStats(t, logged, min){
   if(min>0) stats.push({l: L.statTime, v: fmtDurationClock(min)});
   if(v!=null) stats.push({l: t==='stairs' ? L.statFloors : L.statDistance, v: t==='stairs' ? fmtShareNum(v) : machineStatText(t, logged)});
   if(t==='rower' && v && min>0) stats.push({l: L.statSplit500, v: rowPaceText(min, v).replace('/500m', '')});
+  if(t==='swim' && v && min>0) stats.push({l: L.statPace100.replace('{u}', swimUnitOf(logged)), v: swimPer100(Math.round(min*60), v)});
   return stats;
 }
 function rowPaceText(min, meters){ return min>0 && meters>0 ? `${fmtClock(Math.round(min*60/(meters/500)))}/500m` : ''; }
 // The line a machine workout shows in lists: its number and its time ("42 floors · 25:00").
 function machineVolume(t, perf, min){ return [machineStatText(t, perf), min>0 ? fmtDurationClock(min) : ''].filter(Boolean).join(' · '); }
+// ---- Swimming ----
+// A swim: the pool (25 m, 25 yd or 50 m -- the last one picked is remembered), the distance (or the laps,
+// from the pool's length), and timed swims: a distance and its time ("50 yd in 0:38", "1650 yd in 32:10"),
+// each with its pace per 100. Timed swims are the swim bests (in the trophy case), and a Summary says when
+// one is a new best. Kept with the workout: perf.pool, perf.swimUnit ('m' or 'yd'), perf.swimDist, perf.swims
+// ([{d, sec}]) and perf.swimId (which workout a timed swim came from).
+const SWIM_POOLS = [{id: '25m', len: 25, u: 'm'}, {id: '25yd', len: 25, u: 'yd'}, {id: '50m', len: 50, u: 'm'}];
+const SWIM_POOL_KEY = 'altiro_swim_pool';
+// The quick distances: a "mile" in a yards pool is the swimmer's mile, 1650 yd; in metres, 1500 m.
+const SWIM_QUICK = {yd: [50, 100, 200, 500, 1000, 1650], m: [50, 100, 200, 400, 800, 1500]};
+const SWIM_MILE = {yd: 1650, m: 1500};
+function swimPoolOf(id){ return SWIM_POOLS.find(p=> p.id===id) || null; }
+function lastSwimPool(){
+  let id = null;
+  try{ id = localStorage.getItem(SWIM_POOL_KEY); }catch(e){}
+  return swimPoolOf(id) || swimPoolOf(useKm() ? '25m' : '25yd');
+}
+function swimUnitOf(perf){ return perf && perf.swimUnit==='yd' ? 'yd' : 'm'; }
+// The time for each 100 ("1:16"), or ''.
+function swimPer100(sec, d){ return sec>0 && d>0 ? fmtClock(Math.round(sec/(d/100))) : ''; }
+function swimPaceText(sec, d, u){ const p = swimPer100(sec, d); return p ? `${p}/100${u}` : ''; }
+// "50 yd", "1,650 yd (mile)".
+function swimDistName(d, u){
+  const L = STR[state.lang];
+  return `${fmtShareNum(d)} ${u}` + (d===SWIM_MILE[u] ? ` (${u==='yd' ? L.swimMile : L.swimMetricMile})` : '');
+}
+function swimPieceHtml(p, u){
+  const L = STR[state.lang];
+  return `<div class="swim-piece">
+    <input type="number" inputmode="numeric" min="0" class="text-input" data-sp="d" value="${p.d || ''}" placeholder="100" aria-label="${escapeHtml(L.swimPieceDist.replace('{u}', u))}">
+    <span class="swim-u">${u}</span>
+    <input type="text" inputmode="numeric" class="text-input" data-sp="t" data-clock autocomplete="off" placeholder="0:00" value="${p.sec ? fmtClock(p.sec) : (p.raw || '')}" aria-label="${escapeHtml(L.swimPieceTime)}">
+    <span class="swim-pp">${escapeHtml(swimPaceText(p.sec, p.d, u))}</span>
+    <button type="button" class="btn-text swim-del" data-sp-del>${escapeHtml(L.swimRemove)}</button>
+  </div>`;
+}
+// The swim's fields, in `el` (the workout screen's, or Add workout's for a swim already done).
+function renderSwimFields(el, data){
+  const L = STR[state.lang], pool = swimPoolOf(data && data.pool) || lastSwimPool(), u = pool.u;
+  const dist = data && Number(data.swimDist) > 0 ? Number(data.swimDist) : '';
+  const pieces = data && Array.isArray(data.swims) ? data.swims : [];
+  el.dataset.pool = pool.id;
+  el.innerHTML = `<div class="st-label">${escapeHtml(L.swimPoolLabel)}</div>
+    <div class="chip-row swim-pools" role="group" aria-label="${escapeHtml(L.swimPoolLabel)}">${SWIM_POOLS.map(p=> `<button type="button" class="chip${p.id===pool.id ? ' sel' : ''}" data-swim-pool="${p.id}" aria-pressed="${p.id===pool.id}">${p.len} ${p.u}</button>`).join('')}</div>
+    <div class="swim-dist">
+      <label><span class="st-label">${escapeHtml(L.swimDistLabel.replace('{u}', u))}</span><input type="number" inputmode="numeric" min="0" class="text-input" data-swim="dist" value="${dist}"></label>
+      <label><span class="st-label">${escapeHtml(L.swimLapsLabel)}</span><input type="number" inputmode="numeric" min="0" class="text-input" data-swim="laps" value="${dist && dist % pool.len===0 ? dist/pool.len : ''}"></label>
+    </div>
+    <div class="st-label swim-timed-label">${escapeHtml(L.swimTimedLabel)}</div>
+    <div class="swim-pieces" data-swim="pieces">${pieces.map(p=> swimPieceHtml(p, u)).join('')}</div>
+    <div class="chip-row swim-quick">${SWIM_QUICK[u].map(d=> `<button type="button" class="chip" data-swim-add="${d}">+ ${d===SWIM_MILE[u] ? `${d} (${escapeHtml(u==='yd' ? L.swimMile : L.swimMetricMile)})` : d}</button>`).join('')}<button type="button" class="chip" data-swim-add="">${escapeHtml(L.swimAddOther)}</button></div>
+    <p class="footer-note swim-note">${escapeHtml(L.swimTimedNote)}</p>`;
+  if(!el.dataset.wired){ el.dataset.wired = '1'; wireSwimFields(el); }
+}
+// What's in the fields; raw keeps half-filled timed swims too (a mile added before it's swum).
+function readSwimFields(el, raw){
+  const pool = swimPoolOf(el.dataset.pool) || lastSwimPool();
+  const dist = parseInt((el.querySelector('[data-swim="dist"]') || {}).value, 10);
+  const swims = [...el.querySelectorAll('.swim-piece')].map(r=>{
+    const d = parseInt(r.querySelector('[data-sp="d"]').value, 10), t = r.querySelector('[data-sp="t"]').value;
+    const sec = t.trim() ? parseMinSec(t, null) : null;
+    return {d: d > 0 ? d : null, sec: sec > 0 ? sec : null, raw: t};
+  }).filter(p=> raw ? (p.d || p.raw.trim()) : (p.d && p.sec)).map(p=> raw ? p : {d: p.d, sec: p.sec});
+  // (No distance typed: the timed swims add up to it.)
+  const total = dist > 0 ? dist : swims.filter(p=> p.d && p.sec).reduce((t, p)=> t + p.d, 0);
+  return {pool: pool.id, swimUnit: pool.u, swimDist: total > 0 ? total : null, swims};
+}
+function wireSwimFields(el){
+  const redraw = changes=>{ const d = readSwimFields(el, true); renderSwimFields(el, {...d, ...changes}); el.dispatchEvent(new Event('input', {bubbles: true})); };
+  el.addEventListener('click', e=>{
+    const pool = e.target.closest('[data-swim-pool]'), add = e.target.closest('[data-swim-add]'), del = e.target.closest('[data-sp-del]');
+    if(pool){
+      try{ localStorage.setItem(SWIM_POOL_KEY, pool.getAttribute('data-swim-pool')); }catch(err){}
+      redraw({pool: pool.getAttribute('data-swim-pool')});
+    } else if(add){
+      const d = readSwimFields(el, true), v = parseInt(add.getAttribute('data-swim-add'), 10);
+      renderSwimFields(el, {...d, swims: [...d.swims, {d: v > 0 ? v : null, sec: null, raw: ''}]});
+      const rows = el.querySelectorAll('.swim-piece'), last = rows[rows.length-1];
+      try{ last.querySelector(v > 0 ? '[data-sp="t"]' : '[data-sp="d"]').focus(); }catch(err){}
+      el.dispatchEvent(new Event('input', {bubbles: true}));
+    } else if(del){
+      del.closest('.swim-piece').remove();
+      el.dispatchEvent(new Event('input', {bubbles: true}));
+    }
+  });
+  el.addEventListener('input', e=>{
+    const t = e.target, pool = swimPoolOf(el.dataset.pool) || lastSwimPool();
+    if(!t || !t.matches) return;
+    if(t.matches('[data-clock]')){
+      const v = clockTyped(t.value, /^delete/.test(e.inputType || ''));
+      if(v!==t.value){ t.value = v; try{ t.setSelectionRange(v.length, v.length); }catch(err){} }
+    }
+    if(t.matches('[data-swim="laps"]')){
+      const n = parseInt(t.value, 10);
+      el.querySelector('[data-swim="dist"]').value = n > 0 ? n*pool.len : '';
+    } else if(t.matches('[data-swim="dist"]')){
+      const n = parseInt(t.value, 10);
+      el.querySelector('[data-swim="laps"]').value = n > 0 && n % pool.len===0 ? n/pool.len : '';
+    }
+    const row = t.closest('.swim-piece');
+    if(row){
+      const d = parseInt(row.querySelector('[data-sp="d"]').value, 10), sec = parseMinSec(row.querySelector('[data-sp="t"]').value, null);
+      row.querySelector('.swim-pp').textContent = swimPaceText(sec, d, pool.u);
+    }
+  });
+  el.addEventListener('change', e=>{ if(e.target && e.target.matches && e.target.matches('[data-clock]')) clockTidy(e.target); });
+}
+// The workout screen's swim, kept on the phone as it's filled in (closing mid-swim loses nothing).
+const SWIM_DRAFT_KEY = 'altiro_swim_draft';
+function saveSwimDraft(){
+  const t = state._logTarget, el = document.getElementById('logPerfSwimFields');
+  if(!t || !el || document.getElementById('logPerfSwimSection').hidden || state._logMode!=='record') return;
+  try{ localStorage.setItem(SWIM_DRAFT_KEY, JSON.stringify({target: logTargetKey(t), ...readSwimFields(el, true)})); }catch(e){}
+}
+function loadSwimDraft(t){ try{ const d = JSON.parse(localStorage.getItem(SWIM_DRAFT_KEY) || 'null'); return d && d.target===logTargetKey(t) ? d : null; }catch(e){ return null; } }
+function clearSwimDraft(){ try{ localStorage.removeItem(SWIM_DRAFT_KEY); }catch(e){} }
+// Every timed swim logged: {d, u, sec, key (its day), id (its workout)}.
+function allTimedSwims(){
+  const out = [], todayKey = dateKey(TODAY_DATE);
+  Object.keys(state.dayLog).filter(k=> k<=todayKey).forEach(k=> doneWorkoutsOn(k).forEach(it=>{
+    if(it.type!=='swim' || !it.perf || !Array.isArray(it.perf.swims)) return;
+    const u = swimUnitOf(it.perf);
+    it.perf.swims.forEach(p=>{ if(p && p.d > 0 && p.sec > 0) out.push({d: Number(p.d), u, sec: Number(p.sec), key: k, id: it.perf.swimId || null}); });
+  }));
+  return out;
+}
+// The best time for a distance before this workout (its own timed swims left out), or null.
+function swimBestBefore(d, u, id){
+  const t = allTimedSwims().filter(p=> p.d===d && p.u===u && (!id || p.id!==id)).map(p=> p.sec);
+  return t.length ? Math.min(...t) : null;
+}
+// The Summary's lines: "50 yd · 0:38 · 1:16/100yd · New best".
+function swimSummaryRows(logged){
+  if(!logged || !Array.isArray(logged.swims) || !logged.swims.length) return null;
+  const L = STR[state.lang], u = swimUnitOf(logged);
+  return logged.swims.map(p=>{
+    const before = swimBestBefore(p.d, u, logged.swimId);
+    return {name: swimDistName(p.d, u), result: [fmtClock(p.sec), swimPaceText(p.sec, p.d, u), before!=null && p.sec < before ? L.swimNewBest : ''].filter(Boolean).join(' · '), best: before!=null && p.sec < before};
+  });
+}
+// The trophy case's swim bests: each distance swum, its three best times.
+function swimBestsHtml(){
+  const L = STR[state.lang], all = allTimedSwims();
+  if(!all.length) return '';
+  const groups = {};
+  all.forEach(p=>{ (groups[p.u+'|'+p.d] = groups[p.u+'|'+p.d] || []).push(p); });
+  const keys = Object.keys(groups).sort((a, b)=>{ const [ua, da] = a.split('|'), [ub, db] = b.split('|'); return ua===ub ? da - db : (ua==='yd' ? -1 : 1); });
+  const rows = keys.map(k=>{
+    const [u, d] = k.split('|'), list = groups[k].slice().sort((a, b)=> a.sec - b.sec || (a.key < b.key ? -1 : 1)).slice(0, 3);
+    return `<div class="effort-row"><span class="effort-name">${escapeHtml(swimDistName(Number(d), u))}</span><span class="effort-list">${list.map((r, i)=>
+      `<span class="effort"><span class="effort-medal ${['gold','silver','bronze'][i]}">${i+1}</span><b>${fmtClock(r.sec)}</b><em>${fmtTrophyDate(r.key).replace(/, \d{4}$/, '')}</em></span>`).join('')}</span></div>`;
+  }).join('');
+  return `<div class="trophy-group swim-bests"><div class="trophy-group-label">${escapeHtml(L.swimBestsLabel)}</div>${rows}</div>`;
+}
 // "15.2 mph" (shown as km/h where the app is set to km -- see kmText).
 function fmtSpeed(min, mi){ return min>0 && mi>0 ? `${(mi/(min/60)).toFixed(1)} mph` : '-- mph'; }
 // A distance workout's pace or (a ride's) speed.
@@ -5114,7 +5296,11 @@ const STR = {
     importOtherTitle: "Walks, hikes, rides and gym cardio", importOtherSub: "Bring them in from Strava and {health} too, next to your runs: stair climber, elliptical and rowing machine included.",
     otherActLabel: "Walks, hikes and rides", actWalked: "Walked", actHiked: "Hiked", actRidden: "Ridden", otherActTotal: "{mi} in all",
     typeCardio: "Cardio", actRun: "Run", actWalk: "Walk", actHike: "Hike", actRide: "Bike ride", cardioPickLabel: "Kind of cardio",
-    actStairs: "Stair climber", actElliptical: "Elliptical", actRower: "Rowing machine",
+    actStairs: "Stair climber", actElliptical: "Elliptical", actRower: "Rowing machine", actSwim: "Swim",
+    swimPoolLabel: "Pool", swimDistLabel: "Distance ({u})", swimLapsLabel: "Laps", swimTimedLabel: "Timed swims", swimAddOther: "+ Other distance",
+    swimMile: "mile", swimMetricMile: "metric mile", swimRemove: "Remove", swimPieceDist: "Distance ({u})", swimPieceTime: "Time",
+    swimTimedNote: "Add a time for each distance you swim against the clock. They go into your swim bests.", swimNewBest: "New best",
+    swimBestsLabel: "Swim bests", statPace100: "Pace /100{u}", dayTypeSwim: "Swim",
     machineFloorsLabel: "Floors", machineMetersLabel: "Distance (m)", floorsUnit: "floors", floorsUnit1: "floor", machineTimePlaceholder: "e.g. 20 min", machinePlanLabel: "Time",
     statFloors: "Floors", statSplit500: "Pace /500m", statSpeed: "Speed", statAvgSpeed: "Avg speed",
     typeWeightTraining: "Weight Training",
@@ -6037,7 +6223,11 @@ const STR = {
     importOtherTitle: "Caminatas, senderismo, bici y cardio de gimnasio", importOtherSub: "Tráelas también de Strava y {health}, junto a tus carreras: escaladora, elíptica y máquina de remo incluidas.",
     otherActLabel: "Caminatas, senderismo y bici", actWalked: "Caminado", actHiked: "Senderismo", actRidden: "En bici", otherActTotal: "{mi} en total",
     typeCardio: "Cardio", actRun: "Carrera", actWalk: "Caminata", actHike: "Senderismo", actRide: "Bicicleta", cardioPickLabel: "Tipo de cardio",
-    actStairs: "Escaladora", actElliptical: "Elíptica", actRower: "Máquina de remo",
+    actStairs: "Escaladora", actElliptical: "Elíptica", actRower: "Máquina de remo", actSwim: "Natación",
+    swimPoolLabel: "Piscina", swimDistLabel: "Distancia ({u})", swimLapsLabel: "Largos", swimTimedLabel: "Nados cronometrados", swimAddOther: "+ Otra distancia",
+    swimMile: "milla", swimMetricMile: "milla métrica", swimRemove: "Quitar", swimPieceDist: "Distancia ({u})", swimPieceTime: "Tiempo",
+    swimTimedNote: "Agrega un tiempo para cada distancia que nades contra el reloj. Se suman a tus mejores marcas de natación.", swimNewBest: "Nueva mejor marca",
+    swimBestsLabel: "Mejores marcas de natación", statPace100: "Ritmo /100{u}", dayTypeSwim: "Natación",
     machineFloorsLabel: "Pisos", machineMetersLabel: "Distancia (m)", floorsUnit: "pisos", floorsUnit1: "piso", machineTimePlaceholder: "ej. 20 min", machinePlanLabel: "Tiempo",
     statFloors: "Pisos", statSplit500: "Ritmo /500m", statSpeed: "Velocidad", statAvgSpeed: "Vel. media",
     typeWeightTraining: "Pesas",
@@ -11123,8 +11313,11 @@ function openLogPerformanceFor(logTarget, mode){
   document.getElementById('logPerfRepsSection').hidden = !(eff.t==='strength' && !exercises);
   document.getElementById('logPerfDistanceSection').hidden = !isCardio(eff.t);
   // A machine: timed with the workout clock below, and its own number here.
-  document.getElementById('logPerfMachineSection').hidden = !isMachine(eff.t);
-  if(isMachine(eff.t)){
+  document.getElementById('logPerfMachineSection').hidden = !isMachine(eff.t) || eff.t==='swim';
+  // A swim: its own fields -- as logged, or as far as they'd been filled in, or empty.
+  document.getElementById('logPerfSwimSection').hidden = eff.t!=='swim';
+  if(eff.t==='swim') renderSwimFields(document.getElementById('logPerfSwimFields'), perf && perf.swimUnit ? perf : (mode==='record' && loadSwimDraft(logTarget)) || {});
+  if(isMachine(eff.t) && eff.t!=='swim'){
     document.getElementById('logPerfMachineLabel').textContent = machineFieldLabel(eff.t);
     const mi = document.getElementById('logPerfMachineInput');
     mi.step = eff.t==='elliptical' ? '0.01' : '1';
@@ -11237,6 +11430,7 @@ function loadLogPerfDraft(t){
 }
 function clearLogPerfDraft(){ try{ localStorage.removeItem(LOG_DRAFT_KEY); }catch(e){} }
 ['input','click'].forEach(type=> document.getElementById('logPerfExercisesList').addEventListener(type, ()=> setTimeout(saveLogPerfDraft, 0)));
+['input','click','change'].forEach(type=> document.getElementById('logPerfSwimFields').addEventListener(type, ()=> setTimeout(saveSwimDraft, 0)));
 // The workout's own exercise list, changed while it's being done (saved with the workout, so it's
 // there on another device or after a restart).
 function setSessionExercises(t, list){
@@ -11895,9 +12089,15 @@ document.getElementById('saveLogPerf').addEventListener('click', function(){
     const t = workoutClockTouched || !workoutClockTimer ? readHmsMinutes('logPerfTime') : elapsedWorkoutMinutes();
     if(t) logged.time = t;
   }
-  if(isMachine(eff.t)){
+  if(isMachine(eff.t) && eff.t!=='swim'){
     const v = machineValueIn(eff.t, document.getElementById('logPerfMachineInput').value);
     if(v!=null) logged[MACHINE_FIELD[eff.t]] = v;
+  }
+  if(eff.t==='swim'){
+    const sw = readSwimFields(document.getElementById('logPerfSwimFields'));
+    Object.assign(logged, {pool: sw.pool, swimUnit: sw.swimUnit, ...(sw.swimDist ? {swimDist: sw.swimDist} : {}), ...(sw.swims.length ? {swims: sw.swims} : {}),
+      swimId: (resolved && resolved.performance && resolved.performance.swimId) || 'sw' + Date.now().toString(36)});
+    clearSwimDraft();
   }
   stopWorkoutClock();
   stopRest();
@@ -14546,6 +14746,11 @@ function updateCreateTargetSections(){
   document.getElementById('manualDistanceLabel').textContent = machine ? machineFieldLabel(manualEntryType) : kmText(L.cardioDistanceLabel);
   document.getElementById('manualDistanceInput').step = machine && manualEntryType!=='elliptical' ? '1' : '0.01';
   document.getElementById('manualDistanceInput').style.maxWidth = manualEntryType==='rower' ? '84px' : '70px';
+  // (A swim: its own fields in place of the distance.)
+  const swim = manualEntryType==='swim' && isCardioLog, swimEl = document.getElementById('manualSwimFields');
+  document.getElementById('manualDistanceInput').closest('.stat-row').hidden = swim;
+  swimEl.hidden = !swim;
+  if(swim && !swimEl.dataset.pool) renderSwimFields(swimEl, {});
   updateManualPaceDisplay();
 }
 // The Duration stat reads as separate hour/minute/second fields (so a logged run's real clock time,
@@ -14711,6 +14916,8 @@ function openManualEntry(){
   document.getElementById('classLenHInput').value = '1';
   document.getElementById('classLenMInput').value = '0';
   createMarkCompleted = true;
+  // (A swim's fields start empty each time -- filled in when Swim is picked.)
+  const swimEl = document.getElementById('manualSwimFields'); swimEl.innerHTML = ''; delete swimEl.dataset.pool;
   const L = STR[state.lang];
   document.getElementById('manualNameInput').value = '';
   document.getElementById('manualNameInput').placeholder = L.manualNamePlaceholder;
@@ -14924,7 +15131,14 @@ document.getElementById('saveManualEntry').addEventListener('click', ()=>{
   const isCardioLog = (isCardio(manualEntryType) || machine) && createMarkCompleted;
   let volume = document.getElementById('manualVolumeInput').value.trim();
   let cardioDistance = null, cardioDuration = null, machinePerf = null;
-  if(isCardioLog && machine){
+  if(isCardioLog && manualEntryType==='swim'){
+    // A swim: its time, the pool, its distance and timed swims.
+    cardioDuration = readHmsMinutes('manualDuration');
+    const sw = readSwimFields(document.getElementById('manualSwimFields'));
+    machinePerf = {...(cardioDuration ? {time: cardioDuration} : {}), pool: sw.pool, swimUnit: sw.swimUnit, ...(sw.swimDist ? {swimDist: sw.swimDist} : {}),
+      ...(sw.swims.length ? {swims: sw.swims} : {}), swimId: 'sw' + Date.now().toString(36)};
+    volume = machineVolume('swim', machinePerf, cardioDuration);
+  } else if(isCardioLog && machine){
     // A machine: its time, and its own number (floors, the elliptical's distance, the rower's metres).
     cardioDuration = readHmsMinutes('manualDuration');
     const v = machineValueIn(manualEntryType, document.getElementById('manualDistanceInput').value);
@@ -15806,6 +16020,7 @@ function renderTrophyCase(){
     <div class="trophy-body" id="trophyBody"${trophiesOpen ? '' : ' hidden'}>
     ${founding && founding.number ? `<div class="trophy-group"><div class="trophy-group-label">${escapeHtml(L.foundingTrophyGroup)}</div><div class="trophy-grid"><button class="trophy founder" type="button" data-founder="1">${founderBadgeSvg(founding.number, 52)}<span class="trophy-name">${escapeHtml(L.foundingTrophyName.replace('{n}', founding.number))}</span></button></div></div>` : ''}
     <div class="trophy-group"><div class="trophy-group-label">${L.bestEffortsLabel}</div>${efforts}<div class="lift-note">${L.bestNote.replace('{health}', healthLabel())}</div></div>
+    ${swimBestsHtml()}
     ${group(L.trophyFirsts, BADGES.filter(b=>b.g==='firsts'))}
     ${group(L.trophyStreaks, BADGES.filter(b=>b.g==='streaks'))}
     ${group(L.trophyMilestones, BADGES.filter(b=>b.g==='totals'))}
@@ -16923,11 +17138,11 @@ function renderSummary(){
   const stats = getSummaryStats(session, session.t==='strength' ? liftIntensity() : runIntensity(), logged);
   document.getElementById('summaryStats').innerHTML = stats.map(s=>`<div class="cell"><div class="l">${s.l}</div><div class="v">${s.v}</div></div>`).join('');
   const exercisesEl = document.getElementById('summaryExercisesList');
-  const exResults = getSummaryExercises(logged);
+  const exResults = session.t==='swim' ? swimSummaryRows(logged) : getSummaryExercises(logged);
   exercisesEl.hidden = !exResults;
   renderSummaryRoute(logged);
   // A long list of sets goes under the exercise's name, wrapping, instead of off the side of the card.
-  if(exResults) exercisesEl.innerHTML = exResults.map(r=>`<div class="se-row${String(r.result).length>24 ? ' stack' : ''}"><span class="se-name">${escapeHtml(r.name)}</span><span class="se-result">${escapeHtml(r.result)}</span></div>`).join('');
+  if(exResults) exercisesEl.innerHTML = exResults.map(r=>`<div class="se-row${String(r.result).length>24 ? ' stack' : ''}${r.best ? ' best' : ''}"><span class="se-name">${escapeHtml(r.name)}</span><span class="se-result">${escapeHtml(r.result)}</span></div>`).join('');
   document.getElementById('summaryRecoveryHead').textContent = RECOVERY_TIPS.head[state.lang];
   document.getElementById('summaryRecoveryList').innerHTML = recoveryTips(session, logged, viewing && summaryView.target ? summaryView.target.dayKey : dateKey(TODAY_DATE))
     .map(t=> `<li><b>${escapeHtml(t.label)}:</b> ${escapeHtml(t.text)}</li>`).join('');
@@ -17065,9 +17280,9 @@ function dayShareItems(key){
   return out.map((x, i)=> ({...x, i})).sort((a, b)=> (a.hm||'99:99').localeCompare(b.hm||'99:99') || a.i - b.i);
 }
 const DAY_TYPE_KEY = {strength:'dayTypeLift', run:'dayTypeRun', walk:'dayTypeWalk', hike:'dayTypeHike', ride:'dayTypeRide', class:'dayTypeClass', interval:'dayTypeIntervals',
-  stairs:'dayTypeStairs', elliptical:'dayTypeElliptical', rower:'dayTypeRower'};
+  stairs:'dayTypeStairs', elliptical:'dayTypeElliptical', rower:'dayTypeRower', swim:'dayTypeSwim'};
 const DAY_TYPE_COLOR = {strength:'#FF5257', run:'#2ECC71', walk:'#F5A524', hike:'#F5A524', ride:'#F5A524', class:'#A78BFA', interval:'#38BDF8',
-  stairs:'#38BDF8', elliptical:'#38BDF8', rower:'#38BDF8'};
+  stairs:'#38BDF8', elliptical:'#38BDF8', rower:'#38BDF8', swim:'#22D3EE'};
 // What an activity really was, by what was logged: sets make it a lift; a route or a distance (and no sets)
 // make it a run -- or the walk, hike or ride it was tracked as -- whatever the day had planned.
 function dayItemKind(it){
@@ -17177,6 +17392,11 @@ function shareCardData(){
     });
   } else if(isMachine(session.t)){
     stats.push(...machineStats(session.t, logged, min));
+    // A swim's timed swims, one line each ("50 yd  0:38 · 1:16/100yd").
+    if(session.t==='swim' && Array.isArray(logged.swims)){
+      const u = swimUnitOf(logged);
+      logged.swims.forEach(p=>{ if(p && p.d > 0 && p.sec > 0) rows.push({name: swimDistName(p.d, u), detail: `${fmtClock(p.sec)} · ${swimPaceText(p.sec, p.d, u)}`, groupCells: null, short: fmtClock(p.sec)}); });
+    }
   } else if(isCardio(session.t)){
     const mi = logged.distance!=null ? Number(logged.distance) : plannedMilesOf(session);
     const gpsRun = !!(logged.route && logged.route.length);
@@ -17224,7 +17444,7 @@ function shareCardData(){
   const elev = elevAvail && shareShowElev ? {d: prof.d, a: prof.a,
     low: `${state.lang==='es' ? 'Mín' : 'Low'} ${fmtElev(Math.min(...prof.a))}`, high: `${state.lang==='es' ? 'Máx' : 'High'} ${fmtElev(Math.max(...prof.a))}`} : null;
   return {kicker: L.workoutCompleteTitle, title: sessL.title || L.workoutCompleteTitle, stats, rows, splits, elev, elevAvail,
-    rowsLabel: session.t==='interval' && rows.length ? L.roundSetsStat : '',
+    rowsLabel: session.t==='interval' && rows.length ? L.roundSetsStat : session.t==='swim' && rows.length ? L.swimTimedLabel : '',
     streak: state.streak>=1 ? L.shareStreak.replace('{n}', state.streak) : '', footer: L.shareFooter,
     routeSegs: isCardio(session.t) && logged.route ? routeSegments(logged.route) : null};
 }
@@ -20731,7 +20951,8 @@ function toggleImportOther(){
 document.getElementById('importOtherToggle').addEventListener('click', toggleImportOther);
 document.getElementById('importOtherToggle').addEventListener('keydown', e=>{ if(e.key==='Enter' || e.key===' '){ e.preventDefault(); toggleImportOther(); } });
 renderImportOther();
-function importKinds(){ return importOtherOn() ? ['run', 'walk', 'hike', 'ride', ...MACHINE_TYPES] : ['run']; }
+// (Swims aren't brought in from Strava or Health yet.)
+function importKinds(){ return importOtherOn() ? ['run', 'walk', 'hike', 'ride', ...MACHINE_TYPES.filter(t=> t!=='swim')] : ['run']; }
 const STRAVA_KINDS = {Run:'run', TrailRun:'run', VirtualRun:'run', Walk:'walk', Hike:'hike',
   Ride:'ride', VirtualRide:'ride', EBikeRide:'ride', GravelRide:'ride', MountainBikeRide:'ride', EMountainBikeRide:'ride',
   StairStepper:'stairs', Elliptical:'elliptical', Rowing:'rower', VirtualRow:'rower'};

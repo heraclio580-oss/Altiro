@@ -135,7 +135,7 @@ function hcWorkout(id, day, hour, miles, mins, type){
     await wait(20);
     cardio().click(); await wait(10);
     const opts = [...doc.querySelectorAll('#manualTypeRow .type-menu [data-cardio]')].map(b=> b.textContent.trim());
-    check('Cardio: Run, Walk, Hike, Bike ride, then Stair climber, Elliptical, Rowing machine', opts.join('|')==='Run|Walk|Hike|Bike ride|Stair climber|Elliptical|Rowing machine', opts.join('|'));
+    check('Cardio: Run, Walk, Hike, Bike ride, then Stair climber, Elliptical, Rowing machine, Swim', opts.join('|')==='Run|Walk|Hike|Bike ride|Stair climber|Elliptical|Rowing machine|Swim', opts.join('|'));
     check('...each with its own icon', [...doc.querySelectorAll('#manualTypeRow .type-menu [data-cardio]')].every(b=> b.querySelector('svg')));
     doc.getElementById('closeManualEntry') && doc.getElementById('closeManualEntry').click(); await wait(10);
 

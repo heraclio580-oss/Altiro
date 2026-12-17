@@ -19628,7 +19628,7 @@ function maybeShowFirstWorkout(){
   // (After anything else up first -- a new account's Day One badge, say: never two sheets at once.)
   let tries = 0;
   const show = ()=>{
-    if(elFor('home').hidden || tour.on) return;
+    if(elFor('home').hidden || tour.on || anyWorkoutLogged()) return; // (logged one meanwhile: no need)
     if(otherSheetOpen('firstWorkoutOverlay')){ if(++tries < 240) setTimeout(show, 500); return; }
     renderFirstWorkoutCard(fw);
     document.getElementById('firstWorkoutOverlay').hidden = false;

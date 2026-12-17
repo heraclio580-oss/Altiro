@@ -233,7 +233,7 @@ function hcWorkout(id, day, hour, miles, mins, type){
     await wait(2500);
     const doc = dom.window.document;
     const sync = backend.invokes.find(b=> b.action==='sync');
-    check('Strava is asked for the machines too', !!sync && JSON.stringify(sync.kinds)==='["run","walk","hike","ride","stairs","elliptical","rower"]', JSON.stringify(sync));
+    check('Strava is asked for the machines (and swims) too', !!sync && JSON.stringify(sync.kinds)==='["run","walk","hike","ride","stairs","elliptical","rower","swim"]', JSON.stringify(sync));
     const e = name=> Object.values(backend.db.manual_entries).find(x=> x.name===name);
     const st = e('Stairs'), row = e('Indoor Row'), el = e('Elliptical');
     check('A StairStepper: a stair climber, 25 minutes', !!st && st.type==='stairs' && st.duration_min===25 && st.performance.stravaId===401 && st.distance==null, JSON.stringify(st));

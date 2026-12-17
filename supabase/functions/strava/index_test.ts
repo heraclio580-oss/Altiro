@@ -393,15 +393,28 @@ Deno.test("walks, hikes and rides come in only for an app that asks for them", a
   // An app from before (no kinds): runs only -- it would file a hike as a run.
   await call({ action: "connect", code: "abc", scope: "read,activity:read_all" });
   assertEquals(Object.keys(activities).sort(), ["1", "3"]);
-  // A new app asks for them: the hike, the gravel ride and the walk come in (not the swim), dated as runs are.
+  // A new app asks for them: the hike, the gravel ride and the walk come in (not the swim: it didn't ask for
+  // swims), dated as runs are.
   connections["user-1"].last_synced_at = new Date(NOW - 3600 * 1000).toISOString();
-  const { body } = await call({ action: "sync", kinds: ["run", "walk", "hike", "ride", "swim"] });
+  const { body } = await call({ action: "sync", kinds: ["run", "walk", "hike", "ride"] });
   assertEquals(Object.keys(activities).sort(), ["1", "3", "4", "5", "6"]);
   assertEquals(activities[4].sport_type, "Hike");
   assertEquals(activities[4].local_date, "2026-09-26");
   assertEquals(activities[5].sport_type, "GravelRide");
   assertEquals(connections["user-1"].import_kinds, ["run", "walk", "hike", "ride"]);
   assertEquals(body.fetched, 5);
+});
+
+Deno.test("a swim comes in only for an app that asks for swims", async () => {
+  const { call, activities, connections } = setup({ others2: true });
+  await call({ action: "connect", code: "abc", scope: "read,activity:read_all", kinds: ["run", "walk", "hike", "ride"] });
+  assertEquals(activities[7], undefined);
+  connections["user-1"].last_synced_at = new Date(NOW - 3600 * 1000).toISOString();
+  await call({ action: "sync", kinds: ["run", "walk", "hike", "ride", "swim"] });
+  assertEquals(activities[7]?.sport_type, "Swim");
+  assertEquals(activities[7]?.distance_m, 1000);
+  assertEquals(activities[7]?.local_date, "2026-09-24");
+  assertEquals(connections["user-1"].import_kinds, ["run", "walk", "hike", "ride", "swim"]);
 });
 
 Deno.test("a stair climber, an elliptical and a rowing machine come in only for an app that asks for them", async () => {

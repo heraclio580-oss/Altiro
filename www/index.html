@@ -5293,7 +5293,7 @@ const STR = {
     manualNameLabel: "What did you do?",
     manualNamePlaceholder: "e.g. Push-ups",
     manualTypeLabel: "Type",
-    importOtherTitle: "Walks, hikes, rides and gym cardio", importOtherSub: "Bring them in from Strava and {health} too, next to your runs: stair climber, elliptical and rowing machine included.",
+    importOtherTitle: "Walks, hikes, rides, gym cardio and swims", importOtherSub: "Bring them in from Strava and {health} too, next to your runs: stair climber, elliptical, rowing machine and swims included.",
     otherActLabel: "Walks, hikes and rides", actWalked: "Walked", actHiked: "Hiked", actRidden: "Ridden", otherActTotal: "{mi} in all",
     typeCardio: "Cardio", actRun: "Run", actWalk: "Walk", actHike: "Hike", actRide: "Bike ride", cardioPickLabel: "Kind of cardio",
     actStairs: "Stair climber", actElliptical: "Elliptical", actRower: "Rowing machine", actSwim: "Swim",
@@ -6220,7 +6220,7 @@ const STR = {
     manualNameLabel: "¿Qué hiciste?",
     manualNamePlaceholder: "ej. Flexiones",
     manualTypeLabel: "Tipo",
-    importOtherTitle: "Caminatas, senderismo, bici y cardio de gimnasio", importOtherSub: "Tráelas también de Strava y {health}, junto a tus carreras: escaladora, elíptica y máquina de remo incluidas.",
+    importOtherTitle: "Caminatas, senderismo, bici, cardio de gimnasio y natación", importOtherSub: "Tráelas también de Strava y {health}, junto a tus carreras: escaladora, elíptica, máquina de remo y natación incluidas.",
     otherActLabel: "Caminatas, senderismo y bici", actWalked: "Caminado", actHiked: "Senderismo", actRidden: "En bici", otherActTotal: "{mi} en total",
     typeCardio: "Cardio", actRun: "Carrera", actWalk: "Caminata", actHike: "Senderismo", actRide: "Bicicleta", cardioPickLabel: "Tipo de cardio",
     actStairs: "Escaladora", actElliptical: "Elíptica", actRower: "Máquina de remo", actSwim: "Natación",
@@ -20951,11 +20951,10 @@ function toggleImportOther(){
 document.getElementById('importOtherToggle').addEventListener('click', toggleImportOther);
 document.getElementById('importOtherToggle').addEventListener('keydown', e=>{ if(e.key==='Enter' || e.key===' '){ e.preventDefault(); toggleImportOther(); } });
 renderImportOther();
-// (Swims aren't brought in from Strava or Health yet.)
-function importKinds(){ return importOtherOn() ? ['run', 'walk', 'hike', 'ride', ...MACHINE_TYPES.filter(t=> t!=='swim')] : ['run']; }
+function importKinds(){ return importOtherOn() ? ['run', 'walk', 'hike', 'ride', ...MACHINE_TYPES] : ['run']; }
 const STRAVA_KINDS = {Run:'run', TrailRun:'run', VirtualRun:'run', Walk:'walk', Hike:'hike',
   Ride:'ride', VirtualRide:'ride', EBikeRide:'ride', GravelRide:'ride', MountainBikeRide:'ride', EMountainBikeRide:'ride',
-  StairStepper:'stairs', Elliptical:'elliptical', Rowing:'rower', VirtualRow:'rower'};
+  StairStepper:'stairs', Elliptical:'elliptical', Rowing:'rower', VirtualRow:'rower', Swim:'swim'};
 // (A row from before sport_type was read counts as a run, as every row then was.)
 function stravaKind(sport){ return sport ? (STRAVA_KINDS[sport] || null) : 'run'; }
 // A day's logged walks, hikes or rides of one kind: as {target, perf}.
@@ -21009,16 +21008,25 @@ function fileOtherActivity(act){
 // one (the elliptical's distance, the rower's metres; a stair climber's floors aren't sent). Never a route,
 // a climb or "indoor" (a machine is). One already logged at the same time gets the watch's link (and its
 // calories, and its number if it had none) -- and counts once.
+// A swim from a watch (Strava, Apple Health, Health Connect): its distance comes in metres -- shown in yards
+// where the app is in miles (1650 yd stays 1650), in metres where it's in km. No pool or timed swims: a
+// watch doesn't say which lengths were raced (they can be added on the swim).
+// (Matched with a swim logged here: its distance is filled in, in that swim's own unit, and nothing else changes.)
+function watchSwim(m, unit){
+  const u = unit || (useKm() ? 'm' : 'yd'), d = m > 0 ? Math.round(u==='yd' ? m/0.9144 : m) : 0;
+  return {swimUnit: u, ...(d > 0 ? {swimDist: d} : {}), swimId: 'sw' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5)};
+}
 function fileMachineActivity(act, ids, match){
   const {kind, key, miles, minutes, win} = act;
   const m = act.meters>0 ? act.meters : miles*1609.344;
-  const own = kind==='elliptical' && miles>0 ? {distance: miles} : kind==='rower' && m>0 ? {meters: Math.round(m)} : {};
+  const own = kind==='elliptical' && miles>0 ? {distance: miles} : kind==='rower' && m>0 ? {meters: Math.round(m)} : kind==='swim' ? watchSwim(m) : {};
   if(match){
     const r = resolveLogTarget(match.target);
     const perf = r && (r.performance || (r.record && r.record.performance));
     if(!r || !perf) return false;
+    const fill = kind==='swim' ? (()=>{ const w = watchSwim(m, perf.swimUnit); delete w.swimId; return perf.swimId ? w : {...w, swimId: watchSwim(0).swimId}; })() : own;
     const next = {...perf, ...ids, ...(act.calories && !perf.calories ? {calories: act.calories} : {}),
-      ...(machineValue(kind, perf)==null ? own : {}), ...(!perf.time && minutes ? {time: minutes} : {})};
+      ...(machineValue(kind, perf)==null ? fill : {}), ...(!perf.time && minutes ? {time: minutes} : {})};
     storeLoggedPerformance(match.target, r, next);
     applyLoggedPerformance(match.target, r, next);
     return false;
@@ -21407,7 +21415,8 @@ const HEALTH_RUN_TYPES = ['running', 'runningTreadmill', 'trackAndField', 'wheel
 // Walks, hikes and bike rides too (see fileOtherActivity). A phone logs short walks on its own -- only one
 // of 15 minutes or more comes in, so a walk to the store doesn't land in Altiro.
 const HEALTH_OTHER_KINDS = {walking:'walk', wheelchairWalkPace:'walk', hiking:'hike', cycling:'ride', bikingStationary:'ride', handCycling:'ride',
-  stairClimbing:'stairs', stairClimbingMachine:'stairs', stairs:'stairs', stepTraining:'stairs', elliptical:'elliptical', rowingMachine:'rower', rowing:'rower'};
+  stairClimbing:'stairs', stairClimbingMachine:'stairs', stairs:'stairs', stepTraining:'stairs', elliptical:'elliptical', rowingMachine:'rower', rowing:'rower',
+  swimming:'swim', swimmingPool:'swim', swimmingOpenWater:'swim'};
 const HEALTH_WALK_MIN_S = 15*60;
 const HEALTH_LOOKBACK_DAYS = 7; // a watch can pass a run on hours, or a day or two, after it
 const HEALTH_RESYNC_MS = 60*1000, HEALTH_OPEN_SYNC_MS = 5*60*1000;

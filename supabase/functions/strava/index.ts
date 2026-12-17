@@ -45,13 +45,14 @@ const RUN_TYPES = ["Run", "TrailRun", "VirtualRun"];
 // Walks, hikes and bike rides come in too -- for an app that asks for them (it sends `kinds` with a sync,
 // kept on the connection as import_kinds). An app from before doesn't know them, and would file a hike
 // as a run, so without that only runs come in. So do gym cardio machines (a stair climber, an elliptical,
-// a rowing machine) -- again only for an app that asks for them.
+// a rowing machine) -- again only for an app that asks for them -- and swims, for an app that knows swims.
 const OTHER_KINDS: Record<string, string> = {
   Walk: "walk", Hike: "hike",
   Ride: "ride", VirtualRide: "ride", EBikeRide: "ride", GravelRide: "ride", MountainBikeRide: "ride", EMountainBikeRide: "ride",
   StairStepper: "stairs", Elliptical: "elliptical", Rowing: "rower", VirtualRow: "rower",
+  Swim: "swim",
 };
-const KINDS = ["run", "walk", "hike", "ride", "stairs", "elliptical", "rower"];
+const KINDS = ["run", "walk", "hike", "ride", "stairs", "elliptical", "rower", "swim"];
 const DAY_SEC = 24 * 60 * 60;
 const CORS = {
   "Access-Control-Allow-Origin": "*",

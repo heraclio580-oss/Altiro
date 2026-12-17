@@ -91,7 +91,9 @@ function check(label, ok, detail){
   check('Swiping left on the last screen doesn\'t close the tour', current()===8 && !doc.getElementById('tutorialOverlay').hidden);
   nextBtn.click();
   await wait(10);
-  check('"Get Started" closes the tour and starts setup', doc.getElementById('tutorialOverlay').hidden===true && doc.getElementById('screen-onb-goal').hidden===false);
+  check('"Get Started" closes the tour and offers the app first', doc.getElementById('tutorialOverlay').hidden===true && !doc.getElementById('storeSheetOverlay').hidden);
+  doc.getElementById('storeSheetWeb').click(); await wait(10);
+  check('...then "Continue on the web instead" starts setup', doc.getElementById('screen-onb-goal').hidden===false);
 
   // Spanish
   [...doc.querySelectorAll('.proto-pill')].find(p => p.dataset.navId === 'welcome').click();

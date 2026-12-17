@@ -1107,6 +1107,18 @@ html{touch-action:manipulation;}
 .reminder-note{text-align:left;margin-top:8px;line-height:1.45;}
 .reminder-note[hidden]{display:none;}
 .play-get{margin-top:18px;text-align:center;}
+.store-sheet-sub{margin:2px 0 10px;}
+.store-sheet-why{list-style:none;margin:0 0 16px;padding:0;display:flex;flex-direction:column;gap:7px;}
+.store-sheet-why li{position:relative;padding-left:22px;font-size:calc(13.5px * var(--fs, 1));line-height:1.4;color:var(--text);}
+.store-sheet-why li::before{content:'';position:absolute;left:3px;top:.42em;width:9px;height:9px;border-radius:50%;background:var(--accent);}
+.store-sheet-go{display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;}
+.store-sheet-go[hidden],.store-sheet-desk[hidden]{display:none;}
+.store-sheet-go svg{width:20px;height:20px;flex-shrink:0;}
+.store-sheet-desk{text-align:center;}
+.store-qr{display:block;margin:4px auto 8px;width:168px;height:168px;border-radius:12px;background:#fff;padding:8px;box-sizing:content-box;}
+.store-qr-note{font-size:calc(12.5px * var(--fs, 1));color:var(--text-2);margin:0 0 12px;}
+.store-sheet-web{display:block;margin:14px auto 0;}
+.store-sheet-note{font-size:calc(11.5px * var(--fs, 1));line-height:1.45;color:var(--text-3);text-align:center;margin:8px 0 0;}
 .play-get[hidden],.play-badge[hidden],a.install-nudge-add[hidden],#installBtn[hidden]{display:none;}
 .play-get-t{font-size:calc(13px * var(--fs, 1));color:var(--text-2);margin-bottom:2px;}
 .play-badge{display:inline-block;line-height:0;}
@@ -2061,7 +2073,7 @@ a.install-nudge-add{text-decoration:none;}
       <!-- Founding members: how many of the 100 spots are left, big, right above the main button (see renderWelcomeFounding). -->
       <div class="founding-hero" id="welcomeFoundingHero" hidden></div>
       <div class="hero-cta" id="heroCta">
-        <button class="btn btn-primary" data-i18n="startBtn" data-go="onb-goal">Start Free Week</button>
+        <button class="btn btn-primary" data-i18n="startBtn" data-go="onb-goal" data-store-first>Start Free Week</button>
         <button class="btn btn-ghost" id="welcomeSignInBtn" type="button" data-i18n="welcomeSignInBtn">I have an account · Sign in</button>
         <div class="footer-note" data-i18n="heroCtaNote">First week free, no card. A few quick questions, about a minute.</div>
       </div>
@@ -2157,7 +2169,7 @@ a.install-nudge-add{text-decoration:none;}
     </div>
     <!-- The start buttons stay at the bottom once the ones up top have scrolled away (see watchHeroCta). -->
     <div class="footer-cta welcome-footer">
-      <button class="btn btn-primary" data-i18n="startBtn" data-go="onb-goal">Start Free Week</button>
+      <button class="btn btn-primary" data-i18n="startBtn" data-go="onb-goal" data-store-first>Start Free Week</button>
       <button class="btn btn-ghost" id="welcomeSignInBtn2" type="button" data-i18n="welcomeSignInBtn">I have an account · Sign in</button>
       <div class="footer-note" data-i18n="footNote">A few quick questions. Takes about a minute.</div>
     </div>
@@ -2858,6 +2870,32 @@ a.install-nudge-add{text-decoration:none;}
         <input type="text" class="text-input" id="editNameInput">
       </div>
       <button class="btn btn-primary sheet-apply" id="saveEditName" data-i18n="saveNameBtn"></button>
+    </div>
+  </div>
+
+  <!-- START FREE WEEK, on the website: the app first (see openStoreSheet). A phone goes to its own store; a
+       computer gets a code to scan with the phone, and both stores. The web stays one tap away. -->
+  <div class="sheet-overlay" id="storeSheetOverlay" hidden>
+    <div class="sheet-panel store-sheet" role="dialog" aria-modal="true" aria-labelledby="storeSheetTitle">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head"><span class="label" id="storeSheetTitle" data-i18n="storeSheetTitle"></span><button class="iconbtn" id="closeStoreSheet" type="button" data-i18n-aria="tipCloseLabel"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M5 5l10 10M15 5L5 15"/></svg></button></div>
+      <p class="fb-sub store-sheet-sub" id="storeSheetSub"></p>
+      <ul class="store-sheet-why">
+        <li data-i18n="storeWhy1"></li>
+        <li data-i18n="storeWhy2"></li>
+        <li data-i18n="storeWhy3"></li>
+      </ul>
+      <a class="btn btn-primary sheet-apply store-sheet-go" id="storeSheetGo" href="https://getaltiro.app/get" target="_blank" rel="noopener"></a>
+      <div class="store-sheet-desk" id="storeSheetDesk" hidden>
+        <img class="store-qr" src="img/get-qr.svg" width="168" height="168" alt="" id="storeSheetQr">
+        <p class="store-qr-note" data-i18n="storeQrNote"></p>
+        <div class="store-badges">
+          <a class="app-store-badge" data-appstore-link data-store-click="app_store" href="https://apps.apple.com/app/altiro-run-strength-plans/id6840811282" target="_blank" rel="noopener"><img data-appstore-badge alt="Download on the App Store" width="150" height="50"></a>
+          <a class="play-badge" data-play-link data-store-click="play" href="https://play.google.com/store/apps/details?id=com.altiro.app" target="_blank" rel="noopener"><img data-play-badge alt="Get it on Google Play" width="180" height="70"></a>
+        </div>
+      </div>
+      <button class="btn-text store-sheet-web" type="button" id="storeSheetWeb" data-i18n="storeSheetWeb"></button>
+      <p class="store-sheet-note" data-i18n="storeSheetNote"></p>
     </div>
   </div>
 
@@ -4433,6 +4471,13 @@ const STR = {
     signInBtn: "Sign In",
     confirmEmailMsg: "Check your email and tap the link to confirm. It brings you right back here, signed in, with your plan ready.",
     emailConfirmedToast: "Email confirmed. Welcome to Altiro!",
+    storeSheetTitle: "Get Altiro on your phone",
+    storeSheetSubPhone: "Your free week starts in the app. Sign up there, it takes about a minute.",
+    storeSheetSubDesk: "Altiro is made for your phone. Scan the code to get the app, then sign up there in about a minute.",
+    storeWhy1: "GPS runs that keep tracking with the screen off", storeWhy2: "Syncs your watch through {health}", storeWhy3: "Workout reminders, and your plan always with you",
+    storeGoIos: "Get it on the App Store", storeGoAndroid: "Get it on Google Play",
+    storeQrNote: "Scan with your phone's camera", storeQrAlt: "QR code for getaltiro.app/get",
+    storeSheetWeb: "Continue on the web instead", storeSheetNote: "Same account in the app and on the web: start in one, carry on in the other.",
     appHandoffTitle: "Email confirmed",
     appHandoffBody: "Your account is ready. Go back to the Altiro app and sign in to start your plan.",
     appHandoffOpenBtn: "Open Altiro",
@@ -5349,6 +5394,13 @@ const STR = {
     signInBtn: "Iniciar sesión",
     confirmEmailMsg: "Revisa tu correo y toca el enlace para confirmar. Te trae de vuelta aquí, con la sesión iniciada y tu plan listo.",
     emailConfirmedToast: "Correo confirmado. ¡Bienvenido a Altiro!",
+    storeSheetTitle: "Descarga Altiro en tu teléfono",
+    storeSheetSubPhone: "Tu semana gratis empieza en la app. Regístrate ahí, toma alrededor de un minuto.",
+    storeSheetSubDesk: "Altiro está hecho para tu teléfono. Escanea el código para descargar la app y regístrate ahí en alrededor de un minuto.",
+    storeWhy1: "Carreras con GPS que siguen registrando con la pantalla apagada", storeWhy2: "Sincroniza tu reloj con {health}", storeWhy3: "Recordatorios de entrenamiento y tu plan siempre contigo",
+    storeGoIos: "Descárgala en el App Store", storeGoAndroid: "Descárgala en Google Play",
+    storeQrNote: "Escanea con la cámara de tu teléfono", storeQrAlt: "Código QR de getaltiro.app/get",
+    storeSheetWeb: "Seguir en la web", storeSheetNote: "La misma cuenta en la app y en la web: empieza en una y sigue en la otra.",
     appHandoffTitle: "Correo confirmado",
     appHandoffBody: "Tu cuenta está lista. Vuelve a la app de Altiro e inicia sesión para empezar tu plan.",
     appHandoffOpenBtn: "Abrir Altiro",
@@ -9337,7 +9389,11 @@ function showScreen(id){
 
 document.addEventListener('click', (e)=>{
   const goEl = e.target.closest('[data-go]');
-  if(goEl){ showScreen(goEl.getAttribute('data-go')); }
+  if(goEl){
+    // (Start Free Week on the website: the app first -- see openStoreSheet.)
+    if(goEl.hasAttribute('data-store-first') && storeSheetFirst()) openStoreSheet();
+    else showScreen(goEl.getAttribute('data-go'));
+  }
   const openAdj = e.target.closest('[data-open-adjust]');
   if(openAdj){ openAdjustSheet(); }
   const langEl = e.target.closest('[data-lang]');
@@ -9370,6 +9426,7 @@ function setLang(lang){
   try{ localStorage.setItem('altiro_lang', lang); }catch(e){}
   applyLang();
   try{ renderWelcomeFounding(); renderFoundingCard(); }catch(e){}
+  try{ if(!document.getElementById('storeSheetOverlay').hidden) renderStoreSheet(); }catch(e){}
 }
 function applyLang(){
   applyUnitStrings();
@@ -22989,7 +23046,7 @@ document.getElementById('tutorialNext').addEventListener('click', ()=>{
   if(tutorialSlide < TUTORIAL_SLIDE_COUNT-1) goTutorialSlide(tutorialSlide+1);
   else {
     closeTutorial();
-    if(tutorialOrigin==='welcome') showScreen('onb-goal');
+    if(tutorialOrigin==='welcome'){ if(storeSheetFirst()) openStoreSheet(); else showScreen('onb-goal'); }
   }
 });
 document.getElementById('tutorialDots').addEventListener('click', e=>{
@@ -23770,6 +23827,47 @@ const PLAY_NUDGE_KEY = 'altiro_play_nudge_dismissed';
 function playOffered(){ return !isNativeShell() && !isIOS(); }
 // The iPhone app on the App Store: offered in a browser anywhere but Android.
 const APP_STORE_URL = 'https://apps.apple.com/app/altiro-run-strength-plans/id6840811282';
+// ---- Start Free Week on the website: the app first ----
+// People who signed up on the website did their whole set-up in the browser and never met the stores. Now
+// Start Free Week opens this sheet: a phone's own store, one tap (the app has its own sign-up); a computer,
+// a code to scan (getaltiro.app/get, which sends a phone to its store) and both stores. "Continue on the web
+// instead" carries on with the questions here, as before. Not in the store apps, of course.
+function storeSheetFirst(){ return !isNativeShell(); }
+const STORE_GO_ICON = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3v10M6 9l4 4 4-4M4 16h12"/></svg>';
+function storeSheetDevice(){ return isIOS() ? 'ios' : isAndroid() ? 'android' : 'computer'; }
+function renderStoreSheet(){
+  const L = STR[state.lang], dev = storeSheetDevice(), phone = dev!=='computer';
+  document.getElementById('storeSheetSub').textContent = phone ? L.storeSheetSubPhone : L.storeSheetSubDesk;
+  const why2 = document.querySelector('#storeSheetOverlay [data-i18n="storeWhy2"]');
+  if(why2) why2.textContent = L.storeWhy2.replace('{health}', dev==='ios' ? 'Apple Health' : dev==='android' ? 'Health Connect' : L.healthBoth);
+  const go = document.getElementById('storeSheetGo');
+  go.hidden = !phone;
+  if(phone){
+    go.href = dev==='ios' ? APP_STORE_URL : PLAY_URL;
+    go.setAttribute('data-store-click', dev==='ios' ? 'app_store' : 'play');
+    go.innerHTML = STORE_GO_ICON + `<span>${escapeHtml(dev==='ios' ? L.storeGoIos : L.storeGoAndroid)}</span>`;
+  }
+  document.getElementById('storeSheetDesk').hidden = phone;
+  document.getElementById('storeSheetQr').alt = L.storeQrAlt;
+}
+function openStoreSheet(){
+  renderStoreSheet();
+  document.getElementById('storeSheetOverlay').hidden = false;
+  heycatchCall(a=> a.trackEvent('store_sheet_shown', {lang: state.lang, device: storeSheetDevice()}));
+}
+function closeStoreSheet(){ document.getElementById('storeSheetOverlay').hidden = true; }
+document.getElementById('closeStoreSheet').addEventListener('click', closeStoreSheet);
+document.getElementById('storeSheetOverlay').addEventListener('click', e=>{
+  if(e.target.id==='storeSheetOverlay'){ closeStoreSheet(); return; }
+  const store = e.target.closest('[data-store-click]');
+  if(store) heycatchCall(a=> a.trackEvent('store_clicked', {lang: state.lang, store: store.getAttribute('data-store-click'), device: storeSheetDevice(), from: 'start'}));
+});
+document.getElementById('storeSheetWeb').addEventListener('click', ()=>{
+  closeStoreSheet();
+  heycatchCall(a=> a.trackEvent('store_sheet_web', {lang: state.lang, device: storeSheetDevice()}));
+  showScreen('onb-goal');
+});
+document.addEventListener('keydown', e=>{ if(e.key==='Escape' && !document.getElementById('storeSheetOverlay').hidden) closeStoreSheet(); });
 function appStoreOffered(){ return !isNativeShell() && !isAndroid(); }
 function iosWeb(){ return isIOS() && !isNativeShell(); }
 function androidWeb(){ return isAndroid() && !isNativeShell(); }

@@ -44,6 +44,9 @@ function wait(ms){ return new Promise(r=>setTimeout(r,ms)); }
   console.log('From Welcome, last-slide button still reads "Get Started":', doc.getElementById('tutorialNext').textContent==='Get Started' ? 'OK' : `FAIL (${doc.getElementById('tutorialNext').textContent})`);
   doc.getElementById('tutorialNext').click();
   await wait(10);
+  console.log('From Welcome, finishing the tutorial offers the app first:', !doc.getElementById('storeSheetOverlay').hidden ? 'OK' : 'FAIL');
+  doc.getElementById('storeSheetWeb').click();
+  await wait(10);
   console.log('From Welcome, finishing the tutorial still proceeds into onboarding:', doc.getElementById('screen-onb-goal').hidden===false ? 'OK' : 'FAIL');
 
   // --- Re-opening from Settings after having gone through the Welcome flow still says "Done" (origin re-evaluated each open) ---

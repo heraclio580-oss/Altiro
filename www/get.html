@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Get Altiro</title>
+<!-- getaltiro.app/get: one link for every phone (Instagram bio, posts, flyers, the website's QR code). An iPhone
+     or iPad goes straight to the App Store, an Android phone to Google Play; a computer stays here, with both
+     stores and the website. (?stay shows this page on a phone too.) -->
+<script>
+(function(){
+  var APP = 'https://apps.apple.com/app/altiro-run-strength-plans/id6840811282';
+  var PLAY = 'https://play.google.com/store/apps/details?id=com.altiro.app';
+  if(/[?&]stay\b/.test(location.search)) return;
+  var u = navigator.userAgent || '';
+  var ios = /iPhone|iPad|iPod/.test(u) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if(ios) location.replace(APP);
+  else if(/Android/.test(u)) location.replace(PLAY);
+})();
+</script>
+<meta name="description" content="Get Altiro, the running and strength planner, on the App Store or Google Play.">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://getaltiro.app/get">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Altiro">
+<meta property="og:url" content="https://getaltiro.app/get">
+<meta property="og:title" content="Get Altiro">
+<meta property="og:description" content="One plan for running and lifting. On iPhone and Android.">
+<meta property="og:image" content="https://getaltiro.app/img/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=IBM+Plex+Sans:wght@400;500&display=swap">
+<style>
+:root{ --bg:#0B0B0C; --card:#1C1C1E; --border:#3A3A3D; --text:#F5F5F5; --text-2:#B4B4B8; --accent:#DA1419; }
+*{box-sizing:border-box;}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:'IBM Plex Sans',-apple-system,'Segoe UI',sans-serif;}
+main{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 16px;}
+.logo{width:96px;height:96px;border-radius:22px;display:block;margin:0 auto 22px;}
+h1{font-family:'Montserrat','Arial Black',sans-serif;font-weight:800;font-size:30px;line-height:1.15;margin:0 0 10px;}
+p{color:var(--text-2);font-size:15px;line-height:1.5;margin:0 auto 26px;max-width:360px;}
+.badges{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 14px;margin-bottom:28px;}
+.badges a{display:inline-block;line-height:0;}
+.badges .apple img{height:50px;width:auto;}
+.badges .play img{height:72px;width:auto;}
+.web{color:var(--text);font-size:15px;text-underline-offset:3px;}
+/* (A badge that doesn't load -- Google's is on its own server: a plain button with the same words.) */
+.fb{display:none;line-height:1.2;color:var(--text);text-decoration:none;border:1.5px solid #A6A6A6;border-radius:9px;background:#000;font-weight:500;font-size:16px;padding:12px 18px;}
+.badges a.failed img{display:none;}
+.badges a.failed .fb{display:inline-block;}
+</style>
+</head>
+<body>
+<main>
+  <img class="logo" src="icons/icon-192.png" width="96" height="96" alt="Altiro">
+  <h1 id="t">Get Altiro</h1>
+  <p id="s">One plan for running and lifting, built around your week. Your first week is free.</p>
+  <div class="badges">
+    <a class="apple" href="https://apps.apple.com/app/altiro-run-strength-plans/id6840811282"><img id="appleBadge" src="img/app-store-badge-en.svg" width="150" height="50" alt="Download on the App Store" onerror="this.parentNode.classList.add('failed')"><span class="fb" id="appleFb">Download on the App Store</span></a>
+    <a class="play" href="https://play.google.com/store/apps/details?id=com.altiro.app"><img id="playBadge" src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" width="185" height="72" alt="Get it on Google Play" onerror="this.parentNode.classList.add('failed')"><span class="fb" id="playFb">Get it on Google Play</span></a>
+  </div>
+  <a class="web" id="w" href="/">Or use Altiro on the web</a>
+</main>
+<script>
+(function(){
+  var lang = '';
+  try{ lang = localStorage.getItem('altiro_lang') || ''; }catch(e){}
+  if(!lang) lang = /^es/i.test(navigator.language || '') ? 'es' : 'en';
+  if(lang !== 'es') return;
+  document.documentElement.lang = 'es';
+  document.title = 'Descarga Altiro';
+  document.getElementById('t').textContent = 'Descarga Altiro';
+  document.getElementById('s').textContent = 'Un solo plan para correr y levantar pesas, hecho a tu semana. Tu primera semana es gratis.';
+  document.getElementById('w').textContent = 'O usa Altiro en la web';
+  var a = document.getElementById('appleBadge'); a.src = 'img/app-store-badge-es.svg'; a.alt = 'Descárgala en el App Store';
+  var g = document.getElementById('playBadge'); g.src = 'https://play.google.com/intl/en_us/badges/static/images/badges/es-419_badge_web_generic.png'; g.alt = 'Disponible en Google Play';
+  document.getElementById('appleFb').textContent = 'Descárgala en el App Store';
+  document.getElementById('playFb').textContent = 'Disponible en Google Play';
+})();
+</script>
+</body>
+</html>

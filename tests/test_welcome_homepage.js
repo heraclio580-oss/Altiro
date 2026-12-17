@@ -168,7 +168,9 @@ for(const f of ['hybrid-training.html', 'changelog.html']){
     check('Links to the guide, changelog, support, privacy and terms', await page.evaluate(()=> ['hybrid-training.html', 'changelog.html', 'support.html', 'privacy.html', 'terms.html'].every(h=> document.querySelector(`.welcome-links a[href="${h}"]`))));
     await page.evaluate(()=> document.getElementById('screen-welcome').scrollTop = 0); await sleep(200);
     await page.click('#heroCta [data-go="onb-goal"]'); await sleep(300);
-    check('Start Free Week (up top) starts the questions', await page.evaluate(()=> !document.getElementById('screen-onb-goal').hidden));
+    check('Start Free Week (up top) offers the app first', await page.evaluate(()=> !document.getElementById('storeSheetOverlay').hidden));
+    await page.click('#storeSheetWeb'); await sleep(300);
+    check('...and "Continue on the web instead" starts the questions', await page.evaluate(()=> !document.getElementById('screen-onb-goal').hidden));
     check('No page errors', errors.length===0, errors.join(' | '));
     await ctx.close();
   }

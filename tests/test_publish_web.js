@@ -38,7 +38,7 @@ function publish(stats){
     fs.rmSync(b.dir, {recursive: true, force: true});
   }
 
-  const mime = {'.html':'text/html', '.js':'text/javascript', '.css':'text/css', '.png':'image/png', '.webp':'image/webp', '.json':'application/json'};
+  const mime = {'.html':'text/html', '.js':'text/javascript', '.css':'text/css', '.png':'image/png', '.webp':'image/webp', '.svg':'image/svg+xml', '.json':'application/json'};
   const server = http.createServer((req, res)=>{
     let f = path.join(a.dir, decodeURIComponent(req.url.split('?')[0]));
     if(fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, 'index.html');
@@ -56,7 +56,9 @@ function publish(stats){
   await page.goto(base); await page.waitForTimeout(1200);
   check('The published page works: Welcome, with the count', await page.evaluate(()=> !document.getElementById('screen-welcome').hidden && !document.getElementById('proofCount').hidden && !document.querySelector('.proto-nav')));
   await page.click('#heroCta [data-go="onb-goal"]'); await page.waitForTimeout(300);
-  check('...Start Free Week starts the questions', await page.evaluate(()=> !document.getElementById('screen-onb-goal').hidden));
+  { const st = await page.evaluate(()=> ({open: !document.getElementById('storeSheetOverlay').hidden, desk: !document.getElementById('storeSheetDesk').hidden, qr: document.getElementById('storeSheetQr').naturalWidth, done: document.getElementById('storeSheetQr').complete})); check('...Start Free Week offers the app first (a computer: the code to scan and both stores)', st.open && st.desk && st.qr>0, JSON.stringify(st)); }
+  await page.click('#storeSheetWeb'); await page.waitForTimeout(300);
+  check('...and "Continue on the web instead" starts the questions', await page.evaluate(()=> !document.getElementById('screen-onb-goal').hidden && document.getElementById('storeSheetOverlay').hidden));
   await page.goto(base + '?proto'); await page.waitForTimeout(800);
   check('...?proto brings no navigator back', await page.evaluate(()=> !document.querySelector('.proto-pill')));
   check('...no page errors', errors.length===0, errors.join(' | '));

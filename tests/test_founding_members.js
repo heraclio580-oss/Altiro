@@ -188,8 +188,11 @@ async function logWorkout(a){
   {
     const a = await app({user: user(90), status: {open: true, spots: 100, taken: 40, left: 60, number: 12}, sub: {status:'lifetime'}});
     a.go('home'); await wait(1600);
-    // (A brand-new test account gets its Day One welcome first; the founding one comes right after it.)
-    if(!badgeOpen(a.doc) && !a.doc.getElementById('badgeOverlay').hidden){ a.doc.getElementById('badgeDoneBtn').click(); await wait(800); }
+    // (A brand-new test account gets its Day One welcome first; the founding one comes right after it --
+    // waited for, not timed: on a busy machine either can take a little longer.)
+    for(let i=0; i<30 && a.doc.getElementById('badgeOverlay').hidden; i++) await wait(100);
+    if(!badgeOpen(a.doc) && !a.doc.getElementById('badgeOverlay').hidden){ a.doc.getElementById('badgeDoneBtn').click(); await wait(300); }
+    for(let i=0; i<30 && !badgeOpen(a.doc); i++) await wait(100);
     check('Numbered on launch day: the welcome opens once ("Founding Member #12")', badgeOpen(a.doc) && /#12/.test(text(a.doc.getElementById('badgeBody'))), text(a.doc.getElementById('badgeBody')).slice(0, 80));
     check('...no claim needed, and no "spots left" card for them', a.b.claims===0 && a.doc.getElementById('foundingCard').hidden);
     a.dom.window.close();

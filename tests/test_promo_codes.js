@@ -71,7 +71,7 @@ const user = (days, md) => ({id:'u1', email:'new@example.com', created_at: ago(d
     const a = await app();
     a.go('onb-account'); await new Promise(r=> setTimeout(r, 20));
     const box = a.doc.getElementById('promoBox');
-    check('Sign-up screen: "Have a promo code?"', !box.hidden && !a.doc.getElementById('promoToggleBtn').hidden && text(a.doc.getElementById('promoToggleBtn'))==='Have a promo code?');
+    check('Sign-up screen: "Have a promo code? (optional)"', !box.hidden && !a.doc.getElementById('promoToggleBtn').hidden && text(a.doc.getElementById('promoToggleBtn'))==='Have a promo code? (optional)');
     a.doc.getElementById('promoToggleBtn').click();
     check('...tapping it opens a code box', !a.doc.getElementById('promoEntry').hidden);
     a.doc.getElementById('promoInput').value = 'nope';
@@ -79,8 +79,8 @@ const user = (days, md) => ({id:'u1', email:'new@example.com', created_at: ago(d
     check('A code that isn\'t real: "That code isn\'t valid"', /isn't valid/.test(text(a.doc.getElementById('promoNote'))) && !a.pending(), text(a.doc.getElementById('promoNote')));
     a.doc.getElementById('promoInput').value = ' marcus ';
     a.doc.getElementById('promoApplyBtn').click(); await wait(20);
-    check('A real one (any case, spaces): "Code MARCUS: an extra free month of Pro, on top of the free week"',
-      text(a.doc.getElementById('promoNote'))==='Code MARCUS: an extra free month of Pro, on top of the free week.' && a.pending()==='MARCUS' && a.doc.getElementById('promoEntry').hidden, text(a.doc.getElementById('promoNote')));
+    check('A real one (any case, spaces): "Code MARCUS: an extra free month of Pro, on top of the free week. Create your account above to get it."',
+      text(a.doc.getElementById('promoNote'))==='Code MARCUS: an extra free month of Pro, on top of the free week. Create your account above to get it.' && a.pending()==='MARCUS' && a.doc.getElementById('promoEntry').hidden, text(a.doc.getElementById('promoNote')));
     a.doc.getElementById('toggleAuthMode').click();
     check('Signing in to an existing account: no code box', box.hidden);
     a.dom.window.close();

@@ -362,6 +362,20 @@ html.boot-signed-in #screen-welcome{visibility:hidden;}
 .chip-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px;}
 .chip{padding:8px 14px;background:var(--well);border:1px solid var(--border);border-radius:var(--r-pill);font-size:calc(12.5px * var(--fs, 1));color:var(--text-2);cursor:pointer;}
 .chip.sel{border-color:var(--accent);background:var(--accent-tint);color:var(--text);}
+.fw-eyebrow{font-family:var(--font-mono);font-size:calc(11px * var(--fs, 1));font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--accent-bright);text-align:center;margin-top:4px;}
+.fw-title{font-family:var(--font-display);font-weight:800;font-size:calc(21px * var(--fs, 1));color:var(--text);text-align:center;margin:6px 0 14px;}
+.fw-card{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--border);border-radius:var(--r-lg);padding:14px;}
+.fw-ic{flex:0 0 36px;height:36px;border-radius:50%;background:var(--accent-tint);color:var(--accent-bright);display:flex;align-items:center;justify-content:center;}
+.fw-ic svg{width:18px;height:18px;}
+.fw-main{flex:1;min-width:0;display:flex;flex-direction:column;}
+.fw-name{font-weight:600;color:var(--text);font-size:calc(15px * var(--fs, 1));}
+.fw-detail{color:var(--text-2);font-size:calc(12.5px * var(--fs, 1));margin-top:2px;}
+.fw-day{font-family:var(--font-mono);font-size:calc(11px * var(--fs, 1));letter-spacing:.06em;text-transform:uppercase;color:var(--text-2);}
+.fw-note{font-size:calc(12.5px * var(--fs, 1));line-height:1.45;color:var(--text-2);text-align:center;margin:8px 0 0;}
+.fw-note[hidden]{display:none;}
+.loc-steps{margin:10px 0 0;padding-left:22px;color:var(--text);font-size:calc(13.5px * var(--fs, 1));line-height:1.5;text-align:left;}
+.loc-steps li+li{margin-top:6px;}
+#locPromptOverlay[data-state="checking"] .btn-primary{opacity:.7;}
 /* A swim's fields (the workout screen, and Add workout for one already done). */
 .swim-fields .chip-row{display:flex;flex-wrap:wrap;gap:8px;}
 .swim-fields .swim-pools{margin-bottom:12px;}
@@ -1873,6 +1887,10 @@ a.install-nudge-add{text-decoration:none;}
 .promo-box{margin-top:18px;}
 .promo-toggle{padding:0;font-size:calc(13px * var(--fs, 1));}
 .promo-row{display:flex;gap:8px;margin-top:8px;}
+.promo-box{margin-top:16px;}
+.signup-nudge{border-radius:var(--r-lg);animation:signupNudge 1.2s ease-in-out 2;}
+@keyframes signupNudge{50%{box-shadow:0 0 0 3px var(--accent);}}
+@media (prefers-reduced-motion: reduce){.signup-nudge{animation:none;box-shadow:0 0 0 3px var(--accent);}}
 .promo-row .text-input{flex:1;min-width:0;text-transform:uppercase;letter-spacing:0.04em;}
 .promo-row .promo-apply{width:auto;flex:none;padding:0 18px;}
 .promo-note{margin-top:6px;font-size:calc(12.5px * var(--fs, 1));line-height:1.45;color:var(--text-2);}
@@ -2417,15 +2435,6 @@ a.install-nudge-add{text-decoration:none;}
         <div class="footer-note" id="checkEmailMsg" role="status" style="margin-top:10px;"></div>
       </div>
       <div id="authForm">
-      <!-- A friend's promo code (an extra free month): typed here, or filled in from a ?promo= link (see promo codes). -->
-      <div class="promo-box" id="promoBox">
-        <button class="btn-text promo-toggle" id="promoToggleBtn" type="button" data-i18n="promoHaveCode"></button>
-        <div class="promo-row" id="promoEntry" hidden>
-          <input type="text" id="promoInput" class="text-input" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Promo code">
-          <button class="btn btn-ghost promo-apply" id="promoApplyBtn" type="button" data-i18n="promoApplyBtn"></button>
-        </div>
-        <div class="promo-note" id="promoNote" role="status"></div>
-      </div>
       <div style="margin-top:28px;">
         <button class="google-btn" id="googleSignInBtn">
           <span class="gicon"><svg viewBox="0 0 18 18"><path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.716v2.259h2.908c1.702-1.567 2.684-3.874 2.684-6.615z"/><path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332C2.438 15.983 5.482 18 9 18z"/><path fill="#FBBC05" d="M3.964 10.71c-.18-.54-.282-1.117-.282-1.71s.102-1.17.282-1.71V4.958H.957C.347 6.173 0 7.548 0 9s.348 2.827.957 4.042l3.007-2.332z"/><path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0 5.482 0 2.438 2.017.957 4.958L3.964 7.29C4.672 5.163 6.656 3.58 9 3.58z"/></svg></span>
@@ -2452,6 +2461,16 @@ a.install-nudge-add{text-decoration:none;}
         <button class="btn-text forgot-link" id="forgotPasswordBtn" type="button" data-i18n="forgotPasswordBtn" hidden></button>
       </div>
       <button class="btn btn-primary" id="emailSignupBtn" data-i18n="createAccountBtn" style="margin-top:16px;" disabled></button>
+      <!-- A friend's promo code (extra free days): optional, so it comes after the ways to sign up -- typed here, or
+           filled in from a ?promo= link (see promo codes). Applying it says the account is still to be made. -->
+      <div class="promo-box" id="promoBox">
+        <button class="btn-text promo-toggle" id="promoToggleBtn" type="button" data-i18n="promoHaveCode"></button>
+        <div class="promo-row" id="promoEntry" hidden>
+          <input type="text" id="promoInput" class="text-input" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Promo code">
+          <button class="btn btn-ghost promo-apply" id="promoApplyBtn" type="button" data-i18n="promoApplyBtn"></button>
+        </div>
+        <div class="promo-note" id="promoNote" role="status"></div>
+      </div>
       <button class="btn-text" id="toggleAuthMode" type="button" style="margin-top:12px;width:100%;text-align:center;" data-i18n="alreadyHaveAccount"></button>
       <div id="authError" class="footer-note" style="margin-top:10px;color:var(--accent);"></div>
       <button class="btn-text" id="resendConfirmBtn" type="button" style="margin-top:6px;width:100%;text-align:center;" data-i18n="resendConfirmBtn" hidden></button>
@@ -2954,13 +2973,32 @@ a.install-nudge-add{text-decoration:none;}
   </div>
 
   <!-- DELETE ACCOUNT SHEET (overlay) -->
+  <!-- YOUR FIRST WORKOUT: right after setup (and once more on a later day while none is logged) -- today's
+       workout to start, or the first one's day with a 15-minute starter today and a reminder (see firstWorkoutCard). -->
+  <div class="sheet-overlay" id="firstWorkoutOverlay" hidden>
+    <div class="sheet-panel fw-sheet" role="dialog" aria-modal="true" aria-labelledby="fwTitle">
+      <div class="sheet-handle"></div>
+      <div class="fw-eyebrow" data-i18n="fwEyebrow"></div>
+      <div class="fw-title" id="fwTitle"></div>
+      <div class="fw-card" id="fwCard"></div>
+      <button class="btn btn-primary" id="fwStartBtn" type="button" style="width:100%;margin-top:16px;"></button>
+      <p class="fw-note" id="fwNote" hidden></p>
+      <button class="btn btn-ghost" id="fwRemindBtn" type="button" style="width:100%;margin-top:8px;" hidden></button>
+      <button class="btn-text" id="fwLaterBtn" type="button" style="display:block;margin:12px auto 0;" data-i18n="locPromptLater"></button>
+    </div>
+  </div>
+
   <div class="sheet-overlay" id="locPromptOverlay" hidden>
     <div class="sheet-panel">
       <div class="sheet-handle"></div>
       <div class="loc-prompt-ic"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 18s5.5-5.2 5.5-9.5a5.5 5.5 0 0 0-11 0C4.5 12.8 10 18 10 18z"/><circle cx="10" cy="8.5" r="2"/></svg></div>
-      <div class="loc-prompt-title" data-i18n="locPromptTitle"></div>
-      <p class="fb-sub" style="text-align:center;" data-i18n="locPromptBody"></p>
+      <!-- It shows what happened, and stays open until it's sorted: asking, waiting for the browser or phone,
+           blocked (with how to turn it on there, and Try again), or no position just now (see renderLocSheet). -->
+      <div class="loc-prompt-title" id="locPromptTitle" data-i18n="locPromptTitle"></div>
+      <p class="fb-sub" id="locPromptBody" style="text-align:center;" data-i18n="locPromptBody" role="status"></p>
+      <ol class="loc-steps" id="locPromptSteps" hidden></ol>
       <button class="btn btn-primary" id="locPromptAllow" type="button" style="width:100%;margin-top:14px;" data-i18n="locPromptAllow"></button>
+      <button class="btn btn-ghost" id="locPromptSettings" type="button" style="width:100%;margin-top:8px;" data-i18n="locOpenSettings" hidden></button>
       <button class="btn btn-ghost" id="locPromptLater" type="button" style="width:100%;margin-top:8px;" data-i18n="locPromptLater"></button>
     </div>
   </div>
@@ -4756,7 +4794,7 @@ const STR = {
     daysSelectedSuffix: "days a week",
     noTrainingDaysNote: "No fixed days — plan each day yourself from Add Workout.",
     eyebrowAccount: "Account",
-    accountHeadline: "Save your plan",
+    accountHeadline: "Last step: save your plan",
     welcomeSignInBtn: "I have an account · Sign in",
     welcomeBackHeadline: "Welcome back",
     welcomeBackSub: "Sign in to pick up right where you left off.",
@@ -5066,6 +5104,18 @@ const STR = {
     locPromptTitle: "Track your runs with GPS",
     locPromptBody: "Allow location so Altiro can map and measure your runs, and show your local weather. It's only used while you track a run or check the weather.",
     locPromptAllow: "Allow location", locPromptLater: "Not now", locAllowed: "Location is on. You're ready to track runs.",
+    locChecking: "Waiting for your browser. Choose Allow when it asks.", locCheckingApp: "Waiting for your phone. Choose Allow when it asks.", locCheckingBtn: "Checking...",
+    locBlockedTitle: "Location is blocked for Altiro", locBlockedBody: "Your browser won't ask again until location is turned back on for this site:",
+    locStepIos1: "In Safari, tap aA (or the page icon) in the address bar.", locStepIos2: "Tap Website Settings, then set Location to Allow.",
+    locStepAndroid1: "In Chrome, tap the icon to the left of the address.", locStepAndroid2: "Tap Permissions, then turn Location on.",
+    locStepDesk1: "Click the icon to the left of the address and set Location to Allow.", locStepTry: "Come back here and tap Try again.",
+    locStepsApp: "Open Settings, turn on Location for Altiro, then come back and tap Try again.", locOpenSettings: "Open Settings",
+    locNoFixTitle: "Couldn't find your location", locNoFixBody: "Location is allowed, but your device couldn't get a position just now. Try again outside or near a window.",
+    locClose: "Close",
+    fwEyebrow: "Your plan is ready", fwTitleToday: "Your first workout is today", fwTitleLater: "Your first workout is {day}",
+    fwDayToday: "Today", fwDayTomorrow: "Tomorrow", fwStartNow: "Start it now", fwStarterBtn: "Do a 15-minute starter today",
+    fwStarterNote: "No equipment: squats, push-ups, glute bridges and a plank. It counts as your first workout.",
+    fwRemind: "Remind me {day} at {time}", fwStarterTitle: "Starter workout", fwStarterDetail: "15 min", fwOnDay: "on {d}", fwTomorrowPhrase: "tomorrow",
     restLabel: "Rest", restSkip: "Skip", restGo: "Go!", restNotifTitle: "Rest's over", restNotifBody: "Time for your next set.",
     distanceUnitLabel: "Distance", distanceUnitNote: "Miles or kilometers, everywhere in the app. Elevation follows: feet with miles, meters with kilometers.",
     logPerfElevLabel: "Elevation gain / loss ({u})", elevGainPh: "Gain", elevLossPh: "Loss", statElevLoss: "Elevation Loss", gpsElevLabel: "Elevation", gpsElevFromMap: "Elevation checked against terrain data.",
@@ -5358,9 +5408,9 @@ const STR = {
     fhSubA: "The first {spots} members get Altiro Pro", fhFree: "free for life", fhSubB: ". Sign up, build your plan and log a workout to claim yours.",
     fhAria: "Founding members: {left} of {spots} spots left",
     welcomeFoundingSub: "The first {spots} members get Altiro Pro free for life. Sign up, build your plan and log your first workout to claim a spot.",
-    promoHaveCode: "Have a promo code?", promoPlaceholder: "Promo code", promoApplyBtn: "Apply", promoChecking: "Checking the code...",
-    promoOk: "Code {code}: {extra} of Pro, on top of the free week.", promoBad: "That code isn't valid. Check the spelling.",
-    promoSaved: "Code {code} saved. It's added once your account is made.", promoMonth: "an extra free month", promoDays: "{n} extra free days",
+    promoHaveCode: "Have a promo code? (optional)", promoPlaceholder: "Promo code", promoApplyBtn: "Apply", promoChecking: "Checking the code...",
+    promoOk: "Code {code}: {extra} of Pro, on top of the free week. Create your account above to get it.", promoBad: "That code isn't valid. Check the spelling.",
+    promoSaved: "Code {code} saved. It's added when you create your account above.", promoMonth: "an extra free month", promoDays: "{n} extra free days",
     promoAppliedToast: "Code {code} applied: {extra} of Pro.", promoSettingsOn: "Promo code {code}: {extra}, included in your free trial.",
     promoSettingsAdd: "Have a promo code? Add it during your free week.", promoTooLate: "Promo codes can only be added in a new account's first week.", promoError: "Couldn't add the code right now. Try again in a moment.",
     savingChip: "Saving…", savedChip: "Saved", backOnlineToast: "Back online",
@@ -5685,7 +5735,7 @@ const STR = {
     daysSelectedSuffix: "días a la semana",
     noTrainingDaysNote: "Sin días fijos — planifica cada día tú mismo desde Añadir entrenamiento.",
     eyebrowAccount: "Cuenta",
-    accountHeadline: "Guarda tu plan",
+    accountHeadline: "Último paso: guarda tu plan",
     welcomeSignInBtn: "Ya tengo cuenta · Iniciar sesión",
     welcomeBackHeadline: "Bienvenido de nuevo",
     welcomeBackSub: "Inicia sesión para seguir justo donde te quedaste.",
@@ -5995,6 +6045,18 @@ const STR = {
     locPromptTitle: "Registra tus carreras con GPS",
     locPromptBody: "Permite la ubicación para que Altiro mida tus carreras, las muestre en un mapa y te dé el clima local. Solo se usa mientras registras una carrera o consultas el clima.",
     locPromptAllow: "Permitir ubicación", locPromptLater: "Ahora no", locAllowed: "Ubicación activada. Ya puedes registrar carreras.",
+    locChecking: "Esperando a tu navegador. Elige Permitir cuando pregunte.", locCheckingApp: "Esperando a tu teléfono. Elige Permitir cuando pregunte.", locCheckingBtn: "Comprobando...",
+    locBlockedTitle: "La ubicación está bloqueada para Altiro", locBlockedBody: "Tu navegador no volverá a preguntar hasta que actives la ubicación para este sitio:",
+    locStepIos1: "En Safari, toca aA (o el icono de la página) en la barra de direcciones.", locStepIos2: "Toca Configuración del sitio web y pon Ubicación en Permitir.",
+    locStepAndroid1: "En Chrome, toca el icono a la izquierda de la dirección.", locStepAndroid2: "Toca Permisos y activa Ubicación.",
+    locStepDesk1: "Haz clic en el icono a la izquierda de la dirección y pon Ubicación en Permitir.", locStepTry: "Vuelve aquí y toca Reintentar.",
+    locStepsApp: "Abre Ajustes, activa la Ubicación para Altiro, vuelve y toca Reintentar.", locOpenSettings: "Abrir Ajustes",
+    locNoFixTitle: "No se pudo encontrar tu ubicación", locNoFixBody: "La ubicación está permitida, pero tu dispositivo no obtuvo una posición ahora. Inténtalo afuera o cerca de una ventana.",
+    locClose: "Cerrar",
+    fwEyebrow: "Tu plan está listo", fwTitleToday: "Tu primer entrenamiento es hoy", fwTitleLater: "Tu primer entrenamiento es {day}",
+    fwDayToday: "Hoy", fwDayTomorrow: "Mañana", fwStartNow: "Empezar ahora", fwStarterBtn: "Haz un inicio de 15 minutos hoy",
+    fwStarterNote: "Sin equipo: sentadillas, flexiones, puentes de glúteo y una plancha. Cuenta como tu primer entrenamiento.",
+    fwRemind: "Recuérdamelo {day} a las {time}", fwStarterTitle: "Entrenamiento de inicio", fwStarterDetail: "15 min", fwOnDay: "el {d}", fwTomorrowPhrase: "mañana",
     restLabel: "Descanso", restSkip: "Saltar", restGo: "¡Vamos!", restNotifTitle: "Se acabó el descanso", restNotifBody: "Toca tu siguiente serie.",
     distanceUnitLabel: "Distancia", distanceUnitNote: "Millas o kilómetros, en toda la app. La elevación va igual: pies con millas, metros con kilómetros.",
     logPerfElevLabel: "Desnivel positivo / negativo ({u})", elevGainPh: "Subida", elevLossPh: "Bajada", statElevLoss: "Desnivel negativo", gpsElevLabel: "Elevación", gpsElevFromMap: "Elevación comprobada con datos del terreno.",
@@ -6287,9 +6349,9 @@ const STR = {
     fhSubA: "Los primeros {spots} miembros tienen Altiro Pro", fhFree: "gratis de por vida", fhSubB: ". Regístrate, crea tu plan y registra un entrenamiento para obtener el tuyo.",
     fhAria: "Miembros fundadores: quedan {left} de {spots} lugares",
     welcomeFoundingSub: "Los primeros {spots} miembros tienen Altiro Pro gratis de por vida. Regístrate, crea tu plan y registra tu primer entrenamiento para obtener un lugar.",
-    promoHaveCode: "¿Tienes un código promocional?", promoPlaceholder: "Código promocional", promoApplyBtn: "Aplicar", promoChecking: "Comprobando el código...",
-    promoOk: "Código {code}: {extra} de Pro, además de la semana gratis.", promoBad: "Ese código no es válido. Revisa cómo se escribe.",
-    promoSaved: "Código {code} guardado. Se añade al crear tu cuenta.", promoMonth: "un mes extra gratis", promoDays: "{n} días extra gratis",
+    promoHaveCode: "¿Tienes un código promocional? (opcional)", promoPlaceholder: "Código promocional", promoApplyBtn: "Aplicar", promoChecking: "Comprobando el código...",
+    promoOk: "Código {code}: {extra} de Pro, además de la semana gratis. Crea tu cuenta arriba para obtenerlo.", promoBad: "Ese código no es válido. Revisa cómo se escribe.",
+    promoSaved: "Código {code} guardado. Se añade al crear tu cuenta arriba.", promoMonth: "un mes extra gratis", promoDays: "{n} días extra gratis",
     promoAppliedToast: "Código {code} aplicado: {extra} de Pro.", promoSettingsOn: "Código promocional {code}: {extra}, incluido en tu prueba gratis.",
     promoSettingsAdd: "¿Tienes un código promocional? Añádelo durante tu semana gratis.", promoTooLate: "Los códigos promocionales solo se pueden añadir en la primera semana de una cuenta nueva.", promoError: "No se pudo añadir el código ahora. Inténtalo de nuevo en un momento.",
     savingChip: "Guardando…", savedChip: "Guardado", backOnlineToast: "De nuevo en línea",
@@ -9686,7 +9748,7 @@ function showScreen(id){
   bn.hidden = !TAB_SCREENS.includes(id);
   bn.querySelectorAll('.nav-tab').forEach(t=>t.classList.toggle('active', t.dataset.tab===id));
   if(id==='loading') runLoading();
-  if(id==='home'){ renderHome(); if(state.tourPending) maybeStartTour(); else { maybeAskLocation(); resumeGpsIfAny(); } }
+  if(id==='home'){ renderHome(); if(state.tourPending) maybeStartTour(); else { afterHomePrompts(); resumeGpsIfAny(); } }
   if(id==='week'){ renderWeek(); scrollPlanToToday(); }
   if(id==='calendar') renderCalendar();
   if(id==='progress') renderProgress();
@@ -10615,7 +10677,7 @@ function checklistGo(k){
     setTimeout(()=>{ const t = document.getElementById(id); if(t && t.scrollIntoView) t.scrollIntoView({block:'center'}); }, 60);
   };
   if(k==='workout'){ const r = document.getElementById('todayHero'); if(r && r.scrollIntoView) r.scrollIntoView({block:'start'}); }
-  else if(k==='location') document.getElementById('locPromptOverlay').hidden = false;
+  else if(k==='location') openLocSheet();
   else if(k==='reminders') toSetting('notifToggle');
   else if(k==='health') toSetting('healthRow');
   else if(k==='strava') toSetting('stravaConnectBtn');
@@ -13511,6 +13573,11 @@ async function applyPromoInput(inputId, noteId, signedIn){
   delete document.getElementById('promoEntry').dataset.editing;
   document.getElementById('promoEntry').hidden = true;
   renderPromoBox();
+  // (What's left: making the account -- the ways to do it, just above, light up for a moment.)
+  const ways = document.getElementById('googleSignInBtn').parentElement;
+  try{ ways.scrollIntoView({block: 'center', behavior: window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}); }catch(e){}
+  ways.classList.remove('signup-nudge'); void ways.offsetWidth; ways.classList.add('signup-nudge');
+  setTimeout(()=> ways.classList.remove('signup-nudge'), 2400);
 }
 document.getElementById('promoToggleBtn').addEventListener('click', ()=>{
   const entry = document.getElementById('promoEntry');
@@ -19501,6 +19568,109 @@ function renderSummaryRoute(logged){
   showRouteMap(document.getElementById('summaryRouteMap'), segs, {interactive: false}).then(m=>{ summaryMap = m; });
 }
 
+// ---- Your first workout ----
+// New users finished setup and often never came back to do a workout: the first workout day can be days
+// away, and nothing brought them back. Right after setup -- and once more on a later day, while nothing is
+// logged yet, in their first week -- a card says what their first workout is: today's, to start now; or
+// its day, with a 15-minute starter for today (no equipment; it counts as their first workout) and a
+// reminder that morning. The location question waits until it's closed.
+const FW_KEY = 'altiro_first_workout_card', FW_SHOWS = 2, FW_DAYS = 7;
+function fwRecord(){ try{ const r = JSON.parse(localStorage.getItem(FW_KEY) || 'null'); return r && r.uid===state.userId ? r : {uid: state.userId, n: 0, last: ''}; }catch(e){ return {uid: state.userId, n: 0, last: ''}; } }
+function fwSave(r){ try{ localStorage.setItem(FW_KEY, JSON.stringify(r)); }catch(e){} }
+function anyWorkoutLogged(){
+  if(state.badges && state.badges.first_workout) return true;
+  const todayKey = dateKey(TODAY_DATE);
+  return Object.keys(state.dayLog).some(k=> k<=todayKey && doneWorkoutsOn(k).length>0);
+}
+function firstWorkoutCardDue(){
+  if((PROTO_MODE && !window.__ALTIRO_FIRST_WORKOUT__) || tour.on || !state.signedIn || !state.userId) return false;
+  if(!state.joinedOn || daysApart(state.joinedOn, dateKey(TODAY_DATE)) > FW_DAYS) return false;
+  const r = fwRecord();
+  if(r.n >= FW_SHOWS || r.last===dateKey(TODAY_DATE)) return false;
+  return !anyWorkoutLogged();
+}
+// The first workout still to do: today's (if not done), or the next day with one, within two weeks.
+function firstPlannedWorkout(){
+  for(let i=0; i<14; i++){
+    const date = new Date(TODAY_DATE.getFullYear(), TODAY_DATE.getMonth(), TODAY_DATE.getDate()+i), dd = getDayData(date);
+    if(dd.p && dd.p.t!=='rest' && !(i===0 && dd.completed)) return {date, key: dd.key, p: dd.p, today: i===0, tomorrow: i===1};
+  }
+  return null;
+}
+function firstWorkoutDayName(fw){
+  const L = STR[state.lang];
+  return fw.today ? L.fwDayToday : fw.tomorrow ? L.fwDayTomorrow : DAY_NAMES_FULL[state.lang][(fw.date.getDay()+6)%7];
+}
+// (In a sentence: "on Monday" / "el lunes", "tomorrow" / "mañana".)
+function firstWorkoutDayPhrase(fw){
+  const L = STR[state.lang], name = DAY_NAMES_FULL[state.lang][(fw.date.getDay()+6)%7];
+  return fw.tomorrow ? L.fwTomorrowPhrase : L.fwOnDay.replace('{d}', state.lang==='es' ? name.toLowerCase() : name);
+}
+function renderFirstWorkoutCard(fw){
+  const L = STR[state.lang], sl = ST(fw.p), day = firstWorkoutDayName(fw), phrase = fw.today ? '' : firstWorkoutDayPhrase(fw);
+  document.getElementById('fwTitle').textContent = fw.today ? L.fwTitleToday : L.fwTitleLater.replace('{day}', phrase);
+  document.getElementById('fwCard').innerHTML = `<span class="fw-ic">${TYPE_ICON[fw.p.t] || ICONS.strength}</span><span class="fw-main"><span class="fw-name">${escapeHtml(sl.title)}</span>${sl.detail ? `<span class="fw-detail">${escapeHtml(sl.detail)}</span>` : ''}</span>${fw.today ? '' : `<span class="fw-day">${escapeHtml(day)}</span>`}`;
+  const start = document.getElementById('fwStartBtn'), note = document.getElementById('fwNote'), remind = document.getElementById('fwRemindBtn');
+  start.textContent = fw.today ? L.fwStartNow : L.fwStarterBtn;
+  start.dataset.act = fw.today ? 'start' : 'starter';
+  note.hidden = fw.today; note.textContent = fw.today ? '' : L.fwStarterNote;
+  // (A reminder that morning: where reminders can be turned on, and aren't on already.)
+  const sup = pushSupport();
+  remind.hidden = fw.today || state.notifications || sup==='unsupported' || sup==='denied';
+  remind.textContent = L.fwRemind.replace('{day}', phrase).replace('{time}', fmtReminderTime(state.reminderTime));
+}
+// Shows it when it's due; whether it did.
+function maybeShowFirstWorkout(){
+  if(!firstWorkoutCardDue()) return false;
+  const fw = firstPlannedWorkout();
+  if(!fw) return false;
+  const r = fwRecord(); r.n++; r.last = dateKey(TODAY_DATE); fwSave(r);
+  // (After anything else up first -- a new account's Day One badge, say: never two sheets at once.)
+  let tries = 0;
+  const show = ()=>{
+    if(elFor('home').hidden || tour.on) return;
+    if(otherSheetOpen('firstWorkoutOverlay')){ if(++tries < 240) setTimeout(show, 500); return; }
+    renderFirstWorkoutCard(fw);
+    document.getElementById('firstWorkoutOverlay').hidden = false;
+    heycatchCall(a=> a.trackEvent('first_workout_card', {lang: state.lang, today: fw.today, show: r.n}));
+  };
+  setTimeout(show, 900);
+  return true;
+}
+// Another sheet or moment on screen (a badge, a sheet), other than `except`.
+function otherSheetOpen(except){
+  return [...document.querySelectorAll('.sheet-overlay, #badgeOverlay')].some(el=> !el.hidden && el.id!==except);
+}
+function afterHomePrompts(){ if(!maybeShowFirstWorkout()) maybeAskLocation(); }
+function closeFirstWorkout(then){
+  document.getElementById('firstWorkoutOverlay').hidden = true;
+  if(then) then(); else setTimeout(maybeAskLocation, 700);
+}
+// A 15-minute starter, for today: bodyweight moves anyone can do anywhere, a plank hold to finish.
+function starterExercises(){
+  const ex = (k, more)=> ({key: k, name: EXERCISES[k].en, en: EXERCISES[k].en, es: EXERCISES[k].es, ...(EXERCISES[k].bodyweight ? {bodyweight: true} : {}), ...more});
+  return [ex('Bodyweight Squat', {sets: 2, reps: 12}), ex(state.level==='beginner' ? 'Knee Push-Up' : 'Push-Up', {sets: 2, reps: 8}),
+    ex('Glute Bridge', {sets: 2, reps: 12}), ex('Plank', {sets: 2, hold: true, durationSec: 30, bodyweight: false})];
+}
+document.getElementById('fwStartBtn').addEventListener('click', ()=>{
+  const act = document.getElementById('fwStartBtn').dataset.act;
+  heycatchCall(a=> a.trackEvent('first_workout_card_tap', {lang: state.lang, action: act}));
+  closeFirstWorkout(()=>{
+    if(act==='starter'){
+      const L = STR[state.lang];
+      planCustomWorkout(dateKey(TODAY_DATE), {title: L.fwStarterTitle, type: 'strength', detail: L.fwStarterDetail, exercises: starterExercises()});
+      refreshViews();
+    }
+    setTimeout(()=>{ const b = document.getElementById('recordBtn'); if(b) b.click(); }, 60);
+  });
+});
+document.getElementById('fwRemindBtn').addEventListener('click', ()=>{
+  heycatchCall(a=> a.trackEvent('first_workout_card_tap', {lang: state.lang, action: 'remind'}));
+  closeFirstWorkout(()=>{ if(!state.notifications) toggleReminders(); });
+});
+document.getElementById('fwLaterBtn').addEventListener('click', ()=> closeFirstWorkout());
+document.getElementById('firstWorkoutOverlay').addEventListener('click', e=>{ if(e.target.id==='firstWorkoutOverlay') closeFirstWorkout(); });
+
 // ---- asking for location once, when someone first gets into the app ----
 const LOC_ASKED_KEY = 'altiro_loc_asked';
 async function locationAlreadyAllowed(){
@@ -19519,34 +19689,85 @@ async function maybeAskLocation(){
   if(!nativeGeo() && !navigator.geolocation) return;
   try{ if(localStorage.getItem(LOC_ASKED_KEY)) return; }catch(e){ return; }
   if(await locationAlreadyAllowed()){ try{ localStorage.setItem(LOC_ASKED_KEY, 'granted'); }catch(e){} return; }
-  setTimeout(()=>{ if(!elFor('home').hidden && !tour.on) document.getElementById('locPromptOverlay').hidden = false; }, 900);
+  if(await locationBlocked()) return; // (blocked already: the checklist's item opens it, with how to turn it on)
+  let tries = 0;
+  const ask = ()=>{
+    if(elFor('home').hidden || tour.on) return;
+    if(otherSheetOpen('locPromptOverlay')){ if(++tries < 240) setTimeout(ask, 500); return; }
+    renderLocSheet('ask'); document.getElementById('locPromptOverlay').hidden = false;
+  };
+  setTimeout(ask, 900);
 }
+// What asking came to: 'granted', 'denied' (blocked: the browser or phone won't ask again), or
+// 'unavailable' (allowed, but no position just now -- a computer, or no signal).
 function requestLocationNow(){
   return new Promise(resolve=>{
     const BG = nativeGeo();
     if(BG){
       // The store app: a short foreground watch is what triggers the phone's own permission prompt.
       let id = null, done = false;
-      const finish = ok=>{ if(done) return; done = true; if(id!=null) BG.removeWatcher({id}).catch(()=>{}); resolve(ok); };
-      BG.addWatcher({requestPermissions: true, stale: true}, (loc, err)=> finish(!err))
-        .then(x=>{ id = x; if(done) BG.removeWatcher({id}).catch(()=>{}); }).catch(()=> finish(false));
-      setTimeout(()=> finish(false), 30000);
+      const finish = r=>{ if(done) return; done = true; if(id!=null) BG.removeWatcher({id}).catch(()=>{}); resolve(r); };
+      BG.addWatcher({requestPermissions: true, stale: true}, (loc, err)=> finish(!err ? 'granted' : err.code==='NOT_AUTHORIZED' ? 'denied' : 'unavailable'))
+        .then(x=>{ id = x; if(done) BG.removeWatcher({id}).catch(()=>{}); }).catch(()=> finish('denied'));
+      setTimeout(()=> finish('unavailable'), 30000);
       return;
     }
-    navigator.geolocation.getCurrentPosition(()=> resolve(true), err=> resolve(!(err && err.code===1)), {enableHighAccuracy:false, maximumAge: 10*60*1000, timeout: 20000});
+    navigator.geolocation.getCurrentPosition(()=> resolve('granted'), err=> resolve(err && err.code===1 ? 'denied' : 'unavailable'), {enableHighAccuracy:false, maximumAge: 10*60*1000, timeout: 20000});
   });
+}
+// Blocked already (the browser won't even ask): known before tapping, where the browser says so.
+async function locationBlocked(){
+  if(nativeGeo()) return false;
+  try{ if(navigator.permissions && navigator.permissions.query) return (await navigator.permissions.query({name:'geolocation'})).state==='denied'; }catch(e){}
+  return false;
+}
+// Where location is turned back on, for this device: the store app's own settings; Safari's aA menu;
+// Chrome's icon by the address; a computer's browser.
+function locBlockedSteps(){
+  const L = STR[state.lang];
+  if(nativeGeo()) return [L.locStepsApp];
+  if(isIOS()) return [L.locStepIos1, L.locStepIos2, L.locStepTry];
+  if(isAndroid()) return [L.locStepAndroid1, L.locStepAndroid2, L.locStepTry];
+  return [L.locStepDesk1, L.locStepTry];
+}
+function renderLocSheet(st){
+  const L = STR[state.lang], el = id=> document.getElementById(id);
+  const title = {ask: L.locPromptTitle, checking: L.locPromptTitle, blocked: L.locBlockedTitle, unavailable: L.locNoFixTitle}[st];
+  const body = {ask: L.locPromptBody, checking: nativeGeo() ? L.locCheckingApp : L.locChecking, blocked: L.locBlockedBody, unavailable: L.locNoFixBody}[st];
+  el('locPromptTitle').textContent = title;
+  el('locPromptBody').textContent = body;
+  const steps = el('locPromptSteps');
+  steps.hidden = st!=='blocked';
+  steps.innerHTML = st==='blocked' ? locBlockedSteps().map(t=> `<li>${escapeHtml(t)}</li>`).join('') : '';
+  const allow = el('locPromptAllow');
+  allow.disabled = st==='checking';
+  allow.textContent = st==='checking' ? L.locCheckingBtn : st==='ask' ? L.locPromptAllow : L.weatherRetry;
+  el('locPromptSettings').hidden = !(st==='blocked' && nativeGeo());
+  el('locPromptLater').textContent = st==='ask' ? L.locPromptLater : L.locClose;
+  el('locPromptOverlay').dataset.state = st;
+}
+// The sheet, from the checklist or on its own: straight to "blocked" when the browser already says so.
+async function openLocSheet(){
+  renderLocSheet(await locationBlocked() ? 'blocked' : 'ask');
+  document.getElementById('locPromptOverlay').hidden = false;
 }
 document.getElementById('locPromptAllow').addEventListener('click', async ()=>{
   const L = STR[state.lang];
-  document.getElementById('locPromptOverlay').hidden = true;
   try{ localStorage.setItem(LOC_ASKED_KEY, '1'); }catch(e){}
-  const ok = await requestLocationNow();
-  showToast(ok ? L.locAllowed : L.gpsDenied);
-  if(ok){ try{ localStorage.setItem(WEATHER_OK_KEY, '1'); }catch(e){} loadWeather(); }
+  renderLocSheet('checking');
+  const res = await requestLocationNow();
+  if(res==='granted'){
+    document.getElementById('locPromptOverlay').hidden = true;
+    try{ localStorage.setItem(LOC_ASKED_KEY, 'granted'); localStorage.setItem(WEATHER_OK_KEY, '1'); }catch(e){}
+    showToast(L.locAllowed);
+    loadWeather();
+    renderChecklist();
+  } else renderLocSheet(res==='denied' ? 'blocked' : 'unavailable');
 });
+document.getElementById('locPromptSettings').addEventListener('click', ()=>{ try{ nativeGeo().openSettings(); }catch(e){} });
 document.getElementById('locPromptLater').addEventListener('click', ()=>{
   document.getElementById('locPromptOverlay').hidden = true;
-  try{ localStorage.setItem(LOC_ASKED_KEY, 'later'); }catch(e){}
+  try{ if(!localStorage.getItem(LOC_ASKED_KEY)) localStorage.setItem(LOC_ASKED_KEY, 'later'); }catch(e){}
 });
 
 // (GPS logs a tester's phone kept for tuning the tracker, from before: cleared -- they're no longer sent.)
@@ -23382,7 +23603,7 @@ function endTour(){
   document.getElementById('tourOverlay').hidden = true;
   if(tourAdjustOpen()) closeAdjustSheet();
   try{ localStorage.setItem(TOUR_DONE_KEY, '1'); }catch(e){}
-  setTimeout(maybeAskLocation, 600);
+  setTimeout(afterHomePrompts, 600);
 }
 // To stop i, skipping (in the direction of travel) any stop that isn't there for this user.
 function tourGo(i, dir){

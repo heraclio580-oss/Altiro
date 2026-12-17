@@ -688,6 +688,26 @@ textarea.text-input{height:auto;min-height:64px;padding:10px 12px;resize:vertica
 .set-log-head{display:flex;gap:6px;margin:0 0 3px;font-family:var(--font-mono);font-size:calc(10px * var(--fs, 1));letter-spacing:0.08em;text-transform:uppercase;color:var(--text-3);}
 .set-log-head span{flex:1;padding-left:12px;}
 .set-log-head span:last-child{flex:0 0 26px;padding:0;}
+/* A hold's sets: weight (optional), time, the stopwatch, the tick. */
+.set-log-head.hold .hh-go{flex:0 0 38px;padding:0;}
+.hold-go{flex:0 0 38px;height:38px;border-radius:var(--r-md);border:1.5px solid var(--hover-border);background:var(--card);color:var(--text);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;}
+.hold-go svg{width:16px;height:16px;}
+.hold-go.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent);animation:holdPulse 1s ease-in-out infinite;}
+@keyframes holdPulse{50%{opacity:.75;}}
+@media (prefers-reduced-motion: reduce){.hold-go.on{animation:none;}}
+.exercise-log-row.del-picking .hold-go{pointer-events:none;}
+/* Reps | Hold */
+.ex-mode{display:inline-flex;border:1px solid var(--border);border-radius:var(--r-pill);overflow:hidden;flex-shrink:0;}
+.ex-mode button{background:var(--well);color:var(--text-3);border:none;padding:5px 11px;font-family:var(--font-mono);font-size:calc(11px * var(--fs, 1));letter-spacing:.04em;cursor:pointer;}
+.ex-mode button+button{border-left:1px solid var(--border);}
+.ex-mode button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);}
+.ex-edit-top{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.exercise-edit-item .ex-hold{display:none;}
+.exercise-edit-item.is-hold .ex-hold{display:block;}
+.exercise-edit-item.is-hold .ex-reps{display:none;}
+.exercise-edit-row .ex-hold{text-align:center;padding-left:4px;padding-right:4px;}
+.ex-edit-top .ex-mode{margin:0 0 6px auto;}
+.live-mode{margin:0 0 8px;}
 /* A finished exercise folds to its name line (tap it to open it again). */
 .exercise-log-row.set-complete:not(.open) .set-rows,
 .exercise-log-row.set-complete:not(.open) .set-log-head,
@@ -3616,6 +3636,7 @@ a.install-nudge-add{text-decoration:none;}
       <!-- "Log as you go": exercises added while the workout is being done -->
       <div class="live-add" id="logPerfAddExercise" hidden>
         <div class="footer-note" id="logPerfLiveEmpty" style="text-align:left;" data-i18n="liveEmptyNote" hidden></div>
+        <span class="ex-mode live-mode" id="liveAddMode" role="group" data-i18n-aria="exModeLabel"><button type="button" data-live-mode="reps" aria-pressed="true" data-i18n="exModeReps"></button><button type="button" data-live-mode="hold" aria-pressed="false" data-i18n="exModeHold"></button></span>
         <div class="live-add-row">
           <input type="text" class="text-input" id="logPerfAddExerciseInput" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-controls="logPerfAddSuggest">
           <button type="button" class="btn btn-ghost" id="logPerfAddExerciseBtn" data-i18n="liveAddBtn"></button>
@@ -4281,6 +4302,106 @@ function machineStats(t, logged, min){
 function rowPaceText(min, meters){ return min>0 && meters>0 ? `${fmtClock(Math.round(min*60/(meters/500)))}/500m` : ''; }
 // The line a machine workout shows in lists: its number and its time ("42 floors · 25:00").
 function machineVolume(t, perf, min){ return [machineStatText(t, perf), min>0 ? fmtDurationClock(min) : ''].filter(Boolean).join(' · '); }
+// ---- Holds (isometrics) ----
+// An exercise of the user's own can be a hold instead of reps: a plank, a dead hang, a wall sit, or the
+// arm wrestler's static holds at an angle. Each set keeps its time (and a weight, if there is one: a
+// weighted plank, an isometric curl at 50 lb) -- no reps, so it adds no reps or volume, and the plan doesn't
+// move it on its own. The workout screen has a stopwatch on each set; the Summary marks a new longest hold,
+// and the trophy case keeps the longest holds of each exercise.
+const HOLD_WORDS = /\b(plank|planks|wall ?sit|dead ?hang|l-?sit|hollow|isometrics?|iso|hold|holds|static|plancha|colgado|isom[eé]tric[oa]s?|sost[eé]n|sostenid[oa]|est[aá]tic[oa])\b|sentadilla en pared/i;
+function nameLooksHold(name){ return HOLD_WORDS.test(String(name || '')); }
+// Logged as a hold before (the last time it was logged at all).
+function liftWasHold(key){
+  const keys = Object.keys(state.dayLog).sort().reverse();
+  for(const k of keys){
+    const log = state.dayLog[k];
+    const perfs = [log.performance, ...(log.extraWorkouts||[]).map(w=> w.performance), ...(log.manualEntries||[]).map(e=> e.performance)];
+    for(const perf of perfs){
+      const hit = perf && Array.isArray(perf.exercises) && perf.exercises.find(e=> e && e.key && sameLift(e.key, key));
+      if(hit) return !!hit.hold;
+    }
+  }
+  return null;
+}
+// Whether a name typed for a new exercise is most likely a hold: one logged as a hold before, one of the app's
+// timed moves (a plank), or a name that says so ("Isometric curl", "Wrist hold").
+function guessHold(typed){
+  const raw = String(typed || '').trim();
+  if(!raw) return false;
+  const to = exerciseFromTyped(raw), was = liftWasHold(to.key);
+  if(was!=null) return was;
+  return (EXERCISES[to.key] && EXERCISES[to.key].durationSec!=null) || nameLooksHold(raw);
+}
+const HOLD_PLAY = '<svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M6.5 4.5v11l9-5.5z"/></svg>';
+const HOLD_STOP = '<svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><rect x="5.5" y="5.5" width="9" height="9" rx="1.2"/></svg>';
+function holdSetRowHtml(i, weight, hold){
+  const L = STR[state.lang];
+  return `<div class="set-log-row hold-row" data-set-idx="${i}" data-stage="">
+    <span class="set-log-num">${i+1}</span>
+    <input type="number" inputmode="decimal" class="text-input" data-field="weight" data-set-idx="${i}" placeholder="${escapeHtml(state.weightUnit)}" value="${escapeHtml(String(weight ?? ''))}">
+    <input type="text" inputmode="numeric" class="text-input" data-field="hold" data-clock data-set-idx="${i}" autocomplete="off" placeholder="0:30" aria-label="${escapeHtml(L.logHoldHead)}" value="${escapeHtml(String(hold ?? ''))}">
+    <button type="button" class="hold-go" data-hold-go data-set-idx="${i}" aria-label="${escapeHtml(L.holdStart)}" title="${escapeHtml(L.holdStart)}">${HOLD_PLAY}</button>
+    <button type="button" class="set-check-dot" data-set-idx="${i}">${i+1}</button>
+  </div>`;
+}
+// "0:45", or "25 lb × 0:45".
+function holdSetText(x){ const w = Number(x.weight) || 0, sec = Number(x.sec) || 0; return `${w > 0 ? `${fmtShareWeight(w)} ${state.weightUnit} × ` : ''}${fmtClock(sec)}`; }
+// The stopwatch on a hold's set: ▶ when the hold starts, ■ when it's let go -- the time goes in the set, and
+// the set is ticked (which starts the rest, as any set does). One at a time.
+let holdWatch = null;
+function startHoldWatch(btn){
+  stopHoldWatch(false);
+  stopRest();
+  const setRow = btn.closest('.set-log-row'), input = setRow.querySelector('[data-field="hold"]'), start = Date.now(), L = STR[state.lang];
+  input.value = '0:00';
+  holdWatch = {btn, input, setRow, start, iv: setInterval(()=>{ input.value = fmtClock(Math.max(0, Math.floor((Date.now() - start)/1000))); }, 250)};
+  btn.classList.add('on'); btn.innerHTML = HOLD_STOP; btn.setAttribute('aria-label', L.holdStop); btn.title = L.holdStop;
+}
+function stopHoldWatch(tick){
+  if(!holdWatch) return;
+  const h = holdWatch, L = STR[state.lang];
+  holdWatch = null;
+  clearInterval(h.iv);
+  h.input.value = fmtClock(Math.max(1, Math.round((Date.now() - h.start)/1000)));
+  h.btn.classList.remove('on'); h.btn.innerHTML = HOLD_PLAY; h.btn.setAttribute('aria-label', L.holdStart); h.btn.title = L.holdStart;
+  if(tick){ const dot = h.setRow.querySelector('.set-check-dot'); if(dot && !dot.classList.contains('checked') && document.body.contains(dot)) dot.click(); }
+  try{ saveLogPerfDraft(); }catch(e){}
+}
+// Every hold logged: {key, name, sec, weight, day, id (its workout)}.
+function allHolds(){
+  const out = [], todayKey = dateKey(TODAY_DATE);
+  Object.keys(state.dayLog).filter(k=> k<=todayKey).forEach(k=>{
+    const log = state.dayLog[k];
+    const perfs = [log.performance, ...(log.extraWorkouts||[]).map(w=> w.performance), ...(log.manualEntries||[]).map(e=> e.performance)];
+    perfs.forEach(perf=>{
+      if(!perf || !Array.isArray(perf.exercises)) return;
+      perf.exercises.forEach(e=>{
+        if(!e || !e.hold || !e.key) return;
+        const sets = Array.isArray(e.sets) && e.sets.length ? e.sets : [{weight: e.weight, sec: e.sec}];
+        sets.forEach(x=>{ const sec = Number(x.sec) || 0; if(sec > 0) out.push({key: e.key, name: e.name, sec, weight: Number(x.weight) || 0, day: k, id: perf.holdId || null}); });
+      });
+    });
+  });
+  return out;
+}
+// The longest a hold was held before this workout (its own sets left out), or null.
+function holdBestBefore(key, id){
+  const t = allHolds().filter(h=> sameLift(h.key, key) && (!id || h.id!==id)).map(h=> h.sec);
+  return t.length ? Math.max(...t) : null;
+}
+// The trophy case: each hold's three longest, with the weight when there was one.
+function holdBestsHtml(){
+  const L = STR[state.lang], all = allHolds();
+  if(!all.length) return '';
+  const groups = {};
+  all.forEach(h=>{ const k = liftNameKey(h.key); (groups[k] = groups[k] || {name: h.name, list: []}).list.push(h); groups[k].name = h.name; });
+  const rows = Object.values(groups).sort((a, b)=> a.name.localeCompare(b.name)).map(g=>{
+    const list = g.list.slice().sort((a, b)=> b.sec - a.sec || b.weight - a.weight || (a.day < b.day ? -1 : 1)).slice(0, 3);
+    return `<div class="effort-row"><span class="effort-name">${escapeHtml(g.name)}</span><span class="effort-list">${list.map((r, i)=>
+      `<span class="effort"><span class="effort-medal ${['gold','silver','bronze'][i]}">${i+1}</span><b>${fmtClock(r.sec)}</b>${r.weight > 0 ? `<i class="effort-w">${escapeHtml(fmtShareWeight(r.weight) + ' ' + state.weightUnit)}</i>` : ''}<em>${fmtTrophyDate(r.day).replace(/, \d{4}$/, '')}</em></span>`).join('')}</span></div>`;
+  }).join('');
+  return `<div class="trophy-group hold-bests"><div class="trophy-group-label">${escapeHtml(L.holdBestsLabel)}</div>${rows}</div>`;
+}
 // ---- Swimming ----
 // A swim: the pool (25 m, 25 yd or 50 m -- the last one picked is remembered), the distance (or the laps,
 // from the pool's length), and timed swims: a distance and its time ("50 yd in 0:38", "1650 yd in 32:10"),
@@ -5335,6 +5456,8 @@ const STR = {
     exRemovedToast: "{name} removed from today's workout",
     exDelBtn: "Delete exercises",
     setStepLabel: "Sets", addSetTitle: "Add a set", removeSetTitle: "Remove a set",
+    holdWord: "hold", logHoldHead: "Hold", holdShort: "{n} holds · best {t}", holdStart: "Start the hold", holdStop: "Stop the hold", holdNewBest: "New best", holdBestsLabel: "Longest holds",
+    exModeLabel: "Reps or hold", exModeReps: "Reps", exModeHold: "Hold", exHoldTargetLabel: "Target hold (optional)",
     exDelHint: "Tap the exercises you want to delete.",
     exDelGo: "Delete ({n})",
     exDelKeepOne: "A workout keeps at least one exercise.",
@@ -5366,7 +5489,7 @@ const STR = {
     addExerciseBtn: "+ Add Exercise",
     newExerciseNamePlaceholder: "Exercise",
     newExerciseSetsPlaceholder: "Sets",
-    newExerciseRepsPlaceholder: "Reps",
+    newExerciseRepsPlaceholder: "Reps / time",
     workoutPlannedToast: "Workout planned",
   },
   es: {
@@ -6262,6 +6385,8 @@ const STR = {
     exRemovedToast: "{name} quitado del entrenamiento de hoy",
     exDelBtn: "Eliminar ejercicios",
     setStepLabel: "Series", addSetTitle: "Añadir una serie", removeSetTitle: "Quitar una serie",
+    holdWord: "isométrico", logHoldHead: "Tiempo", holdShort: "{n} isométricos · mejor {t}", holdStart: "Empezar el isométrico", holdStop: "Parar el isométrico", holdNewBest: "Nueva mejor marca", holdBestsLabel: "Isométricos más largos",
+    exModeLabel: "Repeticiones o isométrico", exModeReps: "Reps", exModeHold: "Isométrico", exHoldTargetLabel: "Tiempo objetivo (opcional)",
     exDelHint: "Toca los ejercicios que quieres eliminar.",
     exDelGo: "Eliminar ({n})",
     exDelKeepOne: "Un entrenamiento conserva al menos un ejercicio.",
@@ -6293,7 +6418,7 @@ const STR = {
     addExerciseBtn: "+ Agregar ejercicio",
     newExerciseNamePlaceholder: "Ejercicio",
     newExerciseSetsPlaceholder: "Series",
-    newExerciseRepsPlaceholder: "Reps",
+    newExerciseRepsPlaceholder: "Reps / tiempo",
     workoutPlannedToast: "Entrenamiento planificado",
   }
 };
@@ -7804,6 +7929,7 @@ function plannedExercises(session, date){
       const sets = Math.max(2, (slot.sets || base.sets) - (recovery ? 1 : 0));
       const ex = {...base, key, sets, fromPlan:true, movement: base.movement || 'program'}; // (no pyramid: their sets)
       if(key===slot.ex){ if(slot.reps) ex.reps = slot.reps; if(slot.durationSec){ ex.durationSec = slot.durationSec; delete ex.reps; } }
+      if(ex.durationSec!=null) ex.hold = true; // (a program's timed move -- an arm wrestler's isometric -- is logged as a hold)
       delete ex.minLevel; delete ex.beginnerOnly; delete ex.machine; delete ex.venues; delete ex.substitute;
       return localizedExercise(ex);
     }
@@ -8011,7 +8137,7 @@ function liftTargetOf(ex){
 }
 function applyLiftTargets(list){
   const out = list.map(ex=>{
-    if(ex.durationSec!=null) return ex;
+    if(ex.durationSec!=null || ex.hold) return ex;
     const t = ex.bodyweight ? liftTargetOf(ex) : getExerciseTarget(ex, state.intensityIdx);
     // A lift of the user's own carries every set from last time (loggedSets), as many sets as were done.
     const own = !ex.fromPlan && !ex.bodyweight && t && Array.isArray(t.sets) && t.sets.length ? {sets: t.sets.length, loggedSets: t.sets} : null;
@@ -8054,8 +8180,10 @@ function fmtExercisePrescription(ex){
   const L = STR[state.lang];
   if(ex.pyramid) return (ex.pyramid.peak ? L.pyramidPeakRx : L.pyramidRx).replace('{n}', ex.sets);
   // (Last time's sets of a lift of the user's own, with different reps set to set: just how many.)
-  if(ex.loggedSets && ex.durationSec==null && new Set(ex.loggedSets.map(x=> Number(x.reps))).size>1) return L.logSetsCount.replace('{n}', ex.sets);
+  if(ex.loggedSets && ex.durationSec==null && !ex.hold && new Set(ex.loggedSets.map(x=> Number(x.reps))).size>1) return L.logSetsCount.replace('{n}', ex.sets);
   const setsPrefix = `${ex.sets} x `;
+  // (A hold with no target time: "3 x hold".)
+  if(ex.hold && ex.durationSec==null) return `${setsPrefix}${L.holdWord}`;
   return ex.durationSec!=null ? `${setsPrefix}${fmtClock(ex.durationSec)}` : `${setsPrefix}${ex.reps}`;
 }
 
@@ -10639,7 +10767,7 @@ function applyProgressionResult(session, logged){
     // Structured strength session -- advance each exercise independently.
     let advanced = 0, total = 0;
     logged.exercises.forEach(res=>{
-      if(res.bodyweight || res.own) return; // the user's own lifts are set from what they did (see saveLogPerf)
+      if(res.bodyweight || res.own || res.hold) return; // the user's own lifts are set from what they did (see saveLogPerf)
       total++;
       const target = state.progression[exerciseProgressionKey(res.key)];
       if(!target) return;
@@ -10750,7 +10878,7 @@ function refreshLogPerfRowState(rowEl, ex){
   const checks = logPerfSetChecks[ex.key];
   const allChecked = checks.every(Boolean);
   rowEl.classList.toggle('set-complete', allChecked);
-  if(ex.bodyweight){
+  if(ex.bodyweight && !ex.hold){
     // No per-set weight/reps to preserve here, so it's safe to just fully redraw the dots.
     const dotsEl = rowEl.querySelector('.set-check-row');
     dotsEl.innerHTML = checks.map((c,i)=>`<button type="button" class="set-check-dot ${c?'checked':''}" data-set-idx="${i}">${c?ICONS.checkSm:i+1}</button>`).join('');
@@ -10777,6 +10905,19 @@ function updateLogPerfPrescriptionLabel(rowEl, ex){
     : fmtExercisePrescription({...ex, sets: n});
 }
 let logPerfRowEx = {}; // {exerciseKey: the exercise}, for the rows in Log Performance
+// A hold's time box: the number keypad, the colon by itself (4, 5 -> 0:45); and its stopwatch.
+document.getElementById('logPerfExercisesList').addEventListener('input', e=>{
+  const t = e.target;
+  if(!t || !t.matches || !t.matches('[data-field="hold"]')) return;
+  const v = clockTyped(t.value, /^delete/.test(e.inputType || ''));
+  if(v!==t.value){ t.value = v; try{ t.setSelectionRange(v.length, v.length); }catch(err){} }
+});
+document.getElementById('logPerfExercisesList').addEventListener('change', e=>{ if(e.target && e.target.matches && e.target.matches('[data-field="hold"]')) clockTidy(e.target); });
+document.getElementById('logPerfExercisesList').addEventListener('click', e=>{
+  const go = e.target.closest && e.target.closest('[data-hold-go]');
+  if(!go) return;
+  if(holdWatch && holdWatch.btn===go) stopHoldWatch(true); else startHoldWatch(go);
+});
 document.getElementById('logPerfExercisesList').addEventListener('input', e=>{
   if(e.target.getAttribute('data-field')!=='reps') return;
   const rowEl = e.target.closest('.exercise-log-row'), ex = rowEl && logPerfRowEx[rowEl.getAttribute('data-exercise-key')];
@@ -10791,6 +10932,13 @@ function appendLogPerfSetRow(rowEl, ex, weight, reps, stage){
   const idx = checks.length;
   checks.push(false);
   const div = document.createElement('div');
+  if(ex.hold){
+    div.innerHTML = holdSetRowHtml(idx, weight, reps);
+    const row = div.firstElementChild;
+    rowEl.querySelector('.set-rows').appendChild(row);
+    wireSetCheckDot(row.querySelector('.set-check-dot'), rowEl, ex);
+    return;
+  }
   div.className = 'set-log-row';
   div.setAttribute('data-set-idx', String(idx));
   div.setAttribute('data-stage', stage || '');
@@ -10804,9 +10952,14 @@ function appendLogPerfSetRow(rowEl, ex, weight, reps, stage){
 function addLogPerfSet(rowEl, ex){
   const checks = logPerfSetChecks[ex.key];
   if(checks.length>=LOG_PERF_MAX_SETS) return;
-  if(!ex.bodyweight){
+  if(!ex.bodyweight || ex.hold){
     const existingRows = [...rowEl.querySelectorAll('.set-rows .set-log-row')];
     const last = existingRows[existingRows.length-1];
+    if(ex.hold){
+      appendLogPerfSetRow(rowEl, ex, last ? last.querySelector('[data-field="weight"]').value : '', last ? last.querySelector('[data-field="hold"]').value : (ex.durationSec ? fmtClock(ex.durationSec) : ''), '');
+      updateLogPerfPrescriptionLabel(rowEl, ex); refreshLogPerfRowState(rowEl, ex); refreshLogPerfCurrentHighlight();
+      return;
+    }
     const t = getExerciseTarget(ex, state.intensityIdx);
     // A new set starts from whatever the last set currently shows -- closer to what the user
     // will actually do next than resetting back to the original seeded target.
@@ -10850,7 +11003,7 @@ function removeLogPerfSet(rowEl, ex){
   const checks = logPerfSetChecks[ex.key];
   if(checks.length<=1) return;
   checks.pop();
-  if(!ex.bodyweight){
+  if(!ex.bodyweight || ex.hold){
     const setRowsEl = rowEl.querySelector('.set-rows');
     const rowsEls = setRowsEl.querySelectorAll('.set-log-row');
     rowsEls[rowsEls.length-1].remove();
@@ -11122,6 +11275,7 @@ function openLogPerformance(extraId){
 // tapping a workout that's already done, or one on a past day -- shows what was logged (or the targets
 // if nothing was yet) and just saves it in place. Left unset, it's inferred from the workout itself.
 function openLogPerformanceFor(logTarget, mode){
+  stopHoldWatch(false);
   const resolved = resolveLogTarget(logTarget);
   if(!resolved) return;
   const isToday = logTarget.dayKey===dateKey(TODAY_DATE);
@@ -11214,7 +11368,7 @@ function openLogPerformanceFor(logTarget, mode){
       // The plan's exercises: ⋯ to swap one or take it out of today's workout, right here (see exMorePanelHtml).
       const moreHtml = canAdd && ex.fromPlan ? `<button type="button" class="ex-more-btn" data-ex-more title="${escapeHtml(STR[state.lang].exMoreTitle)}" aria-label="${escapeHtml(STR[state.lang].exMoreTitle)}" aria-expanded="${!!(logExMore && logExMore.key===ex.key)}">⋯</button>` : '';
       const morePanel = canAdd && ex.fromPlan && logExMore && logExMore.key===ex.key ? exMorePanelHtml(ex) : '';
-      if(ex.bodyweight){
+      if(ex.bodyweight && !ex.hold){
         return `${ssHead}<div class="exercise-log-row bodyweight${ssLab ? ' ss-member' : ''}${delRowClass(ex)}" data-exercise-key="${escapeHtml(ex.key)}">
           <div class="exercise-log-name">${picking ? delBoxHtml(ex) : dragHtml + exerciseDemoBtn(ex.key, ex.name)}${ssTagHtml(ssLab)}${escapeHtml(ex.name)}${picking ? '' : renameBtn}<span class="ex-rx">${fmtExercisePrescription(shownEx)}</span>${picking ? '' : stepperHtml + moreHtml}</div>
           ${picking ? '' : morePanel}
@@ -11226,6 +11380,13 @@ function openLogPerformanceFor(logTarget, mode){
       // pyramid or a wave-loaded set varies on purpose), so the sheet needs to capture what
       // actually happened set by set, not one number applied to all of them.
       const setRows = Array.from({length:setCount}, (_,i)=>{
+        // A hold: its weight (if any) and its time, from what was typed, logged, or done last time (or its target).
+        if(ex.hold){
+          const typedH = draftEx && draftEx.sets[i], prevH = lastSets ? lastSets[i] : null, lg = loggedSets ? loggedSets[i] : null;
+          const wv = typedH ? typedH.weight : lg ? (Number(lg.weight) > 0 ? lg.weight : '') : prevH && Number(prevH.weight) > 0 ? prevH.weight : '';
+          const hv = typedH ? (typedH.hold || '') : lg ? (lg.sec > 0 ? fmtClock(lg.sec) : '') : prevH && prevH.sec > 0 ? fmtClock(prevH.sec) : ex.durationSec ? fmtClock(ex.durationSec) : '';
+          return holdSetRowHtml(i, wv, hv);
+        }
         // A pyramid starts each set from its own step of the ladder.
         const step = !loggedSets && ex.pyramid ? ex.pyramid.steps[i] : null;
         const prev = lastSets ? lastSets[i] : null;
@@ -11245,7 +11406,7 @@ function openLogPerformanceFor(logTarget, mode){
         <div class="exercise-log-name">${picking ? delBoxHtml(ex) : dragHtml + exerciseDemoBtn(ex.key, ex.name)}${ssTagHtml(ssLab)}${escapeHtml(ex.name)}${picking ? '' : renameBtn}<span class="ex-rx">${fmtExercisePrescription(shownEx)}</span>${picking ? '' : stepperHtml + moreHtml}</div>
         ${picking ? '' : morePanel}
         ${renameBox}
-        <div class="set-log-head" aria-hidden="true"><span>${escapeHtml(state.weightUnit)}</span><span>${escapeHtml(STR[state.lang].logRepsHead)}</span><span></span></div>
+        <div class="set-log-head${ex.hold ? ' hold' : ''}" aria-hidden="true"><span>${escapeHtml(state.weightUnit)}</span><span>${escapeHtml(STR[state.lang][ex.hold ? 'logHoldHead' : 'logRepsHead'])}</span>${ex.hold ? '<span class="hh-go"></span>' : ''}<span></span></div>
         <div class="set-rows">${setRows}</div>
         ${ex.pyramid ? `<div class="pyr-actions">
           <button type="button" class="btn-text" data-pyr="fives">${STR[state.lang].pyrFivesBtn}</button>
@@ -11269,7 +11430,7 @@ function openLogPerformanceFor(logTarget, mode){
           if(step>0) addLogPerfSet(rowEl, ex); else removeLogPerfSet(rowEl, ex);
         });
       });
-      if(!ex.bodyweight) rowEl.querySelectorAll('.set-check-dot').forEach(dot=> wireSetCheckDot(dot, rowEl, ex));
+      if(!ex.bodyweight || ex.hold) rowEl.querySelectorAll('.set-check-dot').forEach(dot=> wireSetCheckDot(dot, rowEl, ex));
       const more = rowEl.querySelector('[data-ex-more]');
       if(more) more.addEventListener('click', e=>{ e.stopPropagation(); logExMore = logExMore && logExMore.key===ex.key ? null : {key: ex.key, swap: false}; saveLogPerfDraft(); rerenderLogPerf(); });
       rowEl.querySelectorAll('.ex-more-panel [data-ex-act]').forEach(btn=> btn.addEventListener('click', e=>{ e.stopPropagation(); exMoreAction(ex, btn.getAttribute('data-ex-act'), btn.getAttribute('data-ex-alt')); }));
@@ -11279,7 +11440,7 @@ function openLogPerformanceFor(logTarget, mode){
       }));
       refreshLogPerfRowState(rowEl, ex);
       logPerfRowEx[ex.key] = ex;
-      if(!ex.bodyweight) updateLogPerfPrescriptionLabel(rowEl, ex);
+      if(!ex.bodyweight || ex.hold) updateLogPerfPrescriptionLabel(rowEl, ex);
       const renameBtnEl = rowEl.querySelector('[data-rename-ex]'), renameBoxEl = rowEl.querySelector('[data-rename-input]');
       if(renameBtnEl) renameBtnEl.addEventListener('click', e=>{
         e.stopPropagation();
@@ -11413,7 +11574,8 @@ function captureLogPerfDraft(){
     const key = row.getAttribute('data-exercise-key');
     const sets = [...row.querySelectorAll('.set-log-row')].map(r=>({
       weight: r.querySelector('[data-field="weight"]').value,
-      reps: r.querySelector('[data-field="reps"]').value,
+      reps: (r.querySelector('[data-field="reps"]') || {}).value || '',
+      ...(r.querySelector('[data-field="hold"]') ? {hold: r.querySelector('[data-field="hold"]').value} : {}),
     }));
     ex[key] = {sets, done: (logPerfSetChecks[key]||[]).slice()};
   });
@@ -11565,10 +11727,21 @@ function renderNameSuggestions(inputId, boxId){
   box.innerHTML = list.map(n=> `<button type="button" role="option" data-name="${escapeHtml(n)}">${escapeHtml(n)}</button>`).join('');
   box.hidden = !list.length;
 }
+// Reps | Hold beside the add box: picked, or (until it's picked) what the name sounds like.
+let liveAddModePicked = null;
+function liveAddHold(){ return liveAddModePicked ? liveAddModePicked==='hold' : guessHold(document.getElementById('logPerfAddExerciseInput').value); }
+function setLiveAddMode(mode){
+  liveAddModePicked = mode;
+  const hold = liveAddHold();
+  document.querySelectorAll('#liveAddMode [data-live-mode]').forEach(b=> b.setAttribute('aria-pressed', String((b.getAttribute('data-live-mode')==='hold')===hold)));
+}
+document.querySelectorAll('#liveAddMode [data-live-mode]').forEach(b=> b.addEventListener('click', ()=> setLiveAddMode(b.getAttribute('data-live-mode'))));
+document.getElementById('logPerfAddExerciseInput').addEventListener('input', ()=>{ if(!liveAddModePicked) setLiveAddMode(null); });
 function addLiveExercise(){
   const input = document.getElementById('logPerfAddExerciseInput');
   const raw = input.value.trim();
   if(!raw){ input.focus(); return; }
+  const hold = liveAddHold(); // (decided while the name's still in the box)
   const t = state._logTarget, resolved = t && resolveLogTarget(t);
   if(!resolved) return;
   // One of the app's lifts (typed in either language) keeps its own name, demo and progression.
@@ -11576,7 +11749,10 @@ function addLiveExercise(){
   const list = liveExerciseList(t, resolved);
   input.value = '';
   if(!list.some(e=>e.key===key)){
-    const added = {...to, sets: 1, reps: (EXERCISES[key] && EXERCISES[key].reps) || 10, live: true};
+    // (A hold: its time per set instead of reps -- see Reps | Hold beside the box.)
+    const added = hold ? {...to, sets: 1, hold: true, ...(EXERCISES[key] && EXERCISES[key].durationSec ? {durationSec: EXERCISES[key].durationSec} : {}), live: true}
+      : {...to, sets: 1, reps: (EXERCISES[key] && EXERCISES[key].reps) || 10, live: true};
+    setLiveAddMode(null);
     list.push(added);
     saveLogPerfDraft();
     setSessionExercises(t, list);
@@ -11590,7 +11766,7 @@ function addLiveExercise(){
   if(row){
     if(row.scrollIntoView) row.scrollIntoView({block:'center'});
     const w = row.querySelector('[data-field="weight"]');
-    if(w && !w.value) w.focus();
+    if(w && !w.value && !row.querySelector('[data-field="hold"]')) w.focus();
   }
 }
 // The exercise list a workout being done is changed from. A plan workout's own list is written out for
@@ -11898,7 +12074,7 @@ document.getElementById('logPerfAddSuggest').addEventListener('click', e=>{
 function closeLogPerformance(){
   stopRest();
   stopWorkoutClock(); // the start time is kept -- reopening the same workout carries on counting
-  document.getElementById('logPerfOverlay').hidden = true; logExMore = null; logDelPick = null;
+  document.getElementById('logPerfOverlay').hidden = true; logExMore = null; logDelPick = null; stopHoldWatch(false);
   document.getElementById('recordBtn').classList.remove('recording');
   renderHome();
 }
@@ -12049,6 +12225,16 @@ document.getElementById('saveLogPerf').addEventListener('click', function(){
       const oldKey = row.getAttribute('data-exercise-key');
       const ex = exercises.find(e=>e.key===oldKey);
       const key = exRenames[oldKey] ? exRenames[oldKey].key : oldKey;
+      // A hold: each set's weight (if any) and time -- no reps, so it adds no reps or volume.
+      if(ex.hold){
+        const sets = [...row.querySelectorAll('.set-log-row')].map(setRow=>({
+          weight: parseFloat(setRow.querySelector('[data-field="weight"]').value) || 0, reps: 0,
+          sec: parseMinSec(setRow.querySelector('[data-field="hold"]').value, 0) || ex.durationSec || 0,
+        }));
+        const best = sets.reduce((b, x)=> x.sec > b.sec ? x : b, sets[0]);
+        return {key, name: loggedName(oldKey, ex), hold: true, weight: Math.max(0, ...sets.map(x=> x.weight)), reps: 0, sec: best.sec, sets, own: !ex.fromPlan,
+          ...(ex.durationSec ? {durationSec: ex.durationSec} : {})};
+      }
       if(ex.bodyweight){
         const actualSets = row.querySelectorAll('.set-check-dot').length;
         return {key, name: loggedName(oldKey, ex), bodyweight:true, setCount: actualSets, reps: Number(ex.reps) || null, prescription: fmtExercisePrescription({...ex, sets: actualSets})};
@@ -12068,6 +12254,8 @@ document.getElementById('saveLogPerf').addEventListener('click', function(){
       if(!ex.fromPlan && top.weight>0) saveExerciseTarget(key, {...(liftTargetOf(ex)||{}), weight: top.weight, reps: top.reps, sets: sets.map(x=> ({weight: x.weight, reps: x.reps}))}, ex.ownOf);
       return {key, name: loggedName(oldKey, ex), weight: top.weight, reps: top.reps, sets, pyramid: !!ex.pyramid, own: !ex.fromPlan};
     });
+    // (Its holds, for "New best": which workout they're from.)
+    if(logged.exercises.some(e=> e.hold)) logged.holdId = (resolved && resolved.performance && resolved.performance.holdId) || 'hl' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   } else if(eff.t==='strength'){
     logged.weight = parseFloat(document.getElementById('logPerfWeightInput').value) || (target && target.weight) || 0;
     logged.reps = parseFloat(document.getElementById('logPerfRepsInput').value) || (target && target.reps) || 0;
@@ -12096,7 +12284,7 @@ document.getElementById('saveLogPerf').addEventListener('click', function(){
   if(eff.t==='swim'){
     const sw = readSwimFields(document.getElementById('logPerfSwimFields'));
     Object.assign(logged, {pool: sw.pool, swimUnit: sw.swimUnit, ...(sw.swimDist ? {swimDist: sw.swimDist} : {}), ...(sw.swims.length ? {swims: sw.swims} : {}),
-      swimId: (resolved && resolved.performance && resolved.performance.swimId) || 'sw' + Date.now().toString(36)});
+      swimId: (resolved && resolved.performance && resolved.performance.swimId) || 'sw' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)});
     clearSwimDraft();
   }
   stopWorkoutClock();
@@ -12157,7 +12345,7 @@ document.getElementById('saveLogPerf').addEventListener('click', function(){
     // The watch's copy, held while this waited to be saved, comes in now (and is matched to it).
     setTimeout(()=>{ syncHealth({force: true}); if(strava.connected) importStravaActivities(); }, 0);
   }
-  document.getElementById('logPerfOverlay').hidden = true; logExMore = null; logDelPick = null;
+  document.getElementById('logPerfOverlay').hidden = true; logExMore = null; logDelPick = null; stopHoldWatch(false);
   if(!resolved){ startWorkout(logged); return; }
   // A new name (left empty, it keeps the old one).
   const newName = !document.getElementById('logPerfNameSection').hidden ? document.getElementById('logPerfNameInput').value.trim().replace(/\s+/g, ' ') : '';
@@ -13793,12 +13981,12 @@ function exerciseListHtml(session, date, tappable){
   if(!exercises) return '';
   const ss = supersetLabels(exercises), tipped = {};
   return `<ul class="r-exercise-list">${exercises.map((ex, i)=>{
-    const t = !ex.bodyweight && ex.durationSec==null ? getExerciseTarget(ex, state.intensityIdx) : null;
+    const t = !ex.bodyweight && ex.durationSec==null && !ex.hold ? getExerciseTarget(ex, state.intensityIdx) : null;
     const weight = ex.pyramid ? ` · ${STR[state.lang].pyramidTop.replace('{w}', ex.pyramid.top)} ${state.weightUnit}`
       : liftWeightText(ex, t) ? ` · ${liftWeightText(ex, t)}` : '';
     // (A pyramid's line is long -- "Peak pyramid · 16 sets · top 120 lb" -- so it goes under the name.)
-    const cls = [tappable && ex.durationSec==null ? 'lift-tap' : '', ss[i] ? 'ss-member' : '', ex.pyramid ? 'rx-below' : ''].filter(Boolean).join(' ');
-    const attr = (cls ? ` class="${cls}"` : '') + (tappable && ex.durationSec==null ? ` data-lift-key="${escapeHtml(ex.key)}"` : '');
+    const cls = [tappable && ex.durationSec==null && !ex.hold ? 'lift-tap' : '', ss[i] ? 'ss-member' : '', ex.pyramid ? 'rx-below' : ''].filter(Boolean).join(' ');
+    const attr = (cls ? ` class="${cls}"` : '') + (tappable && ex.durationSec==null && !ex.hold ? ` data-lift-key="${escapeHtml(ex.key)}"` : '');
     const nm = ss[i] || ex.pyramid ? `<div class="ex-nm">${ssTagHtml(ss[i])}${escapeHtml(ex.name)}</div>` : escapeHtml(ex.name);
     // One (i) per kind per list is plenty.
     const tip = ex.pyramid && !tipped.pyramid ? (tipped.pyramid = true, termBtn('pyramid'))
@@ -13925,7 +14113,7 @@ function previewedWorkout(){
 function exerciseRxText(ex){
   let text = fmtExercisePrescription(ex);
   if(ex.pyramid) return `${text} · ${STR[state.lang].pyramidTop.replace('{w}', ex.pyramid.top)} ${state.weightUnit}`;
-  if(!ex.bodyweight){
+  if(!ex.bodyweight && !ex.hold){
     const w = liftWeightText(ex, getExerciseTarget(ex, state.intensityIdx));
     if(w) text += ` · ${w}`;
   }
@@ -13990,7 +14178,7 @@ function renderWorkoutPreview(){
         ? `<div class="wp-ex-note">${escapeHtml(L.wpReplaces.replace('{name}', exerciseDisplayName(ex.swappedFrom)))}<button class="btn-text" type="button" data-undo-swap="${escapeHtml(ex.swappedFrom)}">${L.wpUndo}</button></div>`
         : '';
       // A lift's numbers are tappable to set your own (a timed move has none to set).
-      const rx = ex.durationSec!=null
+      const rx = ex.durationSec!=null || ex.hold
         ? `<div class="wp-ex-rx">${escapeHtml(exerciseRxText(ex))}</div>`
         : `<button class="wp-ex-rx wp-rx-btn" type="button" data-tune="${i}">${escapeHtml(exerciseRxText(ex))}${ICONS.pencil}</button>`;
       // (One added for this day can be taken off again; the plan's own go through Change.)
@@ -14783,14 +14971,20 @@ function updateManualPaceDisplay(){
 const EXERCISE_ROWS_READY = 3;
 // Each row after the first can be linked to the one above it ("Superset with above"); a run of
 // linked rows is one superset.
+// (Each exercise is reps or a hold -- Reps | Hold -- a hold's box is its target time, optional. A name that
+// sounds like a hold switches to Hold by itself until one is picked.)
 function exerciseEditRowHtml(ex, linked){
-  const L = STR[state.lang];
-  return `<div class="exercise-edit-item">
+  const L = STR[state.lang], hold = !!(ex && ex.hold);
+  return `<div class="exercise-edit-item${hold ? ' is-hold' : ''}"${ex ? ' data-mode-set="1"' : ''}>
+    <div class="ex-edit-top">
     <button class="ss-link" type="button" aria-pressed="${linked ? 'true' : 'false'}" title="${escapeHtml(L.supersetLinkBtn)}">${ICONS.link}<span>${linked ? L.supersetLinkedBtn : L.supersetLinkBtn}</span></button>
+    <span class="ex-mode" role="group" aria-label="${escapeHtml(L.exModeLabel)}"><button type="button" data-ex-mode="reps" aria-pressed="${!hold}">${escapeHtml(L.exModeReps)}</button><button type="button" data-ex-mode="hold" aria-pressed="${hold}">${escapeHtml(L.exModeHold)}</button></span>
+    </div>
     <div class="exercise-edit-row">
     <input type="text" class="text-input ex-name" placeholder="${escapeHtml(L.newExerciseNamePlaceholder)}" value="${escapeHtml(ex ? ex.name : '')}">
     <input type="number" inputmode="numeric" min="1" class="text-input ex-sets" placeholder="3" value="${ex ? ex.sets : ''}">
-    <input type="number" inputmode="numeric" min="1" class="text-input ex-reps" placeholder="10" value="${ex ? ex.reps : ''}">
+    <input type="number" inputmode="numeric" min="1" class="text-input ex-reps" placeholder="10" value="${ex && !hold ? ex.reps : ''}">
+    <input type="text" inputmode="numeric" class="text-input ex-hold" data-clock autocomplete="off" placeholder="0:30" aria-label="${escapeHtml(L.exHoldTargetLabel)}" value="${hold && ex.durationSec ? fmtClock(ex.durationSec) : ''}">
     <button class="del" type="button" aria-label="Remove">${ICONS.trash}</button>
     </div>
   </div>`;
@@ -14806,7 +15000,16 @@ function refreshSupersetBuilder(){
     it.classList.toggle('ss-new', inSs && !on[i] && i>0 && (on[i-1] || !!on[i]));
   });
 }
+function setExerciseEditMode(item, hold){
+  item.classList.toggle('is-hold', hold);
+  item.querySelectorAll('[data-ex-mode]').forEach(b=> b.setAttribute('aria-pressed', String((b.getAttribute('data-ex-mode')==='hold')===hold)));
+}
 function wireExerciseEditRow(item){
+  item.querySelectorAll('[data-ex-mode]').forEach(b=> b.addEventListener('click', ()=>{ item.dataset.modeSet = '1'; setExerciseEditMode(item, b.getAttribute('data-ex-mode')==='hold'); }));
+  item.querySelector('.ex-name').addEventListener('input', e=>{ if(!item.dataset.modeSet) setExerciseEditMode(item, guessHold(e.target.value)); });
+  const holdBox = item.querySelector('.ex-hold');
+  holdBox.addEventListener('input', e=>{ const v = clockTyped(holdBox.value, /^delete/.test(e.inputType || '')); if(v!==holdBox.value) holdBox.value = v; });
+  holdBox.addEventListener('change', ()=> clockTidy(holdBox));
   item.querySelector('.del').addEventListener('click', ()=>{
     const list = document.getElementById('createExercisesList');
     if(list.querySelectorAll('.exercise-edit-item').length>1) item.remove();
@@ -14843,7 +15046,9 @@ function readManualExercises(){
     const used = usedExerciseName(typed), name = used ? used.name : typed;
     const sets = Math.max(1, parseInt(item.querySelector('.ex-sets').value,10) || 3);
     const reps = Math.max(1, parseInt(item.querySelector('.ex-reps').value,10) || 10);
-    const ex = {key: used ? used.key : name, name, sets, reps};
+    // (A hold: its target time when one's given.)
+    const holdSec = item.classList.contains('is-hold') ? parseMinSec(item.querySelector('.ex-hold').value, 0) : 0;
+    const ex = item.classList.contains('is-hold') ? {key: used ? used.key : name, name, sets, hold: true, ...(holdSec > 0 ? {durationSec: holdSec} : {})} : {key: used ? used.key : name, name, sets, reps};
     if(prev && item.querySelector('.ss-link').getAttribute('aria-pressed')==='true'){
       if(!prev.superset) prev.superset = 's'+(++groups);
       ex.superset = prev.superset;
@@ -15136,7 +15341,7 @@ document.getElementById('saveManualEntry').addEventListener('click', ()=>{
     cardioDuration = readHmsMinutes('manualDuration');
     const sw = readSwimFields(document.getElementById('manualSwimFields'));
     machinePerf = {...(cardioDuration ? {time: cardioDuration} : {}), pool: sw.pool, swimUnit: sw.swimUnit, ...(sw.swimDist ? {swimDist: sw.swimDist} : {}),
-      ...(sw.swims.length ? {swims: sw.swims} : {}), swimId: 'sw' + Date.now().toString(36)};
+      ...(sw.swims.length ? {swims: sw.swims} : {}), swimId: 'sw' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)};
     volume = machineVolume('swim', machinePerf, cardioDuration);
   } else if(isCardioLog && machine){
     // A machine: its time, and its own number (floors, the elliptical's distance, the rower's metres).
@@ -15218,7 +15423,9 @@ document.getElementById('saveManualEntry').addEventListener('click', ()=>{
     const targetDayKey = (isCardioLog && dateInputVal) ? dateInputVal : state.openDayKey;
     // Lifts built in the exercise list are what was done: kept as its performance, so they count.
     const doneExercises = manualEntryType==='strength' ? readManualExercises() : [];
-    const performance = doneExercises.length ? {exercises: doneExercises.map(e=>({name:e.name, setCount:e.sets, reps:e.reps}))} : machinePerf && Object.keys(machinePerf).length ? machinePerf : null;
+    const performance = doneExercises.length ? {exercises: doneExercises.map(e=> e.hold
+        ? {key: e.key, name: e.name, hold: true, setCount: e.sets, reps: 0, sec: e.durationSec || 0, weight: 0, sets: Array.from({length: e.sets}, ()=> ({weight: 0, reps: 0, sec: e.durationSec || 0})).filter(x=> x.sec > 0)}
+        : {name:e.name, setCount:e.sets, reps:e.reps}), ...(doneExercises.some(e=> e.hold) ? {holdId: 'hl' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)} : {})} : machinePerf && Object.keys(machinePerf).length ? machinePerf : null;
     logCompletedEntry(targetDayKey, {name, type:manualEntryType, volume, notes, distance:cardioDistance, durationMin:cardioDuration, ...(performance ? {performance} : {})});
     state.openDayKey = targetDayKey;
   } else {
@@ -16021,6 +16228,7 @@ function renderTrophyCase(){
     ${founding && founding.number ? `<div class="trophy-group"><div class="trophy-group-label">${escapeHtml(L.foundingTrophyGroup)}</div><div class="trophy-grid"><button class="trophy founder" type="button" data-founder="1">${founderBadgeSvg(founding.number, 52)}<span class="trophy-name">${escapeHtml(L.foundingTrophyName.replace('{n}', founding.number))}</span></button></div></div>` : ''}
     <div class="trophy-group"><div class="trophy-group-label">${L.bestEffortsLabel}</div>${efforts}<div class="lift-note">${L.bestNote.replace('{health}', healthLabel())}</div></div>
     ${swimBestsHtml()}
+    ${holdBestsHtml()}
     ${group(L.trophyFirsts, BADGES.filter(b=>b.g==='firsts'))}
     ${group(L.trophyStreaks, BADGES.filter(b=>b.g==='streaks'))}
     ${group(L.trophyMilestones, BADGES.filter(b=>b.g==='totals'))}
@@ -17081,6 +17289,13 @@ function getSummaryExercises(logged){
   if(!logged || !logged.exercises) return null;
   return logged.exercises.map(res=>{
     let result;
+    // A hold: each set's time (and weight): "0:45, 25 lb × 0:40" -- and a new longest hold.
+    if(res.hold){
+      const sets = Array.isArray(res.sets) && res.sets.length ? res.sets : [{weight: res.weight, sec: res.sec}];
+      const before = holdBestBefore(res.key, logged.holdId), best = Math.max(0, ...sets.map(x=> Number(x.sec) || 0));
+      const isBest = before!=null && best > before;
+      return {name: res.name, result: sets.map(holdSetText).join(', ') + (isBest ? ` · ${STR[state.lang].holdNewBest}` : ''), best: isBest};
+    }
     if(res.bodyweight) result = res.prescription;
     else if(res.sets && res.sets.length>1) result = res.sets.map(s=>`${s.weight}x${s.reps}`).join(', ');
     else result = `${res.weight} lb x ${res.reps}`;
@@ -17219,33 +17434,38 @@ function loggedLiftVolume(logged){
 // 60×10, 75×10, 75×10, 75×10, 100×5 -> [1 × 10 @ 60], [3 × 10 @ 75], [1 × 5 @ 100] (in the order done, so a
 // pyramid keeps its shape). Null for a bodyweight exercise (it has its own text).
 function shareSetGroups(res){
-  if(res.bodyweight) return null;
-  const sets = (res.sets && res.sets.length) ? res.sets : [{weight: res.weight, reps: res.reps}];
+  if(res.bodyweight && !res.hold) return null;
+  const sets = (res.sets && res.sets.length) ? res.sets : [{weight: res.weight, reps: res.reps, sec: res.sec}];
   const groups = [];
+  // (A hold's sets go by their time: 3 × 0:45 @ 25 lb.)
   sets.forEach(x=>{
-    const w = Number(x.weight) || 0, r = Number(x.reps) || 0, last = groups[groups.length-1];
-    if(last && last.w===w && last.r===r) last.n++; else groups.push({n:1, w, r});
+    const w = Number(x.weight) || 0, r = res.hold ? Number(x.sec) || 0 : Number(x.reps) || 0, last = groups[groups.length-1];
+    if(last && last.w===w && last.r===r) last.n++; else groups.push({n:1, w, r, hold: !!res.hold});
   });
   return groups;
 }
 function shareGroupText(g){
-  return `${g.n} × ${g.r}${g.w>0 ? ` @ ${fmtShareWeight(g.w)} ${state.weightUnit}` : ''}`;
+  return `${g.n} × ${g.hold ? fmtClock(g.r) : g.r}${g.w>0 ? ` @ ${fmtShareWeight(g.w)} ${state.weightUnit}` : ''}`;
 }
 // One short line for an exercise on the Clean card: "3 × 10 @ 135 lb", or "12 sets · 95 lb" (its heaviest).
 function shareSetsShort(res, groups){
+  // (A hold: how many, and the longest -- "3 holds · best 0:42".)
+  if(res.hold){ const sets = Array.isArray(res.sets) && res.sets.length ? res.sets : [{sec: res.sec}]; return STR[state.lang].holdShort.replace('{n}', sets.length).replace('{t}', fmtClock(Math.max(0, ...sets.map(x=> Number(x.sec) || 0)))); }
   if(!groups || groups.length<=1) return shareSetsText(res);
   const L = STR[state.lang], n = groups.reduce((a, g)=> a + g.n, 0), top = Math.max(...groups.map(g=> g.w));
   return [n===1 ? L.shareSetsShort1 : L.shareSetsShort.replace('{n}', n), top>0 ? `${fmtShareWeight(top)} ${state.weightUnit}` : ''].filter(Boolean).join(' · ');
 }
 function shareSetsText(res){
-  if(res.bodyweight) return res.prescription || (res.setCount ? `${res.setCount} x ${res.reps||''}`.trim() : '');
+  // (A hold: each set's time, and weight when it had one -- "50 lb × 0:38 · 0:35".)
+  if(res.hold) return (Array.isArray(res.sets) && res.sets.length ? res.sets : [{weight: res.weight, sec: res.sec}]).map(holdSetText).join(' · ');
+  if(res.bodyweight && !res.hold) return res.prescription || (res.setCount ? `${res.setCount} x ${res.reps||''}`.trim() : '');
   return shareSetGroups(res).map(shareGroupText).join(' · ');
 }
 // The groups as cells in columns -- "3 × 10" on the left, the weight lined up on the right -- for the card's
 // monospaced type (one exercise's groups line up with each other; the card puts them in rows, see layout).
 function shareGroupCells(groups){
   const unit = state.weightUnit;
-  const left = groups.map(g=> `${g.n} × ${g.r}`), right = groups.map(g=> g.w>0 ? `${fmtShareWeight(g.w)} ${unit}` : '');
+  const left = groups.map(g=> `${g.n} × ${g.hold ? fmtClock(g.r) : g.r}`), right = groups.map(g=> g.w>0 ? `${fmtShareWeight(g.w)} ${unit}` : '');
   const lw = Math.max(...left.map(t=> t.length)), rw = Math.max(...right.map(t=> t.length));
   return groups.map((g, i)=> rw ? `${left[i].padEnd(lw)}  ${right[i].padStart(rw)}` : left[i]);
 }
@@ -17388,7 +17608,7 @@ function shareCardData(){
     logged.exercises.forEach(e=>{
       const groups = shareSetGroups(e);
       // (More than one group: a line each, in columns, under the name.)
-      rows.push({name: e.name, detail: shareSetsText(e), groupCells: groups && groups.length>1 ? shareGroupCells(groups) : null, short: shareSetsShort(e, groups)});
+      rows.push({name: e.name, detail: shareSetsText(e), groupCells: groups && groups.length>1 && !e.hold ? shareGroupCells(groups) : null, short: shareSetsShort(e, groups)});
     });
   } else if(isMachine(session.t)){
     stats.push(...machineStats(session.t, logged, min));
@@ -19211,7 +19431,7 @@ function applyGpsToLogPerf(logTarget, mode, eff, perf){
 }
 document.getElementById('logPerfGpsBtn').addEventListener('click', ()=>{
   const target = state._logTarget;
-  document.getElementById('logPerfOverlay').hidden = true; logExMore = null; logDelPick = null;
+  document.getElementById('logPerfOverlay').hidden = true; logExMore = null; logDelPick = null; stopHoldWatch(false);
   stopWorkoutClock();
   openGpsTracker(target);
 });

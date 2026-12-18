@@ -78,7 +78,9 @@ async function app(o = {}){
   const doc = dom.window.document, go = id => [...doc.querySelectorAll('.proto-pill')].find(p => p.dataset.navId === id).click();
   return {dom, doc, go, b, w: dom.window};
 }
-const user = (days) => ({id:'u1', email:'new@example.com', created_at: ago(days), email_confirmed_at: ago(days), user_metadata: {}, app_metadata: {provider:'email'}});
+// (An older account is made a fixed day before the test's "today" (Sep 18, 2026), not 90 days before the real
+// date: from Dec 18, 2026 that's after the test's today, so it would be joining in the future.)
+const user = (days) => { const at = days > 30 ? '2026-08-01T12:00:00.000Z' : ago(days); return {id:'u1', email:'new@example.com', created_at: at, email_confirmed_at: at, user_metadata: {}, app_metadata: {provider:'email'}}; };
 const badgeOpen = d => !d.getElementById('badgeOverlay').hidden && /Founding Member #/.test(text(d.getElementById('badgeBody')));
 
 async function logWorkout(a){

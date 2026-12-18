@@ -1814,6 +1814,11 @@ a.install-nudge-add{text-decoration:none;}
 .bw-chart svg{width:100%;height:80px;display:block;}
 .bw-log-row{display:flex;gap:8px;margin-top:12px;}
 .bw-log-row .btn{width:auto;flex:0 0 auto;padding:0 18px;}
+.bw-log-row .text-input{flex:1 1 auto;min-width:0;}
+.bw-log-row .lang-toggle{align-self:center;}
+/* lb | kg on the workout: one small switch above the exercises */
+.wunit-row{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin:6px 0 10px;font-size:calc(12px * var(--fs, 1));color:var(--text-3);}
+.wunit-row[hidden]{display:none;}
 .elev-profile .ep-meta{display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:calc(11px * var(--fs, 1));color:var(--text-3);margin-top:4px;}
 .share-elev-chip{margin-left:auto;}
 .share-elev-chip[hidden] + .share-clear-chip{margin-left:auto;}
@@ -2637,6 +2642,7 @@ a.install-nudge-add{text-decoration:none;}
         <div class="bw-log-row">
           <input type="number" inputmode="decimal" step="0.1" min="0" class="text-input" id="bwInput" aria-label="Weight">
           <button class="btn btn-ghost" id="bwLogBtn" type="button" data-i18n="bwLogBtn"></button>
+          <div class="lang-toggle" id="bwUnitToggle"><button class="lang-btn" data-wunit="lb" type="button">LB</button><button class="lang-btn" data-wunit="kg" type="button">KG</button></div>
         </div>
         <div id="bwList"></div>
       </div>
@@ -2688,6 +2694,12 @@ a.install-nudge-add{text-decoration:none;}
         <div class="st-label" data-i18n="distanceUnitLabel"></div>
         <div class="lang-toggle" id="distUnitToggle"><button class="lang-btn" data-dist="mi" type="button">MI</button><button class="lang-btn" data-dist="km" type="button">KM</button></div>
         <div class="footer-note" style="text-align:left;margin-top:6px;" data-i18n="distanceUnitNote"></div>
+      </div>
+
+      <div class="sheet-section">
+        <div class="st-label" data-i18n="weightUnitLabel"></div>
+        <div class="lang-toggle" id="weightUnitToggle"><button class="lang-btn" data-wunit="lb" type="button">LB</button><button class="lang-btn" data-wunit="kg" type="button">KG</button></div>
+        <div class="footer-note" style="text-align:left;margin-top:6px;" data-i18n="weightUnitNote"></div>
       </div>
 
       <div class="sheet-section">
@@ -3667,6 +3679,7 @@ a.install-nudge-add{text-decoration:none;}
       </div>
       <button class="btn-text" id="logPerfChangeExercisesBtn" type="button" data-i18n="changeExercisesBtn" style="padding:0;margin-top:4px;" hidden></button>
       <div class="tip-note" id="logPerfReorderTip" hidden><p data-i18n="reorderTip"></p><button class="tip-close" type="button" data-close-tip data-i18n-aria="tipCloseLabel">×</button></div>
+      <div class="wunit-row" id="logPerfUnitRow" hidden><span data-i18n="weightUnitShort"></span><div class="lang-toggle"><button class="lang-btn" data-wunit="lb" type="button">LB</button><button class="lang-btn" data-wunit="kg" type="button">KG</button></div></div>
       <div id="logPerfExercisesList"></div>
       <button class="btn-text circuit-btn" id="logPerfCircuitBtn" type="button" hidden></button>
       <!-- Deleting exercises: one clear button at the bottom, then pick them (a × beside + was too easy to hit mid-workout) -->
@@ -3686,7 +3699,7 @@ a.install-nudge-add{text-decoration:none;}
       </div>
 
       <div class="sheet-section" id="logPerfWeightSection">
-        <div class="st-label" data-i18n="logPerfWeightLabel"></div>
+        <div class="st-label" id="logPerfWeightLabel"></div>
         <input type="number" inputmode="numeric" class="text-input" id="logPerfWeightInput">
       </div>
 
@@ -5118,6 +5131,8 @@ const STR = {
     fwRemind: "Remind me {day} at {time}", fwStarterTitle: "Starter workout", fwStarterDetail: "15 min", fwOnDay: "on {d}", fwTomorrowPhrase: "tomorrow",
     restLabel: "Rest", restSkip: "Skip", restGo: "Go!", restNotifTitle: "Rest's over", restNotifBody: "Time for your next set.",
     distanceUnitLabel: "Distance", distanceUnitNote: "Miles or kilometers, everywhere in the app. Elevation follows: feet with miles, meters with kilometers.",
+    weightUnitLabel: "Weight", weightUnitNote: "Pounds or kilograms, for lifting and body weight. Switching converts what you've already logged.",
+    weightUnitShort: "Weights in", weightUnitToast: "Weights now in {u}",
     logPerfElevLabel: "Elevation gain / loss ({u})", elevGainPh: "Gain", elevLossPh: "Loss", statElevLoss: "Elevation Loss", gpsElevLabel: "Elevation", gpsElevFromMap: "Elevation checked against terrain data.",
     gpsVoiceOn: "Voice on", gpsVoiceOff: "Voice off",
     shareCardShareBtn: "Share", shareSaveSquare: "Save to Photos", shareCopySquare: "Copy", shareFullSquare: "Full screen", shareCardSaved: "Saved to your photos", shareCardSavedDownload: "Saved. It's in your gallery's Download album.", shareCopied: "Copied. Paste it into a post or message.", shareCopyFailed: "This phone can't copy pictures. Try Save to Photos.", sharePhotosDenied: "Allow Altiro to add photos in your phone's Settings, then try again.", shareCardFullTip: "Take your screenshot · tap to close",
@@ -5199,7 +5214,7 @@ const STR = {
     discardWorkoutNo: "Keep going", discardWorkoutYes: "Discard",
     workoutDiscardedToast: "Workout discarded",
     logPerfTitle: "Log Your Performance",
-    logPerfWeightLabel: "Top Set Weight (lb)",
+    logPerfWeightLabel: "Top Set Weight ({u})",
     logPerfRepsLabel: "Reps Completed",
     logPerfDistanceLabel: "Distance (mi)", logPerfNameLabel: "Workout name", renameExerciseTitle: "Rename this exercise", logSetsCount: "{n} sets",
     logPerfTimeLabel: "Total Time (h:m:s)",
@@ -6059,6 +6074,8 @@ const STR = {
     fwRemind: "Recuérdamelo {day} a las {time}", fwStarterTitle: "Entrenamiento de inicio", fwStarterDetail: "15 min", fwOnDay: "el {d}", fwTomorrowPhrase: "mañana",
     restLabel: "Descanso", restSkip: "Saltar", restGo: "¡Vamos!", restNotifTitle: "Se acabó el descanso", restNotifBody: "Toca tu siguiente serie.",
     distanceUnitLabel: "Distancia", distanceUnitNote: "Millas o kilómetros, en toda la app. La elevación va igual: pies con millas, metros con kilómetros.",
+    weightUnitLabel: "Peso", weightUnitNote: "Libras o kilogramos, para las pesas y el peso corporal. Al cambiar, se convierte lo que ya registraste.",
+    weightUnitShort: "Pesos en", weightUnitToast: "Pesos ahora en {u}",
     logPerfElevLabel: "Desnivel positivo / negativo ({u})", elevGainPh: "Subida", elevLossPh: "Bajada", statElevLoss: "Desnivel negativo", gpsElevLabel: "Elevación", gpsElevFromMap: "Elevación comprobada con datos del terreno.",
     gpsVoiceOn: "Voz activada", gpsVoiceOff: "Voz desactivada",
     shareCardShareBtn: "Compartir", shareSaveSquare: "Guardar en Fotos", shareCopySquare: "Copiar", shareFullSquare: "Pantalla completa", shareCardSaved: "Guardada en tus fotos", shareCardSavedDownload: "Guardada. Está en el álbum Descargas de tu galería.", shareCopied: "Copiada. Pégala en una publicación o mensaje.", shareCopyFailed: "Este teléfono no puede copiar imágenes. Prueba Guardar en Fotos.", sharePhotosDenied: "Permite que Altiro añada fotos en los Ajustes del teléfono y vuelve a intentarlo.", shareCardFullTip: "Haz tu captura · toca para cerrar",
@@ -6140,7 +6157,7 @@ const STR = {
     discardWorkoutNo: "Seguir", discardWorkoutYes: "Descartar",
     workoutDiscardedToast: "Entrenamiento descartado",
     logPerfTitle: "Registra tu rendimiento",
-    logPerfWeightLabel: "Peso de la serie máxima (lb)",
+    logPerfWeightLabel: "Peso de la serie máxima ({u})",
     logPerfRepsLabel: "Repeticiones completadas",
     logPerfDistanceLabel: "Distancia (mi)", logPerfNameLabel: "Nombre del entrenamiento", renameExerciseTitle: "Cambiar el nombre del ejercicio", logSetsCount: "{n} series",
     logPerfTimeLabel: "Tiempo total (h:m:s)",
@@ -9811,6 +9828,12 @@ function setLang(lang){
   try{ if(!document.getElementById('storeSheetOverlay').hidden) renderStoreSheet(); }catch(e){}
 }
 function applyLang(){
+  // Pounds or kilograms, until it's picked: kilograms in Spanish or with kilometers (before anything's logged).
+  if(!state.weightUnitChosen && !state.userId && state.weightUnit!==defaultWeightUnit() && !(state.bodyWeights || []).length && !anyWorkoutLogged()){
+    const d = defaultWeightUnit();
+    convertWeightData(state.weightUnit, d);
+    state.weightUnit = d;
+  }
   applyUnitStrings();
   const L = STR[state.lang];
   if(mdKey) renderMoveDemo();
@@ -9831,6 +9854,7 @@ function applyLang(){
   document.querySelectorAll('.lang-btn[data-dist]').forEach(b=>{
     b.classList.toggle('active', b.getAttribute('data-dist')===distUnit());
   });
+  syncWeightUnitUI();
   document.querySelectorAll('.terms-link').forEach(a=> a.setAttribute('href', state.lang==='es' ? 'terms.html#es' : 'terms.html'));
   document.querySelectorAll('.support-link').forEach(a=> a.setAttribute('href', state.lang==='es' ? 'support.html#es' : 'support.html'));
   renderOptionList('goalList', GOALS, state.goal, selectGoal);
@@ -9936,7 +9960,7 @@ function highlightNav(activeId){
 
 function resetInfoUI(){
   document.getElementById('weightInput').value = '';
-  document.querySelectorAll('.unit-btn').forEach(x=>x.classList.toggle('sel', x.getAttribute('data-unit')==='lb'));
+  document.querySelectorAll('.unit-btn').forEach(x=>x.classList.toggle('sel', x.getAttribute('data-unit')===state.weightUnit));
   renderChipRow('ageChips', AGE_OPTIONS, null, selectAge);
   renderChipRow('genderChips', GENDER_OPTIONS, null, selectGender);
 }
@@ -10256,12 +10280,14 @@ document.getElementById('weightInput').addEventListener('input', function(){
 });
 document.querySelectorAll('.unit-btn').forEach(b=>{
   b.addEventListener('click', function(){
-    state.weightUnit = this.getAttribute('data-unit');
-    document.querySelectorAll('.unit-btn').forEach(x=>x.classList.toggle('sel', x===this));
+    // (The weight typed beside it is in the unit picked, not converted.)
+    const typed = parseFloat(document.getElementById('weightInput').value);
+    setWeightUnit(this.getAttribute('data-unit'), true);
+    if(typed > 0) state.weight = typed;
   });
 });
 document.getElementById('skipInfoBtn').addEventListener('click', ()=>{
-  state.age=null; state.gender=null; state.weight=null; state.weightUnit='lb';
+  state.age=null; state.gender=null; state.weight=null;
   resetInfoUI();
   showScreen('onb-account');
 });
@@ -10444,7 +10470,7 @@ function renderHome(){
   const hasExerciseList = !!exercisesForSession(eff);
   // A structured run's breakdown already carries its paces, step by step.
   const suggestedTarget = (isPro() && !hasExerciseList && !isPaceFree(eff) && !runBreakdown(eff) && (eff.t==='strength'||eff.t==='run')) ? getProgressionTarget(eff, state.intensityIdx) : null;
-  const suggestedTargetStr = suggestedTarget ? (eff.t==='strength' ? `${suggestedTarget.weight} lb x ${suggestedTarget.reps}` : `${fmtPace(suggestedTarget.pace)}/mi`) : null;
+  const suggestedTargetStr = suggestedTarget ? (eff.t==='strength' ? `${suggestedTarget.weight} ${state.weightUnit} x ${suggestedTarget.reps}` : `${fmtPace(suggestedTarget.pace)}/mi`) : null;
 
   const gName = greetingName();
   document.getElementById('homeGreeting').textContent = gName ? (eff.t==='rest' ? L.greetingRest : L.greetingActive).replace('{name}', gName) : (eff.t==='rest' ? L.greetingRestNoName : L.greetingActiveNoName);
@@ -10769,7 +10795,7 @@ function seedProgressionTarget(session, intensityIdx){
   intensityIdx = session.t==='strength' ? liftIntensity() : session.t==='run' ? runIntensity() : intensityIdx;
   const tier = INTENSITY[intensityIdx];
   if(session.t==='strength'){
-    return {weight: [95,135,195][intensityIdx], reps: [12,10,5][intensityIdx]};
+    return {weight: liftSeedWeight([95,135,195][intensityIdx]), reps: [12,10,5][intensityIdx]};
   }
   if(session.t==='run'){
     return {pace: mileSeedPace(session) ?? tier.pace};
@@ -10796,7 +10822,7 @@ function exerciseProgressionKey(exerciseKey){
 function seedExerciseTarget(ex, intensityIdx){
   if(ex.bodyweight) return null; // nothing to load/track -- just a sets x reps (or duration) prescription
   const base = [95,135,195][liftIntensity()];
-  return {weight: Math.round(base*(ex.seedFactor||0.5)/5)*5, reps: ex.reps || 10};
+  return {weight: liftSeedWeight(Math.round(base*(ex.seedFactor||0.5)/5)*5), reps: ex.reps || 10};
 }
 function getExerciseTarget(ex, intensityIdx){
   if(ex.ownOf && state.progression[ownLiftKey(ex.ownOf, ex.key)]) return state.progression[ownLiftKey(ex.ownOf, ex.key)];
@@ -11152,6 +11178,7 @@ function primaryLogTarget(dd){
   return {dayKey: dd.key, kind:'primary', id: null};
 }
 function storeLoggedPerformance(t, resolved, logged){
+  stampWeightUnit(logged);
   if(t.kind==='extra'){
     resolved.record.performance = logged;
     if(resolved.record.supabaseId) cloudSetExtraWorkoutPerformance(resolved.record.supabaseId, logged);
@@ -11619,6 +11646,7 @@ function openLogPerformanceFor(logTarget, mode){
   notesInput.value = (perf && perf.notes) || (mode==='revisit' && logTarget.kind==='entry' ? (resolved.record.notes || '') : '');
   notesInput.placeholder = STR[state.lang].workoutNotesPlaceholder;
   applyGpsToLogPerf(logTarget, mode, eff, perf);
+  showLogPerfUnitRow();
   document.getElementById('logPerfOverlay').hidden = false;
   // The panel is reused for every workout now -- start each one at the top, not wherever the last
   // one was scrolled to (usually the Save button at the bottom).
@@ -16543,7 +16571,7 @@ function renderLiftDetail(){
 /* ---------------- personal records (lift PRs) ---------------- */
 function bestPrValueFor(exercise){
   const key = exercise.trim().toLowerCase();
-  return state.prs.filter(p=>p.exercise.trim().toLowerCase()===key).reduce((max,p)=>Math.max(max,p.value), -Infinity);
+  return state.prs.filter(p=>p.exercise.trim().toLowerCase()===key).reduce((max,p)=>Math.max(max,prInUnit(p)), -Infinity);
 }
 // Entering a PR is an explicit, deliberate signal from the user -- more current and more trusted
 // than an intensity-tier guess (getProgressionTarget seeds one of those the moment Home simply
@@ -16559,6 +16587,139 @@ function applyPRToProgression(exercise, value){
 // One weigh-in a day (logging again that day replaces it), shown on Progress: the latest, the change
 // since the first, a chart and the recent ones. The weight from setup is the first one.
 const LB_PER_KG = 2.20462262;
+/* ---------------- lb / kg ---------------- */
+// One setting for every weight in the app -- lifting and body weight -- switched from the workout (above
+// its exercises), from Progress (beside the body weight) or in Settings. Switching converts what's
+// already there, so nothing reads wrong: what's typed into a workout under way and each lift's next
+// numbers go to clean plate steps (135 lb -> 62.5 kg); past workouts go to a tenth and say which unit
+// they're in (so they still add up and compare, in this app and in an older one that only knows the
+// profile's unit); weigh-ins and records keep the unit they were logged in and are shown converted.
+function defaultWeightUnit(){ return state.lang==='es' || useKm() ? 'kg' : 'lb'; }
+function lbKg(w, from, to){ const n = Number(w); return from===to ? n : to==='kg' ? n/LB_PER_KG : n*LB_PER_KG; }
+// A weight on its way to the bar: 135 lb -> 62.5 kg, 62.5 kg -> 140 lb (small ones in smaller steps: 15 lb -> 7 kg).
+function plateIn(w, from, to){
+  const v = lbKg(w, from, to);
+  if(!(v > 0)) return 0;
+  const step = to==='kg' ? (v < 20 ? 1 : 2.5) : (v < 40 ? 2.5 : 5);
+  return Math.max(step, Math.round(v/step)*step);
+}
+// A weight already lifted, to a tenth -- and back on the number it was when switched back (135 lb ->
+// 61.2 kg -> 135 lb): within a tenth of a kg of a half, it's the half.
+function loggedIn(w, from, to){
+  const v = lbKg(w, from, to);
+  if(!(v > 0) || from===to) return w;
+  const half = Math.round(v*2)/2;
+  return Math.abs(v - half) <= (to==='kg' ? 0.07 : 0.15) ? half : Math.round(v*10)/10;
+}
+// A lift's starting weight, written in pounds: in kg, the nearest plate step.
+function liftSeedWeight(lb){ return state.weightUnit==='kg' && lb > 0 ? plateIn(lb, 'lb', 'kg') : lb; }
+// A record, in the unit shown.
+function prInUnit(pr){ return loggedIn(pr.value, pr.unit || 'lb', state.weightUnit); }
+// A workout's logged weights, from the unit they were in to `to` (true if any changed).
+function convertPerfWeights(perf, from, to){
+  if(!perf || typeof perf!=='object') return false;
+  from = perf.unit || from;
+  if(from===to) return false;
+  let any = false;
+  const cv = o=>{ if(o && typeof o==='object' && Number(o.weight) > 0){ o.weight = loggedIn(o.weight, from, to); any = true; } };
+  cv(perf);
+  (Array.isArray(perf.exercises) ? perf.exercises : []).forEach(ex=>{ cv(ex); (Array.isArray(ex && ex.sets) ? ex.sets : []).forEach(cv); });
+  if(any) perf.unit = to;
+  return any;
+}
+// Logged weights carry their unit from now on.
+function stampWeightUnit(logged){
+  if(logged && typeof logged==='object' && (Number(logged.weight) > 0 || (Array.isArray(logged.exercises) && logged.exercises.some(e=> e && (Number(e.weight) > 0 || (Array.isArray(e.sets) && e.sets.some(x=> x && Number(x.weight) > 0)))))))
+    logged.unit = state.weightUnit;
+}
+// Every workout logged, each lift's numbers, the weight from setup and a workout left half-typed: to `to`.
+function convertWeightData(from, to){
+  Object.entries(state.dayLog).forEach(([key, log])=>{
+    if(!log) return;
+    if(convertPerfWeights(log.performance, from, to)) cloudSetDayPerformance(key, log.performance);
+    (log.extraWorkouts || []).forEach(w=>{
+      if(convertPerfWeights(w.performance, from, to)) Promise.resolve(w.saved).then(()=>{ if(w.supabaseId) cloudSetExtraWorkoutPerformance(w.supabaseId, w.performance); });
+    });
+    (log.manualEntries || []).forEach(e=>{ if(convertPerfWeights(e.performance, from, to) && e.supabaseId) cloudSetManualEntryPerformance(e.supabaseId, e.performance); });
+  });
+  Object.keys(state.progression).forEach(k=>{
+    const t = state.progression[k];
+    if(!k.startsWith('strength:') || !t || !(Number(t.weight) > 0 || Array.isArray(t.sets))) return;
+    const n = {...t};
+    if(Number(t.weight) > 0) n.weight = plateIn(t.weight, from, to);
+    if(Array.isArray(t.sets)) n.sets = t.sets.map(x=> x && Number(x.weight) > 0 ? {...x, weight: plateIn(x.weight, from, to)} : x);
+    state.progression[k] = n;
+    cloudSaveProgressionTarget({t:'strength', en:{title: k.slice('strength:'.length)}}, n);
+  });
+  if(Number(state.weight) > 0) state.weight = Math.round(lbKg(state.weight, from, to)*10)/10;
+  try{
+    const d = JSON.parse(localStorage.getItem(LOG_DRAFT_KEY) || 'null');
+    if(d && d.ex){
+      Object.values(d.ex).forEach(e=> (e.sets || []).forEach(x=>{ const v = parseFloat(x.weight); if(v > 0) x.weight = String(plateIn(v, from, to)); }));
+      localStorage.setItem(LOG_DRAFT_KEY, JSON.stringify(d));
+    }
+  }catch(e){}
+}
+// A workout whose unit says otherwise than the profile (its save didn't go through when the unit was
+// switched): put right, once it's loaded.
+function healWeightUnits(){
+  const u = state.weightUnit;
+  Object.entries(state.dayLog).forEach(([key, log])=>{
+    if(!log) return;
+    const off = perf=> perf && perf.unit && perf.unit!==u;
+    if(off(log.performance) && convertPerfWeights(log.performance, u, u)) cloudSetDayPerformance(key, log.performance);
+    (log.extraWorkouts || []).forEach(w=>{ if(off(w.performance) && convertPerfWeights(w.performance, u, u) && w.supabaseId) cloudSetExtraWorkoutPerformance(w.supabaseId, w.performance); });
+    (log.manualEntries || []).forEach(e=>{ if(off(e.performance) && convertPerfWeights(e.performance, u, u) && e.supabaseId) cloudSetManualEntryPerformance(e.supabaseId, e.performance); });
+  });
+}
+// The switches (and the labels that name the unit) showing the unit in use.
+function syncWeightUnitUI(){
+  const u = state.weightUnit, L = STR[state.lang];
+  document.querySelectorAll('[data-wunit]').forEach(b=> b.classList.toggle('active', b.getAttribute('data-wunit')===u));
+  document.querySelectorAll('.unit-btn[data-unit]').forEach(b=> b.classList.toggle('sel', b.getAttribute('data-unit')===u));
+  document.getElementById('logPerfWeightLabel').textContent = L.logPerfWeightLabel.replace('{u}', u);
+  document.querySelectorAll('#logPerfExercisesList .set-log-head > span:first-child').forEach(x=>{ x.textContent = u; });
+  document.querySelectorAll('#logPerfExercisesList [data-field="weight"]').forEach(x=>{ x.placeholder = u; });
+  document.getElementById('bwInput').placeholder = u;
+}
+// The workout's switch: shown when there's a weight to type.
+function showLogPerfUnitRow(){
+  document.getElementById('logPerfUnitRow').hidden = !(document.querySelector('#logPerfExercisesList [data-field="weight"]') || !document.getElementById('logPerfWeightSection').hidden);
+  syncWeightUnitUI();
+}
+function setWeightUnit(u, quiet){
+  if(u!=='lb' && u!=='kg') return;
+  state.weightUnitChosen = true;
+  const from = state.weightUnit;
+  if(u===from){ syncWeightUnitUI(); return; }
+  const sheetOpen = !document.getElementById('logPerfOverlay').hidden && state._logTarget;
+  const recording = sheetOpen && state._logMode==='record';
+  // What's typed in the workout open now: a workout under way, to plate steps; one being looked back on, to a tenth.
+  let topSet = '';
+  if(sheetOpen){
+    document.querySelectorAll('#logPerfExercisesList [data-field="weight"], #logPerfWeightInput').forEach(inp=>{
+      const v = parseFloat(inp.value);
+      if(v > 0) inp.value = String(recording ? plateIn(v, from, u) : loggedIn(v, from, u));
+    });
+    topSet = document.getElementById('logPerfWeightInput').value;
+  }
+  convertWeightData(from, u);
+  state.weightUnit = u;
+  saveProfileToCloud();
+  if(recording){
+    // Drawn again in the new unit (the lifts' numbers and "top 62.5 kg" with it), keeping what's typed.
+    saveLogPerfDraft();
+    rerenderLogPerf();
+    if(topSet && !document.getElementById('logPerfWeightSection').hidden) document.getElementById('logPerfWeightInput').value = topSet;
+  }
+  applyLang();
+  syncWeightUnitUI();
+  if(!quiet) showToast(STR[state.lang].weightUnitToast.replace('{u}', u));
+}
+document.addEventListener('click', e=>{
+  const b = e.target.closest && e.target.closest('[data-wunit]');
+  if(b) setWeightUnit(b.getAttribute('data-wunit'));
+});
 function bwInUnit(e){
   const w = Number(e.weight);
   if((e.unit||'lb')===state.weightUnit) return w;
@@ -16648,12 +16809,12 @@ function renderPRs(){
   const listEl = document.getElementById('prList');
   const sorted = state.prs.slice().sort((a,b)=> b.createdAt - a.createdAt);
   listEl.innerHTML = sorted.length ? sorted.map(pr=>{
-    const isBest = pr.value === bestPrValueFor(pr.exercise);
+    const isBest = prInUnit(pr) === bestPrValueFor(pr.exercise);
     const dateStr = new Date(pr.createdAt).toLocaleDateString(state.lang==='es'?'es-ES':'en-US', {month:'short', day:'numeric'});
     return `<div class="manual-entry">
       <div class="body">
         <div class="n">${escapeHtml(pr.exercise)}${isBest?` <span style="color:var(--accent);font-size:10px;font-weight:700;letter-spacing:0.06em;">${L.prBestBadge}</span>`:''}</div>
-        <div class="v">${pr.value} ${pr.unit} · ${dateStr}</div>
+        <div class="v">${prInUnit(pr)} ${state.weightUnit} · ${dateStr}</div>
       </div>
       <button class="del" data-pr-del="${pr.id}" type="button">${ICONS.trash}</button>
     </div>`;
@@ -17315,7 +17476,7 @@ function getSummaryStats(session, intensityIdx, logged){
     const realVol = logged && logged.exercises ? loggedLiftVolume(logged) : null;
     const mins = (logged && Number(logged.time)>=1) ? Math.round(logged.time) : (parseFloat(session.en.detail) || 30);
     const stats = [];
-    if(realVol==null) stats.push({l:L.statTotalVolume, v: tier.vol.toLocaleString()+' lb'});
+    if(realVol==null) stats.push({l:L.statTotalVolume, v: (state.weightUnit==='kg' ? Math.round(tier.vol/LB_PER_KG/100)*100 : tier.vol).toLocaleString()+' '+state.weightUnit});
     else if(realVol>0) stats.push({l:L.statTotalVolume, v: realVol.toLocaleString()+' '+state.weightUnit});
     stats.push({l:L.statTime, v: mins+' min'});
     if(logged && logged.exercises){
@@ -17325,12 +17486,12 @@ function getSummaryStats(session, intensityIdx, logged){
       return stats;
     }
     const setsReps = ['3 x 12','4 x 10','5 x 5'][intensityIdx];
-    const weight = (logged && logged.weight) || [95,135,195][intensityIdx];
+    const weight = (logged && logged.weight) || liftSeedWeight([95,135,195][intensityIdx]);
     const reps = (logged && logged.reps) || [12,10,5][intensityIdx];
     const target = getProgressionTarget(session, intensityIdx);
     stats.push({l:L.statSetsReps, v: setsReps});
-    stats.push({l:L.statTopSet, v: `${weight} lb x ${reps}`});
-    if(target && state._reviewSubmitted && isPro()) stats.push({l:L.statProgress, v:`${target.weight} lb`});
+    stats.push({l:L.statTopSet, v: `${weight} ${state.weightUnit} x ${reps}`});
+    if(target && state._reviewSubmitted && isPro()) stats.push({l:L.statProgress, v:`${target.weight} ${state.weightUnit}`});
     return stats;
   }
   if(session.t==='interval'){
@@ -17367,7 +17528,7 @@ function getSummaryExercises(logged){
     }
     if(res.bodyweight) result = res.prescription;
     else if(res.sets && res.sets.length>1) result = res.sets.map(s=>`${s.weight}x${s.reps}`).join(', ');
-    else result = `${res.weight} lb x ${res.reps}`;
+    else result = `${res.weight} ${state.weightUnit} x ${res.reps}`;
     return {name: res.name, result};
   });
 }
@@ -17470,7 +17631,7 @@ function renderSummary(){
   } else if((session.t==='strength'||session.t==='run') && logged){
     reviewCardEl.hidden = true;
     const target = getProgressionTarget(session, state.intensityIdx);
-    const targetStr = session.t==='strength' ? `${target.weight} lb` : `${fmtPace(target.pace)}/mi`;
+    const targetStr = session.t==='strength' ? `${target.weight} ${state.weightUnit}` : `${fmtPace(target.pace)}/mi`;
     const msg = (state._lastProgressed ? L.progressionUpMsg : L.progressionHoldMsg).replace('{target}', targetStr);
     document.getElementById('summaryProgressMsg').textContent = msg;
     progNoteEl.hidden = false;
@@ -20401,7 +20562,8 @@ async function loadProfileFromCloud(){
   if(data.age_bracket) state.age = data.age_bracket;
   if(data.gender) state.gender = data.gender;
   if(data.weight!=null) state.weight = data.weight;
-  if(data.weight_unit) state.weightUnit = data.weight_unit;
+  // (An account's unit is its own: pounds unless it says otherwise -- what every account had before there was a choice.)
+  state.weightUnit = data.weight_unit==='kg' ? 'kg' : 'lb'; state.weightUnitChosen = true;
   if(data.created_at) state.profileCreatedAt = data.created_at;
   state.tester = !!data.tester;
   if(data.distance_unit==='mi' || data.distance_unit==='km'){ state.distUnit = data.distance_unit; try{ localStorage.setItem('altiro_dist_unit', data.distance_unit); }catch(e){} }
@@ -22388,6 +22550,7 @@ function enterSignedIn(user){
       && made > 0 && Date.now() - made < 7*86400000;
     if(needsSetup && pendingOAuth) Object.assign(state, pendingOAuth);
     await Promise.all([loadWorkoutDataFromCloud(), loadPRsFromCloud(), loadBodyWeightsFromCloud()]);
+    healWeightUnits();
     await loadReminderSettings();
     await loadProStatus();
     applyLang();

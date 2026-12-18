@@ -55,11 +55,12 @@ function backend(opts){
 }
 async function open(opts){
   const be = backend(opts);
-  const listeners = {}, plugins = {apple: [], browserOpen: [], browserClose: 0, gInit: [], gLogin: []};
+  const listeners = {}, plugins = {apple: [], browserOpen: [], browserClose: 0, gInit: [], gLogin: []}, events = [];
   const dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true, url: 'https://localhost/',
     beforeParse(w){
       Object.defineProperty(w, 'crypto', {value: nodeCrypto.webcrypto, configurable: true});
       w.TextEncoder = TextEncoder;
+      w.heycatch = { trackEvent: (name, props)=> events.push({name, props}), setPersonProperties(){}, identify(){}, reset(){} };
       const P = { App: { addListener(n, fn){ listeners[n] = fn; return Promise.resolve({remove(){}}); }, getLaunchUrl: async () => undefined } };
       if(opts.plugins!==false){
         P.AppleSignIn = { async signIn(o){ plugins.apple.push(o); if(opts.cancel) throw Object.assign(new Error('Sign in was canceled.'), {code:'SIGN_IN_CANCELED'}); return {idToken:'APPLE.JWT', authorizationCode:'c', user:'001.abc', email:'sam@example.com', givenName: opts.noName ? null : 'Sam', familyName: opts.noName ? null : 'Rivers'}; } };
@@ -81,7 +82,7 @@ async function open(opts){
   const doc = dom.window.document;
   const toAccount = async () => { doc.getElementById('welcomeSignInBtn').click(); await wait(20); };
   const screen = () => [...doc.querySelectorAll('.screen')].filter(x=>!x.hidden).map(x=>x.id).join(',');
-  return {w: dom.window, doc, log: be.log, listeners, plugins, toAccount, screen};
+  return {w: dom.window, doc, log: be.log, listeners, plugins, events, toAccount, screen};
 }
 
 (async () => {
@@ -104,16 +105,26 @@ async function open(opts){
     check('...and tapping it again opens the sheet again', plugins.gLogin.length===2);
   }
   {
-    const {doc, log, plugins, toAccount} = await open({platform:'android', gFail: true});
+    const {doc, log, plugins, events, toAccount} = await open({platform:'android', gFail: true});
     await toAccount();
     doc.getElementById('googleSignInBtn').click(); await wait(300);
     check('The sheet fails (say, not set up in Google Cloud yet): the browser way, as before -- signing up never breaks', plugins.gLogin.length===1 && log.oauth.length===1 && log.oauth[0].provider==='google' && log.oauth[0].options.redirectTo==='https://getaltiro.app/auth-callback.html' && log.idToken.length===0, JSON.stringify(log.oauth));
+    const ev = events.filter(e=> e.name==='google_sheet_error');
+    check('...and Google\'s reason goes to analytics (google_sheet_error, step "sheet")', ev.length===1 && ev[0].props.step==='sheet' && /Account reauth failed/.test(ev[0].props.message) && ev[0].props.code==='UNKNOWN', JSON.stringify(ev));
   }
   {
-    const {doc, toAccount, screen} = await open({platform:'android', idTokenError: true});
+    const {doc, events, toAccount, screen} = await open({platform:'android', idTokenError: true});
     await toAccount();
     doc.getElementById('googleSignInBtn').click(); await wait(300);
     check('Supabase turns the token away: "Couldn\'t finish signing in", the button is back', /Couldn't finish signing in/.test(doc.getElementById('authError').textContent) && !doc.getElementById('googleSignInBtn').disabled && screen()==='screen-onb-account');
+    const ev = events.filter(e=> e.name==='google_sheet_error');
+    check('...tracked as google_sheet_error, step "supabase"', ev.length===1 && ev[0].props.step==='supabase' && /bad token/.test(ev[0].props.message), JSON.stringify(ev));
+  }
+  {
+    const {doc, events, toAccount} = await open({platform:'android', gCancel: true});
+    await toAccount();
+    doc.getElementById('googleSignInBtn').click(); await wait(300);
+    check('Closing the sheet isn\'t tracked as an error', !events.some(e=> e.name==='google_sheet_error'));
   }
   {
     const {doc, log, plugins, toAccount} = await open({platform:'android'});

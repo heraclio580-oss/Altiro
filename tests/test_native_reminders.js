@@ -78,6 +78,7 @@ async function app(permission){
     check('...naming the workout', first && /: /.test(first.title) && first.body.length>0, first && first.title);
     check('...no rest days among them', list.every(n=> !/Rest Day/.test(n.title)));
     check('...and the setting is saved for the account', backend.upserts.some(u=>u.enabled===true));
+    check('...as normal (not exact) alarms, so Android never opens its "Alarms & reminders" settings', list.every(n=> n.isExactNotification===false), JSON.stringify(list.map(n=>n.isExactNotification)));
     check('Settings shows it on, with no "not supported" note', doc.getElementById('notifToggle').classList.contains('on') && doc.getElementById('reminderNote').hidden);
 
     const sel = doc.getElementById('reminderTimeSelect');

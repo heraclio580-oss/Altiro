@@ -20221,12 +20221,22 @@ try{
   if(m>=15 && m<=600) restDefaults.main = m;
 }catch(e){}
 function restRemainingMs(){ return rest ? Math.max(0, rest.endAt - Date.now()) : 0; }
+// The rest timer's alert: on the dot when the phone already allows exact alarms, otherwise a normal one --
+// never a trip to Android's "Alarms & reminders" settings in the middle of a workout.
+async function restAlarmExact(){
+  const LN = nativeNotifications();
+  try{
+    if(!LN || !LN.checkExactNotificationSetting || window.Capacitor.getPlatform()!=='android') return true;
+    const r = await LN.checkExactNotificationSetting();
+    return !!(r && r.exact_alarm==='granted');
+  }catch(e){ return false; }
+}
 function scheduleRestNotification(){
   const LN = nativeNotifications();
   if(!LN || !rest) return;
-  const L = STR[state.lang];
-  LN.cancel({notifications:[{id: REST_NOTIF_ID}]}).catch(()=>{}).then(()=>
-    LN.schedule({notifications:[{id: REST_NOTIF_ID, title: L.restNotifTitle, body: L.restNotifBody, schedule:{at: new Date(rest.endAt), allowWhileIdle: true}}]})).catch(()=>{});
+  const L = STR[state.lang], at = new Date(rest.endAt);
+  LN.cancel({notifications:[{id: REST_NOTIF_ID}]}).catch(()=>{}).then(restAlarmExact).then(exact=>
+    LN.schedule({notifications:[{id: REST_NOTIF_ID, title: L.restNotifTitle, body: L.restNotifBody, schedule:{at, allowWhileIdle: true}, isExactNotification: exact}]})).catch(()=>{});
 }
 function cancelRestNotification(){
   const LN = nativeNotifications();
@@ -22679,6 +22689,7 @@ async function googleSheetSignIn(btn, labelEl, labelKey){
     // browser way still works.)
     if(e && (e.code==='USER_CANCELLED' || /cancel/i.test(e.message || ''))){ restore(); return 'cancel'; }
     googleSheetInit = null;
+    trackGoogleSheetError('sheet', e);
     return 'fallback';
   }
   signingUp = true; // (enterSignedIn below -- not the auth event)
@@ -22689,11 +22700,19 @@ async function googleSheetSignIn(btn, labelEl, labelKey){
     await enterSignedIn(data.user);
   }catch(e){
     signingUp = false;
+    trackGoogleSheetError('supabase', e);
     restore();
     errEl.style.color = 'var(--accent)';
     errEl.textContent = L.oauthFailedMsg;
   }
   return 'done';
+}
+// Why Google's sheet didn't sign someone in (say, Google turning down the app's signing key), so it shows
+// up in analytics instead of only as a quiet fall back to the browser. Just Google's error text -- no
+// account details.
+function trackGoogleSheetError(step, e){
+  const props = {step, code: String((e && e.code) || '').slice(0, 60), message: String((e && e.message) || e || '').slice(0, 300)};
+  heycatchCall(a=> a.trackEvent('google_sheet_error', props));
 }
 async function appleSheetSignIn(btn, labelEl, labelKey){
   const L = STR[state.lang], errEl = document.getElementById('authError');
@@ -24802,6 +24821,9 @@ async function scheduleNativeReminders(){
     if(list.length) await LN.schedule({notifications: list.map(n=>({
       id: n.id, title: n.title, body: n.body,
       schedule: {at: n.at, allowWhileIdle: true},
+      // (Not an exact alarm: on Android an exact one would send the person to the phone's "Alarms &
+      // reminders" settings first. A reminder a minute or two late is fine.)
+      isExactNotification: false,
       extra: {open: 'today'},
     }))});
     lastNativeSchedule = sig;

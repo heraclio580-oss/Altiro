@@ -9,7 +9,8 @@ const { JSDOM } = require('jsdom');
 // - The promo code on the last sign-up step read like the end: it's now under the ways to sign up, optional,
 //   and says the account is still to be made (the ways to make it light up); the heading says "Last step".
 // - Setup done, no workout ever: right after setup (and once more on a later day) a card shows the first
-//   workout -- today's to start now, or its day with a 15-minute starter today and a reminder that morning.
+//   workout -- today's to start now, or its day with a quick GPS walk today (on a phone; the 15-minute starter
+//   on a computer, and as a link under the walk) and a reminder that morning.
 const html = fs.readFileSync(path.join(__dirname, '..', 'www', 'index.html'), 'utf8');
 function wait(ms){ return new Promise(r=>setTimeout(r,ms)); }
 let failures = 0;
@@ -159,6 +160,33 @@ const ua = (w, s)=> Object.defineProperty(w.navigator, 'userAgent', {configurabl
     const keys = [...doc.querySelectorAll('#logPerfExercisesList .exercise-log-row')].map(r=> r.getAttribute('data-exercise-key'));
     check('The starter: today\'s "Starter workout", under way', card.hidden && lp && /Starter workout/.test(flat(doc.getElementById('sessionCard'))), flat(doc.getElementById('sessionCard')).slice(0, 120));
     check('...squats, (knee) push-ups, glute bridges and a plank hold', keys.join('|')==='Bodyweight Squat|Knee Push-Up|Glute Bridge|Plank' && !!doc.querySelector('#logPerfExercisesList [data-exercise-key="Plank"] [data-field="hold"]'), keys.join('|'));
+    dom.window.close();
+  }
+  // ---- On a phone: a quick walk with GPS instead, the starter as a link under it ----
+  {
+    const dom = app('2026-09-16T15:00:00Z', w=>{ geo(w, {result: 'ok'}); ua(w, 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1'); }, '2026-09-19');
+    await wait(1900);
+    const doc = dom.window.document, card = doc.getElementById('firstWorkoutOverlay');
+    check('A phone, rest day: "Take a quick walk today", walking 5 minutes anywhere counts', !card.hidden && /Take a quick walk today/.test(flat(doc.getElementById('fwStartBtn'))) && /walk anywhere for 5 minutes or more/.test(flat(doc.getElementById('fwNote'))) && /counts as your first workout/.test(flat(doc.getElementById('fwNote'))), flat(card));
+    check('...with "Or do a 15-minute starter at home" under it', !doc.getElementById('fwStarterLink').hidden && /Or do a 15-minute starter at home/.test(flat(doc.getElementById('fwStarterLink'))));
+    doc.getElementById('fwStartBtn').click(); await wait(500);
+    const walkOn = doc.querySelector('#gpsOverlay [data-gps-act="walk"]');
+    check('The walk: the GPS tracker opens, set to Walk', card.hidden && !doc.getElementById('gpsOverlay').hidden && walkOn && walkOn.getAttribute('aria-checked')==='true');
+    check('...and nothing is added to today until it\'s finished', !/Walk/.test(flat(doc.getElementById('sessionCard'))) || /Rest/.test(flat(doc.getElementById('sessionCard'))));
+    dom.window.close();
+  }
+  {
+    const dom = app('2026-09-16T15:00:00Z', w=>{ geo(w, {result: 'ok'}); ua(w, 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36'); }, '2026-09-19');
+    await wait(1900);
+    const doc = dom.window.document, card = doc.getElementById('firstWorkoutOverlay');
+    doc.getElementById('fwStarterLink').click(); await wait(900);
+    check('The link: the starter, under way', card.hidden && !doc.getElementById('logPerfOverlay').hidden && /Starter workout/.test(flat(doc.getElementById('sessionCard'))));
+    dom.window.close();
+  }
+  {
+    const dom = app('2026-09-16T15:00:00Z', w=>{ geo(w, {result: 'ok'}); }, '2026-09-19');
+    await wait(1900);
+    check('A computer: no walk (the starter is the button, no link)', /Do a 15-minute starter today/.test(flat(dom.window.document.getElementById('fwStartBtn'))) && dom.window.document.getElementById('fwStarterLink').hidden);
     dom.window.close();
   }
   {

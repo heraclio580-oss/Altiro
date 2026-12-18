@@ -1,8 +1,9 @@
 # The first-workout email
 
 New users who set up a plan but haven't logged a workout get **one** email, a day or so after signing up
-(between 20 and 72 hours), in their language: their plan is ready, two easy ways to start (today's
-workout, or the 15-minute starter), and an **Open Altiro** button. It has an unsubscribe link (and the
+(between 20 and 72 hours), in their language: their plan is ready, easy ways to start (today's
+workout, a quick walk of 5 minutes or more tracked with GPS, or the 15-minute starter at home), and an
+**Open Altiro** button. It has an unsubscribe link (and the
 one-click unsubscribe header mail apps use). Each account gets it once at most.
 
 Who it skips: anyone with a workout logged (in their logs, their profile's count, or their first-workout

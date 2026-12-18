@@ -59,7 +59,9 @@ Deno.test("a day after signing up, no workout yet: one email each, in their lang
   const en = sent.find((s) => s.body.to[0] === "sam@example.com").body, es = sent.find((s) => s.body.to[0] === "ana@example.com").body;
   assertEquals(en.subject, "Your Altiro plan is ready: start your first workout");
   assertEquals(es.subject, "Tu plan de Altiro está listo: empieza tu primer entrenamiento");
-  assertStringIncludes(en.text, "15-minute starter");
+  assertStringIncludes(en.text, "2. Rest day today? Take a quick walk, 5 minutes or more");
+  assertStringIncludes(en.text, "3. Rather stay in? Do the 15-minute starter at home");
+  assertStringIncludes(es.text, "Sal a caminar 5 minutos o más");
   assertStringIncludes(en.html, "https://getaltiro.app/");
   assertEquals(en.from, "Altiro <hello@getaltiro.app>");
   assertEquals(en.reply_to, "support@getaltiro.app");

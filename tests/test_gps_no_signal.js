@@ -103,7 +103,7 @@ const www = path.join(__dirname, '..', 'www');
     await page.tap('#gpsStartBtn');
     await page.clock.fastForward(30000);
     await finish(page);
-    check('Under a minute with no GPS: nothing to save yet, still tracking', await shown(page, '#gpsOverlay') && /Run a little farther first/.test(await txt(page, '#toastMsg') || ''), await txt(page, '#toastMsg'));
+    check('Under a minute with no GPS: nothing to save yet, still tracking', await shown(page, '#gpsOverlay') && /Nothing to save yet\. Keep going for a minute, or tap ✕ to discard it\./.test(await txt(page, '#toastMsg') || ''), await txt(page, '#toastMsg'));
     await ctx.close();
   }
 

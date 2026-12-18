@@ -3,7 +3,8 @@
 // Many new users finished setting up their plan and never logged a workout. The app shows a "Your first
 // workout" card when they open it; this reaches the ones who don't come back: one email, a day or so after
 // signing up (20 to 72 hours), to anyone whose account has no workout logged yet -- in their language
-// (profiles.lang), with the two easy ways in (today's workout, or the 15-minute starter) and a button to
+// (profiles.lang), with the easy ways in (today's workout, a quick walk tracked with GPS, or the 15-minute
+// starter at home) and a button to
 // open Altiro. Each account gets it once (profiles.first_workout_email_at); "Unsubscribe" in the email (and
 // the List-Unsubscribe header) turns it off for good (profiles.email_opt_out) in one click.
 //
@@ -56,9 +57,10 @@ const WORDS = {
   en: {
     subject: "Your Altiro plan is ready: start your first workout",
     hi: "Hi,",
-    p1: "Your plan is set up. The first workout is the hardest one to start, so here are two easy ways in:",
+    p1: "Your plan is set up. The first workout is the hardest one to start, so here are a few easy ways in:",
     a: "Open Altiro and tap Start on today's workout.",
-    b: "Rest day today? Do the 15-minute starter: squats, push-ups, glute bridges and a plank. No equipment, and it counts as your first workout.",
+    b: "Rest day today? Take a quick walk, 5 minutes or more, anywhere. Track it in Altiro with Track with GPS, then Walk. It counts as your first workout.",
+    c: "Rather stay in? Do the 15-minute starter at home: squats, push-ups, glute bridges and a plank, no equipment.",
     cta: "Open Altiro",
     sign: "See you on Day 1,\nThe Altiro team",
     foot: "You're getting this one email because you signed up for Altiro.",
@@ -67,9 +69,10 @@ const WORDS = {
   es: {
     subject: "Tu plan de Altiro está listo: empieza tu primer entrenamiento",
     hi: "Hola,",
-    p1: "Tu plan está listo. El primer entrenamiento es el más difícil de empezar, así que aquí tienes dos formas fáciles:",
+    p1: "Tu plan está listo. El primer entrenamiento es el más difícil de empezar, así que aquí tienes unas formas fáciles:",
     a: "Abre Altiro y toca Empezar en el entrenamiento de hoy.",
-    b: "¿Hoy es día de descanso? Haz el inicio de 15 minutos: sentadillas, flexiones, puentes de glúteo y una plancha. Sin equipo, y cuenta como tu primer entrenamiento.",
+    b: "¿Hoy es día de descanso? Sal a caminar 5 minutos o más, por donde quieras. Regístralo en Altiro con Registrar con GPS, luego Caminata. Cuenta como tu primer entrenamiento.",
+    c: "¿Prefieres quedarte en casa? Haz el inicio de 15 minutos: sentadillas, flexiones, puentes de glúteo y una plancha, sin equipo.",
     cta: "Abrir Altiro",
     sign: "Nos vemos en el Día 1,\nEl equipo de Altiro",
     foot: "Recibes este único correo porque te registraste en Altiro.",
@@ -78,12 +81,12 @@ const WORDS = {
 };
 export function buildEmail(lang: string | null, unsub: string) {
   const w = WORDS[lang === "es" ? "es" : "en"];
-  const text = [w.hi, "", w.p1, "", `1. ${w.a}`, `2. ${w.b}`, "", `${w.cta}: ${APP_URL}`, "", w.sign, "", "--", w.foot, `${w.unsub}: ${unsub}`].join("\n");
+  const text = [w.hi, "", w.p1, "", `1. ${w.a}`, `2. ${w.b}`, `3. ${w.c}`, "", `${w.cta}: ${APP_URL}`, "", w.sign, "", "--", w.foot, `${w.unsub}: ${unsub}`].join("\n");
   const html = `<!doctype html><html><body style="margin:0;background:#0b0b0c;font-family:-apple-system,'Segoe UI',Arial,sans-serif;color:#f5f5f5;">
 <div style="max-width:520px;margin:0 auto;padding:28px 22px;">
 <p style="font-size:16px;line-height:1.5;margin:0 0 14px;">${esc(w.hi)}</p>
 <p style="font-size:16px;line-height:1.5;margin:0 0 14px;">${esc(w.p1)}</p>
-<ol style="font-size:16px;line-height:1.5;margin:0 0 22px;padding-left:22px;"><li style="margin-bottom:8px;">${esc(w.a)}</li><li>${esc(w.b)}</li></ol>
+<ol style="font-size:16px;line-height:1.5;margin:0 0 22px;padding-left:22px;"><li style="margin-bottom:8px;">${esc(w.a)}</li><li style="margin-bottom:8px;">${esc(w.b)}</li><li>${esc(w.c)}</li></ol>
 <p style="margin:0 0 26px;"><a href="${APP_URL}" style="display:inline-block;background:#da1419;color:#ffffff;text-decoration:none;font-weight:700;font-size:15px;padding:13px 26px;border-radius:999px;">${esc(w.cta)}</a></p>
 <p style="font-size:15px;line-height:1.5;margin:0 0 30px;white-space:pre-line;color:#b4b4b8;">${esc(w.sign)}</p>
 <p style="font-size:12px;line-height:1.5;color:#8a8a8e;margin:0;">${esc(w.foot)} <a href="${esc(unsub)}" style="color:#8a8a8e;">${esc(w.unsub)}</a></p>

@@ -2986,7 +2986,8 @@ a.install-nudge-add{text-decoration:none;}
 
   <!-- DELETE ACCOUNT SHEET (overlay) -->
   <!-- YOUR FIRST WORKOUT: right after setup (and once more on a later day while none is logged) -- today's
-       workout to start, or the first one's day with a 15-minute starter today and a reminder (see firstWorkoutCard). -->
+       workout to start, or the first one's day with a quick walk today (on a phone; a 15-minute starter on a
+       computer, and as a link under the walk) and a reminder (see renderFirstWorkoutCard). -->
   <div class="sheet-overlay" id="firstWorkoutOverlay" hidden>
     <div class="sheet-panel fw-sheet" role="dialog" aria-modal="true" aria-labelledby="fwTitle">
       <div class="sheet-handle"></div>
@@ -2995,6 +2996,7 @@ a.install-nudge-add{text-decoration:none;}
       <div class="fw-card" id="fwCard"></div>
       <button class="btn btn-primary" id="fwStartBtn" type="button" style="width:100%;margin-top:16px;"></button>
       <p class="fw-note" id="fwNote" hidden></p>
+      <button class="btn-text" id="fwStarterLink" type="button" style="display:block;margin:10px auto 0;" hidden></button>
       <button class="btn btn-ghost" id="fwRemindBtn" type="button" style="width:100%;margin-top:8px;" hidden></button>
       <button class="btn-text" id="fwLaterBtn" type="button" style="display:block;margin:12px auto 0;" data-i18n="locPromptLater"></button>
     </div>
@@ -5096,12 +5098,12 @@ const STR = {
     gpsWebNote: "Keep Altiro open with the screen on while you run: browsers pause GPS when the screen turns off. Phone going in your pocket? Tap the lock at the top instead of the power button: the screen goes dark and ignores touches, and GPS keeps going.",
     gpsLockLabel: "Pocket lock", gpsPocketMsg: "Pocket lock is on: GPS keeps tracking. Don't press the power button, that stops GPS in the browser.", gpsPocketUnlock: "Hold to unlock",
     gpsDenied: "Altiro can't use your location. Allow it in your phone's settings to track runs.", gpsUnsupported: "This device can't share its location.",
-    gpsOpenSettings: "Open settings", gpsDiscardQ: "Discard this run?", gpsDiscardYes: "Discard", gpsDiscardKeep: "Keep it",
-    gpsResumedToast: "Your run was paused. Tap Resume to carry on.", gpsTooShort: "Run a little farther first. There's nothing to save yet.",
+    gpsOpenSettings: "Open settings", gpsDiscardQ: "Discard this workout?", gpsDiscardYes: "Discard", gpsDiscardKeep: "Keep it",
+    gpsResumedToast: "Your run was paused. Tap Resume to carry on.", gpsTooShort: "Nothing to save yet. Keep going for a minute, or tap ✕ to discard it.",
     gpsIndoorRun: "Indoor (treadmill)", gpsIndoorRide: "Indoor (spin bike)", gpsIndoorSignal: "Indoor",
     gpsIndoorNoteRun: "No GPS needed indoors: just the timer. When you finish, add the distance from the treadmill's screen.",
     gpsIndoorNoteRide: "No GPS needed indoors: just the timer. When you finish, add the distance from the bike's screen.",
-    gpsIndoorTooShort: "Keep going a little longer first. There's nothing to save yet.",
+    gpsIndoorTooShort: "Nothing to save yet. Keep going for a minute, or tap ✕ to discard it.",
     gpsTimerOnlyBtn: "No GPS signal? Use the timer only", gpsUseGpsBtn: "Use GPS instead", gpsTimerOnlySignal: "Timer only",
     gpsTimerOnlyNote: "Just the timer: when you finish, add the distance from your watch or a map.",
     gpsNoSignalAddDist: "GPS didn't pick up this run. Add the distance from your watch or a map.",
@@ -5128,6 +5130,8 @@ const STR = {
     fwEyebrow: "Your plan is ready", fwTitleToday: "Your first workout is today", fwTitleLater: "Your first workout is {day}",
     fwDayToday: "Today", fwDayTomorrow: "Tomorrow", fwStartNow: "Start it now", fwStarterBtn: "Do a 15-minute starter today",
     fwStarterNote: "No equipment: squats, push-ups, glute bridges and a plank. It counts as your first workout.",
+    fwWalkBtn: "Take a quick walk today", fwWalkNote: "Tap Start, walk anywhere for 5 minutes or more, then hold to finish. It counts as your first workout, and shows you how GPS tracking works.",
+    fwStarterLink: "Or do a 15-minute starter at home",
     fwRemind: "Remind me {day} at {time}", fwStarterTitle: "Starter workout", fwStarterDetail: "15 min", fwOnDay: "on {d}", fwTomorrowPhrase: "tomorrow",
     restLabel: "Rest", restSkip: "Skip", restGo: "Go!", restNotifTitle: "Rest's over", restNotifBody: "Time for your next set.",
     distanceUnitLabel: "Distance", distanceUnitNote: "Miles or kilometers, everywhere in the app. Elevation follows: feet with miles, meters with kilometers.",
@@ -6039,12 +6043,12 @@ const STR = {
     gpsWebNote: "Deja Altiro abierta con la pantalla encendida mientras corres: los navegadores pausan el GPS cuando se apaga la pantalla. ¿El teléfono va al bolsillo? Toca el candado de arriba en vez del botón de encendido: la pantalla se oscurece e ignora los toques, y el GPS sigue.",
     gpsLockLabel: "Bloqueo de bolsillo", gpsPocketMsg: "Bloqueo de bolsillo activado: el GPS sigue registrando. No presiones el botón de encendido, eso detiene el GPS en el navegador.", gpsPocketUnlock: "Mantén para desbloquear",
     gpsDenied: "Altiro no puede usar tu ubicación. Permítela en los ajustes del teléfono para registrar carreras.", gpsUnsupported: "Este dispositivo no puede compartir su ubicación.",
-    gpsOpenSettings: "Abrir ajustes", gpsDiscardQ: "¿Descartar esta carrera?", gpsDiscardYes: "Descartar", gpsDiscardKeep: "Conservarla",
-    gpsResumedToast: "Tu carrera quedó en pausa. Toca Seguir para continuar.", gpsTooShort: "Corre un poco más primero. Aún no hay nada que guardar.",
+    gpsOpenSettings: "Abrir ajustes", gpsDiscardQ: "¿Descartar este entrenamiento?", gpsDiscardYes: "Descartar", gpsDiscardKeep: "Conservarla",
+    gpsResumedToast: "Tu carrera quedó en pausa. Toca Seguir para continuar.", gpsTooShort: "Aún no hay nada que guardar. Sigue un minuto más, o toca ✕ para descartarlo.",
     gpsIndoorRun: "Interior (caminadora)", gpsIndoorRide: "Interior (bici estática)", gpsIndoorSignal: "Interior",
     gpsIndoorNoteRun: "En interior no hace falta GPS: solo el cronómetro. Al terminar, añade la distancia que marca la caminadora.",
     gpsIndoorNoteRide: "En interior no hace falta GPS: solo el cronómetro. Al terminar, añade la distancia que marca la bici.",
-    gpsIndoorTooShort: "Sigue un poco más primero. Aún no hay nada que guardar.",
+    gpsIndoorTooShort: "Aún no hay nada que guardar. Sigue un minuto más, o toca ✕ para descartarlo.",
     gpsTimerOnlyBtn: "¿Sin señal de GPS? Usa solo el cronómetro", gpsUseGpsBtn: "Usar GPS", gpsTimerOnlySignal: "Solo cronómetro",
     gpsTimerOnlyNote: "Solo el cronómetro: al terminar, añade la distancia de tu reloj o de un mapa.",
     gpsNoSignalAddDist: "El GPS no registró esta carrera. Añade la distancia de tu reloj o de un mapa.",
@@ -6071,6 +6075,8 @@ const STR = {
     fwEyebrow: "Tu plan está listo", fwTitleToday: "Tu primer entrenamiento es hoy", fwTitleLater: "Tu primer entrenamiento es {day}",
     fwDayToday: "Hoy", fwDayTomorrow: "Mañana", fwStartNow: "Empezar ahora", fwStarterBtn: "Haz un inicio de 15 minutos hoy",
     fwStarterNote: "Sin equipo: sentadillas, flexiones, puentes de glúteo y una plancha. Cuenta como tu primer entrenamiento.",
+    fwWalkBtn: "Sal a caminar un rato hoy", fwWalkNote: "Toca Empezar, camina por donde quieras 5 minutos o más y mantén para terminar. Cuenta como tu primer entrenamiento y te muestra cómo funciona el GPS.",
+    fwStarterLink: "O haz un inicio de 15 minutos en casa",
     fwRemind: "Recuérdamelo {day} a las {time}", fwStarterTitle: "Entrenamiento de inicio", fwStarterDetail: "15 min", fwOnDay: "el {d}", fwTomorrowPhrase: "mañana",
     restLabel: "Descanso", restSkip: "Saltar", restGo: "¡Vamos!", restNotifTitle: "Se acabó el descanso", restNotifBody: "Toca tu siguiente serie.",
     distanceUnitLabel: "Distancia", distanceUnitNote: "Millas o kilómetros, en toda la app. La elevación va igual: pies con millas, metros con kilómetros.",
@@ -19178,7 +19184,7 @@ document.addEventListener('visibilitychange', ()=>{
 // target: the workout being recorded ({dayKey, kind, id}), or none -- a run nobody planned, which
 // becomes today's added "Run" when it's finished.
 const GPS_NOTE_HIDDEN_KEY = 'altiro_gps_note_hidden';
-function openGpsTracker(target){
+function openGpsTracker(target, startAs){
   const L = STR[state.lang];
   const saved = loadGpsRun();
   if(saved && saved.status!=='idle' && (saved.distM>0 || saved.movingMs>0)){
@@ -19187,7 +19193,7 @@ function openGpsTracker(target){
   } else {
     // (Tracking a planned walk, hike or ride starts as that; anything else, as a run -- changeable before Start.)
     const r = target && resolveLogTarget(target), t = r && r.session && r.session.t;
-    gps = newGpsRun(target, isCardio(t) ? t : 'run');
+    gps = newGpsRun(target, startAs || (isCardio(t) ? t : 'run'));
   }
   gpsMapFollow = true;
   gpsOpenedAt = Date.now(); gpsLocErr = null;
@@ -19774,9 +19780,14 @@ function renderFirstWorkoutCard(fw){
   document.getElementById('fwTitle').textContent = fw.today ? L.fwTitleToday : L.fwTitleLater.replace('{day}', phrase);
   document.getElementById('fwCard').innerHTML = `<span class="fw-ic">${TYPE_ICON[fw.p.t] || ICONS.strength}</span><span class="fw-main"><span class="fw-name">${escapeHtml(sl.title)}</span>${sl.detail ? `<span class="fw-detail">${escapeHtml(sl.detail)}</span>` : ''}</span>${fw.today ? '' : `<span class="fw-day">${escapeHtml(day)}</span>`}`;
   const start = document.getElementById('fwStartBtn'), note = document.getElementById('fwNote'), remind = document.getElementById('fwRemindBtn');
-  start.textContent = fw.today ? L.fwStartNow : L.fwStarterBtn;
-  start.dataset.act = fw.today ? 'start' : 'starter';
-  note.hidden = fw.today; note.textContent = fw.today ? '' : L.fwStarterNote;
+  // Nothing planned today: a quick walk, tracked with GPS -- anywhere, any time, no gym or floor space needed,
+  // and a look at the tracker. (On a computer, which nobody walks with: the 15-minute starter. On a phone the
+  // starter is still a link under the walk, for a rainy night or anyone who'd rather stay in.)
+  const walk = !fw.today && fwOnPhone(), link = document.getElementById('fwStarterLink');
+  start.textContent = fw.today ? L.fwStartNow : walk ? L.fwWalkBtn : L.fwStarterBtn;
+  start.dataset.act = fw.today ? 'start' : walk ? 'walk' : 'starter';
+  note.hidden = fw.today; note.textContent = fw.today ? '' : walk ? L.fwWalkNote : L.fwStarterNote;
+  link.hidden = !walk; link.textContent = L.fwStarterLink;
   // (A reminder that morning: where reminders can be turned on, and aren't on already.)
   const sup = pushSupport();
   remind.hidden = fw.today || state.notifications || sup==='unsupported' || sup==='denied';
@@ -19810,15 +19821,17 @@ function closeFirstWorkout(then){
   if(then) then(); else setTimeout(maybeAskLocation, 700);
 }
 // A 15-minute starter, for today: bodyweight moves anyone can do anywhere, a plank hold to finish.
+function fwOnPhone(){ return isNativeShell() || isAndroid() || /iPhone|iPad|iPod/.test(navigator.userAgent || '') || (navigator.maxTouchPoints || 0) > 1; }
 function starterExercises(){
   const ex = (k, more)=> ({key: k, name: EXERCISES[k].en, en: EXERCISES[k].en, es: EXERCISES[k].es, ...(EXERCISES[k].bodyweight ? {bodyweight: true} : {}), ...more});
   return [ex('Bodyweight Squat', {sets: 2, reps: 12}), ex(state.level==='beginner' ? 'Knee Push-Up' : 'Push-Up', {sets: 2, reps: 8}),
     ex('Glute Bridge', {sets: 2, reps: 12}), ex('Plank', {sets: 2, hold: true, durationSec: 30, bodyweight: false})];
 }
-document.getElementById('fwStartBtn').addEventListener('click', ()=>{
-  const act = document.getElementById('fwStartBtn').dataset.act;
+function fwGo(act){
   heycatchCall(a=> a.trackEvent('first_workout_card_tap', {lang: state.lang, action: act}));
   closeFirstWorkout(()=>{
+    // The walk: the GPS tracker, set to Walk, for nothing planned -- finished, it's today's Walk; let go, nothing's added.
+    if(act==='walk'){ openGpsTracker(null, 'walk'); return; }
     if(act==='starter'){
       const L = STR[state.lang];
       planCustomWorkout(dateKey(TODAY_DATE), {title: L.fwStarterTitle, type: 'strength', detail: L.fwStarterDetail, exercises: starterExercises()});
@@ -19826,7 +19839,9 @@ document.getElementById('fwStartBtn').addEventListener('click', ()=>{
     }
     setTimeout(()=>{ const b = document.getElementById('recordBtn'); if(b) b.click(); }, 60);
   });
-});
+}
+document.getElementById('fwStartBtn').addEventListener('click', ()=> fwGo(document.getElementById('fwStartBtn').dataset.act));
+document.getElementById('fwStarterLink').addEventListener('click', ()=> fwGo('starter'));
 document.getElementById('fwRemindBtn').addEventListener('click', ()=>{
   heycatchCall(a=> a.trackEvent('first_workout_card_tap', {lang: state.lang, action: 'remind'}));
   closeFirstWorkout(()=>{ if(!state.notifications) toggleReminders(); });

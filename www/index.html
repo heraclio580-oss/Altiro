@@ -7533,8 +7533,8 @@ function plannedSessionFor(date){
 // minLevel keeps technical lifts out of a beginner's plan; beginnerOnly keeps the easiest versions
 // (knee and wall push-ups) out of everyone else's.
 const EXERCISES = {
-  'Back Squat': {en:'Back Squat', es:'Sentadilla con Barra', sets:4, reps:8, seedFactor:1.0},
-  'Front Squat': {en:'Front Squat', es:'Sentadilla Frontal', sets:4, reps:8, seedFactor:0.85, minLevel:'intermediate'},
+  'Back Squat': {en:'Barbell Back Squat', es:'Sentadilla con Barra', sets:4, reps:8, seedFactor:1.0},
+  'Front Squat': {en:'Barbell Front Squat', es:'Sentadilla Frontal con Barra', sets:4, reps:8, seedFactor:0.85, minLevel:'intermediate'},
   'Leg Press': {en:'Leg Press', es:'Prensa de Piernas', sets:4, reps:10, seedFactor:0.9},
   'Goblet Squat': {en:'Goblet Squat', es:'Sentadilla Goblet', sets:3, reps:12, seedFactor:0.35},
   'Kettlebell Sumo Squat': {en:'Kettlebell Sumo Squat', es:'Sentadilla Sumo con Pesa Rusa', sets:3, reps:12, seedFactor:0.35},
@@ -7548,11 +7548,11 @@ const EXERCISES = {
   'Reverse Lunge': {en:'Reverse Lunge', es:'Zancada Inversa', sets:3, reps:12, bodyweight:true},
   'Bodyweight Split Squat': {en:'Bodyweight Split Squat', es:'Sentadilla Dividida', sets:3, reps:10, bodyweight:true},
   'Bodyweight Step-Up': {en:'Bodyweight Step-Up', es:'Subida al Escalón', sets:3, reps:12, bodyweight:true},
-  'Deadlift': {en:'Deadlift', es:'Peso Muerto', sets:4, reps:6, seedFactor:1.2, minLevel:'intermediate'},
+  'Deadlift': {en:'Barbell Deadlift', es:'Peso Muerto con Barra', sets:4, reps:6, seedFactor:1.2, minLevel:'intermediate'},
   'Trap Bar Deadlift': {en:'Trap Bar Deadlift', es:'Peso Muerto con Barra Hexagonal', sets:4, reps:6, seedFactor:1.1},
   'Rack Pull': {en:'Rack Pull', es:'Peso Muerto Parcial', sets:4, reps:6, seedFactor:1.1, minLevel:'intermediate'},
-  'Romanian Deadlift': {en:'Romanian Deadlift', es:'Peso Muerto Rumano', sets:3, reps:10, seedFactor:0.8, minLevel:'intermediate'},
-  'Hip Thrust': {en:'Hip Thrust', es:'Empuje de Cadera', sets:3, reps:10, seedFactor:0.9},
+  'Romanian Deadlift': {en:'Barbell Romanian Deadlift', es:'Peso Muerto Rumano con Barra', sets:3, reps:10, seedFactor:0.8, minLevel:'intermediate'},
+  'Hip Thrust': {en:'Barbell Hip Thrust', es:'Empuje de Cadera con Barra', sets:3, reps:10, seedFactor:0.9},
   'Good Morning': {en:'Good Morning', es:'Buenos Días', sets:3, reps:10, seedFactor:0.5, minLevel:'intermediate'},
   'Dumbbell Romanian Deadlift': {en:'Dumbbell Romanian Deadlift', es:'Peso Muerto Rumano con Mancuernas', sets:3, reps:10, seedFactor:0.4},
   'Kettlebell Swing': {en:'Kettlebell Swing', es:'Balanceo con Pesa Rusa', sets:3, reps:15, seedFactor:0.3},
@@ -7560,7 +7560,7 @@ const EXERCISES = {
   'Single-Leg Romanian Deadlift': {en:'Single-Leg Romanian Deadlift', es:'Peso Muerto Rumano a Una Pierna', sets:3, reps:10, bodyweight:true},
   'Glute Bridge': {en:'Glute Bridge', es:'Puente de Glúteos', sets:3, reps:15, bodyweight:true},
   'Single-Leg Glute Bridge': {en:'Single-Leg Glute Bridge', es:'Puente de Glúteos a Una Pierna', sets:3, reps:12, bodyweight:true},
-  'Bench Press': {en:'Bench Press', es:'Press de Banca', sets:4, reps:10, seedFactor:1.0},
+  'Bench Press': {en:'Barbell Bench Press', es:'Press de Banca con Barra', sets:4, reps:10, seedFactor:1.0},
   'Incline Barbell Press': {en:'Incline Barbell Press', es:'Press Inclinado con Barra', sets:4, reps:8, seedFactor:0.9},
   'Dumbbell Bench Press': {en:'Dumbbell Bench Press', es:'Press de Banca con Mancuernas', sets:3, reps:10, seedFactor:0.4},
   'Incline Dumbbell Press': {en:'Incline Dumbbell Press', es:'Press Inclinado con Mancuernas', sets:3, reps:10, seedFactor:0.35},
@@ -7574,12 +7574,12 @@ const EXERCISES = {
   'Wall Push-Up': {en:'Wall Push-Up', es:'Flexión en Pared', sets:3, reps:15, bodyweight:true, beginnerOnly:true},
   'Decline Push-Up': {en:'Decline Push-Up', es:'Flexión Declinada', sets:3, reps:10, bodyweight:true, minLevel:'intermediate'},
   'Diamond Push-Up': {en:'Diamond Push-Up', es:'Flexión Diamante', sets:3, reps:10, bodyweight:true, minLevel:'intermediate'},
-  'Overhead Press': {en:'Overhead Press', es:'Press Militar', sets:3, reps:10, seedFactor:0.5},
-  'Push Press': {en:'Push Press', es:'Press de Empuje', sets:3, reps:8, seedFactor:0.55, minLevel:'intermediate'},
+  'Overhead Press': {en:'Barbell Overhead Press', es:'Press Militar con Barra', sets:3, reps:10, seedFactor:0.5},
+  'Push Press': {en:'Barbell Push Press', es:'Press de Empuje con Barra', sets:3, reps:8, seedFactor:0.55, minLevel:'intermediate'},
   'Arnold Press': {en:'Arnold Press', es:'Press Arnold', sets:3, reps:10, seedFactor:0.2, minLevel:'intermediate'},
   'Dumbbell Shoulder Press': {en:'Dumbbell Shoulder Press', es:'Press de Hombro con Mancuernas', sets:3, reps:10, seedFactor:0.2},
   'Pike Push-Up': {en:'Pike Push-Up', es:'Flexión en Pica', sets:3, reps:10, bodyweight:true, minLevel:'intermediate'},
-  'Bent-Over Row': {en:'Bent-Over Row', es:'Remo con Torso Inclinado', sets:3, reps:10, seedFactor:0.6, minLevel:'intermediate'},
+  'Bent-Over Row': {en:'Barbell Bent-Over Row', es:'Remo Inclinado con Barra', sets:3, reps:10, seedFactor:0.6, minLevel:'intermediate'},
   'Seated Cable Row': {en:'Seated Cable Row', es:'Remo Sentado en Polea', sets:3, reps:10, seedFactor:0.6},
   'T-Bar Row': {en:'T-Bar Row', es:'Remo en T', sets:3, reps:10, seedFactor:0.6},
   'Dumbbell Row': {en:'Dumbbell Row', es:'Remo con Mancuerna', sets:3, reps:10, seedFactor:0.3},
@@ -8127,7 +8127,9 @@ function exercisesForSession(session, date){
   // "Log as you go": a workout started with no exercises yet -- they're added while it's done.
   if(Array.isArray(session.exercises) && !session.exercises.length) return [];
   // (A lift the user put in a workout themselves keeps its own numbers in that workout -- see ownLiftKey.)
-  if(session.exercises && session.exercises.length) return applyPyramid(applyLiftTargets(applyStandingSwaps(session.exercises.map(ex=> localizedExercise(ex.fromPlan ? ex : {...ex, ownOf: session.en.title})))), session, date);
+  // (One of the app's lifts shows its name as the app has it now -- "Barbell Bench Press" -- not as it was saved.)
+  const current = ex=> EXERCISES[ex.key] && EXERCISES[ex.key].en ? {...ex, en: EXERCISES[ex.key].en, es: EXERCISES[ex.key].es} : ex;
+  if(session.exercises && session.exercises.length) return applyPyramid(applyLiftTargets(applyStandingSwaps(session.exercises.map(ex=> localizedExercise(ex.fromPlan ? current(ex) : {...current(ex), ownOf: session.en.title})))), session, date);
   const planned = plannedExercises(session, date);
   return planned ? applyPyramid(applyLiftTargets(applyStandingSwaps(planned)), session, date) : null;
 }

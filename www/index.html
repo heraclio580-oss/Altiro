@@ -998,7 +998,10 @@ html{touch-action:manipulation;}
 .wp-detail{font-family:var(--font-mono);font-size:calc(12px * var(--fs, 1));color:var(--text-2);margin-top:3px;}
 .wp-how{margin:0;font-size:calc(13.5px * var(--fs, 1));line-height:1.5;color:var(--text-2);}
 .wp-pace{margin-top:10px;font-family:var(--font-mono);font-size:calc(12px * var(--fs, 1));color:var(--text);}
-.wp-ex{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--divider-soft);}
+.wp-ex{display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:10px 0;border-bottom:1px solid var(--divider-soft);}
+/* A pyramid's ladder: on a line of its own under the name, Change and all -- lined up with the name. */
+.wp-ex-below{flex:1 0 100%;min-width:0;padding-left:70px;margin-top:-4px;}
+.wp-ex.has-drag .wp-ex-below{padding-left:96px;}
 /* exercise demos: a looping figure for each move */
 .mv-skin{fill:var(--mv-skin);}
 .mv-skin-far{fill:var(--mv-skin-far);}
@@ -1089,9 +1092,11 @@ html{touch-action:manipulation;}
 .lift-row-name{font-size:calc(14px * var(--fs, 1));color:var(--text);}
 .lift-row .lift-fields{margin-top:8px;}
 .r-exercise-list li.lift-tap{cursor:pointer;}
-.wp-pyramid{margin-top:8px;display:flex;flex-direction:column;gap:3px;}
-.pyr-step{display:flex;gap:10px;font-size:calc(12px * var(--fs, 1));color:var(--text-2);}
-.pyr-step b{flex:0 0 96px;font-weight:500;color:var(--text-3);}
+.wp-pyramid{margin-top:8px;display:grid;grid-template-columns:max-content minmax(0,1fr);column-gap:14px;row-gap:3px;}
+.wp-pyramid .wp-ex-note{grid-column:1 / -1;}
+.pyr-step{display:contents;font-size:calc(12px * var(--fs, 1));color:var(--text-2);}
+.pyr-step b{font-size:calc(12px * var(--fs, 1));font-weight:500;color:var(--text-3);}
+.pyr-step span{font-size:calc(12px * var(--fs, 1));color:var(--text-2);}
 .pyr-step span{font-family:var(--font-mono);}
 .pyr-step[data-stage="top"] span{color:var(--text);font-weight:600;}
 .r-exercise-list li.lift-tap span{text-decoration:underline dotted;text-underline-offset:3px;}
@@ -1103,7 +1108,8 @@ html{touch-action:manipulation;}
 .fb-thanks{padding:14px 0 4px;}
 .fb-thanks-t{font-family:var(--font-display);font-weight:600;font-size:calc(18px * var(--fs, 1));color:var(--text);}
 .wp-step-amount{font-family:var(--font-mono);font-size:calc(12.5px * var(--fs, 1));color:var(--text-2);margin-left:6px;}
-#missedBody[hidden],#homeOverview[hidden],#progEmpty[hidden],#progWeeksSection[hidden],#progActivitySection[hidden],#stepsSection[hidden],#wpSkipWorkoutBtn[hidden],#wpDayOptionsBtn[hidden],#logPerfChangeExercisesBtn[hidden],#saveLiftsBtn[hidden]{display:none;}
+#missedBody[hidden],#homeOverview[hidden],#progEmpty[hidden],#progWeeksSection[hidden],#progActivitySection[hidden],#stepsSection[hidden],#wpSkipWorkoutBtn[hidden],#wpStartBtn[hidden],#wpDayOptionsBtn[hidden],#logPerfChangeExercisesBtn[hidden],#saveLiftsBtn[hidden]{display:none;}
+#wpStartBtn:not([hidden]) + #wpSkipWorkoutBtn{margin-top:10px !important;}
 .sheet-panel{width:100%;max-height:88%;background:var(--sheet-bg);border:1px solid var(--divider);border-bottom:none;border-radius:28px 28px 0 0;padding:14px 20px calc(18px + var(--sab));overflow-y:auto;animation:sheetUp .26s ease both;}
 @keyframes sheetUp{from{transform:translateY(24px);opacity:0.4;}to{transform:none;opacity:1;}}
 @media (prefers-reduced-motion: reduce){.sheet-panel{animation:none;}}
@@ -3542,6 +3548,8 @@ a.install-nudge-add{text-decoration:none;}
         <div class="st-label" data-i18n="pairedWithLabel"></div>
         <div class="wp-companion" id="wpCompanion"></div>
       </div>
+      <!-- Today's workout, not done yet: start it right from here. -->
+      <button class="btn btn-primary" id="wpStartBtn" type="button" style="width:100%;margin-top:22px;" data-i18n="startWorkoutBtn" hidden></button>
       <button class="btn btn-ghost" id="wpSkipWorkoutBtn" type="button" style="margin-top:22px;" data-i18n="wpSkipWorkout"></button>
       <button class="btn-text" id="wpDayOptionsBtn" type="button" style="width:100%;margin-top:8px;" data-i18n="wpDayOptions"></button>
     </div>
@@ -4472,13 +4480,32 @@ function holdSetRowHtml(i, weight, hold){
 function holdSetText(x){ const w = Number(x.weight) || 0, sec = Number(x.sec) || 0; return `${w > 0 ? `${fmtShareWeight(w)} ${state.weightUnit} × ` : ''}${fmtClock(sec)}`; }
 // The stopwatch on a hold's set: ▶ when the hold starts, ■ when it's let go -- the time goes in the set, and
 // the set is ticked (which starts the rest, as any set does). One at a time.
+// With a time in the box (typed, or the plan's 0:30), that's the hold's target: ▶ counts down from it,
+// beeps 3-2-1, rings the bell at 0:00 and stops by itself, the set done at that time. ■ before then
+// keeps the time actually held. An empty box: an open stopwatch, counting up until ■.
 let holdWatch = null;
 function startHoldWatch(btn){
   stopHoldWatch(false);
   stopRest();
+  const ctx = getAudioCtx(); // (this tap lets the beeps and the bell play)
+  if(ctx && ctx.state==='suspended') ctx.resume();
   const setRow = btn.closest('.set-log-row'), input = setRow.querySelector('[data-field="hold"]'), start = Date.now(), L = STR[state.lang];
-  input.value = '0:00';
-  holdWatch = {btn, input, setRow, start, iv: setInterval(()=>{ input.value = fmtClock(Math.max(0, Math.floor((Date.now() - start)/1000))); }, 250)};
+  const target = parseMinSec(input.value, 0);
+  input.value = target > 0 ? fmtClock(target) : '0:00';
+  const h = {btn, input, setRow, start, target, beeped: null};
+  h.iv = setInterval(()=>{
+    const sec = Math.floor((Date.now() - start)/1000);
+    if(!(target > 0)){ input.value = fmtClock(Math.max(0, sec)); return; }
+    const left = Math.max(0, Math.ceil((target*1000 - (Date.now() - start))/1000));
+    input.value = fmtClock(left);
+    if(left<=3 && left>=1 && h.beeped!==left){ h.beeped = left; playBeep(); }
+    if(left<=0){
+      playDoubleBell();
+      try{ if(navigator.vibrate) navigator.vibrate([200, 100, 200]); }catch(e){}
+      stopHoldWatch(true);
+    }
+  }, 100);
+  holdWatch = h;
   btn.classList.add('on'); btn.innerHTML = HOLD_STOP; btn.setAttribute('aria-label', L.holdStop); btn.title = L.holdStop;
 }
 function stopHoldWatch(tick){
@@ -4486,7 +4513,8 @@ function stopHoldWatch(tick){
   const h = holdWatch, L = STR[state.lang];
   holdWatch = null;
   clearInterval(h.iv);
-  h.input.value = fmtClock(Math.max(1, Math.round((Date.now() - h.start)/1000)));
+  const held = Math.max(1, Math.round((Date.now() - h.start)/1000));
+  h.input.value = fmtClock(h.target > 0 ? Math.min(h.target, held) : held);
   h.btn.classList.remove('on'); h.btn.innerHTML = HOLD_PLAY; h.btn.setAttribute('aria-label', L.holdStart); h.btn.title = L.holdStart;
   if(tick){ const dot = h.setRow.querySelector('.set-check-dot'); if(dot && !dot.classList.contains('checked') && document.body.contains(dot)) dot.click(); }
   try{ saveLogPerfDraft(); }catch(e){}
@@ -6687,6 +6715,7 @@ const SESSION_TIP = {
 // What to aim for on a lifting day, by its place in the week's wave (see liftWave).
 const WAVE_COACH = {
   first: {en:"Welcome back. Today is lighter, to get back into the rhythm.", es:"De vuelta al trabajo. Hoy es más ligero, para retomar el ritmo."},
+  planFirst: {en:"Your first workout: lighter today, to learn the moves and find your weights.", es:"Tu primer entrenamiento: hoy más ligero, para aprender los movimientos y encontrar tus pesos."},
   light: {en:"Lighter today: smooth, clean reps.", es:"Hoy más ligero: repeticiones fluidas y limpias."},
   build: {en:"Keep your form smooth and move the weight a little faster, under control.", es:"Mantén la técnica fluida y mueve el peso un poco más rápido, con control."},
   peak: {en:"Peak of the week: bring it up a notch. If rep 10 isn't as clean as rep 1, drop to 5s; if rep 5 isn't, that's your single. Controlled, but turn it up.",
@@ -6698,7 +6727,7 @@ const WAVE_COACH = {
 };
 function waveCoach(wave){
   if(!wave) return '';
-  const k = wave.deload ? 'deload' : wave.classDay ? 'classDay' : wave.pos==='light' && wave.first ? 'first' : wave.pos;
+  const k = wave.deload ? 'deload' : wave.planFirst ? 'planFirst' : wave.classDay ? 'classDay' : wave.pos==='light' && wave.first ? 'first' : wave.pos;
   return (WAVE_COACH[k] || WAVE_COACH.light)[state.lang];
 }
 // Before and during every lifting workout.
@@ -7506,6 +7535,16 @@ function generatePlanWeek(cfg, n){
     const cl = classLoad[allLiftDays[i]];
     week[allLiftDays[i]][extraLift[allLiftDays[i]] ? 'xWave' : 'wave'] = cl && (cl.hard || cl.legs) ? {...w, pos:'light', focus:null, classDay:true} : w;
   });
+  // A plan started mid-week (see the gentle start): no peak that first week -- every lifting day from the
+  // start on is a light one, and the very first workout is lighter and shorter still (planFirst), to learn
+  // the moves and find the weights. The peaks start the next week.
+  if(n===0 && cfg.startDow>0){
+    const fromStart = allLiftDays.filter(d=> d >= cfg.startDow);
+    fromStart.forEach((d, i)=>{
+      const k = extraLift[d] ? 'xWave' : 'wave';
+      if(week[d][k]) week[d][k] = {...week[d][k], pos:'light', focus:null, first: i===0, planFirst: i===0};
+    });
+  }
   // Full body days take turns leading with a different body part, carrying on from week to week; the
   // week's peak day leads with the part its peak lift belongs to.
   const fullDays = allLiftDays.filter(d=> /^Full Body Strength/.test(liftAt(d).get().en.title));
@@ -8237,6 +8276,15 @@ function setKeptLift(movement, key){
 // A strength session's exercises, or null when it has none -- the list the user built or changed
 // (session.exercises), else the plan's picks; the user's standing swaps/skips applied either way.
 function exercisesForSession(session, date){
+  const list = exercisesForSessionRaw(session, date);
+  if(!list) return list;
+  // A timed move (a plank, a side plank, a dead hang) is logged as a hold -- its time, with the stopwatch
+  // counting down from it -- wherever it came from.
+  const out = list.map(ex=> ex && ex.durationSec!=null && !ex.hold ? {...ex, hold: true} : ex);
+  out.skipped = list.skipped || [];
+  return out;
+}
+function exercisesForSessionRaw(session, date){
   if(!session || session.t!=='strength') return null;
   // "Log as you go": a workout started with no exercises yet -- they're added while it's done.
   if(Array.isArray(session.exercises) && !session.exercises.length) return [];
@@ -8292,7 +8340,8 @@ function applyPyramid(list, session, date){
   const peak = wave.pos==='peak' && !wave.deload;
   // Beginners build up to the heavy 5s but don't do the single yet.
   // (A lift on a hard class's day is light and short: the deload week's shorter ladder.)
-  const ladder = wave.deload || wave.classDay || wave.pos==='recovery' ? PYRAMID_DELOAD : peak ? PYRAMID_PEAK.filter(st=> planLevel()!=='beginner' || st[2]!=='top') : PYRAMID_LIGHT;
+  // (The plan's very first workout, too: see planFirst.)
+  const ladder = wave.deload || wave.classDay || wave.planFirst || wave.pos==='recovery' ? PYRAMID_DELOAD : peak ? PYRAMID_PEAK.filter(st=> planLevel()!=='beginner' || st[2]!=='top') : PYRAMID_LIGHT;
   const steps = pyramidSteps(ladder, peak ? top : top*WAVE_TOP[wave.pos]*(wave.deload ? DELOAD_FACTOR : 1));
   const out = list.slice();
   out[0] = {...ex, sets: steps.length, reps: 10, pyramid: {peak, pos: wave.pos, deload: !!wave.deload, steps, top: Math.max(...steps.map(st=>st.weight))}};
@@ -14467,16 +14516,17 @@ function renderWorkoutPreview(){
         const on = !!ex.superset && ex.superset===exercises[i-1].superset;
         return `<button class="ss-link" type="button" data-wp-link="${escapeHtml(ex.key)}" aria-pressed="${on}" title="${escapeHtml(L.supersetLinkBtn)}">${ICONS.link}<span>${escapeHtml(L[on ? 'supersetLinkedBtn' : 'supersetLinkBtn'])}</span></button>`;
       })() : '';
-      const row = `${link}<div class="wp-ex${wpSs[i] ? ' ss-member' : ''}" data-idx="${i}" data-key="${escapeHtml(ex.key)}">
+      // (A pyramid's steps go under the whole row, not squeezed in beside Change.)
+      const extras = `${ex.pyramid ? pyramidLadderHtml(ex) : ''}${note}${keepLiftBtnHtml(ex, r)}`;
+      const row = `${link}<div class="wp-ex${wpSs[i] ? ' ss-member' : ''}${ex.pyramid ? ' has-below' : ''}${dragHtml ? ' has-drag' : ''}" data-idx="${i}" data-key="${escapeHtml(ex.key)}">
           ${dragHtml}${exerciseDemoBtn(ex.key, ex.name)}
           <div class="wp-ex-main">
             <div class="wp-ex-name">${ssTagHtml(wpSs[i])}${escapeHtml(ex.name)}${removeHtml}</div>
             ${rx}
-            ${ex.pyramid ? pyramidLadderHtml(ex) : ''}
-            ${note}
-            ${keepLiftBtnHtml(ex, r)}
+            ${ex.pyramid ? '' : extras}
           </div>
           <button class="wp-change" type="button" data-change="${i}">${L.wpChangeBtn}</button>
+          ${ex.pyramid ? `<div class="wp-ex-below">${extras}</div>` : ''}
         </div>`;
       return (blockStarts[i] ? '<div class="ex-block">' : '') + row + (wp.editIdx===i ? exerciseChooserHtml(ex, exercises.length) : '')
         + (wp.tuneIdx===i ? `<div class="wp-chooser wp-tuner" data-tuner="${i}">
@@ -14500,6 +14550,9 @@ function renderWorkoutPreview(){
     ).join('');
   }
 
+  // Start Workout: today's, not done yet (not when opened from the workout itself).
+  const todayDone = r.planLift ? false : r.extra ? !!r.extra.completed : getDayData(date).primarySource==='plan' ? isTodayDone() : getDayData(date).completed;
+  document.getElementById('wpStartBtn').hidden = wp.fromLog || wp.dayKey!==dateKey(TODAY_DATE) || todayDone;
   const companion = r.c && r.c.t!=='rest' ? ST(r.c) : null;
   document.getElementById('wpCompanionSection').hidden = !companion;
   if(companion) document.getElementById('wpCompanion').textContent = companion.title + (companion.detail ? ` · ${companion.detail}` : '');
@@ -14704,6 +14757,10 @@ document.getElementById('wpExerciseSection').addEventListener('click', (e)=>{
     wp.choice = null;
     wp.tuneIdx = null;
     renderWorkoutPreview();
+    // The choices open under the exercise -- under a pyramid's whole ladder, out of sight -- so the sheet
+    // glides down to them.
+    const chooser = wp.editIdx!=null && document.querySelector('#wpExerciseList .wp-chooser');
+    if(chooser && chooser.scrollIntoView) chooser.scrollIntoView({behavior:'smooth', block:'nearest'});
     return;
   }
   const tune = e.target.closest('[data-tune]');
@@ -14773,6 +14830,17 @@ document.getElementById('wpSkipWorkoutBtn').addEventListener('click', ()=>{
   closeWorkoutPreview();
   refreshViews();
   showToast(STR[state.lang].workoutSkippedToast);
+});
+document.getElementById('wpStartBtn').addEventListener('click', ()=>{
+  const r = previewedWorkout();
+  if(!r) return;
+  const key = wp.dayKey;
+  const t = r.planLift ? {dayKey: key, kind:'extra', id: realizePlanLift(key, PLAN_LIFT_ID)}
+    : r.extra ? {dayKey: key, kind:'extra', id: r.extra.id}
+    : primaryLogTarget(getDayData(parseDateKey(key)));
+  closeWorkoutPreview();
+  if(!document.getElementById('dayDetailOverlay').hidden) closeDayDetail();
+  openLogPerformanceFor(t, 'record');
 });
 document.getElementById('wpDayOptionsBtn').addEventListener('click', ()=>{
   const key = wp.dayKey;

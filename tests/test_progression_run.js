@@ -49,7 +49,7 @@ function writeLogPerfTime(doc, totalMin){
   await wait(20);
   const title = doc.getElementById('sessionCard').querySelector('.title').textContent;
   console.log('Today is now a run session after switching to Running Only:', title.toLowerCase().includes('run') ? 'OK' : `FAIL (${title})`);
-  console.log('Home shows a Next Suggested pace hint:', doc.getElementById('sessionCard').textContent.includes('/mi') ? 'OK' : 'FAIL');
+  console.log('Home shows a Suggested pace hint:', doc.getElementById('sessionCard').textContent.includes('/mi') ? 'OK' : 'FAIL');
 
   const recordBtn = doc.getElementById('recordBtn');
   recordBtn.click();
@@ -71,7 +71,7 @@ function writeLogPerfTime(doc, totalMin){
   console.log('Review card shown, no progression result yet:', doc.getElementById('summaryReviewCard').hidden===false && !doc.getElementById('summaryStats').textContent.includes('Next Suggested') ? 'OK' : 'FAIL');
   submitReview(doc, 5); // great, non-hard rating
   await wait(30);
-  console.log('Summary includes a Next Suggested pace stat:', doc.getElementById('summaryStats').textContent.includes('Next Suggested') ? 'OK' : 'FAIL');
+  console.log('Summary includes a Suggested pace stat:', doc.getElementById('summaryStats').textContent.includes('Suggested pace') ? 'OK' : 'FAIL');
   console.log('Progression note shows the "up" (tightened pace) message:', doc.getElementById('summaryProgressMsg').textContent.startsWith("Nice work") ? 'OK' : `FAIL (${doc.getElementById('summaryProgressMsg').textContent})`);
 
   // Second round: reopen today, this time report a slow time with "Too Hard" feel -> should hold steady.

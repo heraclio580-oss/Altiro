@@ -60,7 +60,7 @@ const sleep = ms => new Promise(r=>setTimeout(r,ms));
   });
   const go = id=> page.evaluate(id=>{ [...document.querySelectorAll('.proto-pill')].find(p=> p.dataset.navId===id).click(); document.documentElement.classList.remove('proto-on'); }, id);
 
-  for(const id of ['welcome', 'onb-goal', 'onb-level', 'onb-days', 'onb-focus', 'onb-intensity', 'onb-info', 'onb-account', 'home', 'week', 'calendar', 'progress', 'settings']){
+  for(const id of ['welcome', 'onb-goal', 'onb-level', 'onb-days', 'onb-focus', 'onb-intensity', 'onb-lifting', 'onb-info', 'onb-account', 'home', 'week', 'calendar', 'progress', 'settings']){
     await go(id); await sleep(250);
     if(id==='settings') await page.evaluate(()=>{
       // A founding member's Altiro Pro line, as the app fills it in.
@@ -68,7 +68,7 @@ const sleep = ms => new Promise(r=>setTimeout(r,ms));
       document.getElementById('proStatusTitle').textContent = 'Free for life';
       document.getElementById('proStatusSub').textContent = 'Founding member #1 of 100';
     });
-    if(id==='onb-intensity') await page.evaluate(()=>{ document.getElementById('onbRunIntensityLabel').hidden = false; });
+    if(id==='onb-intensity') await page.evaluate(()=>{ document.getElementById('onbRunDaySection').hidden = false; });
     const bad = await unreadable();
     check(`Light mode, ${id}: all text readable`, !bad.length, bad.slice(0, 6).join(' | '));
   }

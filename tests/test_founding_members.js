@@ -166,9 +166,11 @@ async function logWorkout(a){
     const card = a.doc.getElementById('foundingCard');
     check('Home: "37 of 100 spots left", the three steps', !card.hidden && /37 of 100 spots left/.test(text(card))
       && card.querySelectorAll('.ck-item').length===3, text(card).slice(0, 120));
-    check('...email and plan done, the workout to go: "Log your first workout to claim your spot. 37 left."',
-      card.querySelectorAll('.ck-item.done').length===2 && /Log your first workout to claim your spot\. 37 left\./.test(text(card)) && a.b.claims===0, text(card));
+    // (The count is in the card's title already: "37 of 100 spots left" -- not said twice.)
+    check('...email and plan done, the workout to go: "Log your first workout to claim your spot."',
+      card.querySelectorAll('.ck-item.done').length===2 && /Log your first workout to claim your spot\./.test(text(card)) && !/spot\. 37 left/.test(text(card)) && a.b.claims===0, text(card));
     check('...and it says plainly what happens if the 100 fill first', /If all 100 spots fill first, you still get the free week/.test(text(card)));
+    check('...the only checklist on Home: Getting started waits (no second "do your first workout")', a.doc.getElementById('homeChecklist').hidden);
     await logWorkout(a);
     await wait(300);
     check('Logging the first workout claims the spot', a.b.claims===1);
@@ -179,6 +181,7 @@ async function logWorkout(a){
     a.doc.getElementById('badgeDoneBtn').click(); await wait(400);
     a.go('home'); await wait(30);
     check('...the card on Home is gone', a.doc.getElementById('foundingCard').hidden);
+    check('...and Getting started takes its place, the first workout ticked', !a.doc.getElementById('homeChecklist').hidden && !!a.doc.querySelector('#homeChecklist [data-ck="workout"].done'), text(a.doc.getElementById('homeChecklist')).slice(0, 120));
     a.go('settings'); await wait(60);
     check('Settings: "Free for life · Founding member #64 of 100"', /Free for life/.test(text(a.doc.getElementById('proStatusTitle'))) && text(a.doc.getElementById('proStatusSub'))==='Founding member #64 of 100',
       text(a.doc.getElementById('proStatusTitle')) + ' | ' + text(a.doc.getElementById('proStatusSub')));

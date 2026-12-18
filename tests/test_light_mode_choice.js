@@ -54,7 +54,12 @@ function signedIn(){
     check('A new phone set to dark: dark, the sun offered', doc.getElementById('device').getAttribute('data-theme')==='dark' && doc.getElementById('welcomeTheme').getAttribute('aria-label')==='Light mode');
     doc.getElementById('welcomeTheme').click(); await wait(10);
     check('...the sun: light, in blue', doc.getElementById('device').getAttribute('data-theme')==='light' && doc.getElementById('device').getAttribute('data-accent')==='blue');
+    // Opening the app again: still blue (it once came back green -- taken for light mode from before blue).
+    const kept = {}; for(let i=0; i<dom.window.localStorage.length; i++){ const k = dom.window.localStorage.key(i); kept[k] = dom.window.localStorage.getItem(k); }
     dom.window.close();
+    const again = open({light: false, store: kept}); await wait(80);
+    check('...and opening the app again: still light, still blue', again.window.document.getElementById('device').getAttribute('data-theme')==='light' && again.window.document.getElementById('device').getAttribute('data-accent')==='blue', again.window.document.getElementById('device').getAttribute('data-accent'));
+    again.window.close();
   }
   {
     const dom = open({light: false, store: {altiro_theme_auto: '1'}}); await wait(80);

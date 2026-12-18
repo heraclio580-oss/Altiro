@@ -26,7 +26,7 @@ const VW = +(process.env.VW || 430), VH = +(process.env.VH || 932), DSF = +(proc
 fs.mkdirSync(OUT, {recursive:true});
 const FAKE = ({logs, lang}) => {
   window.__ALTIRO_TEST_TODAY__ = '2026-10-09';
-  try{ localStorage.setItem('altiro_install_nudge_dismissed','1'); localStorage.setItem('altiro_tour_done','1'); localStorage.setItem('altiro_lang', lang);
+  try{ localStorage.setItem('altiro_install_nudge_dismissed','1'); localStorage.setItem('altiro_tour_done','1'); localStorage.setItem('altiro_lang', lang); localStorage.setItem('altiro_loc_asked', 'later'); localStorage.setItem('altiro_theme_nudge', 'done');
     localStorage.setItem('altiro_weather', JSON.stringify({})); }catch(e){}
   const user = {id:'u1', email:'alex.rivera@gmail.com', user_metadata:{}};
   const rows = {

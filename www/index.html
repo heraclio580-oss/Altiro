@@ -29,7 +29,7 @@
   "description":"A hybrid running and strength training planner: one weekly plan for your runs and lifts, with hard days spaced apart, GPS run tracking, set-by-set strength logging, progress and personal records, and Strava sync.",
   "downloadUrl":"https://play.google.com/store/apps/details?id=com.altiro.app",
   "offers":[{"@type":"Offer","name":"Altiro Pro, monthly","price":"7.99","priceCurrency":"USD"},{"@type":"Offer","name":"Altiro Pro, yearly","price":"49.99","priceCurrency":"USD"}]},
- {"@type":"FAQPage","mainEntity":[{"@type": "Question", "name": "What happens after the free week?", "acceptedAnswer": {"@type": "Answer", "text": "Your plan and its progression are part of Altiro Pro: $7.99 a month or $49.99 a year. If you don't subscribe, logging, GPS runs and your own workouts stay free. No card is asked for during the free week, so nothing is charged unless you subscribe. Accounts made before December 1, 2026 keep Pro free for life."}},{"@type": "Question", "name": "Which phones does it work on?", "acceptedAnswer": {"@type": "Answer", "text": "iPhone, with the app on the App Store; Android, with the app on Google Play; and any phone or computer at getaltiro.app. Your account and plan are the same everywhere you sign in."}},{"@type": "Question", "name": "What data does Altiro store?", "acceptedAnswer": {"@type": "Answer", "text": "Your email, your plan settings (goal, level, training days), the workouts you log, the GPS routes of runs you track, and your Strava activities if you connect Strava. It's used to run your plan and improve the app. It's never sold or used for ads. The privacy policy has the details."}},{"@type": "Question", "name": "How do I cancel?", "acceptedAnswer": {"@type": "Answer", "text": "On iPhone: open Settings, tap your name, then Subscriptions, Altiro, Cancel Subscription. On Android: in the Google Play Store app, tap your profile picture, then Payments & subscriptions, Subscriptions, Altiro, Cancel. Pro stays on until the end of the period you paid for. Deleting the app or your account doesn't cancel the subscription, so cancel in the store first."}},{"@type": "Question", "name": "What happens to my history if I stop paying?", "acceptedAnswer": {"@type": "Answer", "text": "Nothing is deleted. Your logged workouts, runs and records stay in your account. A free account shows the last 4 weeks of Progress, and everything shows again if you subscribe again."}},{"@type": "Question", "name": "Can I delete my account?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, anytime: in Settings, Delete account, or on the delete-account page. Your account and everything in it are deleted."}}]}
+ {"@type":"FAQPage","mainEntity":[{"@type": "Question", "name": "What happens after the free week?", "acceptedAnswer": {"@type": "Answer", "text": "Your plan and its progression are part of Altiro Pro: $7.99 a month or $49.99 a year. If you don't subscribe, logging, GPS runs and your own workouts stay free. No card is asked for during the free week, so nothing is charged unless you subscribe."}},{"@type": "Question", "name": "Which phones does it work on?", "acceptedAnswer": {"@type": "Answer", "text": "iPhone, with the app on the App Store; Android, with the app on Google Play; and any phone or computer at getaltiro.app. Your account and plan are the same everywhere you sign in."}},{"@type": "Question", "name": "What data does Altiro store?", "acceptedAnswer": {"@type": "Answer", "text": "Your email, your plan settings (goal, level, training days), the workouts you log, the GPS routes of runs you track, and your Strava activities if you connect Strava. It's used to run your plan and improve the app. It's never sold or used for ads. The privacy policy has the details."}},{"@type": "Question", "name": "How do I cancel?", "acceptedAnswer": {"@type": "Answer", "text": "On iPhone: open Settings, tap your name, then Subscriptions, Altiro, Cancel Subscription. On Android: in the Google Play Store app, tap your profile picture, then Payments & subscriptions, Subscriptions, Altiro, Cancel. Pro stays on until the end of the period you paid for. Deleting the app or your account doesn't cancel the subscription, so cancel in the store first."}},{"@type": "Question", "name": "What happens to my history if I stop paying?", "acceptedAnswer": {"@type": "Answer", "text": "Nothing is deleted. Your logged workouts, runs and records stay in your account. A free account shows the last 4 weeks of Progress, and everything shows again if you subscribe again."}},{"@type": "Question", "name": "Can I delete my account?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, anytime: in Settings, Delete account, or on the delete-account page. Your account and everything in it are deleted."}}]}
 ]}
 </script>
 <link rel="manifest" href="manifest.webmanifest">
@@ -384,6 +384,10 @@ html.boot-signed-in #screen-welcome{visibility:hidden;}
 .chip-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px;}
 .chip{padding:8px 14px;background:var(--well);border:1px solid var(--border);border-radius:var(--r-pill);font-size:calc(12.5px * var(--fs, 1));color:var(--text-2);cursor:pointer;}
 .chip.sel{border-color:var(--accent);background:var(--accent-tint);color:var(--text);}
+.fw-dayone{display:flex;align-items:center;justify-content:center;gap:8px;margin:2px auto 10px;font-size:calc(13px * var(--fs, 1));color:var(--text-2);}
+.fw-dayone svg{width:28px;height:auto;flex:0 0 auto;}
+.fw-dayone b{color:var(--text);font-weight:600;}
+.fw-dayone[hidden]{display:none;}
 .fw-eyebrow{font-family:var(--font-mono);font-size:calc(11px * var(--fs, 1));font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--accent-bright);text-align:center;margin-top:4px;}
 .fw-title{font-family:var(--font-display);font-weight:800;font-size:calc(21px * var(--fs, 1));color:var(--text);text-align:center;margin:6px 0 14px;}
 .fw-card{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--border);border-radius:var(--r-lg);padding:14px;}
@@ -2217,7 +2221,7 @@ a.install-nudge-add{text-decoration:none;}
           </div>
         </div>
         <p class="pricing-note trial-price" id="trialPrice">After the free week, subscribe in the Altiro app on your phone. Pro then works here too, with the same account.</p>
-        <p class="pricing-note" data-i18n="pricingFree">Without Pro, logging, GPS runs and your own workouts stay free. Accounts made before December 1, 2026 keep Pro free for life.</p>
+        <p class="pricing-note" data-i18n="pricingFree">Without Pro, logging, GPS runs and your own workouts stay free.</p>
       </section>
       <section class="welcome-sec" id="testerQuotes" aria-labelledby="testerQuotesTitle" hidden>
         <h2 class="welcome-h2" id="testerQuotesTitle" data-i18n="testerQuotesTitle">From our beta testers</h2>
@@ -2241,7 +2245,7 @@ a.install-nudge-add{text-decoration:none;}
       </section>
       <section class="welcome-sec welcome-faq" aria-labelledby="faqTitle">
         <h2 class="welcome-h2" id="faqTitle" data-i18n="faqTitle">Questions</h2>
-        <details class="faq-item"><summary data-i18n="faqQ1">What happens after the free week?</summary><p data-i18n="faqA1">Your plan and its progression are part of Altiro Pro: $7.99 a month or $49.99 a year. If you don&#x27;t subscribe, logging, GPS runs and your own workouts stay free. No card is asked for during the free week, so nothing is charged unless you subscribe. Accounts made before December 1, 2026 keep Pro free for life.</p></details>
+        <details class="faq-item"><summary data-i18n="faqQ1">What happens after the free week?</summary><p data-i18n="faqA1">Your plan and its progression are part of Altiro Pro: $7.99 a month or $49.99 a year. If you don&#x27;t subscribe, logging, GPS runs and your own workouts stay free. No card is asked for during the free week, so nothing is charged unless you subscribe.</p></details>
         <details class="faq-item"><summary data-i18n="faqQ2">Which phones does it work on?</summary><p data-i18n="faqA2">iPhone, with the app on the App Store; Android, with the app on Google Play; and any phone or computer at getaltiro.app. Your account and plan are the same everywhere you sign in.</p></details>
         <details class="faq-item"><summary data-i18n="faqQ3">What data does Altiro store?</summary><p data-i18n="faqA3">Your email, your plan settings (goal, level, training days), the workouts you log, the GPS routes of runs you track, and your Strava activities if you connect Strava. It&#x27;s used to run your plan and improve the app. It&#x27;s never sold or used for ads. The privacy policy has the details.</p></details>
         <details class="faq-item"><summary data-i18n="faqQ4">How do I cancel?</summary><p data-i18n="faqA4">On iPhone: open Settings, tap your name, then Subscriptions, Altiro, Cancel Subscription. On Android: in the Google Play Store app, tap your profile picture, then Payments &amp; subscriptions, Subscriptions, Altiro, Cancel. Pro stays on until the end of the period you paid for. Deleting the app or your account doesn&#x27;t cancel the subscription, so cancel in the store first.</p></details>
@@ -2276,7 +2280,7 @@ a.install-nudge-add{text-decoration:none;}
   <section class="screen" id="screen-onb-goal" data-title="Onboarding · Goal" hidden>
     <div class="topbar">
       <button class="iconbtn" data-go="welcome"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M12 4l-6 6 6 6"/></svg></button>
-      <span class="step-tag" data-i18n="stepTag1"></span>
+      <span class="step-tag"></span>
     </div>
     <div class="progress"><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <div class="pad grow">
@@ -2299,7 +2303,7 @@ a.install-nudge-add{text-decoration:none;}
   <section class="screen" id="screen-onb-level" data-title="Onboarding · Level" hidden>
     <div class="topbar">
       <button class="iconbtn" data-go="onb-goal"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M12 4l-6 6 6 6"/></svg></button>
-      <span class="step-tag" data-i18n="stepTag2"></span>
+      <span class="step-tag"></span>
     </div>
     <div class="progress"><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i></div>
     <div class="pad grow">
@@ -2318,7 +2322,7 @@ a.install-nudge-add{text-decoration:none;}
   <section class="screen" id="screen-onb-days" data-title="Onboarding · Days" hidden>
     <div class="topbar">
       <button class="iconbtn" data-go="onb-level"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M12 4l-6 6 6 6"/></svg></button>
-      <span class="step-tag" data-i18n="stepTag3"></span>
+      <span class="step-tag"></span>
     </div>
     <div class="progress"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i></div>
     <div class="pad grow">
@@ -2340,8 +2344,8 @@ a.install-nudge-add{text-decoration:none;}
   <!-- 5. OPTIONAL INFO -->
   <section class="screen" id="screen-onb-info" data-title="Onboarding · Info" hidden>
     <div class="topbar">
-      <button class="iconbtn" data-go="onb-intensity"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M12 4l-6 6 6 6"/></svg></button>
-      <span class="step-tag" data-i18n="stepTag6"></span>
+      <button class="iconbtn" data-go="onb-intensity" data-flow="back"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M12 4l-6 6 6 6"/></svg></button>
+      <span class="step-tag"></span>
     </div>
     <div class="progress"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div>
     <div class="pad grow">
@@ -2377,7 +2381,7 @@ a.install-nudge-add{text-decoration:none;}
   <section class="screen" id="screen-onb-focus" data-title="Onboarding · Focus ratio" hidden>
     <div class="topbar">
       <button class="iconbtn" data-go="onb-days"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M12 4l-6 6 6 6"/></svg></button>
-      <span class="step-tag" data-i18n="stepTag4"></span>
+      <span class="step-tag"></span>
     </div>
     <div class="progress"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div>
     <div class="pad grow">
@@ -2398,28 +2402,22 @@ a.install-nudge-add{text-decoration:none;}
       <div class="preview-block" id="onbPreview"></div>
     </div>
     <div class="footer-cta">
-      <button class="btn btn-primary" data-i18n="continueBtn" data-go="onb-intensity"></button>
+      <button class="btn btn-primary" data-i18n="continueBtn" data-go="onb-intensity" data-flow="next"></button>
     </div>
   </section>
 
-  <!-- 6. INTENSITY -->
-  <section class="screen" id="screen-onb-intensity" data-title="Onboarding · Intensity" hidden>
+  <!-- 6. YOUR RUNNING (skipped for a weights-only plan) -->
+  <section class="screen" id="screen-onb-intensity" data-title="Onboarding · Your running" hidden>
     <div class="topbar">
-      <button class="iconbtn" data-go="onb-focus"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M12 4l-6 6 6 6"/></svg></button>
-      <span class="step-tag" data-i18n="stepTag5"></span>
+      <button class="iconbtn" data-go="onb-focus" data-flow="back"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M12 4l-6 6 6 6"/></svg></button>
+      <span class="step-tag"></span>
     </div>
-    <div class="progress"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div>
+    <div class="progress"></div>
     <div class="pad grow">
-      <span class="eyebrow" data-i18n="eyebrowIntensity"></span>
-      <h2 class="hl" data-i18n="intensityHeadline"></h2>
+      <span class="eyebrow" data-i18n="eyebrowRunning"></span>
+      <h2 class="hl" data-i18n="runningHeadline"></h2>
       <p class="sub" data-i18n="intensitySub"></p>
-      <div class="st-label" id="onbRunIntensityLabel" style="margin-top:6px;" data-i18n="runIntensityLabel" hidden></div>
       <div class="option-list" id="intensityList"></div>
-      <div class="sheet-section" id="onbLiftIntensitySection" hidden>
-        <div class="st-label" data-i18n="liftIntensityLabel"></div>
-        <div class="tabs-row" id="onbLiftIntensityTabs"></div>
-        <div class="footer-note" style="text-align:left;margin-top:8px;" data-i18n="liftIntensityNote"></div>
-      </div>
       <div class="sheet-section" id="onbMilesSection">
         <div class="st-label-row"><div class="st-label" data-i18n="weeklyMilesLabel"></div><div class="lang-toggle unit-mini"><button class="lang-btn" data-dist="mi" type="button">MI</button><button class="lang-btn" data-dist="km" type="button">KM</button></div></div>
         <div class="chip-row" id="onbMilesChips"></div>
@@ -2434,6 +2432,33 @@ a.install-nudge-add{text-decoration:none;}
         </div>
         <div class="footer-note" style="text-align:left;margin-top:8px;" id="onbMilePaces"></div>
       </div>
+      <div class="sheet-section" id="onbRunDaySection" hidden>
+        <div class="st-label" data-i18n="longRunDayLabel"></div>
+        <div class="chip-row" id="onbLongRunChips"></div>
+        <div class="footer-note" style="text-align:left;margin-top:8px;" id="onbLongRunNote"></div>
+        <div class="st-label" style="margin-top:14px;" data-i18n="hardRunDayLabel"></div>
+        <div class="chip-row" id="onbHardRunChips"></div>
+        <div class="footer-note" style="text-align:left;margin-top:8px;" id="onbHardRunNote"></div>
+      </div>
+    </div>
+    <div class="footer-cta">
+      <p class="cta-hint" id="intensityNextHint" role="status" hidden></p>
+      <div class="cta-wrap"><button class="btn btn-primary" id="intensityNext" data-i18n="continueBtn" disabled data-go="onb-info" data-flow="next"></button><div class="cta-catch" data-for="intensityNext" aria-hidden="true"></div></div>
+    </div>
+  </section>
+
+  <!-- 6b. YOUR LIFTING (skipped for a running-only plan) -->
+  <section class="screen" id="screen-onb-lifting" data-title="Onboarding · Your lifting" hidden>
+    <div class="topbar">
+      <button class="iconbtn" data-go="onb-intensity" data-flow="back"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M12 4l-6 6 6 6"/></svg></button>
+      <span class="step-tag"></span>
+    </div>
+    <div class="progress"></div>
+    <div class="pad grow">
+      <span class="eyebrow" data-i18n="eyebrowLifting"></span>
+      <h2 class="hl" data-i18n="liftingHeadline"></h2>
+      <p class="sub" id="liftingSub"></p>
+      <div class="option-list" id="liftIntensityList"></div>
       <div class="sheet-section" id="onbEquipSection">
         <div class="st-label" data-i18n="equipmentLabel"></div>
         <div class="chip-row" id="onbEquipChips"></div>
@@ -2443,8 +2468,8 @@ a.install-nudge-add{text-decoration:none;}
       </div>
     </div>
     <div class="footer-cta">
-      <p class="cta-hint" id="intensityNextHint" role="status" hidden></p>
-      <div class="cta-wrap"><button class="btn btn-primary" id="intensityNext" data-i18n="continueBtn" disabled data-go="onb-info"></button><div class="cta-catch" data-for="intensityNext" aria-hidden="true"></div></div>
+      <p class="cta-hint" id="liftingNextHint" role="status" hidden></p>
+      <div class="cta-wrap"><button class="btn btn-primary" id="liftingNext" data-i18n="continueBtn" disabled data-go="onb-info" data-flow="next"></button><div class="cta-catch" data-for="liftingNext" aria-hidden="true"></div></div>
     </div>
   </section>
 
@@ -2452,7 +2477,7 @@ a.install-nudge-add{text-decoration:none;}
   <section class="screen" id="screen-onb-account" data-title="Onboarding · Account" hidden>
     <div class="topbar">
       <button class="iconbtn" id="accountBackBtn" data-go="onb-info"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M12 4l-6 6 6 6"/></svg></button>
-      <span class="step-tag" id="accountStepTag" data-i18n="stepTag7"></span>
+      <span class="step-tag" id="accountStepTag"></span>
     </div>
     <div class="progress" id="accountProgress"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div>
     <div class="pad grow">
@@ -3036,6 +3061,7 @@ a.install-nudge-add{text-decoration:none;}
   <div class="sheet-overlay" id="firstWorkoutOverlay" hidden>
     <div class="sheet-panel fw-sheet" role="dialog" aria-modal="true" aria-labelledby="fwTitle">
       <div class="sheet-handle"></div>
+      <div class="fw-dayone" id="fwDayOne" hidden></div>
       <div class="fw-eyebrow" data-i18n="fwEyebrow"></div>
       <div class="fw-title" id="fwTitle"></div>
       <div class="fw-card" id="fwCard"></div>
@@ -4684,7 +4710,7 @@ const STR = {
     shotsTitle: "Inside the app", shot1: "Today's workout, ready to start", shot2: "Every set, weight and rep, checked off", shot3: "A GPS run's route, distance and pace", shot4: "Your progress, week by week", 
     pricingTitle: "Pricing", priceYearly: "Yearly", priceSave: "Save 48%", pricePerYear: "/year", priceYearlySub: "$4.17 a month, billed yearly",
     priceMonthly: "Monthly", pricePerMonth: "/month", priceMonthlySub: "Billed monthly. Cancel anytime.",
-    pricingFree: "Without Pro, logging, GPS runs and your own workouts stay free. Accounts made before December 1, 2026 keep Pro free for life.",
+    pricingFree: "Without Pro, logging, GPS runs and your own workouts stay free.",
     trialPricePrelaunch: "Altiro Pro is {mo} a month or {y} a year from December 1. Make your account before then and Pro is free for life.",
     testerQuotesTitle: "From our beta testers",
     founderTitle: "Why Altiro exists",
@@ -4696,7 +4722,7 @@ const STR = {
     linkChangelog: "What's new",
     linkSupport: "Help & support",
     faqQ1: "What happens after the free week?",
-    faqA1: "Your plan and its progression are part of Altiro Pro: $7.99 a month or $49.99 a year. If you don't subscribe, logging, GPS runs and your own workouts stay free. No card is asked for during the free week, so nothing is charged unless you subscribe. Accounts made before December 1, 2026 keep Pro free for life.",
+    faqA1: "Your plan and its progression are part of Altiro Pro: $7.99 a month or $49.99 a year. If you don't subscribe, logging, GPS runs and your own workouts stay free. No card is asked for during the free week, so nothing is charged unless you subscribe.",
     faqQ2: "Which phones does it work on?",
     faqA2: "iPhone, with the app on the App Store; Android, with the app on Google Play; and any phone or computer at getaltiro.app. Your account and plan are the same everywhere you sign in.",
     faqQ3: "What data does Altiro store?",
@@ -4846,7 +4872,7 @@ const STR = {
     focusPointsLabel: "Focus On",
     demoPlaceholderNote: "Strength workouts show each exercise with photo demos and step-by-step form cues. For this session, follow the focus points above.",
     profileNoName: "Your account", profileNotSignedIn: "Not signed in",
-    stepTag1: "Step 1 of 7", stepTag2: "Step 2 of 7", stepTag3: "Step 3 of 7", stepTag4: "Step 4 of 7", stepTag5: "Step 5 of 7", stepTag6: "Step 6 of 7", stepTag7: "Step 7 of 7",
+    stepTagOf: "Step {n} of {t}",
     eyebrowDays: "Training Days",
     daysHeadline: "How many days a week?",
     daysSub: "Tap the days that work for you. You can shift things around anytime.",
@@ -4992,15 +5018,19 @@ const STR = {
     wpDayOptions: "More options for this day",
     exerciseChangedToast: "Workout updated",
     workoutSkippedToast: "Workout skipped",
-    eyebrowIntensity: "Intensity",
-    intensityHeadline: "How hard do you want to push?",
+    eyebrowRunning: "Your running",
+    runningHeadline: "How hard do you want to run?",
+    eyebrowLifting: "Your lifting",
+    liftingHeadline: "How hard do you want to lift?",
+    onbLongRunDayNote: "Your long run goes on {day} each week.",
+    onbHardRunDayNote: "Your faster run goes on {day} each week.",
     intensitySub: "Adjust this anytime from your plan.",
     weeklyMilesLabel: "Miles you run a week now",
     weeklyMilesNote: "Changing this restarts your mileage build-up from this week.",
     mileTimeLabel: "Your mile time (optional)",
     mileTimeClear: "Clear",
     mileTimeHint: "Your fastest recent mile, or a hard all-out mile. Your paces are based on it.",
-    mileTimePaces: "Easy ~{easy}/mi · Tempo {tempo}/mi · Intervals ~{interval}/mi",
+    mileTimePaces: "Easy ~{easy} · Tempo {tempo} · Intervals ~{interval}",
     equipmentLabel: "Equipment for strength workouts",
     strengthFocusLabel: "What do you most want to get stronger at?",
     liftSplitLabel: "How do you want to split your lifting?",
@@ -5170,6 +5200,7 @@ const STR = {
     locStepsApp: "Open Settings, turn on Location for Altiro, then come back and tap Try again.", locOpenSettings: "Open Settings",
     locNoFixTitle: "Couldn't find your location", locNoFixBody: "Location is allowed, but your device couldn't get a position just now. Try again outside or near a window.",
     locClose: "Close",
+    fwDayOne: "<b>Day One trophy earned.</b> Every streak starts here.",
     fwEyebrow: "Your plan is ready", fwTitleToday: "Your first workout is today", fwTitleLater: "Your first workout is {day}",
     fwDayToday: "Today", fwDayTomorrow: "Tomorrow", fwStartNow: "Start it now", fwStarterBtn: "Do a 15-minute starter today",
     fwStarterNote: "No equipment: squats, push-ups, glute bridges and a plank. It counts as your first workout.",
@@ -5217,7 +5248,7 @@ const STR = {
     heroSubStreak: "Keep your {n}-week streak going.", heroSubStart: "Every streak starts with one workout.",
     heroSubWeekCounts: "This week counts. Keep your {n}-week streak going.",
     heroSubMoreOne: "1 more workout this week makes it {n} weeks in a row.", heroSubMoreMany: "{r} more workouts this week make it {n} weeks in a row.",
-    heroSubStartOne: "1 more workout this week starts your streak.", heroSubStartMany: "{r} workouts this week start your streak.",
+    heroSubStartOne: "1 more workout this week starts your streak.", heroSubStartJustOne: "1 workout this week starts your streak.", heroSubStartMany: "{r} workouts this week start your streak.",
     heroSubDoneFirst: "This week counts toward your streak.",
     streakThisWeek: "This week: {c} of {n} workouts",
     streakExplainOne: "Every week with a workout adds a week. This week can't break your streak until it's over; a week with none ends it.",
@@ -5272,7 +5303,7 @@ const STR = {
     activityNote: "Lifting time counts from when you start a workout to when you save it. Run time is what you log, or Strava's moving time.",
     workoutNotesLabel: "Notes",
     workoutNotesPlaceholder: "How did it feel? Anything to remember for next time?",
-    statProgress: "Next Suggested",
+    statProgress: "Next target", statSuggestedPace: "Suggested pace",
     progressionUpMsg: "Nice work — next time we'll suggest {target}.",
     progressionHoldMsg: "Solid effort — we'll suggest the same {target} next time.",
     progressionUpMsgExercises: "Nice work — {count} of {total} exercises get heavier next time.",
@@ -5457,7 +5488,7 @@ const STR = {
     ckWorkout: "Do your first workout", ckLocation: "Allow location for runs and weather", ckReminders: "Turn on workout reminders", ckStrava: "Connect Strava (optional)", ckHealth: "Connect {name} (optional)",
     foundingEyebrow: "Founding members", foundingTitle: "{left} of {spots} spots left",
     foundingSub: "The first {spots} members get Altiro Pro free for life. Finish these three steps to claim your spot.",
-    foundingLastStep: "Log your first workout to claim your spot. {left} left.",
+    foundingLastStep: "Log your first workout to claim your spot.",
     foundingNote: "If all {spots} spots fill first, you still get the free week, then Altiro Pro is a subscription.",
     foundingStepVerify: "Verify your email", foundingStepPlan: "Build your plan", foundingStepWorkout: "Log your first workout",
     foundingBadgeEyebrow: "Founding member", foundingBadgeTitle: "Founding Member #{n}",
@@ -5629,7 +5660,7 @@ const STR = {
     shotsTitle: "Dentro de la app", shot1: "Tu entrenamiento de hoy, listo para empezar", shot2: "Cada serie, peso y repetición, marcados", shot3: "La ruta, distancia y ritmo de tu carrera con GPS", shot4: "Tu progreso, semana a semana", 
     pricingTitle: "Precios", priceYearly: "Anual", priceSave: "Ahorra 48%", pricePerYear: "/año", priceYearlySub: "$4.17 al mes, cobro anual",
     priceMonthly: "Mensual", pricePerMonth: "/mes", priceMonthlySub: "Cobro mensual. Cancela cuando quieras.",
-    pricingFree: "Sin Pro, el registro, las carreras con GPS y tus propios entrenamientos siguen gratis. Las cuentas creadas antes del 1 de diciembre de 2026 conservan Pro gratis de por vida.",
+    pricingFree: "Sin Pro, el registro, las carreras con GPS y tus propios entrenamientos siguen gratis.",
     trialPricePrelaunch: "Altiro Pro cuesta {mo} al mes o {y} al año desde el 1 de diciembre. Crea tu cuenta antes y Pro es gratis de por vida.",
     testerQuotesTitle: "De nuestros testers",
     founderTitle: "Por qué existe Altiro",
@@ -5641,7 +5672,7 @@ const STR = {
     linkChangelog: "Novedades",
     linkSupport: "Ayuda y soporte",
     faqQ1: "¿Qué pasa después de la semana gratis?",
-    faqA1: "Tu plan y su progresión son parte de Altiro Pro: $7.99 al mes o $49.99 al año. Si no te suscribes, el registro, las carreras con GPS y tus propios entrenamientos siguen gratis. No se pide tarjeta durante la semana gratis, así que no se cobra nada a menos que te suscribas. Las cuentas creadas antes del 1 de diciembre de 2026 conservan Pro gratis de por vida.",
+    faqA1: "Tu plan y su progresión son parte de Altiro Pro: $7.99 al mes o $49.99 al año. Si no te suscribes, el registro, las carreras con GPS y tus propios entrenamientos siguen gratis. No se pide tarjeta durante la semana gratis, así que no se cobra nada a menos que te suscribas.",
     faqQ2: "¿En qué teléfonos funciona?",
     faqA2: "iPhone, con la app en App Store; Android, con la app en Google Play; y cualquier teléfono o computadora en getaltiro.app. Tu cuenta y tu plan son los mismos dondequiera que inicies sesión.",
     faqQ3: "¿Qué datos guarda Altiro?",
@@ -5791,7 +5822,7 @@ const STR = {
     focusPointsLabel: "Enfócate en",
     demoPlaceholderNote: "Los entrenamientos de fuerza muestran cada ejercicio con fotos de demostración y pasos de técnica. Para esta sesión, sigue los puntos clave de arriba.",
     profileNoName: "Tu cuenta", profileNotSignedIn: "Sin sesión iniciada",
-    stepTag1: "Paso 1 de 7", stepTag2: "Paso 2 de 7", stepTag3: "Paso 3 de 7", stepTag4: "Paso 4 de 7", stepTag5: "Paso 5 de 7", stepTag6: "Paso 6 de 7", stepTag7: "Paso 7 de 7",
+    stepTagOf: "Paso {n} de {t}",
     eyebrowDays: "Días de entrenamiento",
     daysHeadline: "¿Cuántos días a la semana?",
     daysSub: "Toca los días que te funcionan. Puedes reorganizarlo cuando quieras.",
@@ -5937,15 +5968,19 @@ const STR = {
     wpDayOptions: "Más opciones para este día",
     exerciseChangedToast: "Entrenamiento actualizado",
     workoutSkippedToast: "Entrenamiento omitido",
-    eyebrowIntensity: "Intensidad",
-    intensityHeadline: "¿Cuánto quieres exigirte?",
+    eyebrowRunning: "Correr",
+    runningHeadline: "¿Cuánto quieres exigirte al correr?",
+    eyebrowLifting: "Pesas",
+    liftingHeadline: "¿Cuánto quieres exigirte en pesas?",
+    onbLongRunDayNote: "Tu carrera larga va el {day} cada semana.",
+    onbHardRunDayNote: "Tu carrera rápida va el {day} cada semana.",
     intensitySub: "Ajusta esto cuando quieras desde tu plan.",
     weeklyMilesLabel: "Millas que corres por semana ahora",
     weeklyMilesNote: "Cambiar esto reinicia el aumento de millas desde esta semana.",
     mileTimeLabel: "Tu tiempo en la milla (opcional)",
     mileTimeClear: "Borrar",
     mileTimeHint: "Tu milla más rápida reciente, o una milla a tope. Tus ritmos se basan en ella.",
-    mileTimePaces: "Suave ~{easy}/mi · Tempo {tempo}/mi · Series ~{interval}/mi",
+    mileTimePaces: "Suave ~{easy} · Tempo {tempo} · Series ~{interval}",
     equipmentLabel: "Equipo para los entrenamientos de fuerza",
     strengthFocusLabel: "¿En qué quieres ganar más fuerza?",
     liftSplitLabel: "¿Cómo quieres dividir tus pesas?",
@@ -6115,6 +6150,7 @@ const STR = {
     locStepsApp: "Abre Ajustes, activa la Ubicación para Altiro, vuelve y toca Reintentar.", locOpenSettings: "Abrir Ajustes",
     locNoFixTitle: "No se pudo encontrar tu ubicación", locNoFixBody: "La ubicación está permitida, pero tu dispositivo no obtuvo una posición ahora. Inténtalo afuera o cerca de una ventana.",
     locClose: "Cerrar",
+    fwDayOne: "<b>Ganaste el trofeo Día uno.</b> Toda racha empieza aquí.",
     fwEyebrow: "Tu plan está listo", fwTitleToday: "Tu primer entrenamiento es hoy", fwTitleLater: "Tu primer entrenamiento es {day}",
     fwDayToday: "Hoy", fwDayTomorrow: "Mañana", fwStartNow: "Empezar ahora", fwStarterBtn: "Haz un inicio de 15 minutos hoy",
     fwStarterNote: "Sin equipo: sentadillas, flexiones, puentes de glúteo y una plancha. Cuenta como tu primer entrenamiento.",
@@ -6162,7 +6198,7 @@ const STR = {
     heroSubStreak: "Mantén tu racha de {n} semanas.", heroSubStart: "Toda racha empieza con un entrenamiento.",
     heroSubWeekCounts: "Esta semana ya cuenta. Mantén tu racha de {n} semanas.",
     heroSubMoreOne: "1 entrenamiento más esta semana y serán {n} semanas seguidas.", heroSubMoreMany: "{r} entrenamientos más esta semana y serán {n} semanas seguidas.",
-    heroSubStartOne: "1 entrenamiento más esta semana y empieza tu racha.", heroSubStartMany: "{r} entrenamientos esta semana y empieza tu racha.",
+    heroSubStartOne: "1 entrenamiento más esta semana y empieza tu racha.", heroSubStartJustOne: "1 entrenamiento esta semana y empieza tu racha.", heroSubStartMany: "{r} entrenamientos esta semana y empieza tu racha.",
     heroSubDoneFirst: "Esta semana ya cuenta para tu racha.",
     streakThisWeek: "Esta semana: {c} de {n} entrenamientos",
     streakExplainOne: "Cada semana con un entrenamiento suma una semana. Esta semana no puede romper tu racha hasta que termine; una semana sin ninguno la termina.",
@@ -6217,7 +6253,7 @@ const STR = {
     activityNote: "El tiempo de pesas cuenta desde que empiezas un entrenamiento hasta que lo guardas. El tiempo de carrera es el que registras, o el tiempo en movimiento de Strava.",
     workoutNotesLabel: "Notas",
     workoutNotesPlaceholder: "¿Cómo te sentiste? ¿Algo que recordar para la próxima?",
-    statProgress: "Próximo objetivo",
+    statProgress: "Próximo objetivo", statSuggestedPace: "Ritmo sugerido",
     progressionUpMsg: "Buen trabajo — la próxima vez sugeriremos {target}.",
     progressionHoldMsg: "Buen esfuerzo — sugeriremos el mismo {target} la próxima vez.",
     progressionUpMsgExercises: "Buen trabajo — {count} de {total} ejercicios subirán de peso la próxima vez.",
@@ -6402,7 +6438,7 @@ const STR = {
     ckWorkout: "Haz tu primer entrenamiento", ckLocation: "Permite la ubicación para carreras y clima", ckReminders: "Activa los recordatorios", ckStrava: "Conecta Strava (opcional)", ckHealth: "Conecta {name} (opcional)",
     foundingEyebrow: "Miembros fundadores", foundingTitle: "Quedan {left} de {spots} lugares",
     foundingSub: "Los primeros {spots} miembros tienen Altiro Pro gratis de por vida. Completa estos tres pasos para obtener tu lugar.",
-    foundingLastStep: "Registra tu primer entrenamiento para obtener tu lugar. Quedan {left}.",
+    foundingLastStep: "Registra tu primer entrenamiento para obtener tu lugar.",
     foundingNote: "Si los {spots} lugares se llenan antes, igual tienes la semana gratis y después Altiro Pro es una suscripción.",
     foundingStepVerify: "Verifica tu correo", foundingStepPlan: "Crea tu plan", foundingStepWorkout: "Registra tu primer entrenamiento",
     foundingBadgeEyebrow: "Miembro fundador", foundingBadgeTitle: "Miembro fundador #{n}",
@@ -6800,6 +6836,7 @@ function runLiftDays(days, focus){
   if(!hasRunAndLift(focus)) return [];
   return (state.runLiftDays||[]).filter(d=> Number.isInteger(d) && days.includes(d)).sort((a,b)=>a-b);
 }
+const GENTLE_START_FROM = '2026-12-18';
 function planConfig(overrides){
   return {
     days: state.trainingDays.slice().sort((a,b)=>a-b),
@@ -6818,6 +6855,9 @@ function planConfig(overrides){
     hardRunDay: Number.isInteger(state.hardRunDay) && state.trainingDays.includes(state.hardRunDay) ? state.hardRunDay : null,
     // ...and for the long run.
     longRunDay: Number.isInteger(state.longRunDay) && state.trainingDays.includes(state.longRunDay) ? state.longRunDay : null,
+    // The weekday a plan started on part-way through its first week (0 = it started on a Monday): that
+    // week eases in (see generatePlanWeek). (Plans started before this existed keep the first week they had.)
+    startDow: state.planStartDate && state.planStartDate >= GENTLE_START_FROM ? (parseDateKey(state.planStartDate).getDay()+6)%7 : 0,
     // The days that get a lifting workout as well as the run (see generatePlanWeek).
     runLiftDays: runLiftDays(),
     // Hard weekly classes the plan works around (see classLoadFor), and the plan's first Monday to
@@ -7365,14 +7405,20 @@ function generatePlanWeek(cfg, n){
 
   const items = [];
   let qIdx = 0;
+  // A plan started part-way through the week eases in: that first part-week has no long run or fast run,
+  // an easy run instead (the week's easy distance, or about half the long run's) -- they start next week.
+  const easing = n===0 && cfg.startDow>0;
+  const easyMiles = miles.filter((_, i)=> roles[i]==='easyLong' || roles[i]==='easy');
+  const easeMi = easyMiles.length ? Math.min(...easyMiles) : Math.max(LEVEL_PLAN[cfg.level].minRun, roundHalf((miles[0]||0)/2));
   roles.forEach((role, i)=>{
-    const mi = miles[i];
+    let mi = miles[i];
     let kind = role;
     if(role==='quality') kind = recovery ? 'strides' : QUALITY_ROTATION[cfg.level][(n+qIdx++) % QUALITY_ROTATION[cfg.level].length];
     // A "long run" only earns the name once it's genuinely long.
     if(role==='long' && (mi<4 || runs===1 && mi<6)) kind = 'easy';
+    if(easing && (role==='long' || role==='quality')){ kind = 'easy'; mi = Math.min(mi, easeMi); }
     if(onWalkJogPlan(cfg, n)) kind = 'walkjog';
-    const hard = role==='long' ? kind!=='easy' && kind!=='walkjog' : role==='quality' && !recovery;
+    const hard = kind==='easy' || kind==='walkjog' ? false : role==='long' || role==='quality' && !recovery;
     items.push({kind:'run', role, sub:kind, mi, hard, legs:true, sig:'run:'+role+':'+kind+':'+mi});
   });
   // The workout that trains the week's focus lift is its peak, placed mid-week (see liftWave).
@@ -9790,7 +9836,7 @@ function moveSessionTo(fromIdx, toIdx){
 
 /* ---------------- navigation ---------------- */
 let summaryView = null; // a done workout being looked back at on the Summary: {target, from} (see openWorkoutSummary)
-const SCREEN_IDS = ['welcome','onb-goal','onb-level','onb-days','onb-info','onb-focus','onb-intensity','onb-account','loading','home','week','progress','calendar','settings','summary','exercise-detail'];
+const SCREEN_IDS = ['welcome','onb-goal','onb-level','onb-days','onb-info','onb-focus','onb-intensity','onb-lifting','onb-account','loading','home','week','progress','calendar','settings','summary','exercise-detail'];
 const TAB_SCREENS = ['home','week','progress','calendar','settings'];
 function elFor(id){return document.getElementById('screen-'+id);}
 
@@ -9817,10 +9863,17 @@ function endBootSplash(){
   document.documentElement.classList.remove('boot-signed-in');
   clearTimeout(bootSlowTimer); clearTimeout(bootGiveUpTimer);
 }
+let funnelLastStep = null;
 function showScreen(id){
   // (Signed in already -- a new account answering the plan questions: they end in building the plan.)
   if(id==='onb-account' && state.signedIn) id = 'loading';
   endBootSplash();
+  // How far people get through the first screens and the plan questions -- the step only, nothing they
+  // answered -- so the one where most stop shows up.
+  if((id==='welcome' || id.startsWith('onb-')) && id!==funnelLastStep){
+    funnelLastStep = id;
+    heycatchCall(a=> a.trackEvent('onboarding_step', {step: id, lang: state.lang, signed_in: !!state.signedIn}));
+  }
   scheduleReminderSync(); // a workout just done (or anything else) can change what's coming up
   scheduleBadgeCheck();
   SCREEN_IDS.forEach(s=>{
@@ -9846,7 +9899,9 @@ function showScreen(id){
   if(id==='summary') renderSummary();
   if(id==='onb-focus'){ onbSlider.paint(); updateOnbSliderLabels(state.focusRatio); }
   if(id==='onb-goal'){ const back = document.querySelector('#screen-onb-goal .topbar [data-go="welcome"]'); if(back) back.style.visibility = state.signedIn ? 'hidden' : ''; }
-  if(id==='onb-intensity') renderOnbBaseline();
+  if(id==='onb-intensity') renderIntensityList();
+  if(id==='onb-lifting') renderLiftIntensityList();
+  if(id.startsWith('onb-')) paintOnbSteps();
   if(id==='onb-account') loadAuthProviders();
   if(id==='welcome'){ loadPublicStats(); refreshFounding(); }
   if((id==='welcome' || id==='onb-goal') && accountReturning){
@@ -9861,7 +9916,7 @@ document.addEventListener('click', (e)=>{
   if(goEl){
     // (Start Free Week on the website: the app first -- see openStoreSheet.)
     if(goEl.hasAttribute('data-store-first') && storeSheetFirst()) openStoreSheet();
-    else showScreen(goEl.getAttribute('data-go'));
+    else showScreen(goEl.hasAttribute('data-flow') ? onbFlowStep(goEl) : goEl.getAttribute('data-go'));
   }
   const openAdj = e.target.closest('[data-open-adjust]');
   if(openAdj){ openAdjustSheet(); }
@@ -9931,6 +9986,8 @@ function applyLang(){
   renderOptionList('goalList', GOALS, state.goal, selectGoal);
   renderOptionList('levelList', LEVELS, state.level, selectLevel);
   renderIntensityList();
+  renderLiftIntensityList();
+  paintOnbSteps();
   renderDaysScreen();
   renderChipRow('ageChips', AGE_OPTIONS, state.age, selectAge);
   renderChipRow('genderChips', GENDER_OPTIONS, state.gender, selectGender);
@@ -9971,18 +10028,19 @@ const NAV_MAP = [
   ['onb-level','3 · Level'],
   ['onb-days','4 · Days'],
   ['onb-focus','5 · Focus'],
-  ['onb-intensity','6 · Intensity'],
-  ['onb-info','7 · Info'],
-  ['onb-account','8 · Account'],
-  ['loading','9 · Loading'],
-  ['home','10 · Today'],
-  ['week','11 · Plan'],
-  ['calendar','12 · Calendar'],
-  ['progress','13 · Progress'],
-  ['settings','14 · Settings'],
-  ['adjust','15 · Adjust'],
-  ['summary','16 · Summary'],
-  ['exercise-detail','17 · Exercise Demo'],
+  ['onb-intensity','6 · Running'],
+  ['onb-lifting','7 · Lifting'],
+  ['onb-info','8 · Info'],
+  ['onb-account','9 · Account'],
+  ['loading','10 · Loading'],
+  ['home','11 · Today'],
+  ['week','12 · Plan'],
+  ['calendar','13 · Calendar'],
+  ['progress','14 · Progress'],
+  ['settings','15 · Settings'],
+  ['adjust','16 · Adjust'],
+  ['summary','17 · Summary'],
+  ['exercise-detail','18 · Exercise Demo'],
 ];
 // Real navigation (the bottom nav) can never be tapped while a sheet is open -- the sheet's own
 // dark backdrop sits above it and blocks the tap. The prototype navigator's screen-jump pills
@@ -10051,6 +10109,7 @@ function resetToWelcome(){
   renderOnbOwn();
   document.getElementById('levelNext').disabled = true;
   document.getElementById('intensityNext').disabled = true;
+  document.getElementById('liftingNext').disabled = true;
   document.getElementById('emailInput').value = '';
   document.getElementById('passwordInput').value = '';
   document.getElementById('emailSignupBtn').disabled = true;
@@ -10107,9 +10166,12 @@ function selectGoal(k){
 function ctaNeeds(bid){
   if(bid==='goalNext') return document.getElementById('goalList');
   if(bid==='levelNext') return document.getElementById('levelList');
+  if(bid==='liftingNext'){
+    if(state.focusRatio>=4 && !state._liftChosen) return document.getElementById('liftIntensityList');
+    return state.equipment ? null : document.getElementById('onbEquipSection');
+  }
   if(!state._intensityChosen) return document.getElementById('intensityList');
-  if(state.focusRatio<4 && state.weeklyMiles==null) return document.getElementById('onbMilesSection');
-  if(state.focusRatio>0 && !state.equipment) return document.getElementById('onbEquipSection');
+  if(state.weeklyMiles==null) return document.getElementById('onbMilesSection');
   return null;
 }
 document.querySelectorAll('.cta-catch').forEach(c=> c.addEventListener('click', ()=>{
@@ -10287,12 +10349,34 @@ function renderBaselineChips(prefix, holder, onChange){
   renderChipRow(prefix+'LiftSplitChips', LIFT_SPLIT_OPTIONS, holder.liftSplit || 'auto', k=>{ holder.liftSplit = k; onChange(); });
   renderLiftSplitNote(prefix, holder);
 }
-// Continue needs an intensity, plus current miles if the plan has running and equipment if it has lifting.
+// Setup's steps in order: "Your running" only when the plan has running, "Your lifting" only when it has
+// lifting -- the step numbers ("Step 5 of 8") and the bars follow.
+function onbFlow(){
+  const f = state.focusRatio;
+  return ['onb-goal','onb-level','onb-days','onb-focus', ...(f<4 ? ['onb-intensity'] : []), ...(f>0 ? ['onb-lifting'] : []), 'onb-info','onb-account'];
+}
+function paintOnbSteps(){
+  const flow = onbFlow(), L = STR[state.lang];
+  flow.forEach((id, i)=>{
+    const sec = elFor(id);
+    const tag = sec.querySelector('.topbar .step-tag'), bars = sec.querySelector('.progress');
+    if(tag) tag.textContent = L.stepTagOf.replace('{n}', i+1).replace('{t}', flow.length);
+    if(bars) bars.innerHTML = flow.map((_, j)=> `<i${j<=i ? ' class="on"' : ''}></i>`).join('');
+  });
+}
+// Back / Continue on a setup step (data-flow): the step before or after it, skipping one that doesn't apply.
+function onbFlowStep(btn){
+  const flow = onbFlow(), sec = btn.closest('.screen'), i = sec ? flow.indexOf(sec.id.replace('screen-', '')) : -1;
+  const to = i<0 ? null : flow[i + (btn.getAttribute('data-flow')==='back' ? -1 : 1)];
+  return to || btn.getAttribute('data-go');
+}
+// "Your running" needs an intensity and current miles; "Your lifting" needs equipment (and, for a
+// weights-only plan, an intensity -- with running too, lifting's follows running's until picked).
 function renderOnbBaseline(){
   renderBaselineChips('onb', state, renderOnbBaseline);
-  document.getElementById('intensityNext').disabled = !(state._intensityChosen
-    && (state.focusRatio>=4 || state.weeklyMiles!=null)
-    && (state.focusRatio<=0 || state.equipment));
+  renderOnbRunDays();
+  document.getElementById('intensityNext').disabled = !(state._intensityChosen && state.weeklyMiles!=null);
+  document.getElementById('liftingNext').disabled = !((state.focusRatio<4 || state._liftChosen) && state.equipment);
 }
 function renderIntensityList(){
   const el = document.getElementById('intensityList');
@@ -10309,13 +10393,52 @@ function renderIntensityList(){
       renderIntensityList();
     });
   });
-  // A plan with running and lifting: the cards are running's intensity, with lifting's own row below
-  // (it follows running's until picked).
-  const both = hasRunAndLift(state.focusRatio);
-  document.getElementById('onbRunIntensityLabel').hidden = !both;
-  document.getElementById('onbLiftIntensitySection').hidden = !both || !state._intensityChosen;
-  renderIntensityTabs('onbLiftIntensityTabs', LIFT_INTENSITY, liftIntensity(), idx=>{ state.liftIntensityIdx = idx; renderIntensityList(); });
   renderOnbBaseline();
+}
+function renderLiftIntensityList(){
+  const solo = state.focusRatio>=4;
+  const picked = solo && !state._liftChosen ? -1 : liftIntensity();
+  const el = document.getElementById('liftIntensityList');
+  el.innerHTML = LIFT_INTENSITY.map((it,idx)=>{
+    const Lo = it[state.lang];
+    return `<div class="option-card ${idx===picked?'sel':''}" data-idx="${idx}"><div class="t">${Lo.t}</div><div class="s">${Lo.s}</div></div>`;
+  }).join('');
+  el.querySelectorAll('.option-card').forEach(card=> card.addEventListener('click', ()=>{
+    const idx = parseInt(card.getAttribute('data-idx'),10);
+    if(state.focusRatio>=4){ state.intensityIdx = idx; state.liftIntensityIdx = null; state._intensityChosen = true; }
+    else state.liftIntensityIdx = idx;
+    state._liftChosen = true;
+    renderLiftIntensityList();
+  }));
+  const L = STR[state.lang];
+  document.getElementById('liftingSub').textContent = solo ? L.intensitySub : L.liftIntensityNote;
+  renderOnbBaseline();
+}
+// "Long run day" and "Faster run day" on "Your running": Auto, or one of the training days (the same
+// day can't be both) -- the same choice as Adjust plan's More options. Shown with two or more run days.
+function renderOnbRunDays(){
+  const L = STR[state.lang];
+  const days = (state.trainingDays||[]).slice().sort((a,b)=>a-b);
+  const show = state.focusRatio<4 && planCounts(days.length, state.focusRatio, state.goal, holderRunLift(state).length).runs>=2;
+  document.getElementById('onbRunDaySection').hidden = !show;
+  if(!show) return;
+  if(state.longRunDay!=null && !days.includes(state.longRunDay)) state.longRunDay = null;
+  if(state.hardRunDay!=null && !days.includes(state.hardRunDay)) state.hardRunDay = null;
+  const dayName = i=> state.lang==='es' ? DAY_NAMES_FULL.es[i].toLowerCase() : DAY_NAMES_FULL.en[i];
+  [['long', 'longRunDay', 'hardRunDay', 'onbLongRunChips', 'onbLongRunNote', L.longRunDayNoteAuto, L.onbLongRunDayNote],
+   ['hard', 'hardRunDay', 'longRunDay', 'onbHardRunChips', 'onbHardRunNote', L.hardRunDayNoteAuto, L.onbHardRunDayNote]].forEach(([kind, own, other, rowId, noteId, autoNote, dayNote])=>{
+    const chip = (key, label)=> `<div class="chip ${(state[own] ?? 'auto')===key ? 'sel' : ''}" data-${kind}-day="${key}">${escapeHtml(label)}</div>`;
+    const el = document.getElementById(rowId);
+    el.innerHTML = chip('auto', L.hardRunDayAuto) + days.map(i=> chip(i, DAY_NAMES_SHORT[state.lang][i])).join('');
+    el.querySelectorAll(`[data-${kind}-day]`).forEach(c=> c.addEventListener('click', ()=>{
+      const k = c.getAttribute(`data-${kind}-day`);
+      state[own] = k==='auto' ? null : Number(k);
+      if(state[own]!=null && state[other]===state[own]) state[other] = null;
+      state.week = null;
+      renderOnbRunDays();
+    }));
+    document.getElementById(noteId).textContent = state[own]==null ? autoNote : dayNote.replace('{day}', dayName(state[own]));
+  });
 }
 function renderIntensityTabs(id, levels, selected, onPick){
   const el = document.getElementById(id);
@@ -10438,7 +10561,7 @@ function setupSliders(){
     document.getElementById('onbSliderFill'),
     ()=>state.focusRatio,
     (v)=>{ state.focusRatio=v; state._focusTouched = true; },
-    (v)=>{ updateOnbSliderLabels(v); }
+    (v)=>{ updateOnbSliderLabels(v); paintOnbSteps(); }
   );
   adjSlider = makeSlider(
     document.getElementById('adjSliderTrack'),
@@ -10542,7 +10665,7 @@ function renderHome(){
   const hasExerciseList = !!exercisesForSession(eff);
   // A structured run's breakdown already carries its paces, step by step.
   const suggestedTarget = (isPro() && !hasExerciseList && !isPaceFree(eff) && !runBreakdown(eff) && (eff.t==='strength'||eff.t==='run')) ? getProgressionTarget(eff, state.intensityIdx) : null;
-  const suggestedTargetStr = suggestedTarget ? (eff.t==='strength' ? `${suggestedTarget.weight} ${state.weightUnit} x ${suggestedTarget.reps}` : `${fmtPace(suggestedTarget.pace)}/mi`) : null;
+  const suggestedTargetStr = suggestedTarget ? (eff.t==='strength' ? `${suggestedTarget.weight} ${state.weightUnit} x ${suggestedTarget.reps}` : paceUnitText(suggestedTarget.pace)) : null;
 
   const gName = greetingName();
   document.getElementById('homeGreeting').textContent = gName ? (eff.t==='rest' ? L.greetingRest : L.greetingActive).replace('{name}', gName) : (eff.t==='rest' ? L.greetingRestNoName : L.greetingActiveNoName);
@@ -10609,7 +10732,7 @@ function renderHome(){
       ${runBreakdownHtml(eff, 'card')}
       <div class="session-tip"><p>${tip}</p></div>
       ${aroundClass ? `<div class="paired">${ICONS.class}<span>${L.plannedAroundClass.replace('{name}', `<b>${escapeHtml(aroundClass)}</b>`)}</span></div>` : ''}
-      ${suggestedTargetStr ? `<div class="paired"><span>${L.statProgress}: <b>${suggestedTargetStr}</b>${termBtn('next')}</span></div>` : ''}
+      ${suggestedTargetStr ? `<div class="paired"><span>${eff.t==='strength' ? L.statProgress : L.statSuggestedPace}: <b>${suggestedTargetStr}</b>${termBtn('next')}</span></div>` : ''}
       ${isPaceFree(eff) ? `<div class="paired"><span>${L.effortLabel}: <b>${L.effortEasyTalk}</b></span></div>` : ''}
       ${(eff.t!=='rest' && compL) ? `<div class="paired">${TYPE_ICON[comp.t]}<span>${L.pairedWithInline} <b>${compL.title}${compL.detail?', '+compL.detail:''}</b></span></div>` : ''}
     </div>
@@ -10756,6 +10879,10 @@ function renderChecklist(){
   // (Only once signed in: before that, some of what it reads isn't set up yet.)
   const recent = state.joinedOn && daysApart(state.joinedOn, dateKey(TODAY_DATE)) < CHECKLIST_DAYS;
   if(!state.signedIn || !recent || checklistHidden()){ el.hidden = true; return; }
+  // (One list at a time: while the founding-members card is up, its steps -- ending in the first workout --
+  // come first; the rest of getting started shows once it's done.)
+  const fc = document.getElementById('foundingCard');
+  if(fc && !fc.hidden){ el.hidden = true; return; }
   const items = checklistItems();
   if(items.every(i=> i.done || i.optional)){ el.hidden = true; return; }
   const L = STR[state.lang], done = items.filter(i=>i.done).length;
@@ -10833,7 +10960,7 @@ function renderMileSection(prefix, holder){
   }
   const paces = mileTimePaces(holder.mileTime);
   document.getElementById(prefix+'MilePaces').textContent = paces
-    ? L.mileTimePaces.replace('{easy}', fmtPace(paces.easy)).replace('{tempo}', `${fmtPace(paces.tempoFast)}–${fmtPace(paces.tempoSlow)}`).replace('{interval}', fmtPace(paces.interval))
+    ? L.mileTimePaces.replace('{easy}', paceUnitText(paces.easy)).replace('{tempo}', paceRangeText(paces.tempoFast, paces.tempoSlow)).replace('{interval}', paceUnitText(paces.interval))
     : L.mileTimeHint;
   document.getElementById(prefix+'MileClearBtn').hidden = !holder.mileTime;
 }
@@ -14283,7 +14410,7 @@ function renderWorkoutPreview(){
     // A structured run's breakdown carries its paces step by step, so no single target pace for it.
     const target = isPaceFree(session) || steps ? null : getProgressionTarget(session, state.intensityIdx);
     document.getElementById('wpPace').textContent = isPaceFree(session) ? `${L.effortLabel}: ${L.effortEasyTalk}`
-      : target && target.pace ? `${L.wpTargetPace}: ${fmtPace(target.pace)}/mi` : '';
+      : target && target.pace ? `${L.wpTargetPace}: ${paceUnitText(target.pace)}` : '';
     document.getElementById('wpBreakdownSection').hidden = !steps;
     document.getElementById('wpBreakdown').innerHTML = steps ? steps.map(st=>`<div class="wp-ex">
         <div class="wp-ex-main">
@@ -15622,11 +15749,11 @@ function runBreakdown(session){
   const total = plannedMilesOf(session);
   const byFeel = isPaceFree(session);
   const easyPace = (getProgressionTarget(ses('run','Easy Run','','',''), state.intensityIdx) || {}).pace || INTENSITY[runIntensity()].pace;
-  const pace = p => byFeel ? '' : ` · ~${fmtPace(p)}/mi`;
+  const pace = p => byFeel ? '' : ` · ~${paceUnitText(p)}`;
   // From the mile time when there is one (tempo as its 85-90% range); otherwise relative to the easy pace.
   const mp = mileTimePaces(state.mileTime);
   const intervalPace = mp ? mp.interval : easyPace-1.75;
-  const tempoText = byFeel ? '' : mp ? ` · ${fmtPace(mp.tempoFast)}–${fmtPace(mp.tempoSlow)}/mi` : pace(easyPace-1.25);
+  const tempoText = byFeel ? '' : mp ? ` · ${paceRangeText(mp.tempoFast, mp.tempoSlow)}` : pace(easyPace-1.25);
   // Warm-up and cool-down split whatever the main set leaves (at most 1.5 mi each, at least a quarter).
   const ends = mainMiles => {
     const rest = Math.max(0.5, total - mainMiles);
@@ -16087,11 +16214,11 @@ function evaluateTrophies(){
     });
   });
   // Weeks: the first that counted, and runs of them in a row (a paused week doesn't break one).
-  const need = streakWeekNeed(), thisMonday = mondayOf(TODAY_DATE);
+  const thisMonday = mondayOf(TODAY_DATE);
   const counted = new Map();
   let run = 0;
   for(let m = earliestLogMonday(); m <= thisMonday; m = new Date(m.getFullYear(), m.getMonth(), m.getDate()+7)){
-    const on = weekCountedOn(m, need);
+    const on = weekCountedOn(m, streakWeekNeed(m));
     counted.set(dateKey(m), on);
     if(on){
       run++;
@@ -16215,7 +16342,9 @@ function checkBadges(){
   if(!loadTrophiesSeen()) saveTrophiesSeen(firstTime ? fresh : Object.keys(stored).filter(k=> !k.startsWith('best_')));
   if(firstTime){
     // Someone just joined: Day One is their welcome. Anyone with history gets one summary of it all.
-    if(fresh.length===1 && fresh[0]==='day_one') badgeQueue.push({type:'badge', id:'day_one', welcome:true});
+    // (When the "your first workout" sheet is coming up too, Day One is a line on it instead -- one sheet,
+    // not two in a row before they've done anything.)
+    if(fresh.length===1 && fresh[0]==='day_one'){ if(fwScheduled || (firstWorkoutCardDue() && firstPlannedWorkout())) fwDayOneOn = true; else badgeQueue.push({type:'badge', id:'day_one', welcome:true}); }
     else if(fresh.length) badgeQueue.push({type:'retro', ids: fresh.sort((x, y)=> (y==='day_one') - (x==='day_one'))});
   } else {
     fresh.forEach(id=> badgeQueue.push({type:'badge', id}));
@@ -16942,7 +17071,12 @@ document.getElementById('saveEditName').addEventListener('click', ()=>{
 // Light or dark, picked (from Settings, the first screen or the tip on Home): kept on this device.
 function setTheme(theme){
   state.theme = theme==='light' ? 'light' : 'dark';
-  try{ localStorage.setItem('altiro_theme', state.theme); }catch(e){}
+  try{
+    localStorage.setItem('altiro_theme', state.theme);
+    // (The color they see is kept with it: a stored light mode with no color is how light mode from before
+    // there was blue looks -- green -- so without this, it'd come back green next time.)
+    if(!localStorage.getItem('altiro_accent')) localStorage.setItem('altiro_accent', state.accent || 'blue');
+  }catch(e){}
   applyTheme(state.theme, state.accent);
   renderAccentRow();
 }
@@ -17494,6 +17628,9 @@ function fmtPace(paceMin){
   const sec = Math.round(paceMin*60);
   return `${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`;
 }
+// A pace (minutes a mile, as the plan keeps it) as it's shown: per km for someone who uses kilometers.
+function paceUnitText(paceMin){ return useKm() ? `${fmtPace(paceMin/1.609344)}/km` : `${fmtPace(paceMin)}/mi`; }
+function paceRangeText(fast, slow){ const k = useKm() ? 1.609344 : 1; return `${fmtPace(fast/k)}–${fmtPace(slow/k)}/${useKm() ? 'km' : 'mi'}`; }
 function fmtClock(totalSec){
   const m = Math.floor(totalSec/60), s = totalSec%60;
   return `${m}:${String(s).padStart(2,'0')}`;
@@ -17557,7 +17694,7 @@ function getSummaryStats(session, intensityIdx, logged){
       ...elevStats(logged),
       ...calorieStats(logged),
     ];
-    if(target && state._reviewSubmitted && isPro()) stats.push({l:L.statProgress, v:fmtPace(target.pace)+'/mi'});
+    if(target && state._reviewSubmitted && isPro()) stats.push({l:L.statSuggestedPace, v:paceUnitText(target.pace)});
     return stats;
   }
   if(session.t==='strength'){
@@ -17720,7 +17857,7 @@ function renderSummary(){
   } else if((session.t==='strength'||session.t==='run') && logged){
     reviewCardEl.hidden = true;
     const target = getProgressionTarget(session, state.intensityIdx);
-    const targetStr = session.t==='strength' ? `${target.weight} ${state.weightUnit}` : `${fmtPace(target.pace)}/mi`;
+    const targetStr = session.t==='strength' ? `${target.weight} ${state.weightUnit}` : paceUnitText(target.pace);
     const msg = (state._lastProgressed ? L.progressionUpMsg : L.progressionHoldMsg).replace('{target}', targetStr);
     document.getElementById('summaryProgressMsg').textContent = msg;
     progNoteEl.hidden = false;
@@ -19861,6 +19998,9 @@ function firstWorkoutDayPhrase(fw){
 function renderFirstWorkoutCard(fw){
   const L = STR[state.lang], sl = ST(fw.p), day = firstWorkoutDayName(fw), phrase = fw.today ? '' : firstWorkoutDayPhrase(fw);
   document.getElementById('fwTitle').textContent = fw.today ? L.fwTitleToday : L.fwTitleLater.replace('{day}', phrase);
+  const d1 = document.getElementById('fwDayOne');
+  d1.hidden = !fwDayOneOn;
+  if(fwDayOneOn){ const def = badgeDef('day_one'); d1.innerHTML = `${def ? badgeSvg(def, false, 28) : ''}<span>${L.fwDayOne}</span>`; }
   document.getElementById('fwCard').innerHTML = `<span class="fw-ic">${TYPE_ICON[fw.p.t] || ICONS.strength}</span><span class="fw-main"><span class="fw-name">${escapeHtml(sl.title)}</span>${sl.detail ? `<span class="fw-detail">${escapeHtml(sl.detail)}</span>` : ''}</span>${fw.today ? '' : `<span class="fw-day">${escapeHtml(day)}</span>`}`;
   const start = document.getElementById('fwStartBtn'), note = document.getElementById('fwNote'), remind = document.getElementById('fwRemindBtn');
   // Nothing planned today: a quick walk, tracked with GPS -- anywhere, any time, no gym or floor space needed,
@@ -19877,10 +20017,12 @@ function renderFirstWorkoutCard(fw){
   remind.textContent = L.fwRemind.replace('{day}', phrase).replace('{time}', fmtReminderTime(state.reminderTime));
 }
 // Shows it when it's due; whether it did.
+let fwScheduled = false, fwDayOneOn = false;
 function maybeShowFirstWorkout(){
   if(!firstWorkoutCardDue()) return false;
   const fw = firstPlannedWorkout();
   if(!fw) return false;
+  fwScheduled = true;
   const r = fwRecord(); r.n++; r.last = dateKey(TODAY_DATE); fwSave(r);
   // (After anything else up first -- a new account's Day One badge, say: never two sheets at once.)
   let tries = 0;
@@ -20167,7 +20309,8 @@ function setDistUnit(u){
 function kmText(str){
   if(str==null || !useKm()) return str;
   const per = (m, sec)=> fmtPace((Number(m) + Number(sec)/60)/1.609344);
-  const dist = v=>{ const dp = Math.max(1, Math.min(2, ((String(v).split('.')[1]) || '').length)); return String(+(Number(v)*1.609344).toFixed(dp)); };
+  // (To the tenth: "0.75 mi" is "1.2 km", not "1.21 km".)
+  const dist = v=> String(+(Number(v)*1.609344).toFixed(1));
   return String(str)
     .replace(/(\d+(?:\.\d+)?)\s*mph\b/g, (x, v)=> `${(Number(v)*1.609344).toFixed(1)} km/h`)
     .replace(/(\d+):(\d{2})(\s*[–-]\s*)(\d+):(\d{2})\s*\/\s*mi\b/g, (x, a, b, sep, c, d)=> `${per(a, b)}${sep}${per(c, d)}/km`)
@@ -20416,7 +20559,7 @@ function milesOptionsShown(){
 // instead of a default one. The link usually opens in the same browser (or one that shares it).
 const PENDING_SIGNUP_KEY = 'altiro_pending_signup';
 const SIGNUP_FIELDS = ['goal','level','trainingDays','focusRatio','intensityIdx','liftIntensityIdx','age','gender','weight','weightUnit','distUnit',
-  'weeklyMiles','equipment','liftSplit','mileTime','jogBaseline','startChoice','startPick','lang','ownWorkouts','ownSince'];
+  'weeklyMiles','equipment','liftSplit','mileTime','jogBaseline','startChoice','startPick','lang','ownWorkouts','ownSince','longRunDay','hardRunDay'];
 // The setup answers, to keep until the account is confirmed.
 function signupAnswers(){
   const fields = {};
@@ -22421,6 +22564,12 @@ async function oauthSignIn(btn, provider, labelKey){
   savePendingOAuthAnswers();
   const iosPlugins = native && iosNativePlugins();
   if(provider==='apple' && iosPlugins && iosPlugins.AppleSignIn) return appleSheetSignIn(btn, labelEl, labelKey);
+  // On Android: Google's own account sheet, right in the app -- no trip out to Chrome and back, and no
+  // web address of the sign-in server on show. (Not set up yet, or it fails: the browser way below.)
+  if(provider==='google' && androidGoogleSignIn()){
+    const r = await googleSheetSignIn(btn, labelEl, labelKey);
+    if(r!=='fallback') return;
+  }
   const inAppBrowser = iosPlugins && iosPlugins.Browser;
   const { data, error } = native
     ? await nativeOAuthClient().auth.signInWithOAuth({ provider, options: { redirectTo: APP_URL + 'auth-callback.html', skipBrowserRedirect: !!inAppBrowser } })
@@ -22477,6 +22626,50 @@ async function sha256Hex(text){
 }
 // Sign in with Apple on an iPhone: Apple's sheet (Face ID), then its token signs in to Supabase. Apple gives
 // the name only the first time, so it's kept on the account then.
+// Google's sign-in sheet in the Android app (the SocialLogin plugin, through Android's Credential Manager):
+// it hands back a Google ID token, which Supabase turns into the session -- the same as Apple's on iPhone.
+// GOOGLE_WEB_CLIENT_ID is the public "Web application" client ID Supabase's Google sign-in uses; the app
+// also needs an Android OAuth client in Google Cloud for com.altiro.app (its signing key's SHA-1).
+const GOOGLE_WEB_CLIENT_ID = '';
+let googleSheetInit = null;
+function androidGoogleSignIn(){
+  if(!GOOGLE_WEB_CLIENT_ID || !isNativeShell()) return null;
+  const C = window.Capacitor, P = C.Plugins && C.Plugins.SocialLogin;
+  return P && C.getPlatform && C.getPlatform()==='android' ? P : null;
+}
+// 'done' (signed in, or an error shown), 'cancel' (the sheet closed), or 'fallback' (use the browser way).
+async function googleSheetSignIn(btn, labelEl, labelKey){
+  const L = STR[state.lang], errEl = document.getElementById('authError'), P = androidGoogleSignIn();
+  const restore = ()=>{ btn.disabled = false; labelEl.textContent = L[labelKey]; };
+  let idToken, nonce;
+  try{
+    if(!googleSheetInit) googleSheetInit = P.initialize({google: {webClientId: GOOGLE_WEB_CLIENT_ID, mode: 'online', skipAuthOnlyAuthorizationAfterSignIn: true}});
+    await googleSheetInit;
+    nonce = randomNonce();
+    const res = await P.login({provider: 'google', options: {nonce: await sha256Hex(nonce)}});
+    idToken = res && res.result && res.result.idToken;
+    if(!idToken) throw new Error('no id token');
+  }catch(e){
+    // (Closing Google's sheet isn't an error. Anything else -- say, not set up in Google Cloud yet -- the
+    // browser way still works.)
+    if(e && (e.code==='USER_CANCELLED' || /cancel/i.test(e.message || ''))){ restore(); return 'cancel'; }
+    googleSheetInit = null;
+    return 'fallback';
+  }
+  signingUp = true; // (enterSignedIn below -- not the auth event)
+  try{
+    const { data, error } = await sb.auth.signInWithIdToken({provider: 'google', token: idToken, nonce});
+    if(error || !data || !data.user) throw error || new Error('no user');
+    signingUp = false;
+    await enterSignedIn(data.user);
+  }catch(e){
+    signingUp = false;
+    restore();
+    errEl.style.color = 'var(--accent)';
+    errEl.textContent = L.oauthFailedMsg;
+  }
+  return 'done';
+}
 async function appleSheetSignIn(btn, labelEl, labelKey){
   const L = STR[state.lang], errEl = document.getElementById('authError');
   const restore = ()=>{ btn.disabled = false; labelEl.textContent = L[labelKey]; };
@@ -24016,9 +24209,17 @@ function workoutDoneOn(key){
 }
 // The streak counts weeks (Monday to Sunday) with at least 2 workouts, back from this week -- the second
 // workout is the one that keeps it going, so there's a reason to finish the week. (A plan with a single
-// training day needs just that one.) This week counts once it gets there, and can't break the streak while
-// it's still going; a week that ends short ends it.
-function streakWeekNeed(){ return (state.trainingDays||[]).length===1 ? 1 : 2; }
+// training day needs just that one, and so does a plan's first week when it started with only one training
+// day left in it.) This week counts once it gets there, and can't break the streak while it's still going;
+// a week that ends short ends it.
+function streakWeekNeed(monday){
+  const days = state.trainingDays || [], base = days.length===1 ? 1 : 2;
+  if(state.planStartDate && !state.ownWorkouts){
+    const start = parseDateKey(state.planStartDate), m = monday || mondayOf(TODAY_DATE);
+    if(dateKey(mondayOf(start))===dateKey(m)) return Math.max(1, Math.min(base, days.filter(d=> d >= (start.getDay()+6)%7).length));
+  }
+  return base;
+}
 function mondayOf(date){ return new Date(date.getFullYear(), date.getMonth(), date.getDate() - (date.getDay()+6)%7); }
 // (A big step day with no workout counts as one too -- but one a week at most, so the streak still
 // needs a real workout each week.)
@@ -24043,7 +24244,7 @@ function computeStreak(){
   for(let i=0; i<520; i++){
     const monday = new Date(thisMonday.getFullYear(), thisMonday.getMonth(), thisMonday.getDate()-7*i);
     if(monday < earliest) break;
-    if(workoutsInWeek(monday)>=streakWeekNeed()){ streak++; continue; }
+    if(workoutsInWeek(monday)>=streakWeekNeed(monday)){ streak++; continue; }
     if(i===0) continue; // this week isn't over yet
     if(weekPaused(monday)) continue; // sick, injured or on vacation: paused, not broken
     break;
@@ -24055,7 +24256,7 @@ function longestWeekStreak(){
   const thisMonday = mondayOf(TODAY_DATE);
   let best = 0, run = 0;
   for(let m = earliestLogMonday(); m <= thisMonday; m = new Date(m.getFullYear(), m.getMonth(), m.getDate()+7)){
-    if(workoutsInWeek(m)>=streakWeekNeed()){ run++; if(run>best) best = run; }
+    if(workoutsInWeek(m)>=streakWeekNeed(m)){ run++; if(run>best) best = run; }
     else if(m.getTime()!==thisMonday.getTime() && !weekPaused(m)) run = 0;
   }
   return best;
@@ -24073,7 +24274,7 @@ function recentStreakWeeks(){
   return Array.from({length:8}, (_,k)=>{
     const monday = new Date(thisMonday.getFullYear(), thisMonday.getMonth(), thisMonday.getDate()-7*(7-k));
     const count = workoutsInWeek(monday);
-    const need = streakWeekNeed();
+    const need = streakWeekNeed(monday);
     const status = count>=need ? 'done' : k===7 ? (count>0 ? 'partial today' : 'today') : weekPaused(monday) ? 'paused' : count>0 ? 'partial' : monday < earliestLogMonday() ? 'rest' : 'missed';
     return {monday, count, status};
   });
@@ -24109,7 +24310,7 @@ function streakNudge(doneToday){
   }
   const r = need - have;
   if(s>0) return (r===1 ? L.heroSubMoreOne : L.heroSubMoreMany).replace('{r}', r).replace('{n}', s+1);
-  return (r===1 ? L.heroSubStartOne : L.heroSubStartMany).replace('{r}', r);
+  return (r===1 ? (have ? L.heroSubStartOne : L.heroSubStartJustOne) : L.heroSubStartMany).replace('{r}', r);
 }
 // The next planned workout after today, for "Next up: Leg Day · Thursday".
 function nextPlannedWorkout(){
@@ -24258,9 +24459,11 @@ function initWeather(){
   const cached = readWeatherCache();
   if(cached){ weather = {status:'ok', data:cached}; return; }
   let allowed = false;
-  try{ allowed = localStorage.getItem(WEATHER_OK_KEY)==='1'; }catch(e){}
+  try{ allowed = localStorage.getItem(WEATHER_OK_KEY)==='1' || localStorage.getItem(LOC_ASKED_KEY)==='granted'; }catch(e){}
   if(allowed) loadWeather();
-  else if(navigator.permissions && navigator.permissions.query){
+  // (In the store app, asking the web view about location can itself bring up the phone's own prompt -- on
+  // the very first screen, before anyone knows why. There, only what Altiro's own sheet was told counts.)
+  else if(!isNativeShell() && navigator.permissions && navigator.permissions.query){
     navigator.permissions.query({name:'geolocation'}).then(p=>{ if(p && p.state==='granted') loadWeather(); }).catch(()=>{});
   }
 }

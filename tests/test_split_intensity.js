@@ -101,11 +101,14 @@ function makeBackend(){
   await wait(20);
   d2.querySelector('#intensityList .option-card[data-idx="0"]').click();
   await wait(5);
-  console.log('Setup (running + lifting plan): the cards are running\'s, with a Lifting intensity row:',
-    !d2.getElementById('onbRunIntensityLabel').hidden && !d2.getElementById('onbLiftIntensitySection').hidden && (d2.querySelector('#onbLiftIntensityTabs .tab-btn.sel .t')||{}).textContent==='Light' ? 'OK' : 'FAIL');
-  d2.querySelector('#onbLiftIntensityTabs .tab-btn[data-idx="2"]').click();
+  [...d2.querySelectorAll('.proto-pill')].find(p => p.dataset.navId === 'onb-lifting').click();
+  await wait(20);
+  const liftSel = () => (d2.querySelector('#liftIntensityList .option-card.sel .t')||{}).textContent;
+  console.log('Setup (running + lifting plan): "Your lifting" has its own intensity, following running\'s until picked:',
+    liftSel()==='Light' ? 'OK' : `FAIL (${liftSel()})`);
+  d2.querySelector('#liftIntensityList .option-card[data-idx="2"]').click();
   await wait(5);
-  console.log('...which can be set apart:', (d2.querySelector('#onbLiftIntensityTabs .tab-btn.sel .t')||{}).textContent==='High' && d2.querySelector('#intensityList .option-card.sel').getAttribute('data-idx')==='0' ? 'OK' : 'FAIL');
+  console.log('...which can be set apart:', liftSel()==='High' && d2.querySelector('#intensityList .option-card.sel').getAttribute('data-idx')==='0' ? 'OK' : 'FAIL');
 
   console.log('ALL DONE');
   process.exit(0);

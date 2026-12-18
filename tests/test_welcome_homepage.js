@@ -143,7 +143,9 @@ for(const f of ['hybrid-training.html', 'changelog.html']){
       return /FIRST WEEK FREE/.test(document.querySelector('#pricing .trial-box').textContent) && cards.length===2
         && /Yearly.*Save 48%.*\$49\.99\/year.*\$4\.17 a month/.test(cards[0]) && /Monthly.*\$7\.99\/month.*Cancel anytime/.test(cards[1]);
     }));
-    check('...after the free week: where to subscribe; what stays free; the December 1 lifetime note', /subscribe in the Altiro app on your phone/.test(await txt(page, '#trialPrice')) && /logging, GPS runs and your own workouts stay free.*before December 1, 2026 keep Pro free for life/.test(await txt(page, '#pricing')), await txt(page, '#trialPrice'));
+    // (No "accounts made before December 1, 2026" note any more: that date has passed, and to a new visitor it
+    // read like a deal they'd missed.)
+    check('...after the free week: where to subscribe; what stays free; no past-date lifetime note', /subscribe in the Altiro app on your phone/.test(await txt(page, '#trialPrice')) && /logging, GPS runs and your own workouts stay free/.test(await txt(page, '#pricing')) && !/December 1/.test(await txt(page, '#pricing')), await txt(page, '#trialPrice'));
     check('Inside the app: four real screens, each described', await page.evaluate(()=>{
       const imgs = [...document.querySelectorAll('.app-shots img')];
       return imgs.length===4 && imgs.every(i=> /^img\/screens\/.+-en\.webp$/.test(i.getAttribute('src')) && i.alt.length > 10 && i.loading==='lazy');

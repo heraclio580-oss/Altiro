@@ -75,16 +75,20 @@ async function open(opts){
   return {w: dom.window, doc, log: be.log, listeners, plugins, toAccount, screen};
 }
 
-// The two sign-in plugins are for the iPhone app only: Android's build lists the plugins it takes, which must be
-// every other native plugin (one added later and left off would be missing from the Android app).
+// The two sign-in plugins are for the iPhone app only, and Google's sign-in sheet (SocialLogin) for the Android
+// app only: each build lists the plugins it takes, which must be every other native plugin (one added later and
+// left off would be missing from that app).
 {
   const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'package.json'), 'utf8'));
   const cap = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'capacitor.config.json'), 'utf8'));
-  const IOS_ONLY = ['@capacitor/browser', '@capawesome/capacitor-apple-sign-in'];
+  const IOS_ONLY = ['@capacitor/browser', '@capawesome/capacitor-apple-sign-in'], ANDROID_ONLY = ['@capgo/capacitor-social-login'];
   const native = Object.keys(pkg.dependencies).filter(d=> { try{ return !!JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'node_modules', d, 'package.json'), 'utf8')).capacitor; }catch(e){ return false; } });
-  const android = (cap.android && cap.android.includePlugins) || [];
+  const android = (cap.android && cap.android.includePlugins) || [], ios = (cap.ios && cap.ios.includePlugins) || [];
   check('The iPhone-only sign-in plugins are installed', IOS_ONLY.every(d=> pkg.dependencies[d]));
-  check('Android takes every native plugin but those two', native.filter(d=> !IOS_ONLY.includes(d)).sort().join()===[...android].sort().join() && !android.some(d=> IOS_ONLY.includes(d)), `${native.join()} / ${android.join()}`);
+  check('...and the Android-only one', ANDROID_ONLY.every(d=> pkg.dependencies[d]));
+  check('Android takes every native plugin but the iPhone-only two', native.filter(d=> !IOS_ONLY.includes(d)).sort().join()===[...android].sort().join(), `${native.join()} / ${android.join()}`);
+  check('The iPhone takes every native plugin but the Android-only one', native.filter(d=> !ANDROID_ONLY.includes(d)).sort().join()===[...ios].sort().join(), `${native.join()} / ${ios.join()}`);
+  check('Google\'s sheet plugin brings only Google (no Facebook, Apple or X code)', JSON.stringify(cap.plugins && cap.plugins.SocialLogin && cap.plugins.SocialLogin.providers)==='{"google":true,"facebook":false,"apple":false,"twitter":false}');
 }
 
 (async () => {

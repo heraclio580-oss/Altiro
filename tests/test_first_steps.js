@@ -17,10 +17,10 @@ let failures = 0;
 function check(label, ok, detail){ if(!ok) failures++; console.log(label+':', ok ? 'OK' : `FAIL${detail!==undefined ? ' ('+detail+')' : ''}`); }
 const flat = el => el ? el.textContent.replace(/\s+/g,' ').trim() : '';
 
-function app(createdAt, before, today){
+function app(createdAt, before, today, badges){
   function from(table){ let op='select'; const api = { select(){ return api; }, eq(){ return api; }, is(){ return api; }, order(){ return api; }, gte(){ return api; }, not(){ return api; }, in(){ return api; },
     insert(){ op='insert'; return api; }, delete(){ op='delete'; return api; }, update(){ op='update'; return api; }, upsert(){ op='upsert'; return api; },
-    maybeSingle(){ return Promise.resolve({data: table==='profiles' ? {id:'u1', goal:'both', training_days:[0,2,4], focus_ratio:2, intensity_idx:1, level:'beginner', equipment:'gym', plan_start:'2026-09-14', created_at: createdAt, badges:{day_one: createdAt.slice(0,10)}} : null, error:null}); },
+    maybeSingle(){ return Promise.resolve({data: table==='profiles' ? {id:'u1', goal:'both', training_days:[0,2,4], focus_ratio:2, intensity_idx:1, level:'beginner', equipment:'gym', plan_start:'2026-09-14', created_at: createdAt, badges: badges===undefined ? {day_one: createdAt.slice(0,10)} : badges} : null, error:null}); },
     then(r, j){ return Promise.resolve({data: op==='select' ? [] : null, error:null}).then(r, j); } }; return api; }
   const client = { auth:{ onAuthStateChange(){ return {data:{subscription:{unsubscribe(){}}}}; }, async getSession(){ return {data:{session:{user:{id:'u1', email:'new@example.com'}}}}; }, async signOut(){ return {error:null}; } }, from };
   return new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true, url: 'https://example.com/',
@@ -105,7 +105,7 @@ const ua = (w, s)=> Object.defineProperty(w.navigator, 'userAgent', {configurabl
     const w = dom.window, doc = w.document;
     [...doc.querySelectorAll('.proto-pill')].find(p => p.dataset.navId === 'onb-account').click(); await wait(20);
     const box = doc.getElementById('promoBox'), signup = doc.getElementById('emailSignupBtn');
-    check('Last step: "Last step: save your plan", 7 of 7', /Last step: save your plan/.test(flat(doc.getElementById('accountHeadline'))) && /Step 7 of 7/.test(flat(doc.getElementById('accountStepTag'))));
+    check('Last step: "Last step: save your plan", 8 of 8 (balanced plan)', /Last step: save your plan/.test(flat(doc.getElementById('accountHeadline'))) && /Step 8 of 8/.test(flat(doc.getElementById('accountStepTag'))));
     check('The promo code comes after the ways to sign up, and says it\'s optional', !!(signup.compareDocumentPosition(box) & w.Node.DOCUMENT_POSITION_FOLLOWING) && !!(doc.getElementById('googleSignInBtn').compareDocumentPosition(box) & w.Node.DOCUMENT_POSITION_FOLLOWING)
       && /Have a promo code\? \(optional\)/.test(flat(doc.getElementById('promoToggleBtn'))));
     doc.getElementById('promoToggleBtn').click(); await wait(5);
@@ -127,6 +127,27 @@ const ua = (w, s)=> Object.defineProperty(w.navigator, 'userAgent', {configurabl
     check('...and the location question waits', doc.getElementById('locPromptOverlay').hidden);
     doc.getElementById('fwStartBtn').click(); await wait(800);
     check('Start it now: the workout is under way', card.hidden && (!doc.getElementById('logPerfOverlay').hidden || !doc.getElementById('gpsOverlay').hidden || !doc.getElementById('timerOverlay')?.hidden));
+    dom.window.close();
+  }
+  // ---- A brand-new account: one sheet, not two -- Day One is a line on "your first workout" ----
+  {
+    const dom = app('2026-09-18T15:00:00Z', w=>{ geo(w, {result: 'ok'}); }, '2026-09-18', null);
+    await wait(2600);
+    const doc = dom.window.document, card = doc.getElementById('firstWorkoutOverlay');
+    check('Just joined: "Your first workout is today" comes up', !card.hidden && /Your first workout is today/.test(flat(card)), flat(card).slice(0, 120));
+    check('...with "Day One trophy earned" on it (its shield beside it)', !doc.getElementById('fwDayOne').hidden && /Day One trophy earned/.test(flat(doc.getElementById('fwDayOne'))) && !!doc.querySelector('#fwDayOne svg'));
+    check('...and no separate Day One sheet before or behind it', doc.getElementById('badgeOverlay').hidden);
+    doc.getElementById('fwLaterBtn').click(); await wait(300);
+    doc.querySelector('.nav-tab[data-go="progress"]').click(); await wait(200);
+    check('...the trophy is theirs all the same (in the trophy case)', /Day One/.test(flat(doc.getElementById('trophyCase'))), flat(doc.getElementById('trophyCase')).slice(0, 120));
+    await wait(1200);
+    check('...closing it: still no Day One sheet afterwards', doc.getElementById('badgeOverlay').hidden);
+    dom.window.close();
+  }
+  {
+    const dom = app('2026-09-16T15:00:00Z', w=>{ geo(w, {result: 'ok'}); }, '2026-09-18');
+    await wait(1900);
+    check('An account that had its Day One already: no Day One line on the sheet', !dom.window.document.getElementById('firstWorkoutOverlay').hidden && dom.window.document.getElementById('fwDayOne').hidden);
     dom.window.close();
   }
   // ---- Your first workout: Monday -- the starter today, or a reminder ----

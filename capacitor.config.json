@@ -9,6 +9,14 @@
   "plugins": {
     "LocalNotifications": {
       "iconColor": "#DA1419"
+    },
+    "SocialLogin": {
+      "providers": {
+        "google": true,
+        "facebook": false,
+        "apple": false,
+        "twitter": false
+      }
     }
   },
   "android": {
@@ -21,6 +29,22 @@
       "@capacitor/filesystem",
       "@capacitor/local-notifications",
       "@capacitor/share",
+      "@capgo/capacitor-health",
+      "@capgo/capacitor-social-login",
+      "@revenuecat/purchases-capacitor"
+    ]
+  },
+  "ios": {
+    "includePlugins": [
+      "@capacitor-community/background-geolocation",
+      "@capacitor-community/media",
+      "@capacitor-community/text-to-speech",
+      "@capacitor/app",
+      "@capacitor/browser",
+      "@capacitor/filesystem",
+      "@capacitor/local-notifications",
+      "@capacitor/share",
+      "@capawesome/capacitor-apple-sign-in",
       "@capgo/capacitor-health",
       "@revenuecat/purchases-capacitor"
     ]

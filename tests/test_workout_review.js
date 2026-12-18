@@ -85,7 +85,7 @@ function setSlider(doc, val){
   doc.getElementById('submitReviewBtn').click();
   await wait(30);
   console.log('No progression note for an interval workout even after review (nothing to progress):', doc.getElementById('summaryProgressNote').hidden===true ? 'OK' : 'FAIL');
-  console.log('No crash, no "Next Suggested" stat for an interval workout:', !doc.getElementById('summaryStats').textContent.includes('Next Suggested') ? 'OK' : 'FAIL');
+  console.log('No crash, no "Suggested pace" stat for an interval workout:', !/Suggested pace|Next target/.test(doc.getElementById('summaryStats').textContent) ? 'OK' : 'FAIL');
 
   console.log('ALL DONE');
   process.exit(0);

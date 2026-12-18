@@ -64,6 +64,8 @@ const FAKE = (o)=>{
     await page.route(/vendor\/supabase\.js/, r=> r.fulfill({status:200, contentType:'text/javascript', body:''}));
     await page.route(/sw\.js$/, r=> r.fulfill({status:404, body:''}));
     await page.addInitScript(FAKE, o);
+    // (A signed-in phone keeps its session in storage, which is how the app knows at once it isn't a visitor.)
+    if(o.user) await page.addInitScript(()=>{ try{ localStorage.setItem('sb-test-auth-token', '{}'); }catch(e){} });
     await page.goto(base + (o.page || ''));
     await sleep(1500);
     return {ctx, page, errors, log: ()=> page.evaluate(()=> window.__hc || [])};
@@ -76,7 +78,9 @@ const FAKE = (o)=>{
     const l = await log();
     const init = calls(l, 'init');
     check('The app starts HeyCatch once, with the project key, "web" and "claude-code"', init.length===1 && init[0][1].projectKey===KEY && init[0][1].install.framework==='web' && init[0][1].install.agent==='claude-code' && !('apiHost' in init[0][1]) && !('requestBatching' in init[0][1]), JSON.stringify(init));
-    check('...a visitor isn\'t identified, and nothing else is sent by the app', l.length===1, JSON.stringify(l));
+    const steps = l.filter(c=> c[0]==='trackEvent' && c[1]==='onboarding_step');
+    check('...a visitor isn\'t identified, and nothing else is sent by the app but the setup funnel', l.length===1+steps.length, JSON.stringify(l));
+    check('...the first screen counted as the funnel\'s first step', steps.length===1 && steps[0][2].step==='welcome' && steps[0][2].signed_in===false, JSON.stringify(steps));
     check('No page errors', !errors.length, errors.join(' | '));
     await ctx.close();
   }

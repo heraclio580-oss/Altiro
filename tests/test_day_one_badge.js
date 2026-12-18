@@ -38,13 +38,16 @@ function makeBackend(){
   await wait(900);
   const doc = dom.window.document;
   const ov = doc.getElementById('badgeOverlay'), body = () => flat(doc.getElementById('badgeBody'));
-  check('A new account is welcomed with its Day One badge', !ov.hidden && /Welcome to Altiro/.test(body()) && /Day One/.test(body()) && /first day on Altiro/.test(body()), body());
-  check('...as its own moment, not the summary of earned badges', !/already earned/.test(body()) && doc.querySelectorAll('#badgeBody .badge-svg').length===1);
+  // (With a first workout planned, Day One is a line in the first-workout sheet: one sheet, not two.)
+  await wait(1200);
+  const fw = doc.getElementById('firstWorkoutOverlay'), d1 = doc.getElementById('fwDayOne');
+  check('A new account is welcomed with its Day One badge, in the first-workout sheet', !fw.hidden && !d1.hidden && /Day One trophy earned/.test(flat(d1)) && d1.querySelectorAll('.badge-svg').length===1, flat(d1));
+  check('...as one sheet, not a separate badge pop-up too', ov.hidden);
   const saved = profileSaves.filter(p=>p.badges).pop();
   check('...saved as earned the day they joined', saved && saved.badges.day_one==='2026-09-18' && Object.keys(saved.badges).filter(k=>!k.startsWith('best_')).length===1, saved && JSON.stringify(saved.badges));
-  doc.getElementById('badgeDoneBtn').click();
+  doc.getElementById('fwLaterBtn').click();
   await wait(1800);
-  check('...and nothing else pops up', ov.hidden);
+  check('...and nothing else pops up', ov.hidden && fw.hidden);
   [...doc.querySelectorAll('.proto-pill')].find(p => p.dataset.navId === 'progress').click();
   await wait(30);
   const tc = doc.getElementById('trophyCase');

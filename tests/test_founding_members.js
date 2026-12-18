@@ -116,13 +116,14 @@ async function logWorkout(a){
   }
   // ---- Share on the founding badge: the card is made while the badge shows, so Share is instant ----
   {
-    const a = await app({user: user(2), canvas: 120});
+    // (A slow card -- 1.5 s -- so the tap comes before it's ready.)
+    const a = await app({user: user(2), canvas: 1500});
     await logWorkout(a);
-    await wait(300);
+    await wait(100);
     const btn = a.doc.getElementById('founderShareBtn');
     btn.click();
     check('Tapped before the card is ready: "Preparing…" on the button', btn.textContent==='Preparing…' && btn.classList.contains('busy'), btn.textContent);
-    btn.click(); btn.click(); await wait(600);
+    btn.click(); btn.click(); await wait(2000);
     check('...more taps do nothing: one card made, one share sheet', a.b.pngs===1 && a.b.shares.length===1 && a.b.shares[0].files[0].name==='altiro-founding-member-64.png', JSON.stringify({pngs: a.b.pngs, shares: a.b.shares.length}));
     check('...and the button says "Share" again', btn.textContent==='Share' && !btn.classList.contains('busy'));
     btn.click(); await wait(20);

@@ -9863,17 +9863,29 @@ function endBootSplash(){
   document.documentElement.classList.remove('boot-signed-in');
   clearTimeout(bootSlowTimer); clearTimeout(bootGiveUpTimer);
 }
-let funnelLastStep = null;
+let funnelLastStep = null, funnelReady = false, funnelWaiting = null;
+// (Visitors only: the funnel is how new people get from the first screen to an account. Until the start-up
+// sign-in check is done, a returning account can't be told apart, so the first screen waits for it.)
+function trackFunnelStep(id){
+  if(!funnelReady){ funnelWaiting = id; return; }
+  if(id===funnelLastStep || state.signedIn) return;
+  funnelLastStep = id;
+  const props = {step: id, lang: state.lang, signed_in: false};
+  heycatchCall(a=> a.trackEvent('onboarding_step', props));
+}
+function funnelCheckDone(){
+  if(funnelReady) return;
+  funnelReady = true;
+  const id = funnelWaiting; funnelWaiting = null;
+  if(id && elFor(id) && !elFor(id).hidden) trackFunnelStep(id);
+}
 function showScreen(id){
   // (Signed in already -- a new account answering the plan questions: they end in building the plan.)
   if(id==='onb-account' && state.signedIn) id = 'loading';
   endBootSplash();
   // How far people get through the first screens and the plan questions -- the step only, nothing they
   // answered -- so the one where most stop shows up.
-  if((id==='welcome' || id.startsWith('onb-')) && id!==funnelLastStep){
-    funnelLastStep = id;
-    heycatchCall(a=> a.trackEvent('onboarding_step', {step: id, lang: state.lang, signed_in: !!state.signedIn}));
-  }
+  if(id==='welcome' || id.startsWith('onb-')) trackFunnelStep(id);
   scheduleReminderSync(); // a workout just done (or anything else) can change what's coming up
   scheduleBadgeCheck();
   SCREEN_IDS.forEach(s=>{
@@ -25238,6 +25250,7 @@ setupSliders();
 ensureWeek();
 applyLang();
 refreshWorkoutContent(); // (exercises and programs from the database: see applyWorkoutContent)
+if(!bootSplashOn()) funnelReady = true; // (no account on this device: a visitor from the first screen)
 if(bootSplashOn()){
   document.getElementById('screen-welcome').hidden = true;
   // Signed in on this device: the logo shows until Today does (see enterSignedIn) -- a spinner joins it if
@@ -25276,6 +25289,7 @@ if(bootSplashOn()){
   }catch(e){ /* Welcome if the session check fails */ }
   // No sign-in after all (it ran out, or was signed out elsewhere): Welcome, to sign in again.
   if(bootSplashOn() && !signedInLoad) showScreen('welcome');
+  funnelCheckDone();
 })();
 })();
 </script>

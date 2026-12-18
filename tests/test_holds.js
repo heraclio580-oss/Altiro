@@ -65,6 +65,14 @@ function open(today, before){
   check('The workout: holds have a weight, a time and a stopwatch on each set', holds('Isometric curl').length===3 && row('Isometric curl').querySelectorAll('[data-hold-go]').length===3 && /Hold/.test(txt(row('Isometric curl').querySelector('.set-log-head'))));
   check('...the plank starts from its target (0:45), the curl empty', JSON.stringify(holds('Plank'))===JSON.stringify([['', '0:45'], ['', '0:45']]) && holds('Isometric curl').every(h=> h[1]===''), JSON.stringify([holds('Plank'), holds('Isometric curl')]));
   check('...the bench press keeps weight and reps', !!row('Bench Press').querySelector('[data-field="reps"]') && !row('Bench Press').querySelector('[data-field="hold"]'));
+  // A hold with a time counts down from it and stops by itself at 0:00.
+  const plankSets = () => [...row('Plank').querySelectorAll('.set-log-row')];
+  plankSets()[0].querySelector('[data-hold-go]').click(); await wait(10);
+  check('A hold with a time (the plank\'s 0:45): ▶ counts down from it', plankSets()[0].querySelector('[data-field="hold"]').value==='0:45' && plankSets()[0].querySelector('[data-hold-go]').classList.contains('on'));
+  now += 20200; await wait(300);
+  check('...0:25 left after 20 seconds', plankSets()[0].querySelector('[data-field="hold"]').value==='0:25', plankSets()[0].querySelector('[data-field="hold"]').value);
+  now += 25000; await wait(300);
+  check('...at 0:00 it stops by itself: the set done at 0:45, ticked', plankSets()[0].querySelector('[data-field="hold"]').value==='0:45' && plankSets()[0].querySelector('.set-check-dot').classList.contains('checked') && !plankSets()[0].querySelector('[data-hold-go]').classList.contains('on'), plankSets()[0].querySelector('[data-field="hold"]').value);
   const curl = row('Isometric curl'), curlSets = () => [...curl.querySelectorAll('.set-log-row')];
   set(curlSets()[0].querySelector('[data-field="weight"]'), '50');
   curlSets()[0].querySelector('[data-hold-go]').click(); await wait(10);

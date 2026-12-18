@@ -22655,7 +22655,7 @@ async function sha256Hex(text){
 // it hands back a Google ID token, which Supabase turns into the session -- the same as Apple's on iPhone.
 // GOOGLE_WEB_CLIENT_ID is the public "Web application" client ID Supabase's Google sign-in uses; the app
 // also needs an Android OAuth client in Google Cloud for com.altiro.app (its signing key's SHA-1).
-const GOOGLE_WEB_CLIENT_ID = '';
+const GOOGLE_WEB_CLIENT_ID = '860590262989-g0plufme6osh3hueqs16k50fgas4le4k.apps.googleusercontent.com';
 let googleSheetInit = null;
 function androidGoogleSignIn(){
   if(!GOOGLE_WEB_CLIENT_ID || !isNativeShell()) return null;

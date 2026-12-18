@@ -9,12 +9,14 @@ const nodeCrypto = require('crypto');
 // anything else going wrong (not set up in Google Cloud yet, say) falls back to the browser way, so signing up
 // never breaks. Without the web client ID filled in, or on the iPhone, it's as before.
 const raw = fs.readFileSync(path.join(__dirname, '..', 'www', 'index.html'), 'utf8');
-const CLIENT = "const GOOGLE_WEB_CLIENT_ID = '';";
+const CLIENT = /const GOOGLE_WEB_CLIENT_ID = '[^']*';/;
 const configured = raw.replace(CLIENT, "const GOOGLE_WEB_CLIENT_ID = 'test-web.apps.googleusercontent.com';");
+const unconfigured = raw.replace(CLIENT, "const GOOGLE_WEB_CLIENT_ID = '';");
 let html = configured;
 function wait(ms){ return new Promise(r=>setTimeout(r,ms)); }
 let failures = 0;
 function check(label, ok, detail){ if(!ok) failures++; console.log(label+':', ok ? 'OK' : `FAIL${detail!==undefined ? ' ('+detail+')' : ''}`); }
+check('The app has the real web client ID filled in', /const GOOGLE_WEB_CLIENT_ID = '\d+-[a-z0-9]+\.apps\.googleusercontent\.com';/.test(raw));
 const sha256 = t => nodeCrypto.createHash('sha256').update(t).digest('hex');
 
 function backend(opts){
@@ -125,7 +127,7 @@ async function open(opts){
     doc.getElementById('googleSignInBtn').click(); await wait(200);
     check('iPhone app: Google as before (the browser window inside the app), not the Android sheet', plugins.gLogin.length===0 && plugins.browserOpen.length===1 && log.oauth.length===1);
   }
-  html = raw;
+  html = unconfigured;
   {
     const {doc, log, plugins, toAccount} = await open({platform:'android'});
     await toAccount();

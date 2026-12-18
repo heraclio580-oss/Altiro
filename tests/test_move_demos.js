@@ -70,7 +70,8 @@ check('Each demo has form cues in English and Spanish', DEMO_KEYS.every(k=> MOVE
   await wait(10);
   go('home'); await wait(20);
   await click('#changeExercisesBtn');
-  let swapped = rows().map(r=> r.querySelector('.wp-ex-name').textContent).find(n=> DEMO_KEYS.includes(n)) || null;
+  // (By each move's key: a lift's shown name can differ from it -- "Barbell Back Squat" for Back Squat.)
+  let swapped = rows().map(r=> r.getAttribute('data-key')).find(n=> DEMO_KEYS.includes(n)) || null;
   for(let i=0; i<rows().length && !swapped; i++){
     await click(`#wpExerciseList [data-change="${i}"]`);
     const chip = [...doc.querySelectorAll('.wp-chooser [data-alt]')].find(c=> DEMO_KEYS.includes(c.getAttribute('data-alt')));
@@ -78,8 +79,8 @@ check('Each demo has form cues in English and Spanish', DEMO_KEYS.every(k=> MOVE
     else await click('.wp-chooser [data-cancel-change]');
   }
   check('(set-up) a move with a demo is in the workout (planned or swapped in)', !!swapped);
-  const withThumb = rows().filter(r=> r.querySelector('.ex-demo-btn:not(.howto)')).map(r=> r.querySelector('.wp-ex-name').textContent);
-  const without = rows().filter(r=> !r.querySelector('.ex-demo-btn:not(.howto)')).map(r=> r.querySelector('.wp-ex-name').textContent);
+  const withThumb = rows().filter(r=> r.querySelector('.ex-demo-btn:not(.howto)')).map(r=> r.getAttribute('data-key'));
+  const without = rows().filter(r=> !r.querySelector('.ex-demo-btn:not(.howto)')).map(r=> r.getAttribute('data-key'));
   const thumb = doc.querySelector(`#wpExerciseList [data-demo="${swapped}"] [data-move]`);
   const shows = !thumb ? null : PHOTOS.includes(swapped)
     ? [...thumb.querySelectorAll('img')].map(i=>i.getAttribute('src')).join(' ')===`demos/${slug(swapped)}-start.webp demos/${slug(swapped)}-end.webp`
@@ -89,9 +90,11 @@ check('Each demo has form cues in English and Spanish', DEMO_KEYS.every(k=> MOVE
   // for a move without a picture is checked in test_exercise_howto.js.)
   check('...and any move without one gets a "How to" (their steps) instead', without.every(n=> !DEMO_KEYS.includes(n)) && rows().filter(r=> !r.querySelector('.ex-demo-btn:not(.howto)')).every(r=> r.querySelector('.ex-demo-btn.howto')), without.join(', '));
 
+  // (Its shown name, as the workout lists it.)
+  const swappedName = (rows().find(r=> r.getAttribute('data-key')===swapped).querySelector('.wp-ex-name').textContent || '').trim();
   await click(`#wpExerciseList [data-demo="${swapped}"]`);
   const ov = doc.getElementById('moveDemoOverlay');
-  check('Tapping it opens the demo over the workout', !ov.hidden && !doc.getElementById('workoutPreviewOverlay').hidden && doc.getElementById('mdTitle').textContent===swapped);
+  check('Tapping it opens the demo over the workout', !ov.hidden && !doc.getElementById('workoutPreviewOverlay').hidden && doc.getElementById('mdTitle').textContent===swappedName, doc.getElementById('mdTitle').textContent + ' / ' + swappedName);
   check('...with the bigger figure moving', doc.querySelector('#mdStage [data-move]').getAttribute('data-move')===swapped && doc.querySelector('#mdStage [data-move]').dataset.speed==='1');
   check('...and its form cues', [...doc.querySelectorAll('#mdCues li')].map(li=>li.textContent).join('|')===MOVES[swapped].cues.en.join('|'));
   check('...without opening the exercise\'s own options', !doc.querySelector('.wp-chooser'));
@@ -111,7 +114,7 @@ check('Each demo has form cues in English and Spanish', DEMO_KEYS.every(k=> MOVE
   const logBtn = doc.querySelector(`#logPerfExercisesList .exercise-log-row[data-exercise-key="${swapped}"] .ex-demo-btn`);
   check('Log Performance shows the figure beside the move too', !doc.getElementById('logPerfOverlay').hidden && !!logBtn);
   logBtn.click(); await wait(20);
-  check('...and it opens the demo', !ov.hidden && doc.getElementById('mdTitle').textContent===swapped);
+  check('...and it opens the demo', !ov.hidden && doc.getElementById('mdTitle').textContent===swappedName);
   await click('#closeMoveDemo');
 
   // In Spanish

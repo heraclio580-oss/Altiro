@@ -64,7 +64,7 @@ function check(label, ok, detail){
     !!slides()[0].querySelector('.tm-slider') && [...slides()[0].querySelectorAll('.tm-chip')].map(c=>c.textContent).join(',')==='MON,TUE,WED,THU,FRI,SAT,SUN,Full body,Push / Pull / Legs,One muscle group',
     [...slides()[0].querySelectorAll('.tm-chip')].map(c=>c.textContent).join(','));
   check('Screen 3: a workout\'s exercises, with Change to swap one',
-    [...slides()[2].querySelectorAll('.tm-ex-name')].map(e=>e.textContent).join(',')==='Bench Press,Lateral Raise,Triceps Pushdown,Skull Crusher' && slides()[2].querySelectorAll('.tm-btn').length===3 && slides()[2].querySelector('.tm-btn').textContent==='Change',
+    [...slides()[2].querySelectorAll('.tm-ex-name')].map(e=>e.textContent).join(',')==='Barbell Bench Press,Lateral Raise,Triceps Pushdown,Skull Crusher' && slides()[2].querySelectorAll('.tm-btn').length===3 && slides()[2].querySelector('.tm-btn').textContent==='Change',
     [...slides()[2].querySelectorAll('.tm-ex-name')].map(e=>e.textContent).join(','));
   check('Screen 5: + Add, then Create Workout with a name, description and exercises',
     /\+\s*Add/.test(slides()[4].querySelector('.tm-add').textContent) && slides()[4].textContent.includes('Create Workout') && slides()[4].querySelector('.tm-type').textContent==='Arm Day'
@@ -104,7 +104,7 @@ function check(label, ok, detail){
   await wait(10);
   check('ES: the first screen is translated', headline()==='Crea tu plan', headline());
   check('ES: days and exercise names in Spanish', [...slides()[0].querySelectorAll('.tm-chip.dow')].map(c=>c.textContent).join(',')==='LUN,MAR,MIÉ,JUE,VIE,SÁB,DOM'
-    && slides()[2].querySelector('.tm-ex-name').textContent==='Press de Banca');
+    && slides()[2].querySelector('.tm-ex-name').textContent==='Press de Banca con Barra');
   check('ES: tab labels', [...slides()[8].querySelectorAll('.tut-navitem .lbl')].map(e=>e.textContent).join(',')==='Hoy,Plan,Progreso,Calendario,Ajustes');
   const esHeads = slides().map(s => s.querySelector('.tut-headline').textContent);
   check('ES: no English left in the headlines', !esHeads.some((h,i)=>h===heads[i] && i!==0) && esHeads.every(Boolean), esHeads.join(' | '));

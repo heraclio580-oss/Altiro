@@ -37,7 +37,7 @@ function check(label, ok, detail){ if(!ok) failures++; console.log(label+':', ok
   await wait(30);
 
   const homeLines = [...doc.querySelectorAll('#homeExtraWorkoutsWrap .r-exercise-list li')].map(li=>li.textContent.replace(/\s+/g,' ').trim());
-  check('Home lists them as A1 and A2', /^A1Bench Press/.test(homeLines[0]||'') && /^A2Seated Row/.test(homeLines[1]||'') && /^Lateral Raise/.test(homeLines[2]||''), homeLines.join(' | '));
+  check('Home lists them as A1 and A2', /^A1Barbell Bench Press/.test(homeLines[0]||'') && /^A2Seated Row/.test(homeLines[1]||'') && /^Lateral Raise/.test(homeLines[2]||''), homeLines.join(' | '));
 
   doc.querySelector('#homeExtraWorkoutsWrap [data-start-extra]').click();
   await wait(950);

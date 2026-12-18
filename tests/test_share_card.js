@@ -247,7 +247,7 @@ const outDir = process.env.SHARE_CARD_OUT;
     await sleep(200);
     const texts = (await drawn(page)).filter(t=> t.cw===1080);
     const ohp = texts.find(t=> t.text==='3 × 8 @ 95 lb');
-    const benchName = texts.find(t=> t.text==='Bench Press');
+    const benchName = texts.find(t=> t.text==='Barbell Bench Press');
     check('Sets that are all the same stay beside the name, on the right', ohp && ohp.align==='right', JSON.stringify(ohp));
     // A lift whose sets change: a line per group under its name, the reps and weights lined up in columns.
     const bench = ['1 × 8  135 lb', '1 × 6  155 lb', '1 × 4  175 lb'].map(x=> texts.find(t=> t.text===x));

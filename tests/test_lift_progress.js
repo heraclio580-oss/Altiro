@@ -61,7 +61,7 @@ function check(label, ok, detail){ if(!ok) failures++; console.log(label+':', ok
 
   const rows = [...doc.querySelectorAll('#liftProgress .lift-row')];
   const names = rows.map(r=>r.querySelector('.lr-name').textContent);
-  check('Your lifts lists each weighted lift, newest first', names.join('|')==='Bench Press|Back Squat', names.join('|'));
+  check('Your lifts lists each weighted lift, newest first', names.join('|')==='Barbell Bench Press|Barbell Back Squat', names.join('|'));
   check('...bodyweight moves are left out', !names.includes('Push-Up'));
   const sq = rows.find(r=>/Back Squat/.test(r.textContent));
   // Best est. max on Sep 14: 205x3 -> 205*(1+3/30) = 225.5; first (Jun 1): 175x5 -> 204.2 (vs 155x8 = 196.3)
@@ -73,7 +73,7 @@ function check(label, ok, detail){ if(!ok) failures++; console.log(label+':', ok
   sq.click();
   await wait(20);
   const ov = doc.getElementById('liftDetailOverlay');
-  check('Tapping a lift opens its sheet', !ov.hidden && doc.getElementById('liftDetailName').textContent==='Back Squat');
+  check('Tapping a lift opens its sheet', !ov.hidden && doc.getElementById('liftDetailName').textContent==='Barbell Back Squat');
   const body = doc.getElementById('liftDetailBody');
   check('The hero shows the est. max now, and the change since the first workout', /226/.test(body.querySelector('.lift-hero .v').textContent) && /\+21 lb since Jun 1/.test(body.querySelector('.lift-hero .d').textContent), body.querySelector('.lift-hero').textContent.replace(/\s+/g,' '));
   check('The chart has a point per workout', body.querySelectorAll('.lift-chart .dot').length===3);
@@ -100,9 +100,9 @@ function check(label, ok, detail){ if(!ok) failures++; console.log(label+':', ok
   doc.querySelector('#liftProgress [data-lift="Back Squat"] [data-lift-hide]').click();
   await wait(20);
   const shownNow = () => [...doc.querySelectorAll('#liftProgress .lift-row:not(.hidden-lift) .lr-name')].map(e=>e.textContent);
-  check('The trash can takes the squat off the list', shownNow().join('|')==='Bench Press', shownNow().join('|'));
+  check('The trash can takes the squat off the list', shownNow().join('|')==='Barbell Bench Press', shownNow().join('|'));
   check('...without opening its sheet', doc.getElementById('liftDetailOverlay').hidden);
-  check('...says its workouts stay saved', /Back Squat removed from your lifts\. Its workouts stay saved\./.test(doc.getElementById('toastMsg').textContent), doc.getElementById('toastMsg').textContent);
+  check('...says its workouts stay saved', /Barbell Back Squat removed from your lifts\. Its workouts stay saved\./.test(doc.getElementById('toastMsg').textContent), doc.getElementById('toastMsg').textContent);
   const savedHidden = backend.profileSaves.slice(profileSaves).pop();
   check('...and remembers it with the profile', savedHidden && JSON.stringify(savedHidden.hidden_lifts)==='["Back Squat"]', savedHidden && JSON.stringify(savedHidden.hidden_lifts));
   const hidBtn = doc.getElementById('liftsHiddenBtn');
@@ -112,12 +112,12 @@ function check(label, ok, detail){ if(!ok) failures++; console.log(label+':', ok
   check('Showing hidden lifts lists the squat with a button to bring it back', !!doc.querySelector('#liftProgress .lift-row.hidden-lift [data-lift-restore="Back Squat"]'));
   doc.querySelector('[data-lift-restore="Back Squat"]').click();
   await wait(20);
-  check('Bringing it back puts it in the list again', shownNow().join('|')==='Bench Press|Back Squat' && !doc.getElementById('liftsHiddenBtn'), shownNow().join('|'));
+  check('Bringing it back puts it in the list again', shownNow().join('|')==='Barbell Bench Press|Barbell Back Squat' && !doc.getElementById('liftsHiddenBtn'), shownNow().join('|'));
   check('...and saves that', JSON.stringify(backend.profileSaves[backend.profileSaves.length-1].hidden_lifts)==='[]');
 
   rows[0].click();
   await wait(10);
-  check('A lift from an Additional Workout opens too, and asks for another log to show a trend', doc.getElementById('liftDetailName').textContent==='Bench Press' && /Log this lift again/.test(doc.getElementById('liftDetailBody').textContent));
+  check('A lift from an Additional Workout opens too, and asks for another log to show a trend', doc.getElementById('liftDetailName').textContent==='Barbell Bench Press' && /Log this lift again/.test(doc.getElementById('liftDetailBody').textContent));
 
   console.log(failures ? `${failures} FAILED` : 'ALL DONE');
   process.exit(failures ? 1 : 0);

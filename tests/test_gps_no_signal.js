@@ -151,7 +151,7 @@ const www = path.join(__dirname, '..', 'www');
     await page.tap('#gpsStartBtn');
     await page.clock.fastForward(20000);
     await finish(page);
-    check('...under a minute: nothing to save yet', await shown(page, '#gpsOverlay') && /Sigue un poco más/.test(await txt(page, '#toastMsg') || ''), await txt(page, '#toastMsg'));
+    check('...under a minute: nothing to save yet', await shown(page, '#gpsOverlay') && /Aún no hay nada que guardar\. Sigue un minuto más/.test(await txt(page, '#toastMsg') || ''), await txt(page, '#toastMsg'));
     await ctx.close();
   }
 

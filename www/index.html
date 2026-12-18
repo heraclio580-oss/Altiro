@@ -704,8 +704,13 @@ textarea.text-input{height:auto;min-height:64px;padding:10px 12px;resize:vertica
 .r-exercise-list{list-style:none;margin:2px 0 0 20px;padding:0;display:flex;flex-direction:column;gap:3px;}
 .r-exercise-list.card{margin-left:0;margin-top:6px;}
 .exercise-log-row{margin:0 0 14px;}
-.exercise-log-row .exercise-log-name{display:flex;align-items:center;font-size:calc(13px * var(--fs, 1));color:var(--text);font-weight:500;margin-bottom:6px;}
-.exercise-log-row .exercise-log-name .ex-rx{white-space:nowrap;flex-shrink:0;}
+.exercise-log-row .exercise-log-name{display:flex;flex-wrap:wrap;align-items:center;column-gap:8px;row-gap:6px;font-size:calc(13px * var(--fs, 1));color:var(--text);font-weight:500;margin-bottom:6px;}
+.exercise-log-row .exercise-log-name .ex-head-l{display:flex;align-items:center;flex:1 1 auto;min-width:0;}
+.exercise-log-row .exercise-log-name .ex-head-t{flex:1 1 auto;min-width:0;overflow-wrap:anywhere;}
+.exercise-log-row .exercise-log-name .ex-head-t .ex-rename-btn{display:inline-flex;vertical-align:middle;}
+.exercise-log-row .exercise-log-name .ex-rx{display:inline-block;max-width:100%;margin-left:0;}
+.exercise-log-row .exercise-log-name .ex-head-r{display:flex;align-items:center;margin-left:auto;}
+.exercise-log-row .exercise-log-name .ex-head-r .set-stepper{margin-left:0;padding-left:0;}
 .exercise-log-row .exercise-log-name span{font-family:var(--font-mono);font-weight:400;color:var(--text-3);font-size:calc(11px * var(--fs, 1));margin-left:6px;}
 .set-stepper{display:flex;align-items:center;gap:8px;margin-left:auto;padding-left:8px;}
 .set-stepper-label{font-family:var(--font-mono);font-size:calc(11px * var(--fs, 1));font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text-2);white-space:nowrap;}
@@ -747,7 +752,6 @@ textarea.text-input{height:auto;min-height:64px;padding:10px 12px;resize:vertica
 /* A finished exercise folds to its name line (tap it to open it again). */
 .exercise-log-row.set-complete:not(.open) .set-rows,
 .exercise-log-row.set-complete:not(.open) .set-log-head,
-.exercise-log-row.set-complete:not(.open) .pyr-actions{display:none;}
 .exercise-log-row.set-complete:not(.open) .exercise-log-name{margin-bottom:0;}
 .set-log-row .set-check-dot{flex-shrink:0;}
 .exercise-log-row{padding:8px;border-radius:var(--r-md);border:1px solid transparent;transition:border-color .15s;cursor:pointer;}
@@ -807,14 +811,14 @@ textarea.text-input{height:auto;min-height:64px;padding:10px 12px;resize:vertica
 .ex-del-box{flex:0 0 auto;width:24px;height:24px;border:2px solid var(--text-3);border-radius:5px;margin-right:10px;display:inline-flex;align-items:center;justify-content:center;color:#fff;vertical-align:middle;}
 .ex-del-box svg{width:16px;height:16px;}
 .exercise-log-row.del-picking{cursor:pointer;}
-.exercise-log-row.del-picking .set-rows, .exercise-log-row.del-picking .set-log-head, .exercise-log-row.del-picking .pyr-actions, .exercise-log-row.del-picking .set-check-row{pointer-events:none;opacity:.55;}
+.exercise-log-row.del-picking .set-rows, .exercise-log-row.del-picking .set-log-head, .exercise-log-row.del-picking .set-check-row{pointer-events:none;opacity:.55;}
 .exercise-log-row.del-picked{border-color:var(--alert) !important;}
 .exercise-log-row.del-picked .ex-del-box{background:var(--alert);border-color:var(--alert);}
 .circuit-btn svg{width:14px;height:14px;}
 .circuit-btn[hidden]{display:none;}
 #wpExerciseList .ss-link{margin:8px 0 0;}
 #wpExerciseList.ex-reordering .ss-link{display:none;}
-#logPerfExercisesList.ex-reordering :is(.set-rows,.set-log-head,.pyr-actions,.set-check-row,.live-ss-link,.ex-rename-input){display:none;}
+#logPerfExercisesList.ex-reordering :is(.set-rows,.set-log-head,.set-check-row,.live-ss-link,.ex-rename-input){display:none;}
 #logPerfExercisesList.ex-reordering .exercise-log-name{margin-bottom:0;}
 @media (prefers-reduced-motion: reduce){.ex-block{transition:none;}}
 .ss-head{font-family:var(--font-mono);font-size:calc(11.5px * var(--fs, 1));letter-spacing:0.06em;text-transform:uppercase;color:var(--accent);margin:4px 0 6px 2px;}
@@ -1086,7 +1090,6 @@ html{touch-action:manipulation;}
 .pyr-step b{flex:0 0 96px;font-weight:500;color:var(--text-3);}
 .pyr-step span{font-family:var(--font-mono);}
 .pyr-step[data-stage="top"] span{color:var(--text);font-weight:600;}
-.pyr-actions{display:flex;gap:16px;flex-wrap:wrap;margin-top:6px;}
 .r-exercise-list li.lift-tap span{text-decoration:underline dotted;text-underline-offset:3px;}
 /* A lift's numbers can be tapped to set your own: they look like a small button. */
 .r-exercise-list li.lift-tap > span{text-decoration:none;border:1px solid var(--border);border-radius:var(--r-pill);padding:1px 8px;}
@@ -5014,8 +5017,6 @@ const STR = {
     keepLift: "Keep this lift", keptLift: "Keeping this lift",
     keepLiftOnToast: "{name} stays your main lift", keepLiftOffToast: "{name} will rotate again",
     pyramidRulesDeload: "Deload week: lighter weights and fewer sets so your body recovers and comes back stronger. Every rep clean, nothing close to a grind. If it all feels easy, that's the point.",
-    pyrFivesBtn: "Switch to 5s",
-    pyrSingleBtn: "Top single now",
     planWeekBuild: "Build week",
     planWeekRecovery: "Deload week",
     planStartsOn: "Plan starts {date}",
@@ -5961,8 +5962,6 @@ const STR = {
     keepLift: "Mantener este ejercicio", keptLift: "Manteniendo este ejercicio",
     keepLiftOnToast: "{name} se queda como tu ejercicio principal", keepLiftOffToast: "{name} volverá a rotar",
     pyramidRulesDeload: "Semana de descarga: menos peso y menos series para que el cuerpo se recupere y vuelva más fuerte. Cada repetición limpia, nada cerca del fallo. Si todo se siente fácil, de eso se trata.",
-    pyrFivesBtn: "Pasar a series de 5",
-    pyrSingleBtn: "Repetición tope ahora",
     planWeekBuild: "Semana de progresión",
     planWeekRecovery: "Semana de descarga",
     planStartsOn: "El plan empieza el {date}",
@@ -8224,8 +8223,6 @@ const PYRAMID_DELOAD = [
   [.9,5,'heavy'],[1,5,'heavy'],
   [.9,5,'down'],[.8,5,'down'],[.7,10,'down'],
 ];
-// Back down from a top single, whenever it comes.
-const PYRAMID_BACK_DOWN = [[.9,5,'down'],[.8,5,'down'],[.7,10,'down'],[.6,10,'down'],[.5,10,'down'],[.4,10,'down']];
 function estimatedMax(weight, reps){ return reps<=1 ? weight : weight*(1+reps/30); }
 function roundPlate(w){
   const inc = state.weightUnit==='kg' ? 2.5 : 5;
@@ -11140,30 +11137,6 @@ function addLogPerfSet(rowEl, ex){
 //   fives  -- a set of 10 would get ugly: it and the rest of the climb become sets of 5.
 //   single -- 5 isn't there: this set becomes one clean single (the top for today), and the sets after
 //             it are replaced by the way back down from that weight.
-function pyramidAction(rowEl, ex, action){
-  const checks = logPerfSetChecks[ex.key];
-  const rows = [...rowEl.querySelectorAll('.set-rows .set-log-row')];
-  const from = checks.findIndex(c=>!c);
-  if(from<0) return;
-  if(action==='fives'){
-    rows.slice(from).forEach(r=>{
-      if(r.dataset.stage==='down' || r.dataset.stage==='top') return;
-      const reps = r.querySelector('[data-field="reps"]');
-      if(!(parseFloat(reps.value)<=5)) reps.value = 5;
-    });
-  } else {
-    const topRow = rows[from];
-    topRow.querySelector('[data-field="reps"]').value = 1;
-    topRow.dataset.stage = 'top';
-    const top = parseFloat(topRow.querySelector('[data-field="weight"]').value) || 0;
-    rows.slice(from+1).forEach(r=>r.remove());
-    checks.length = from+1;
-    PYRAMID_BACK_DOWN.forEach(([pct, reps, stage])=> appendLogPerfSetRow(rowEl, ex, roundPlate(top*pct), reps, stage));
-  }
-  updateLogPerfPrescriptionLabel(rowEl, ex);
-  refreshLogPerfRowState(rowEl, ex);
-  refreshLogPerfCurrentHighlight();
-}
 function removeLogPerfSet(rowEl, ex){
   const checks = logPerfSetChecks[ex.key];
   if(checks.length<=1) return;
@@ -11534,9 +11507,12 @@ function openLogPerformanceFor(logTarget, mode){
       // The plan's exercises: ⋯ to swap one or take it out of today's workout, right here (see exMorePanelHtml).
       const moreHtml = canAdd && ex.fromPlan ? `<button type="button" class="ex-more-btn" data-ex-more title="${escapeHtml(STR[state.lang].exMoreTitle)}" aria-label="${escapeHtml(STR[state.lang].exMoreTitle)}" aria-expanded="${!!(logExMore && logExMore.key===ex.key)}">⋯</button>` : '';
       const morePanel = canAdd && ex.fromPlan && logExMore && logExMore.key===ex.key ? exMorePanelHtml(ex) : '';
+      // The header: the lift's name with its sets beside it (or under it when they don't fit), and Sets − + ⋯
+      // on the right -- dropping to a line of their own when there's no room, so nothing runs off a phone.
+      const headHtml = `<div class="exercise-log-name"><div class="ex-head-l">${picking ? delBoxHtml(ex) : dragHtml + exerciseDemoBtn(ex.key, ex.name)}<div class="ex-head-t">${ssTagHtml(ssLab)}${escapeHtml(ex.name)}${picking ? '' : renameBtn} <span class="ex-rx">${fmtExercisePrescription(shownEx)}</span></div></div>${picking ? '' : `<div class="ex-head-r">${stepperHtml}${moreHtml}</div>`}</div>`;
       if(ex.bodyweight && !ex.hold){
         return `${ssHead}<div class="exercise-log-row bodyweight${ssLab ? ' ss-member' : ''}${delRowClass(ex)}" data-exercise-key="${escapeHtml(ex.key)}">
-          <div class="exercise-log-name">${picking ? delBoxHtml(ex) : dragHtml + exerciseDemoBtn(ex.key, ex.name)}${ssTagHtml(ssLab)}${escapeHtml(ex.name)}${picking ? '' : renameBtn}<span class="ex-rx">${fmtExercisePrescription(shownEx)}</span>${picking ? '' : stepperHtml + moreHtml}</div>
+          ${headHtml}
           ${picking ? '' : morePanel}
           ${renameBox}
           <div class="set-check-row"></div>
@@ -11569,15 +11545,11 @@ function openLogPerformanceFor(logTarget, mode){
       }).join('');
       // (Deleting one is done from "Delete exercises" under the list -- no × right beside the + any more.)
       return `${ssHead}<div class="exercise-log-row${ssLab ? ' ss-member' : ''}${delRowClass(ex)}" data-exercise-key="${escapeHtml(ex.key)}">
-        <div class="exercise-log-name">${picking ? delBoxHtml(ex) : dragHtml + exerciseDemoBtn(ex.key, ex.name)}${ssTagHtml(ssLab)}${escapeHtml(ex.name)}${picking ? '' : renameBtn}<span class="ex-rx">${fmtExercisePrescription(shownEx)}</span>${picking ? '' : stepperHtml + moreHtml}</div>
+        ${headHtml}
         ${picking ? '' : morePanel}
         ${renameBox}
         <div class="set-log-head${ex.hold ? ' hold' : ''}" aria-hidden="true"><span>${escapeHtml(state.weightUnit)}</span><span>${escapeHtml(STR[state.lang][ex.hold ? 'logHoldHead' : 'logRepsHead'])}</span>${ex.hold ? '<span class="hh-go"></span>' : ''}<span></span></div>
         <div class="set-rows">${setRows}</div>
-        ${ex.pyramid ? `<div class="pyr-actions">
-          <button type="button" class="btn-text" data-pyr="fives">${STR[state.lang].pyrFivesBtn}</button>
-          <button type="button" class="btn-text" data-pyr="single">${STR[state.lang].pyrSingleBtn}</button>
-        </div>` : ''}
       </div>`;
     }).map((h, i)=> (blockStarts[i] ? '<div class="ex-block">' : '') + h + (i===exercises.length-1 || blockStarts[i+1] ? '</div>' : '')).join('');
     renderDelBar(exercises, canAdd);
@@ -11600,10 +11572,6 @@ function openLogPerformanceFor(logTarget, mode){
       const more = rowEl.querySelector('[data-ex-more]');
       if(more) more.addEventListener('click', e=>{ e.stopPropagation(); logExMore = logExMore && logExMore.key===ex.key ? null : {key: ex.key, swap: false}; saveLogPerfDraft(); rerenderLogPerf(); });
       rowEl.querySelectorAll('.ex-more-panel [data-ex-act]').forEach(btn=> btn.addEventListener('click', e=>{ e.stopPropagation(); exMoreAction(ex, btn.getAttribute('data-ex-act'), btn.getAttribute('data-ex-alt')); }));
-      rowEl.querySelectorAll('[data-pyr]').forEach(btn=> btn.addEventListener('click', e=>{
-        e.stopPropagation();
-        pyramidAction(rowEl, ex, btn.getAttribute('data-pyr'));
-      }));
       refreshLogPerfRowState(rowEl, ex);
       logPerfRowEx[ex.key] = ex;
       if(!ex.bodyweight || ex.hold) updateLogPerfPrescriptionLabel(rowEl, ex);

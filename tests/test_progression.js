@@ -23,7 +23,7 @@ function readWeighted(doc){
     key: row.getAttribute('data-exercise-key'),
     weight: parseFloat(row.querySelector('[data-field="weight"]').value),
     reps: parseFloat(row.querySelector('[data-field="reps"]').value),
-    pyramid: !!row.querySelector('.pyr-actions'),
+    pyramid: !!row.querySelector('.set-log-row[data-stage]:not([data-stage=""])'),
     top: Math.max(...[...row.querySelectorAll('[data-field="weight"]')].map(i=>parseFloat(i.value)||0)),
   }));
 }

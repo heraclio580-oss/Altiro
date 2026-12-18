@@ -135,27 +135,15 @@ function wait(ms){ return new Promise(r=>setTimeout(r,ms)); }
   const sets = () => [...row.querySelectorAll('.set-log-row')].map(r=>({w: r.querySelector('[data-field="weight"]').value, r: r.querySelector('[data-field="reps"]').value, stage: r.dataset.stage}));
   const before = sets();
   check('Log Performance starts each set from its step of the ladder', before.length===13 && before[0].r==='10' && before[6].r==='5' && +before[0].w < +before[8].w, before.map(s=>s.w+'x'+s.r).join(' '));
-  check('...with the pyramid\'s buttons', !!row.querySelector('[data-pyr="fives"]') && !!row.querySelector('[data-pyr="single"]'));
+  // No "Switch to 5s" / "Top single now" buttons under it any more -- they confused people. (The plan's
+  // own ladder already climbs in 10s, switches to 5s and tops out on its own.)
+  check('...with no "Switch to 5s" or "Top single now" buttons', !row.querySelector('[data-pyr]') && !/Switch to 5s|Top single now/.test(row.textContent));
 
-  // Warm-ups and two working sets done; the third set of 10 would get ugly -> 5s from here.
+  // Warm-ups and two working sets done.
   const dots = () => [...row.querySelectorAll('.set-check-dot')];
   for(let i=0;i<5;i++) dots()[i].click();
   check('A set of the main lift starts a 2:30 rest', !doc.getElementById('restBar').hidden && doc.getElementById('restTime').textContent==='2:30', doc.getElementById('restTime').textContent);
-  row.querySelector('[data-pyr="fives"]').click();
-  const afterFives = sets();
-  check('"Switch to 5s" turns the rest of the climb into 5s', afterFives.slice(5,9).every(s=>s.r==='5') && afterFives.slice(0,5).every(s=>s.r==='10'), afterFives.map(s=>s.w+'x'+s.r).join(' '));
-  check('...but leaves the way back down alone', afterFives[afterFives.length-1].r==='10');
-
-  // Two heavy 5s done; 5 isn't there at the next weight -> top single now.
-  for(let i=5;i<7;i++) dots()[i].click();
-  const topWeight = +afterFives[7].w;
-  row.querySelector('[data-pyr="single"]').click();
-  const afterSingle = sets();
-  check('"Top single now" makes this set one rep', afterSingle[7].r==='1' && afterSingle[7].stage==='top', afterSingle[7].w+'x'+afterSingle[7].r);
-  check('...then works back down from it: 90% and 80% for 5, then 70% to 40% for 10',
-    afterSingle.length===14 && afterSingle.slice(8).map(s=>s.r).join()==='5,5,10,10,10,10' && +afterSingle[8].w < topWeight && +afterSingle[13].w < +afterSingle[8].w,
-    afterSingle.slice(7).map(s=>s.w+'x'+s.r).join(' '));
-  check('...and the label counts the new sets', /· 14 sets/.test(row.querySelector('.exercise-log-name .ex-rx').textContent), row.querySelector('.exercise-log-name .ex-rx').textContent);
+  check('...and the label still counts the ladder\'s sets', /· 13 sets/.test(row.querySelector('.exercise-log-name .ex-rx').textContent), row.querySelector('.exercise-log-name .ex-rx').textContent);
 
   console.log(failures ? `${failures} FAILED` : 'ALL DONE');
   process.exit(0);

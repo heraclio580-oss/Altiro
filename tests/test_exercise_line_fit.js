@@ -90,6 +90,44 @@ const www = path.join(__dirname, '..', 'www');
     rows = await measure(page);
     check('Largest text size: still nothing runs off the card', rows.length && rows.every(r=> r.over<=1 && r.scroll<=1), rows.filter(r=> r.over>1 || r.scroll>1).map(r=> `${r.text} (+${r.over}px)`).join(' | '));
     await ctx.close();
+
+    // Doing the workout: each exercise's header (name, sets, Sets − + ⋯) fits a small phone, in English and
+    // Spanish, at the normal and largest text -- the sheet never scrolls sideways (a peak pyramid's header
+    // once pushed − + ⋯ off the screen and the whole sheet with it).
+    for(const [lang, size] of [['en', ''], ['es', ''], ['es', '1.25']]){
+      const c = await browser.newContext({ viewport: {width:360, height:780}, isMobile:true, hasTouch:true });
+      const p = await c.newPage();
+      await p.route(u=> !u.href.startsWith(base), r=> r.abort());
+      await p.addInitScript(o=>{ window.__ALTIRO_TEST_TODAY__ = o.today; localStorage.setItem('altiro_lang', o.lang); if(o.size) localStorage.setItem('altiro_text_size', o.size); }, {today: day, lang, size});
+      await p.goto(base + 'index.html?proto');
+      await sleep(400);
+      await p.evaluate(()=>{
+        const go = id=> [...document.querySelectorAll('.proto-pill')].find(x=> x.dataset.navId===id).click();
+        go('adjust');
+        for(let i=0; i<4; i++) document.getElementById('adjSliderThumb').dispatchEvent(new KeyboardEvent('keydown', {key:'ArrowRight', bubbles:true}));
+        document.getElementById('applyAdjust').click();
+        go('home');
+        document.documentElement.classList.remove('proto-on');
+        ['badgeOverlay', 'locPromptOverlay', 'tourOverlay'].forEach(id=>{ const e = document.getElementById(id); if(e) e.hidden = true; });
+        document.getElementById('recordBtn').click();
+      });
+      await sleep(600);
+      const res = await p.evaluate(()=>{
+        const list = document.getElementById('logPerfExercisesList');
+        const panel = list.closest('.sheet-panel');
+        const heads = [...list.querySelectorAll('.exercise-log-row')].map(row=>{
+          const n = row.querySelector('.exercise-log-name'), rr = row.getBoundingClientRect();
+          const right = Math.max(...[...n.querySelectorAll('*')].map(e=> e.getBoundingClientRect().right));
+          return {text: n.textContent.replace(/\s+/g, ' ').trim().slice(0, 40), over: Math.round(right - rr.right), pyramid: !!row.querySelector('.set-log-row[data-stage]:not([data-stage=""])')};
+        });
+        return {heads, panelScroll: panel.scrollWidth - panel.clientWidth, listScroll: list.scrollWidth - list.clientWidth};
+      });
+      const label = `Doing the workout (${lang}${size ? ', largest text' : ''}, 360px)`;
+      check(`${label}: a pyramid is there`, res.heads.some(h=> h.pyramid));
+      check(`${label}: every exercise header fits its card`, res.heads.length && res.heads.every(h=> h.over<=1), res.heads.filter(h=> h.over>1).map(h=> `${h.text} (+${h.over}px)`).join(' | '));
+      check(`${label}: the sheet doesn't scroll sideways`, res.panelScroll<=1 && res.listScroll<=1, `panel +${res.panelScroll}, list +${res.listScroll}`);
+      await c.close();
+    }
   }
   await browser.close();
   server.close();

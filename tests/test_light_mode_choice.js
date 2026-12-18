@@ -3,8 +3,7 @@ const path = require('path');
 const { JSDOM } = require('jsdom');
 
 // Light mode, easy to find: a new device starts in whatever the phone or computer is set to (light or
-// dark); the first screen has a sun / moon switch beside the language, with light mode's colors once it's
-// light; light mode is blue unless green or lilac is picked (light mode from before blue, with no color
+// dark); the first screen has a sun / moon switch beside the language; light mode is blue unless green or lilac is picked (light mode from before blue, with no color
 // picked, stays green); and someone who's never tried it gets one card on Home -- "Try it" turns it on and
 // asks for a color, × puts it away for good.
 const html = fs.readFileSync(path.join(__dirname, '..', 'www', 'index.html'), 'utf8');
@@ -41,19 +40,18 @@ function signedIn(){
     const doc = dom.window.document, dev = doc.getElementById('device');
     check('A new phone set to light: Altiro opens light, in blue', dev.getAttribute('data-theme')==='light' && dev.getAttribute('data-accent')==='blue');
     check('...the browser\'s bar matches (soft blue-white)', doc.querySelector('meta[name="theme-color"]').getAttribute('content')==='#F5F8FD');
-    check('...the first screen\'s switch offers dark (a moon), with the three colors beside it, blue picked', doc.getElementById('welcomeTheme').getAttribute('aria-label')==='Dark mode'
-      && !doc.getElementById('welcomeAccents').hidden && doc.querySelector('#welcomeAccents [data-accent-pick="blue"]').classList.contains('on') && doc.querySelectorAll('#welcomeAccents .accent-dot').length===3);
-    doc.querySelector('#welcomeAccents [data-accent-pick="lilac"]').click(); await wait(10);
-    check('A color dot: the app turns lilac, and keeps it (light mode kept too)', dev.getAttribute('data-accent')==='lilac' && dom.window.localStorage.getItem('altiro_accent')==='lilac' && dom.window.localStorage.getItem('altiro_theme')==='light');
+    check('...the first screen\'s switch offers dark (a moon)', doc.getElementById('welcomeTheme').getAttribute('aria-label')==='Dark mode' && /<path/.test(doc.getElementById('welcomeTheme').innerHTML));
+    doc.querySelector('#accentRow [data-accent-pick="lilac"]').click(); await wait(10);
+    check('A color picked (Settings): the app turns lilac, and keeps it (light mode kept too)', dev.getAttribute('data-accent')==='lilac' && dom.window.localStorage.getItem('altiro_accent')==='lilac' && dom.window.localStorage.getItem('altiro_theme')==='light');
     doc.getElementById('welcomeTheme').click(); await wait(10);
-    check('The moon: dark, kept, the colors put away, the switch offers light (a sun)', dev.getAttribute('data-theme')==='dark' && dom.window.localStorage.getItem('altiro_theme')==='dark'
-      && doc.getElementById('welcomeAccents').hidden && doc.getElementById('welcomeTheme').getAttribute('aria-label')==='Light mode' && doc.querySelector('meta[name="theme-color"]').getAttribute('content')==='#0B0B0C');
+    check('The moon: dark, kept, the switch offers light (a sun)', dev.getAttribute('data-theme')==='dark' && dom.window.localStorage.getItem('altiro_theme')==='dark'
+      && doc.getElementById('welcomeTheme').getAttribute('aria-label')==='Light mode' && doc.querySelector('meta[name="theme-color"]').getAttribute('content')==='#0B0B0C');
     dom.window.close();
   }
   {
     const dom = open({light: false}); await wait(80);
     const doc = dom.window.document;
-    check('A new phone set to dark: dark, the sun offered, no colors', doc.getElementById('device').getAttribute('data-theme')==='dark' && doc.getElementById('welcomeAccents').hidden && doc.getElementById('welcomeTheme').getAttribute('aria-label')==='Light mode');
+    check('A new phone set to dark: dark, the sun offered', doc.getElementById('device').getAttribute('data-theme')==='dark' && doc.getElementById('welcomeTheme').getAttribute('aria-label')==='Light mode');
     doc.getElementById('welcomeTheme').click(); await wait(10);
     check('...the sun: light, in blue', doc.getElementById('device').getAttribute('data-theme')==='light' && doc.getElementById('device').getAttribute('data-accent')==='blue');
     dom.window.close();

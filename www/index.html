@@ -301,13 +301,10 @@ p.sub{font-family:var(--font-body);font-size:calc(13.5px * var(--fs, 1));line-he
 .lang-btn:hover{color:var(--text);}
 .lang-btn.active:hover{color:var(--on-accent);}
 .welcome-top{display:flex;align-items:center;justify-content:flex-end;gap:10px;}
-/* Light or dark, right on the first screen (and light mode's color, once it's light) */
+/* Light or dark, right on the first screen (its color: Settings, or the tip on Home -- a row of colors here
+   would push Start Free Week below the first screen on a small phone) */
 .welcome-theme{width:44px;height:44px;border-radius:50%;border:1px solid var(--border-strong, var(--text-3));background:transparent;color:var(--text);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;}
 .welcome-theme svg{width:19px;height:19px;}
-.accent-dots{display:flex;gap:6px;align-items:center;}
-.accent-dots[hidden]{display:none;}
-.accent-dot{width:26px;height:26px;border-radius:50%;border:2px solid transparent;padding:0;cursor:pointer;box-shadow:0 0 0 1px var(--border) inset;}
-.accent-dot.on{border-color:var(--text);}
 .brand-logo-wrap{display:flex;justify-content:center;margin-top:6px;}
 .brand-logo{width:66%;max-width:230px;height:auto;display:block;}
 /* (The logo is drawn on black: in light mode it sits as a rounded tile, like the app's icon.) */
@@ -2138,7 +2135,6 @@ a.install-nudge-add{text-decoration:none;}
     <div class="pad grow">
       <div class="welcome-top">
         <!-- Each language in its own words, so a Spanish speaker spots "Español" at a glance. -->
-        <div class="accent-dots" id="welcomeAccents" role="group" hidden><button class="accent-dot" type="button" data-accent-pick="blue" style="background:#1A66CC"></button><button class="accent-dot" type="button" data-accent-pick="green" style="background:#1E8449"></button><button class="accent-dot" type="button" data-accent-pick="lilac" style="background:#7650B8"></button></div>
         <button class="welcome-theme" id="welcomeTheme" type="button"></button>
         <div class="lang-toggle welcome-lang" role="group" aria-label="Language / Idioma"><button class="lang-btn" data-lang="en" lang="en">English</button><button class="lang-btn" data-lang="es" lang="es">Español</button></div>
       </div>
@@ -16990,19 +16986,17 @@ try{ window.matchMedia('(prefers-color-scheme: light)').addEventListener('change
   state.theme = systemTheme(); applyTheme(state.theme, state.accent); renderAccentRow();
 }); }catch(e){}
 // Everything that shows light or dark and the color: Settings' switch and colors (with Light Mode on), the
-// first screen's sun or moon (and its colors, once it's light).
+// first screen's sun or moon.
 function renderAccentRow(){
   const L = STR[state.lang], light = state.theme==='light';
   document.getElementById('themeToggle').classList.toggle('on', light);
   document.getElementById('accentRow').hidden = !light;
-  document.getElementById('welcomeAccents').hidden = !light;
   const wt = document.getElementById('welcomeTheme');
   wt.innerHTML = light ? ICONS.rest : ICONS.sun;
   wt.setAttribute('aria-label', light ? L.themeToDark : L.themeToLight); wt.title = wt.getAttribute('aria-label');
   document.querySelectorAll('[data-accent-pick]').forEach(b=>{
     const on = b.dataset.accentPick===(state.accent || 'blue');
     b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
-    if(b.classList.contains('accent-dot')) b.setAttribute('aria-label', L[{blue:'accentBlue', green:'accentGreen', lilac:'accentLilac'}[b.dataset.accentPick]]);
   });
 }
 document.addEventListener('click', e=>{

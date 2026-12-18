@@ -62,7 +62,8 @@ const www = path.join(__dirname, '..', 'www');
   await page.tap(`${row(third)} [data-ex-act="remove"]`); await sleep(500);
   now = await keys();
   check('Remove from today: gone from this workout', !now.includes(third) && now.length===start.length-1, now.join(', '));
-  check('...said so, with Undo', await page.evaluate(n=> document.getElementById('toastMsg').textContent===`${n} removed from today's workout` && !document.getElementById('toastUndo').hidden, third));
+  // (By its shown name -- a barbell lift's says so: "Barbell Bench Press" for Bench Press.)
+  check('...said so, with Undo', await page.evaluate(n=> [n, 'Barbell ' + n].some(x=> document.getElementById('toastMsg').textContent===`${x} removed from today's workout`) && !document.getElementById('toastUndo').hidden, third));
   await page.evaluate(()=> document.getElementById('toastUndo').click()); await sleep(400);
   check('...and Undo brings it back', JSON.stringify(await keys())===JSON.stringify(start));
 

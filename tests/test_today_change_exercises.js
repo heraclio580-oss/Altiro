@@ -33,12 +33,13 @@ function wait(ms){ return new Promise(r=>setTimeout(r,ms)); }
   console.log('...where the whole workout can still be skipped:', !doc.getElementById('wpSkipWorkoutBtn').hidden ? 'OK' : 'FAIL');
   const original = wpNames();
   await click('#wpExerciseList [data-change="0"]');
-  const alt = doc.querySelector('.wp-chooser [data-alt]:not([data-alt="skip"])').getAttribute('data-alt');
+  const altBtn = doc.querySelector('.wp-chooser [data-alt]:not([data-alt="skip"])'), alt = altBtn.getAttribute('data-alt');
+  const altName = altBtn.textContent.trim(); // (its shown name: "Barbell Front Squat" for Front Squat)
   await click(`.wp-chooser [data-alt="${alt}"]`);
   await click('.wp-chooser [data-scope="one"]');
   await click('#closeWorkoutPreview');
   const cardList = [...doc.querySelectorAll('#sessionCard .r-exercise-list li')].map(li=>li.firstChild.textContent.trim());
-  console.log('The Today card shows the swapped exercise:', cardList[0]===alt && !cardList.includes(original[0]) ? 'OK' : `FAIL (${cardList})`);
+  console.log('The Today card shows the swapped exercise:', cardList[0]===altName && !cardList.includes(original[0]) ? 'OK' : `FAIL (${cardList})`);
 
   // ---- from Log Performance, while recording ----
   doc.querySelector('#weekStrip .day-cell.today').click();

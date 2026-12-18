@@ -16369,6 +16369,8 @@ function checkBadges(){
 }
 // Not in the middle of something: a workout being logged, a run, the timer, another sheet, setup.
 function badgeMomentFree(){
+  // (Nor the guided tour, or the moment before it opens: a badge waits for it to finish or be skipped.)
+  if(tour.on || tour.starting || state.tourPending) return false;
   if([...document.querySelectorAll('.sheet-overlay')].some(o=> !o.hidden)) return false;
   if(['gpsOverlay','intervalTimerOverlay','tutorialOverlay','tourOverlay'].some(id=>{ const el = document.getElementById(id); return el && !el.hidden; })) return false;
   const active = SCREEN_IDS.find(s=> elFor(s) && !elFor(s).hidden);
@@ -16434,6 +16436,17 @@ function openBadgeMoment(item){
   const ov = document.getElementById('badgeOverlay');
   ov.classList.toggle('celebrate', !item.detail);
   ov.hidden = false;
+  badgeShowing = item;
+}
+let badgeShowing = null;
+// The guided tour starting over a badge just earned: the badge steps aside, and comes back once the tour is
+// done or skipped. (One opened from the trophy case simply closes.)
+function setBadgeAsideForTour(){
+  const ov = document.getElementById('badgeOverlay');
+  if(ov.hidden) return;
+  ov.hidden = true;
+  if(badgeShowing && !badgeShowing.detail) badgeQueue.unshift(badgeShowing);
+  badgeShowing = null;
 }
 function closeBadgeMoment(){
   document.getElementById('badgeOverlay').hidden = true;
@@ -24055,6 +24068,7 @@ function tourEnterContext(step){
   }
 }
 function startTour(){
+  setBadgeAsideForTour();
   closeAllOverlays();
   tour.on = true;
   tour.i = 0;
@@ -24071,6 +24085,7 @@ function endTour(){
   document.getElementById('tourOverlay').hidden = true;
   if(tourAdjustOpen()) closeAdjustSheet();
   try{ localStorage.setItem(TOUR_DONE_KEY, '1'); }catch(e){}
+  setTimeout(pumpBadgeQueue, 300); // (a badge that waited for the tour: first)
   setTimeout(afterHomePrompts, 600);
 }
 // To stop i, skipping (in the direction of travel) any stop that isn't there for this user.
@@ -24175,7 +24190,8 @@ function maybeStartTour(){
   let done = false;
   try{ done = localStorage.getItem(TOUR_DONE_KEY)==='1'; }catch(e){}
   if(done) return;
-  setTimeout(()=>{ if(!elFor('home').hidden && !tour.on) startTour(); }, 700);
+  tour.starting = true;
+  setTimeout(()=>{ tour.starting = false; if(!elFor('home').hidden && !tour.on) startTour(); }, 700);
 }
 document.getElementById('openTutorialBtn').addEventListener('click', ()=> openTutorial('welcome'));
 document.getElementById('settingsTutorialBtn').addEventListener('click', ()=> openTutorial('settings'));

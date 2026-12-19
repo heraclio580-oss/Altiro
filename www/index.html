@@ -20006,6 +20006,9 @@ function runSplitList(logged){
 // so they're left out (the route stays, with a note).
 function routeTrackedMiles(logged){
   if(!logged || !logged.route) return 0;
+  // The distance the phone itself measured, when the watch's numbers replaced it: its splits were
+  // stretched to the watch's distance then, so they'd make a part-way route look whole.
+  if(logged.routeFrom!=='strava' && Number(logged.phoneDistance) > 0) return Number(logged.phoneDistance);
   const every = logged.splitEvery>1 ? logged.splitEvery : 1, ls = logged.lastSplit;
   let units = Array.isArray(logged.splits) && (logged.splits.length || ls) ? logged.splits.length*every + (ls ? (ls.dist!=null ? ls.dist : ls.mi || 0)*every : 0) : 0;
   if(units>0) return logged.splitUnit==='km' ? units*1000/MI_M : units;

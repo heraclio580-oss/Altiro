@@ -191,6 +191,27 @@ const line = (mi, n)=> Array.from({length: n+1}, (_, i)=> [34.20 + i/n*mi*0.0145
     dom.window.close();
   }
 
+  // ---- A run paused in a pocket part-way: the phone tracked 2.4 mi, the watch all 3.92 mi. Strava's numbers
+  // already replaced the phone's -- and its splits were stretched to 3.92 mi then, so they looked whole.
+  // The next sync: Strava's whole route, and the stretched splits go. ----
+  {
+    const backend = makeBackend({connected:true});
+    const logId = backend.addLog('2026-12-19', {});
+    backend.db.manual_entries.e3 = {id:'e3', workout_log_id: logId, name:'Easy Run', type:'run', volume:'3.92 mi', notes:'', distance: 3.92, duration_min: 56.65,
+      performance: {distance: 3.92, time: 56.65, source: 'gps', stravaId: 801, fromWatch: true, numbersFrom: 'strava', phoneDistance: 2.4, phoneTime: 30,
+        route: [line(2.4, 24)], splits: [647, 726, 760], lastSplit: {dist: 0.92, sec: 700}, splitUnit: 'mi',
+        elevProfile: {d: [0, 2000, 3860], a: [524, 560, 600]}}};
+    const full = encode(line(3.92, 40));
+    backend.addStrava(801, '2026-12-19', 'Morning Run', 6309, 3399, {sport_type:'Run', applied_at:'2026-12-19T16:30:00Z', route_polyline: full, elev_profile: {d: [0, 3000, 6309], a: [524, 600, 607], loss: 129}});
+    const dom = open(backend, '2026-12-19');
+    await wait(2500);
+    const p = backend.db.manual_entries.e3.performance;
+    check('A run paused part-way (phone 2.4 of 3.92 mi), its splits stretched to look whole: takes Strava\'s whole route', Array.isArray(p.route) && p.route[0]===full && p.routeFrom==='strava', JSON.stringify({rf: p.routeFrom, r: String(p.route && p.route[0]).slice(0, 20)}));
+    check('...the stretched splits go, the height line is Strava\'s', !p.splits && !p.lastSplit && p.elevFrom==='strava', JSON.stringify({s: p.splits, ef: p.elevFrom}));
+    check('...its distance and time stay (3.92 mi, 56:39)', p.distance===3.92 && p.time===56.65);
+    dom.window.close();
+  }
+
   console.log(failures ? `${failures} FAILED` : 'ALL DONE');
   process.exit(failures ? 1 : 0);
 })().catch(e => { console.log('TEST THREW:', e.stack || e); process.exit(1); });

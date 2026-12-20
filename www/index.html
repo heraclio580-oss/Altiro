@@ -20015,6 +20015,49 @@ function routeTrackedMiles(logged){
   const m = routeSegments(logged.route).reduce((t, sg)=>{ for(let i=1; i<sg.length; i++) t += haversineM(sg[i-1], sg[i]); return t; }, 0);
   return m/MI_M;
 }
+// The miles of the watch's route (a Strava polyline) the phone's route didn't follow: walking along the
+// watch's route, the stretches with no point of the phone's near them in the same order. In order, so the
+// way back of an out-and-back the phone missed (paused in a pocket, say) counts, though it lies on the way out.
+const ROUTE_NEAR_M = 75, ROUTE_STEP_M = 20;
+function routeMissedMiles(phoneRoute, watchRoute){
+  const watch = routeSegments([watchRoute]), phone = routeSegments(phoneRoute);
+  if(!watch.length || !phone.length) return 0;
+  const lat0 = watch[0][0][0], lng0 = watch[0][0][1], kx = Math.cos(lat0*Math.PI/180)*111320, ky = 110540;
+  const xy = p=> [(p[1]-lng0)*kx, (p[0]-lat0)*ky];
+  // Points every `step` metres along each part of a route, in order.
+  const along = (segs, step)=>{
+    const out = [];
+    segs.forEach(sg=>{
+      let prev = xy(sg[0]); out.push(prev);
+      for(let i=1; i<sg.length; i++){
+        const cur = xy(sg[i]), d = Math.hypot(cur[0]-prev[0], cur[1]-prev[1]), n = Math.floor(d/step);
+        for(let k=1; k<=n; k++) out.push([prev[0] + (cur[0]-prev[0])*k*step/d, prev[1] + (cur[1]-prev[1])*k*step/d]);
+        if(d - n*step > step/4 || i===sg.length-1) out.push(cur);
+        prev = cur;
+      }
+    });
+    return out;
+  };
+  const ph = along(phone, 10), wa = along(watch, ROUTE_STEP_M);
+  const cell = ROUTE_NEAR_M, grid = new Map(), keyOf = (cx, cy)=> cx + ',' + cy;
+  ph.forEach((p, i)=>{ const k = keyOf(Math.floor(p[0]/cell), Math.floor(p[1]/cell)); (grid.get(k) || grid.set(k, []).get(k)).push(i); });
+  // The longest run of the watch's points each matched to a phone point later than the one before:
+  // the watch's points the phone followed, in order.
+  const tails = [];
+  wa.forEach(p=>{
+    const cx = Math.floor(p[0]/cell), cy = Math.floor(p[1]/cell), near = [];
+    for(let dx=-1; dx<=1; dx++) for(let dy=-1; dy<=1; dy++) (grid.get(keyOf(cx+dx, cy+dy)) || []).forEach(i=>{
+      if(Math.hypot(ph[i][0]-p[0], ph[i][1]-p[1]) <= ROUTE_NEAR_M) near.push(i);
+    });
+    // (Highest first, so this one point is counted at most once.)
+    near.sort((a, b)=> b - a).forEach(i=>{
+      let lo = 0, hi = tails.length;
+      while(lo < hi){ const mid = (lo + hi) >> 1; if(tails[mid] < i) lo = mid + 1; else hi = mid; }
+      tails[lo] = i;
+    });
+  });
+  return Math.max(0, wa.length - tails.length) * ROUTE_STEP_M / MI_M;
+}
 function routePartialMiles(logged){
   // (Only when the watch's numbers replaced the phone's: a run just linked to its Strava copy keeps its own.)
   if(!logged || !logged.route || logged.routeFrom==='strava' || !(logged.stravaId || logged.healthId || logged.fromWatch || logged.numbersFrom)) return 0;
@@ -22045,12 +22088,19 @@ function takeWatchRoute(target, route, miles, prof){
   }
   const whole = Math.max(Number(perf.distance) || 0, Number(miles) || 0);
   const tracked = perf.route ? routeTrackedMiles(perf) : 0;
-  if(perf.route && !(tracked>0 && whole > tracked*1.15 + 0.25)) return false;
+  let phoneMi = tracked;
+  if(perf.route && !(tracked>0 && whole > tracked*1.15 + 0.25)){
+    // Close enough in length, but the phone may still have missed a stretch the watch has (a short
+    // pause in a pocket): the routes themselves compared.
+    const missed = routeMissedMiles(perf.route, route);
+    if(!(missed >= Math.max(0.25, whole*0.1))) return false;
+    phoneMi = Math.max(0, Math.min(tracked || whole, whole - missed));
+  }
   const next = {...perf, route: [route], routeFrom: 'strava'};
   if(perf.route){
     ['splits', 'lastSplit', 'elevProfile', 'elevLoss', 'bests'].forEach(k=> delete next[k]);
     if(next.bestsFrom!=='strava') delete next.bestsFrom;
-    next.phoneMiles = Math.round(tracked*100)/100;
+    next.phoneMiles = Math.round(phoneMi*100)/100;
   }
   storeLoggedPerformance(target, r, withWatchProfile(next, prof));
   return true;

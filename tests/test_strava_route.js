@@ -212,6 +212,49 @@ const line = (mi, n)=> Array.from({length: n+1}, (_, i)=> [34.20 + i/n*mi*0.0145
     dom.window.close();
   }
 
+  // ---- Out, a loop, and back the same way (3.9 mi). Paused in a pocket for only the last 0.6 mi: the phone's
+  // 3.3 mi is close enough to the watch's 3.92 that the lengths alone don't show it, and the stretch missed
+  // lies right on the way out. Compared in order, the routes do show it: Strava's whole route. ----
+  const MI_LAT = 1/69.05, MI_LNG = 1/(69.05*Math.cos(34.2*Math.PI/180));
+  const path = (from, dLatMi, dLngMi, n)=> Array.from({length: n+1}, (_, i)=> [from[0] + dLatMi*MI_LAT*i/n, from[1] + dLngMi*MI_LNG*i/n]);
+  const start = [34.20, -117.60], out = path(start, 1.4, 0, 28), top = out[out.length-1];
+  const R = 1.1/(2*Math.PI);
+  const loop = Array.from({length: 41}, (_, i)=>{ const a = -Math.PI/2 + i/40*2*Math.PI; return [top[0] + (R + R*Math.sin(a))*MI_LAT, top[1] + R*Math.cos(a)*MI_LNG]; });
+  const back = out.slice().reverse();
+  const wholeRun = [...out, ...loop.slice(1), ...back.slice(1)];
+  const partRun = [...out, ...loop.slice(1), ...back.slice(1, 17)]; // (back 0.8 of its 1.4 mi)
+  {
+    const backend = makeBackend({connected:true});
+    const logId = backend.addLog('2026-12-19', {});
+    backend.db.manual_entries.e4 = {id:'e4', workout_log_id: logId, name:'Easy Run', type:'run', volume:'3.92 mi', notes:'', distance: 3.92, duration_min: 56.65,
+      performance: {distance: 3.92, time: 56.65, source: 'gps', stravaId: 802, fromWatch: true, numbersFrom: 'strava', phoneDistance: 3.3, phoneTime: 47,
+        route: [partRun], splits: [647, 726, 760], lastSplit: {dist: 0.92, sec: 700}, splitUnit: 'mi', elevProfile: {d: [0, 2000, 5300], a: [524, 560, 600]}}};
+    const full = encode(wholeRun);
+    backend.addStrava(802, '2026-12-19', 'Morning Run', 6309, 3399, {sport_type:'Run', applied_at:'2026-12-19T16:30:00Z', route_polyline: full, elev_profile: {d: [0, 3000, 6309], a: [524, 600, 524], loss: 129}});
+    const dom = open(backend, '2026-12-20');
+    await wait(2500);
+    const p = backend.db.manual_entries.e4.performance;
+    check('Out, a loop and back, the phone missing the last 0.6 mi of the way back (3.3 of 3.92 mi): takes Strava\'s whole route', Array.isArray(p.route) && p.route[0]===full && p.routeFrom==='strava', JSON.stringify({rf: p.routeFrom}));
+    check('...the stretched splits go, the height line is Strava\'s, about 3.3 mi noted as the phone\'s', !p.splits && !p.lastSplit && p.elevFrom==='strava' && Math.abs(p.phoneMiles - 3.3) < 0.15, JSON.stringify({s: p.splits, ef: p.elevFrom, pm: p.phoneMiles}));
+    dom.window.close();
+  }
+  // ---- The same run tracked the whole way, GPS wobbling 10 m or so and a bit short (3.8 mi): keeps its own ----
+  {
+    const backend = makeBackend({connected:true});
+    const logId = backend.addLog('2026-12-19', {});
+    let seed = 7; const rnd = ()=> ((seed = (seed*16807) % 2147483647) / 2147483647 - 0.5);
+    const wobbly = wholeRun.map(([a, b])=> [a + rnd()*0.0002, b + rnd()*0.0002]);
+    backend.db.manual_entries.e5 = {id:'e5', workout_log_id: logId, name:'Easy Run', type:'run', volume:'3.92 mi', notes:'', distance: 3.92, duration_min: 56.65,
+      performance: {distance: 3.92, time: 56.65, source: 'gps', stravaId: 803, fromWatch: true, numbersFrom: 'strava', phoneDistance: 3.8, phoneTime: 55,
+        route: [wobbly], splits: [860, 870, 880], lastSplit: {dist: 0.92, sec: 800}, splitUnit: 'mi'}};
+    backend.addStrava(803, '2026-12-19', 'Morning Run', 6309, 3399, {sport_type:'Run', applied_at:'2026-12-19T16:30:00Z', route_polyline: encode(wholeRun)});
+    const dom = open(backend, '2026-12-20');
+    await wait(2500);
+    const p = backend.db.manual_entries.e5.performance;
+    check('The same run tracked the whole way, GPS wobbling: keeps its own route and splits', Array.isArray(p.route) && typeof p.route[0]!=='string' && p.routeFrom!=='strava' && p.splits && p.splits.length===3, JSON.stringify({rf: p.routeFrom}));
+    dom.window.close();
+  }
+
   console.log(failures ? `${failures} FAILED` : 'ALL DONE');
   process.exit(failures ? 1 : 0);
 })().catch(e => { console.log('TEST THREW:', e.stack || e); process.exit(1); });

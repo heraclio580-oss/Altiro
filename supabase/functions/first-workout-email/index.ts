@@ -1,12 +1,13 @@
 // The first-workout email -- a Supabase Edge Function, run every hour by pg_cron.
 //
 // Many new users finished setting up their plan and never logged a workout. The app shows a "Your first
-// workout" card when they open it; this reaches the ones who don't come back: one email, a day or so after
-// signing up (20 to 72 hours), to anyone whose account has no workout logged yet -- in their language
-// (profiles.lang), with the easy ways in (today's workout, a quick walk tracked with GPS, or the 15-minute
-// starter at home) and a button to
-// open Altiro. Each account gets it once (profiles.first_workout_email_at); "Unsubscribe" in the email (and
-// the List-Unsubscribe header) turns it off for good (profiles.email_opt_out) in one click.
+// workout" card when they open it; this reaches the ones who don't come back: an email a day after signing
+// up (24 to 72 hours) to anyone whose account has no workout logged yet -- in their language (profiles.lang),
+// with the easy ways in (today's workout, a quick walk tracked with GPS, or the 15-minute starter at home)
+// and a button to open Altiro (profiles.first_workout_email_at). Then a shorter reminder every 3 days, up to
+// MAX_REMINDERS of them, the last saying it's the last (profiles.reminder_emails_sent and
+// last_reminder_email_at). They stop as soon as a workout is logged. "Unsubscribe" in every email (and the
+// List-Unsubscribe header) turns them all off for good (profiles.email_opt_out) in one click.
 //
 // Called by the cron job with an x-cron-secret header (the same secret as workout-reminders), and by the
 // unsubscribe link (GET ?u=<user id>&t=<signature>; the signature is made with that secret, so a link
@@ -23,15 +24,24 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
 
 export const FUNCTION_URL = "https://ylzyqdeciysvufpffatu.supabase.co/functions/v1/first-workout-email";
 const APP_URL = "https://getaltiro.app/";
-const MIN_AGE_H = 20, MAX_AGE_H = 72, PER_RUN = 50;
+const MIN_AGE_H = 24, MAX_AGE_H = 72, PER_RUN = 50;
+// A reminder every 3 days after the email before it. The job runs hourly at the same minute, so a little under
+// 72 hours, or a run a few seconds early would wait another hour.
+export const REMINDER_EVERY_H = 71.5, MAX_REMINDERS = 4;
 
-export type Candidate = { id: string; lang: string | null; created_at: string; total_workouts: number | null; badges: Record<string, unknown> | null };
+export type Candidate = { id: string; lang: string | null; created_at: string; total_workouts: number | null; badges: Record<string, unknown> | null; reminder_emails_sent?: number | null };
 export type Db = {
   // Accounts made between `from` and `to`, not emailed yet and not unsubscribed.
   candidates(fromIso: string, toIso: string, limit: number): Promise<Candidate[]>;
+  // Accounts sent the first email, not unsubscribed, with fewer than `max` reminders, and their last email
+  // (the first one, or the last reminder) at or before `beforeIso`.
+  reminderCandidates(beforeIso: string, max: number, limit: number): Promise<Candidate[]>;
   hasWorkout(userId: string): Promise<boolean>;
   emailFor(userId: string): Promise<string | null>;
   markEmailed(userId: string, atIso: string): Promise<void>;
+  markReminded(userId: string, atIso: string, count: number): Promise<void>;
+  // No more emails for this account (a workout logged, or no address): `first` also marks the first email done.
+  stopEmails(userId: string, atIso: string, first: boolean): Promise<void>;
   optOut(userId: string): Promise<boolean>;
 };
 export type Deps = { db: Db; env(name: string): string | undefined; fetch(input: string, init: RequestInit): Promise<Response>; now(): number };
@@ -63,7 +73,7 @@ const WORDS = {
     c: "Rather stay in? Do the 15-minute starter at home: squats, push-ups, glute bridges and a plank, no equipment.",
     cta: "Open Altiro",
     sign: "See you on Day 1,\nThe Altiro team",
-    foot: "You're getting this one email because you signed up for Altiro.",
+    foot: "You're getting this because you signed up for Altiro and haven't logged a workout yet.",
     unsub: "Unsubscribe",
   },
   es: {
@@ -75,23 +85,69 @@ const WORDS = {
     c: "¿Prefieres quedarte en casa? Haz el inicio de 15 minutos: sentadillas, flexiones, puentes de glúteo y una plancha, sin equipo.",
     cta: "Abrir Altiro",
     sign: "Nos vemos en el Día 1,\nEl equipo de Altiro",
-    foot: "Recibes este único correo porque te registraste en Altiro.",
+    foot: "Recibes este correo porque te registraste en Altiro y aún no has registrado un entrenamiento.",
     unsub: "Darte de baja",
   },
 };
+
+// The reminders, every 3 days after the first email: short, each one different, the last saying it's the last.
+const REMINDERS = {
+  en: [
+    { subject: "Your Altiro plan is still waiting for you",
+      p: ["It's been a few days since you set up your plan. One short workout is all it takes to get going.",
+          "Open Altiro and tap Start on today's workout, take a walk of 5 minutes or more with Track with GPS, or do the 15-minute starter at home."] },
+    { subject: "Start small: 5 minutes counts",
+      p: ["The easiest first workout is a short one. A walk of 5 minutes or more, tracked in Altiro with Track with GPS, counts as your first workout.",
+          "Once it's logged, your plan, streak and trophies start from there."] },
+    { subject: "Today's workout is ready",
+      p: ["Missed a few days? That's fine. There's nothing to catch up on.",
+          "Open Altiro and tap Start on today's workout, or pick the 15-minute starter at home: squats, push-ups, glute bridges and a plank, no equipment."] },
+    { subject: "Last reminder: your plan is ready when you are",
+      p: ["This is the last reminder we'll send. Your plan stays ready whenever you want to start.",
+          "When you do, open Altiro and tap Start on today's workout, or take a 5-minute walk with Track with GPS."] },
+  ],
+  es: [
+    { subject: "Tu plan de Altiro te sigue esperando",
+      p: ["Han pasado unos días desde que creaste tu plan. Un entrenamiento corto es todo lo que necesitas para empezar.",
+          "Abre Altiro y toca Empezar en el entrenamiento de hoy, sal a caminar 5 minutos o más con Registrar con GPS, o haz el inicio de 15 minutos en casa."] },
+    { subject: "Empieza poco a poco: 5 minutos cuentan",
+      p: ["El primer entrenamiento más fácil es uno corto. Una caminata de 5 minutos o más, registrada en Altiro con Registrar con GPS, cuenta como tu primer entrenamiento.",
+          "Una vez registrado, tu plan, tu racha y tus trofeos empiezan desde ahí."] },
+    { subject: "Tu entrenamiento de hoy está listo",
+      p: ["¿Te saltaste unos días? No pasa nada. No hay nada que recuperar.",
+          "Abre Altiro y toca Empezar en el entrenamiento de hoy, o elige el inicio de 15 minutos en casa: sentadillas, flexiones, puentes de glúteo y una plancha, sin equipo."] },
+    { subject: "Último recordatorio: tu plan está listo cuando tú lo estés",
+      p: ["Este es el último recordatorio que te enviaremos. Tu plan sigue listo cuando quieras empezar.",
+          "Cuando lo hagas, abre Altiro y toca Empezar en el entrenamiento de hoy, o sal a caminar 5 minutos con Registrar con GPS."] },
+  ],
+};
+const REMINDER_SIGN = { en: "The Altiro team", es: "El equipo de Altiro" };
+const P = `<p style="font-size:16px;line-height:1.5;margin:0 0 14px;">`;
+function shell(w: typeof WORDS.en, body: string, sign: string, unsub: string) {
+  return `<!doctype html><html><body style="margin:0;background:#0b0b0c;font-family:-apple-system,'Segoe UI',Arial,sans-serif;color:#f5f5f5;">
+<div style="max-width:520px;margin:0 auto;padding:28px 22px;">
+${body}
+<p style="margin:0 0 26px;"><a href="${APP_URL}" style="display:inline-block;background:#da1419;color:#ffffff;text-decoration:none;font-weight:700;font-size:15px;padding:13px 26px;border-radius:999px;">${esc(w.cta)}</a></p>
+<p style="font-size:15px;line-height:1.5;margin:0 0 30px;white-space:pre-line;color:#b4b4b8;">${esc(sign)}</p>
+<p style="font-size:12px;line-height:1.5;color:#8a8a8e;margin:0;">${esc(w.foot)} <a href="${esc(unsub)}" style="color:#8a8a8e;">${esc(w.unsub)}</a></p>
+</div></body></html>`;
+}
 export function buildEmail(lang: string | null, unsub: string) {
   const w = WORDS[lang === "es" ? "es" : "en"];
   const text = [w.hi, "", w.p1, "", `1. ${w.a}`, `2. ${w.b}`, `3. ${w.c}`, "", `${w.cta}: ${APP_URL}`, "", w.sign, "", "--", w.foot, `${w.unsub}: ${unsub}`].join("\n");
-  const html = `<!doctype html><html><body style="margin:0;background:#0b0b0c;font-family:-apple-system,'Segoe UI',Arial,sans-serif;color:#f5f5f5;">
-<div style="max-width:520px;margin:0 auto;padding:28px 22px;">
-<p style="font-size:16px;line-height:1.5;margin:0 0 14px;">${esc(w.hi)}</p>
-<p style="font-size:16px;line-height:1.5;margin:0 0 14px;">${esc(w.p1)}</p>
-<ol style="font-size:16px;line-height:1.5;margin:0 0 22px;padding-left:22px;"><li style="margin-bottom:8px;">${esc(w.a)}</li><li style="margin-bottom:8px;">${esc(w.b)}</li><li>${esc(w.c)}</li></ol>
-<p style="margin:0 0 26px;"><a href="${APP_URL}" style="display:inline-block;background:#da1419;color:#ffffff;text-decoration:none;font-weight:700;font-size:15px;padding:13px 26px;border-radius:999px;">${esc(w.cta)}</a></p>
-<p style="font-size:15px;line-height:1.5;margin:0 0 30px;white-space:pre-line;color:#b4b4b8;">${esc(w.sign)}</p>
-<p style="font-size:12px;line-height:1.5;color:#8a8a8e;margin:0;">${esc(w.foot)} <a href="${esc(unsub)}" style="color:#8a8a8e;">${esc(w.unsub)}</a></p>
-</div></body></html>`;
+  const html = shell(w, `${P}${esc(w.hi)}</p>
+${P}${esc(w.p1)}</p>
+<ol style="font-size:16px;line-height:1.5;margin:0 0 22px;padding-left:22px;"><li style="margin-bottom:8px;">${esc(w.a)}</li><li style="margin-bottom:8px;">${esc(w.b)}</li><li>${esc(w.c)}</li></ol>`, w.sign, unsub);
   return { subject: w.subject, text, html };
+}
+// Reminder n (1 to MAX_REMINDERS).
+export function buildReminder(lang: string | null, n: number, unsub: string) {
+  const l = lang === "es" ? "es" : "en", w = WORDS[l], r = REMINDERS[l][Math.min(Math.max(n, 1), REMINDERS[l].length) - 1];
+  const text = [w.hi, "", ...r.p.flatMap((x) => [x, ""]), `${w.cta}: ${APP_URL}`, "", REMINDER_SIGN[l], "", "--", w.foot, `${w.unsub}: ${unsub}`].join("\n");
+  const html = shell(w, `${P}${esc(w.hi)}</p>
+${r.p.map((x) => `${P}${esc(x)}</p>`).join("\n")}
+<div style="height:8px;"></div>`, REMINDER_SIGN[l], unsub);
+  return { subject: r.subject, text, html };
 }
 
 // No workout yet: none counted on the profile, no first-workout badge, and none in the logs.
@@ -129,15 +185,18 @@ export function makeHandler(deps: Deps) {
     if (!apiKey) return Response.json({ error: "not_configured" }, { status: 500 });
     const now = deps.now();
     const from = new Date(now - MAX_AGE_H * 3600_000).toISOString(), to = new Date(now - MIN_AGE_H * 3600_000).toISOString();
-    const list = await deps.db.candidates(from, to, PER_RUN);
-    let sent = 0, skipped = 0, failed = 0;
-    for (const c of list) {
+    const nowIso = new Date(now).toISOString();
+    const firsts = await deps.db.candidates(from, to, PER_RUN);
+    const reminders = await deps.db.reminderCandidates(new Date(now - REMINDER_EVERY_H * 3600_000).toISOString(), MAX_REMINDERS, PER_RUN);
+    const list = [...firsts.map((c) => ({ c, n: 0 })), ...reminders.map((c) => ({ c, n: (c.reminder_emails_sent || 0) + 1 }))];
+    let sent = 0, skipped = 0, failed = 0, reminded = 0;
+    for (const { c, n } of list) {
       try {
-        if (!(await stillNoWorkout(deps, c))) { await deps.db.markEmailed(c.id, new Date(now).toISOString()); skipped++; continue; }
+        if (!(await stillNoWorkout(deps, c))) { await deps.db.stopEmails(c.id, nowIso, n === 0); skipped++; continue; }
         const addr = await deps.db.emailFor(c.id);
-        if (!addr) { await deps.db.markEmailed(c.id, new Date(now).toISOString()); skipped++; continue; }
+        if (!addr) { await deps.db.stopEmails(c.id, nowIso, n === 0); skipped++; continue; }
         const unsub = await unsubscribeUrl(c.id, secret, c.lang);
-        const email = buildEmail(c.lang, unsub);
+        const email = n === 0 ? buildEmail(c.lang, unsub) : buildReminder(c.lang, n, unsub);
         const res = await deps.fetch("https://api.resend.com/emails", {
           method: "POST",
           headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
@@ -149,14 +208,14 @@ export function makeHandler(deps: Deps) {
           }),
         });
         if (!res.ok) { failed++; console.log(JSON.stringify({ email_failed: res.status, text: (await res.text()).slice(0, 200) })); continue; }
-        await deps.db.markEmailed(c.id, new Date(now).toISOString());
-        sent++;
+        if (n === 0) { await deps.db.markEmailed(c.id, nowIso); sent++; }
+        else { await deps.db.markReminded(c.id, nowIso, n); reminded++; }
       } catch (e) {
         failed++;
         console.log(JSON.stringify({ email_error: String((e as Error).message || e) }));
       }
     }
-    return Response.json({ candidates: list.length, sent, skipped, failed });
+    return Response.json({ candidates: list.length, sent, reminded, skipped, failed });
   };
 }
 
@@ -168,6 +227,14 @@ function supabaseDb(): Db {
       const { data, error } = await admin.from("profiles").select("id, lang, created_at, total_workouts, badges")
         .gte("created_at", fromIso).lte("created_at", toIso).is("first_workout_email_at", null).not("email_opt_out", "is", true)
         .order("created_at", { ascending: true }).limit(limit);
+      if (error) throw error;
+      return data || [];
+    },
+    async reminderCandidates(beforeIso, max, limit) {
+      const { data, error } = await admin.from("profiles").select("id, lang, created_at, total_workouts, badges, reminder_emails_sent")
+        .not("first_workout_email_at", "is", null).not("email_opt_out", "is", true).lt("reminder_emails_sent", max)
+        .or(`last_reminder_email_at.lte.${beforeIso},and(last_reminder_email_at.is.null,first_workout_email_at.lte.${beforeIso})`)
+        .order("first_workout_email_at", { ascending: true }).limit(limit);
       if (error) throw error;
       return data || [];
     },
@@ -185,6 +252,10 @@ function supabaseDb(): Db {
       return data && data.user && data.user.email || null;
     },
     async markEmailed(userId, atIso) { check(await admin.from("profiles").update({ first_workout_email_at: atIso }).eq("id", userId)); },
+    async markReminded(userId, atIso, count) { check(await admin.from("profiles").update({ reminder_emails_sent: count, last_reminder_email_at: atIso }).eq("id", userId)); },
+    async stopEmails(userId, atIso, first) {
+      check(await admin.from("profiles").update({ reminder_emails_sent: MAX_REMINDERS, ...(first ? { first_workout_email_at: atIso } : {}) }).eq("id", userId));
+    },
     async optOut(userId) { const r = await admin.from("profiles").update({ email_opt_out: true }).eq("id", userId); check(r); return true; },
   };
 }

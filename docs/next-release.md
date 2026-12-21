@@ -17,8 +17,8 @@ Live now: Android 1.0.21, iPhone 1.0.18.
 
 - **HeyCatch update (heycatch.ai/agents.md):** SDK 0.8.5 -> 0.8.6 on every page; the /get page counted too;
   short links in the guide's platform format (/x X, /i Instagram, ...); the subscription webhook sends
-  subscription_started over HTTP (Deno isn't Node). Needs a website publish, and the revenuecat-webhook
-  function redeployed in Supabase.
+  subscription_started over HTTP (Deno isn't Node). Needs a website publish (the revenuecat-webhook
+  function is already redeployed in Supabase).
 
 ## Noted, not changed yet
 - **Pyramid weights at light loads:** a light pyramid can repeat a weight ("30 · 30 · 35").

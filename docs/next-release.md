@@ -9,6 +9,12 @@ Live now: Android 1.0.21, iPhone 1.0.18.
   the missed stretch lies along the way out. Runs from the last 30 days fix themselves on the next sync.
   Full suite passed (233/0).
 
+- **SEO audit fixes (website only):** the Runna and Edge comparisons, the hybrid training guide and the
+  changelog extended past 800 words with question headings and Article markup; the changelog brought up to
+  Dec 19; the sitemap's dates now come from git at each deploy. Needs a website publish to count.
+- **SEO, outside the repo (for you):** HSTS header and security headers can only come from Cloudflare
+  (if the site is proxied); Enforce HTTPS in GitHub Pages settings.
+
 ## Noted, not changed yet
 - **Pyramid weights at light loads:** a light pyramid can repeat a weight ("30 · 30 · 35").
 

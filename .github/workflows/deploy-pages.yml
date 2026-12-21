@@ -22,7 +22,12 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url || steps.deployment_retry.outputs.page_url || steps.deployment_last.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # (the whole history: the sitemap's dates come from it)
       - uses: actions/configure-pages@v5
+      # Each page's lastmod in the sitemap: the day its file last changed, not a date typed by hand.
+      - name: Sitemap dates
+        run: sh scripts/sitemap-dates.sh
       # Stamp the build so open copies of the site can tell a newer version is out (see checkForUpdate).
       - name: Stamp build
         run: |

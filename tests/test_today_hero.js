@@ -107,7 +107,7 @@ function openSession(backend, opts = {}){
   doc.getElementById('saveLogPerf').click(); await wait(60);
   go('home'); await wait(30);
   check('Done: the card says so', doc.getElementById('todayHero').classList.contains('done') && text('thTitle')==='Nice work.' && text('thSub')==="That's 2 weeks in a row.", `${text('thTitle')} | ${text('thSub')}`);
-  check('...shows what\'s next', text('thNext')==='Next up: Leg Day · tomorrow', text('thNext'));
+  check('...shows what\'s next', text('thNext')==='Next up · TomorrowLeg Day · 45 min', text('thNext'));
   check('...and the button is a done badge, not an action', doc.getElementById('recordBtn').classList.contains('done') && text('recordBtn')==='Completed');
 
   // ---- the streak ----
@@ -176,7 +176,7 @@ function openSession(backend, opts = {}){
   await wait(300);
   const d5 = dom5.window.document;
   [...d5.querySelectorAll('.proto-pill')].find(p => p.dataset.navId === 'home').click(); await wait(30);
-  check('Rest day: a calm card, no Start button to press, and what\'s next', d5.getElementById('todayHero').classList.contains('rest') && d5.getElementById('thTitle').textContent==='Recover and recharge.' && d5.getElementById('recordBtn').classList.contains('disabled') && d5.getElementById('thNext').textContent==='Next up: Leg Day · tomorrow', d5.getElementById('thNext').textContent);
+  check('Rest day: a calm card, a short stretch to start, and what\'s next', d5.getElementById('todayHero').classList.contains('rest') && d5.getElementById('thTitle').textContent==='Recover and recharge.' && d5.getElementById('recordBtn').classList.contains('calm') && d5.getElementById('recordBtn').textContent.trim()==='Start a 10-min stretch' && d5.getElementById('thNext').textContent==='Next up · TomorrowLeg Day · 45 min', d5.getElementById('thNext').textContent);
   check('...and the streak still counts this week and last', d5.getElementById('streakChip').textContent.trim()==='2 WEEK STREAK', d5.getElementById('streakChip').textContent.trim());
 
   // Spanish

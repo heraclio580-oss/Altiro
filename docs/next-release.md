@@ -25,6 +25,18 @@ Live now: Android 1.0.21, iPhone 1.0.18.
   December 2026", and a link to all the reviews (not in the Android app). Spanish: translated, and says so.
   Live on the website; the apps get it with the next builds.
 
+- **Home always has a next step:** a rest day offers a 10-minute stretch, a walk or something else to log, and
+  the next workout a tap away. After a missed workout (last 3 days) Home asks: do it today, pick another day
+  or skip it, with Undo. With a workout already today, the missed one is one line under Start.
+  The stretch is saved but never counts: not the week, streak, badges or reminders.
+- **Finish screen:** each lift compared with last time (up in green, the rest in grey) and the change in total
+  volume; then one box: rest and recover (tips open with a tap), what's next with "Remind me" when reminders
+  are off, the streak and the next badge.
+- **Fixed: moving a missed workout is saved to the account now.** "Shift Rest of Week" and "Move to a Later
+  Day" changed only that device, so it came undone at the next sign-in; and shifting from a day missed last
+  week failed outright. "Move to a Later Day" also reaches into next week now.
+- **Fixed:** the exercise list on the finish screen touched the boxes above it.
+
 ## Noted, not changed yet
 - **Pyramid weights at light loads:** a light pyramid can repeat a weight ("30 · 30 · 35").
 

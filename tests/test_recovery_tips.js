@@ -44,7 +44,7 @@ check('Every tip in English and Spanish', all.length >= 15 && all.every(t=> t.en
   await wait(300);
   check('(set-up) the Summary is showing', !doc.getElementById('screen-summary').hidden);
   const items = [...doc.querySelectorAll('#summaryRecoveryList li')].map(li=> li.textContent);
-  check('The Summary: "Recover for your next workout", with its three tips', doc.getElementById('summaryRecoveryHead').textContent==='Recover for your next workout'
+  check('The Summary: "Rest and recover", a tap from its three tips', doc.getElementById('summaryRecoveryTitle').textContent==='Rest and recover' && doc.getElementById('summaryRecoveryList').hidden
     && items.length===3 && /^Rehydrate:/.test(items[0]) && /^Refuel:/.test(items[1]) && /^Rest:/.test(items[2]), JSON.stringify(items));
   console.log(failures ? `${failures} FAILED` : 'ALL DONE');
   process.exit(failures ? 1 : 0);

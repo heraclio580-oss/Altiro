@@ -531,9 +531,24 @@ textarea.text-input{height:auto;min-height:64px;padding:10px 12px;resize:vertica
 .forgot-link{display:block;margin:8px 0 0 auto;padding:4px 0;font-size:calc(12px * var(--fs, 1));}
 .forgot-link[hidden]{display:none;}
 .th-start.disabled{display:none;} /* a rest day: nothing to start -- the card says what's next instead */
-.th-next{position:relative;font-size:calc(12px * var(--fs, 1));color:var(--text-3);margin-top:10px;text-align:center;}
+.th-start.calm{background:var(--today-ring-tint);border:1.5px solid var(--today-ring-text);color:var(--text);box-shadow:none;}
+.th-start.calm:hover{background:var(--today-ring-tint);border-color:var(--text);}
+.th-row{position:relative;display:flex;gap:10px;margin-top:10px;}
+.th-row[hidden],.th-pick[hidden],.th-missed[hidden]{display:none;}
+.th-row button{flex:1;min-width:0;min-height:44px;padding:6px 10px;border:1px solid var(--border);border-radius:var(--r-pill);background:transparent;color:var(--text-2);font-family:inherit;font-size:calc(13px * var(--fs, 1));font-weight:600;cursor:pointer;}
+.th-row button:hover{color:var(--text);border-color:var(--hover-border);}
+.th-missed{position:relative;display:block;width:100%;min-height:44px;margin-top:6px;padding:6px 4px;border:none;background:none;color:var(--text-2);font-family:inherit;font-size:calc(13px * var(--fs, 1));line-height:1.4;text-align:center;cursor:pointer;}
+.th-missed b{white-space:nowrap;color:var(--text);font-weight:600;text-decoration:underline;text-underline-offset:3px;}
+.th-pick{position:relative;margin-top:10px;padding-top:10px;border-top:1px solid var(--divider);}
+.th-pick .mt-label{font-size:calc(12.5px * var(--fs, 1));color:var(--text-2);}
+.th-pick .chip,.move-target-row .chip{min-height:44px;font-family:inherit;}
+.th-next{position:relative;margin-top:14px;border-top:1px solid var(--divider);}
 .th-next:empty{display:none;}
-.th-next b{color:var(--text-2);font-weight:600;}
+.th-next button{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:12px 0 0;border:none;background:none;color:var(--text);font-family:inherit;text-align:left;cursor:pointer;}
+.th-next .a{flex:1;min-width:0;}
+.th-next .e{display:block;font-family:var(--font-mono);font-size:calc(10.5px * var(--fs, 1));letter-spacing:0.1em;text-transform:uppercase;color:var(--text-3);}
+.th-next .n{display:block;margin-top:3px;font-size:calc(14px * var(--fs, 1));font-weight:600;color:var(--text);overflow-wrap:anywhere;}
+.th-next svg{width:16px;height:16px;flex-shrink:0;color:var(--text-3);}
 @keyframes recPulse{0%,100%{box-shadow:0 6px 18px rgba(218,20,25,0.35);}50%{box-shadow:0 6px 26px rgba(218,20,25,0.65);}}
 @media (prefers-reduced-motion: reduce){.th-start.recording{animation:none;}}
 
@@ -826,13 +841,42 @@ textarea.text-input{height:auto;min-height:64px;padding:10px 12px;resize:vertica
 #logPerfExercisesList.ex-reordering .exercise-log-name{margin-bottom:0;}
 @media (prefers-reduced-motion: reduce){.ex-block{transition:none;}}
 .ss-head{font-family:var(--font-mono);font-size:calc(11.5px * var(--fs, 1));letter-spacing:0.06em;text-transform:uppercase;color:var(--accent);margin:4px 0 6px 2px;}
-.summary-exercises{margin:0 20px 14px;background:var(--card);border:1px solid var(--border);border-radius:var(--r-lg);padding:12px 14px;}
+.summary-exercises{margin:14px 20px 0;background:var(--card);border:1px solid var(--border);border-radius:var(--r-lg);padding:12px 14px;}
 .summary-exercises .se-row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 8px;padding:6px 0;font-size:calc(12.5px * var(--fs, 1));}
 .summary-exercises .se-row+.se-row{border-top:1px solid var(--divider-soft);}
 .summary-exercises .se-name{color:var(--text);min-width:0;}
 .summary-exercises .se-result{font-family:var(--font-mono);color:var(--text-2);min-width:0;margin-left:auto;text-align:right;overflow-wrap:anywhere;}
 .summary-exercises .se-row.stack{flex-direction:column;align-items:flex-start;}
 .summary-exercises .se-row.stack .se-result{margin-left:0;text-align:left;}
+.se-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:0 0 7px;}
+.se-head b{font-family:var(--font-display);font-size:calc(14px * var(--fs, 1));font-weight:600;color:var(--text);}
+.se-head span{font-size:calc(12px * var(--fs, 1));color:var(--text-3);white-space:nowrap;}
+.summary-exercises .se-head+.se-row{border-top:1px solid var(--divider-soft);}
+.summary-exercises .se-row.cmp{flex-wrap:nowrap;gap:10px;padding:9px 0;}
+.se-row.cmp .se-what{flex:1;min-width:0;}
+.se-row.cmp .se-name{display:block;font-size:calc(13px * var(--fs, 1));}
+.summary-exercises .se-row.cmp .se-result{display:block;margin:2px 0 0;text-align:left;font-size:calc(11.5px * var(--fs, 1));color:var(--text-3);}
+.chg{flex-shrink:0;font-family:var(--font-mono);font-size:calc(12px * var(--fs, 1));font-weight:600;color:var(--text-2);padding:3px 9px;border:1px solid transparent;border-radius:var(--r-pill);white-space:nowrap;}
+.chg.up{color:var(--ok-icon);background:var(--ok-bg);border-color:var(--ok-border);}
+.stats-grid .cell .v.with-chg{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 8px;}
+.summary-wrap{margin:14px 20px 0;padding:14px 14px 0;background:var(--card);border:1px solid var(--border);border-radius:var(--r-lg);}
+.sw-title{padding-bottom:12px;font-family:var(--font-display);font-size:calc(15px * var(--fs, 1));font-weight:600;color:var(--text);}
+.sw-title:empty{display:none;}
+.sw-part{border-top:1px solid var(--divider-soft);}
+.sw-title:empty + .sw-part{border-top:none;margin-top:-14px;}
+.sw-part[hidden]{display:none;}
+.sw-row{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:12px 0;color:var(--text);font-family:inherit;text-align:left;}
+button.sw-row{border:none;background:none;cursor:pointer;}
+.sw-ic{display:flex;align-items:center;justify-content:center;flex-shrink:0;width:34px;color:var(--text-2);}
+.sw-ic > svg:not(.badge-svg){width:22px;height:22px;}
+#summaryStreakIcon{color:var(--accent);}
+.sw-row .a{flex:1;min-width:0;}
+.sw-row .n{display:block;font-size:calc(14px * var(--fs, 1));font-weight:600;color:var(--text);overflow-wrap:anywhere;}
+.sw-row .l{display:block;margin-top:3px;font-size:calc(12.5px * var(--fs, 1));font-weight:400;line-height:1.4;color:var(--text-2);}
+.sw-row .bar-track{margin-top:8px;}
+.sw-row .bar-track[hidden]{display:none;}
+#summaryRemindBtn{flex-shrink:0;min-height:44px;padding:0 14px;border:1px solid var(--border);border-radius:var(--r-pill);background:transparent;color:var(--text);font-family:inherit;font-size:calc(13px * var(--fs, 1));font-weight:600;cursor:pointer;}
+#summaryRemindBtn:hover{border-color:var(--hover-border);}
 .r-exercise-list li{display:flex;justify-content:space-between;gap:8px;font-size:calc(11.5px * var(--fs, 1));color:var(--text-3);}
 .r-exercise-list li span{font-family:var(--font-mono);color:var(--text-2);flex-shrink:0;max-width:68%;text-align:right;overflow-wrap:anywhere;}
 .r-exercise-list li.rx-below{flex-direction:column;align-items:flex-start;gap:1px;}
@@ -1910,17 +1954,15 @@ a.install-nudge-add{text-decoration:none;}
 .share-sq.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent,#fff);}
 .share-sq:active{transform:scale(0.96);}
 .summary-note{margin:20px 20px 0;background:var(--card);border:1px solid var(--border);border-left:4px solid var(--accent);border-radius:var(--r-lg);padding:13px 14px;}
-.recovery-note .rn-head{font-family:var(--font-display);font-weight:600;font-size:calc(12px * var(--fs, 1));letter-spacing:0.05em;text-transform:uppercase;color:var(--text);margin-bottom:8px;}
-.recovery-note .rn-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px;}
-.recovery-note .rn-list li{font-size:calc(13px * var(--fs, 1));line-height:1.5;color:var(--text-2);}
-.recovery-note .rn-list b{color:var(--text);font-weight:600;}
+#summaryRecoveryHead::after{content:'';flex-shrink:0;width:7px;height:7px;margin:-4px 4px 0 0;border:solid var(--text-3);border-width:0 2px 2px 0;transform:rotate(45deg);}
+#summaryRecoveryHead[aria-expanded="true"]::after{margin-top:4px;transform:rotate(225deg);}
+.rn-list{list-style:none;margin:0;padding:0 0 14px 46px;display:flex;flex-direction:column;gap:7px;}
+.rn-list[hidden]{display:none;}
+.rn-list li{font-size:calc(13px * var(--fs, 1));line-height:1.5;color:var(--text-2);}
+.rn-list b{color:var(--text);font-weight:600;}
 .summary-note > .st-label{color:var(--text);}
 .summary-note p{font-size:calc(13px * var(--fs, 1));line-height:1.5;color:var(--text-2);margin:0;}
 
-.streak-band{margin:18px 20px 0;background:var(--ok-bg);border:1px solid var(--ok-border);border-radius:var(--r-lg);padding:12px 14px;display:flex;align-items:center;gap:10px;}
-.streak-band svg{width:20px;height:20px;color:var(--ok-icon);flex-shrink:0;}
-.streak-band .v{font-family:var(--font-display);font-weight:600;font-size:calc(15px * var(--fs, 1));color:var(--text);}
-.streak-band .l{font-size:calc(11px * var(--fs, 1));color:var(--text-2);margin-top:1px;}
 
 /* ---------- welcome ---------- */
 .welcome-bullets{display:flex;flex-direction:column;gap:8px;margin-top:20px;}
@@ -2631,6 +2673,10 @@ a.install-nudge-add{text-decoration:none;}
         </div>
       </div>
       <button class="th-start" id="recordBtn" type="button"><span class="th-start-ic" id="recordIcon"></span><span id="recordLabel"></span></button>
+      <!-- A rest day: a walk or anything else. After a missed workout: another day, or skip it. -->
+      <div class="th-row" id="thRow" hidden><button type="button" id="thAltA"></button><button type="button" id="thAltB"></button></div>
+      <button type="button" class="th-missed" id="thMissed" hidden></button>
+      <div class="th-pick" id="thPick" hidden></div>
       <div class="th-next" id="thNext"></div>
     </div>
 
@@ -2947,6 +2993,17 @@ a.install-nudge-add{text-decoration:none;}
     <a class="strava-view-link summary-strava" id="summaryStravaLink" target="_blank" rel="noopener" data-i18n="viewOnStrava" hidden></a>
     <p class="summary-source" id="summarySourceNote" hidden></p>
     <div id="summaryExercisesList" class="summary-exercises" hidden></div>
+    <!-- One box: well done, recover, the next workout (with a reminder for it, when they're off), and the
+         streak with how far the next badge is. -->
+    <div class="summary-wrap" id="summaryWrap">
+      <div class="sw-title" id="summaryWrapTitle"></div>
+      <div class="sw-part" id="summaryRecovery">
+        <button type="button" class="sw-row" id="summaryRecoveryHead" aria-expanded="false" aria-controls="summaryRecoveryList"><span class="sw-ic" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M10 2.5c3 3.6 5 6.2 5 9a5 5 0 0 1-10 0c0-2.8 2-5.4 5-9z"/></svg></span><span class="a"><span class="n" id="summaryRecoveryTitle"></span><span class="l" data-i18n="recoverLine"></span></span></button>
+        <ul class="rn-list" id="summaryRecoveryList" hidden></ul>
+      </div>
+      <div class="sw-part sw-row" id="summaryNext" hidden></div>
+      <div class="sw-part sw-row" id="summaryStreak"><span class="sw-ic" id="summaryStreakIcon" aria-hidden="true"></span><div class="a"><div class="n" id="summaryStreakVal"></div><div class="l" id="summaryStreakSub"></div><div class="bar-track" id="summaryBadgeBar" hidden><div class="bar-fill"></div></div></div></div>
+    </div>
     <div class="summary-note" id="summaryReviewCard" hidden>
       <div class="st-label" data-i18n="rateWorkoutLabel"></div>
       <input type="range" class="rating-slider" id="reviewRatingSlider" min="1" max="5" value="3">
@@ -2954,9 +3011,7 @@ a.install-nudge-add{text-decoration:none;}
       <textarea class="text-input" id="reviewNotesInput" rows="2" style="margin-top:12px;"></textarea>
       <button class="btn btn-primary" id="submitReviewBtn" style="width:100%;margin-top:12px;" data-i18n="submitReviewBtn"></button>
     </div>
-    <div class="summary-note recovery-note" id="summaryRecovery"><div class="rn-head" id="summaryRecoveryHead"></div><ul class="rn-list" id="summaryRecoveryList"></ul></div>
     <div class="summary-note" id="summaryProgressNote" style="border-left-color:var(--ok-border);" hidden><p id="summaryProgressMsg"></p></div>
-    <div class="streak-band"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M10 2c1 3-3 4-3 7a3 3 0 0 0 6 0c0-1-1-1.5-1-2.5 1.5 1 2 2.8 2 4.5a4 4 0 1 1-8 0C6 7 9 6 10 2z"/></svg><div><div class="v" id="summaryStreakVal"></div><div class="l" data-i18n="streakLine"></div></div></div>
     <!-- The whole day on one card, when it had two activities or more (see openDayShare). -->
     <button class="btn btn-ghost share-day-btn" id="shareDayBtn" type="button" hidden data-i18n="shareDayBtn"></button>
     <div class="footer-cta" style="border-top:none;background:transparent;margin-top:10px;">
@@ -4870,6 +4925,7 @@ const STR = {
     missedReason_busy: "Work / Busy",
     missedReason_rest: "Needed rest",
     missedReason_other: "Other",
+    missedReason_skipped: "Skipped",
     classPickLabel: "Class",
     classChoose: "Choose a class",
     classDaysLabel: "Days",
@@ -5154,7 +5210,7 @@ const STR = {
     shiftWeekBtn: "Shift Rest of Week",
     moveToLaterBtn: "Move to a Later Day",
     chooseDayPrompt: "Choose a day:",
-    noLaterRestDays: "No open days left this week",
+    noLaterRestDays: "No open days in the next week",
     adjustTitle: "Adjust Your Plan",
     focusRatioLabel: "Running vs. lifting",
     adjMoreOptions: "More options",
@@ -5253,7 +5309,6 @@ const STR = {
     shareStatSets: "Sets", shareStatReps: "Reps", shareStatVolume: "Volume", shareStatTopSet: "Top set", shareExercisesLabel: "Exercises",
     shareMore: "+{n} more", shareFastest: "fastest", shareFooter: "Tracked with Altiro", shareStreak: "{n}-week streak",
     shareText: "Just finished {title} with Altiro.",
-    streakLine: "Current streak — keep it going",
     dayStreakSuffix: "WEEK STREAK",
     statDistance: "Distance", statTime: "Time", statPace: "Pace",
     statTotalVolume: "Total Volume", statSetsReps: "Sets x Reps", statTopSet: "Top Set",
@@ -5289,7 +5344,20 @@ const STR = {
     streakExplainOne: "Every week with a workout adds a week. This week can't break your streak until it's over; a week with none ends it.",
     heroEyebrowDone: "Today · done", heroTitleDone: "Nice work.", heroSubDoneStreak: "That's {n} weeks in a row.", heroSubDone: "Today's workout is in the books.",
     heroEyebrowRest: "Rest day", heroTitleRest: "Recover and recharge.", heroSubRest: "Rest days are part of the plan. Recovery is where the progress happens.",
-    heroNext: "Next up: <b>{name}</b> · {day}", heroTomorrow: "tomorrow", heroRingLabel: "this week",
+    greetingMissed: "Pick up where you left off.",
+    startStretchLabel: "Start a 10-min stretch", restWalkBtn: "Go for a walk", restLogBtn: "Log something else",
+    heroSubStretched: "10-minute stretch done. That's plenty for a rest day.", heroSubStretching: "Easy does it. Your stretch is waiting.",
+    missedEyebrowYesterday: "Yesterday's workout", missedEyebrow: "{day}'s workout", missedTitle: "Still want your {name}?",
+    missedSubYesterday: "It didn't happen yesterday, and that's OK. Today is a rest day, so there's room for it.",
+    missedSub: "It didn't happen {day}, and that's OK. Today is a rest day, so there's room for it.",
+    missedDoToday: "Do it today", missedPickDay: "Pick another day", missedSkip: "Skip it",
+    missedLine: "{day}'s {name} is still open. <b>Move or skip it</b>",
+    missedMovedToday: "{name} is on for today", missedMoved: "{name} moved to {day}", missedSkipped: "Skipped. On to the next one.",
+    nextUpToday: "Next up · Today", nextUpTomorrow: "Next up · Tomorrow", nextUpDay: "Next up · {day}",
+    compareTitle: "Compared with last time", changeSame: "Same", unitReps: "reps", unitRep: "rep", unitSets: "sets", unitSet: "set", unitSec: "sec", setsAt: "{s} × {r} at {w}",
+    nextRemindBtn: "Remind me", wrapTitle: "Great job. Here's what's next.", recoverLine: "Drink some water, get some protein and sleep well.", summaryStreakOne: "1-week streak. Keep it up!", summaryStreakMany: "{n}-week streak. Keep it up!",
+    nextBadgeLine: "{left} more workouts to your {n}-workout badge.", nextBadgeOne: "1 more workout to your {n}-workout badge.", stretchNoCount: "A stretch is saved with your day. It doesn't count toward your weekly workouts or streak.",
+    heroRingLabel: "this week",
     streakSheetTitle: "Your streak", streakDaysLabel: "weeks in a row", streakBest: "Best streak", streakTotal: "Workouts done", streakRecent: "Last 8 weeks",
     streakExplain: "A week counts once you finish 2 workouts in it, so the second one is what keeps your streak going. This week can't break it until the week is over; a week that ends with fewer than 2 does.",
     weatherSheetTitle: "Weather", weatherAdd: "Add weather", weatherLoadingChip: "Weather…", weatherOffChip: "Weather",
@@ -5821,6 +5889,7 @@ const STR = {
     missedReason_busy: "Trabajo / Sin tiempo",
     missedReason_rest: "Descanso",
     missedReason_other: "Otro motivo",
+    missedReason_skipped: "Omitido",
     classPickLabel: "Clase",
     classChoose: "Elige una clase",
     classDaysLabel: "Días",
@@ -6105,7 +6174,7 @@ const STR = {
     shiftWeekBtn: "Correr el resto de la semana",
     moveToLaterBtn: "Mover a otro día",
     chooseDayPrompt: "Elige un día:",
-    noLaterRestDays: "No quedan días libres esta semana",
+    noLaterRestDays: "No hay días libres en la próxima semana",
     adjustTitle: "Ajusta tu plan",
     focusRatioLabel: "Correr vs. pesas",
     adjMoreOptions: "Más opciones",
@@ -6204,7 +6273,6 @@ const STR = {
     shareStatSets: "Series", shareStatReps: "Reps", shareStatVolume: "Volumen", shareStatTopSet: "Serie máxima", shareExercisesLabel: "Ejercicios",
     shareMore: "+{n} más", shareFastest: "la más rápida", shareFooter: "Registrado con Altiro", shareStreak: "{n} semanas seguidas",
     shareText: "Acabo de terminar {title} con Altiro.",
-    streakLine: "Días activos actuales — sigue así",
     dayStreakSuffix: "SEMANAS SEGUIDAS",
     statDistance: "Distancia", statTime: "Tiempo", statPace: "Ritmo",
     statTotalVolume: "Volumen total", statSetsReps: "Series x Reps", statTopSet: "Serie máxima",
@@ -6240,7 +6308,20 @@ const STR = {
     streakExplainOne: "Cada semana con un entrenamiento suma una semana. Esta semana no puede romper tu racha hasta que termine; una semana sin ninguno la termina.",
     heroEyebrowDone: "Hoy · listo", heroTitleDone: "Buen trabajo.", heroSubDoneStreak: "Llevas {n} semanas seguidas.", heroSubDone: "El entrenamiento de hoy está hecho.",
     heroEyebrowRest: "Día de descanso", heroTitleRest: "Recupérate y recarga.", heroSubRest: "El descanso es parte del plan. Ahí es donde se nota el progreso.",
-    heroNext: "Lo siguiente: <b>{name}</b> · {day}", heroTomorrow: "mañana", heroRingLabel: "esta semana",
+    greetingMissed: "Retoma donde lo dejaste.",
+    startStretchLabel: "Estirar 10 minutos", restWalkBtn: "Salir a caminar", restLogBtn: "Registrar otra cosa",
+    heroSubStretched: "Estiramiento de 10 minutos hecho. Con eso basta para un día de descanso.", heroSubStretching: "Con calma. Tu estiramiento te espera.",
+    missedEyebrowYesterday: "Entrenamiento de ayer", missedEyebrow: "Entrenamiento del {day}", missedTitle: "¿Aún quieres hacer {name}?",
+    missedSubYesterday: "Ayer no se pudo, y no pasa nada. Hoy es día de descanso, así que hay lugar para hacerlo.",
+    missedSub: "El {day} no se pudo, y no pasa nada. Hoy es día de descanso, así que hay lugar para hacerlo.",
+    missedDoToday: "Hacerlo hoy", missedPickDay: "Elegir otro día", missedSkip: "Omitirlo",
+    missedLine: "Quedó pendiente {name} del {day}. <b>Muévelo u omítelo</b>",
+    missedMovedToday: "{name} queda para hoy", missedMoved: "{name} pasa al {day}", missedSkipped: "Omitido. Vamos por el siguiente.",
+    nextUpToday: "Lo siguiente · Hoy", nextUpTomorrow: "Lo siguiente · Mañana", nextUpDay: "Lo siguiente · {day}",
+    compareTitle: "Comparado con la última vez", changeSame: "Igual", unitReps: "reps", unitRep: "rep", unitSets: "series", unitSet: "serie", unitSec: "s", setsAt: "{s} × {r} con {w}",
+    nextRemindBtn: "Recordarme", wrapTitle: "¡Buen trabajo! Esto es lo que sigue.", recoverLine: "Toma agua, come algo de proteína y duerme bien.", summaryStreakOne: "Racha de 1 semana. ¡Sigue así!", summaryStreakMany: "Racha de {n} semanas. ¡Sigue así!",
+    nextBadgeLine: "Te faltan {left} entrenamientos para tu insignia de {n}.", nextBadgeOne: "Te falta 1 entrenamiento para tu insignia de {n}.", stretchNoCount: "El estiramiento se guarda en tu día. No cuenta para tus entrenamientos de la semana ni para tu racha.",
+    heroRingLabel: "esta semana",
     streakSheetTitle: "Tu racha", streakDaysLabel: "semanas seguidas", streakBest: "Mejor racha", streakTotal: "Entrenamientos hechos", streakRecent: "Últimas 8 semanas",
     streakExplain: "Una semana cuenta cuando completas 2 entrenamientos, así que el segundo es el que mantiene tu racha. Esta semana no puede romperla hasta que termine; una semana que termina con menos de 2 sí.",
     weatherSheetTitle: "Clima", weatherAdd: "Ver clima", weatherLoadingChip: "Clima…", weatherOffChip: "Clima",
@@ -6755,7 +6836,7 @@ const FOCUS_POINTS = {
 // that kind of workout, a different one from day to day. (A long run -- an hour, or 6 mi / 10 km -- gets
 // the longer-run drink tip.)
 const RECOVERY_TIPS = {
-  head: {en:'Recover for your next workout', es:'Recupérate para tu próximo entrenamiento'},
+  head: {en:'Rest and recover', es:'Descansa y recupérate'},
   labels: {drink: {en:'Rehydrate', es:'Hidrátate'}, eat: {en:'Refuel', es:'Recarga'}, rest: {en:'Rest', es:'Descansa'}},
   run: {
     drink: [
@@ -8578,10 +8659,10 @@ function isTodayDone(){
   // (Its recorded performance or run distance -- e.g. synced from another device -- means it's done too.)
   let done = state.todayCompleted || !!(log && (log.performance || log.actualRunDistance!=null))
     || !!(log && isLoggedWorkout(state.week[TODAY_IDX], log.manualEntries));
-  if(todaySession().t==='rest') done = done || (log && log.manualEntries.length>0) || (log && log.extraWorkouts && log.extraWorkouts.some(w=>w.completed));
+  if(todaySession().t==='rest') done = done || (log && log.manualEntries.length>0) || (log && log.extraWorkouts && log.extraWorkouts.some(countsDone));
   if(log && typeof log.completedOverride === 'boolean') done = log.completedOverride;
   // (Same for today: an empty rest day is never "done", whatever an old done mark says.)
-  if(todaySession().t==='rest' && !(log && ((log.manualEntries||[]).length || (log.extraWorkouts||[]).some(w=>w.completed)))) done = false;
+  if(todaySession().t==='rest' && !(log && ((log.manualEntries||[]).length || (log.extraWorkouts||[]).some(countsDone)))) done = false;
   return !!done;
 }
 // Which of today's active workouts the record flow (Log Performance / Interval Timer) is currently
@@ -8681,7 +8762,7 @@ function getDayData(date){
     p = ses(first.type, first.name, first.volume||'', first.name, first.volume||'');
     isCustom = true;
     primarySource = 'entry';
-  } else if(p.t==='rest' && extraWorkouts.some(w=> !(w.session && w.session.t==='class'))){
+  } else if(p.t==='rest' && extraWorkouts.some(w=> !(w.session && w.session.t==='class') && !isStretch(w))){
     // Same idea, for a day whose only real content is an "Additional Workout" -- Plan/Home/Day
     // Detail's Scheduled row would otherwise keep showing the day as a plain "Rest Day" right next
     // to that workout's own bubble in "Additional Workouts", which reads as if nothing happened here
@@ -8690,7 +8771,7 @@ function getDayData(date){
     // (A class keeps to its own Classes section rather than standing in for the day's workout.)
     // The one still to do comes first (a run planned for later, after one already done); once they're
     // all done, the first one.
-    const own = extraWorkouts.filter(w=> !(w.session && w.session.t==='class'));
+    const own = extraWorkouts.filter(w=> !(w.session && w.session.t==='class') && !isStretch(w));
     const pick = own.find(w=>!w.completed) || own[0];
     p = pick.session;
     primaryExtraId = pick.id;
@@ -8706,8 +8787,8 @@ function getDayData(date){
   if(log && typeof log.completedOverride === 'boolean') completed = log.completedOverride;
   // A rest day with nothing on it has nothing to be done -- a done mark left from a workout that was
   // taken off it (saved before that was cleared) doesn't count.
-  if(p.t==='rest' && !extraWorkouts.some(w=>w.completed)) completed = false;
-  const active = !!completed || manualEntries.length>0 || extraWorkouts.some(w=>w.completed);
+  if(p.t==='rest' && !extraWorkouts.some(countsDone)) completed = false;
+  const active = !!completed || manualEntries.length>0 || extraWorkouts.some(countsDone);
   // The distance actually run, as reported in Log Performance -- null until a run is actually
   // logged for this day, in which case it should be used instead of the plan's prescribed
   // distance (see weekStats()) since what actually happened rarely matches the plan exactly.
@@ -8729,7 +8810,7 @@ function dayDataStatus(dd){
     // ever fires for a completed extra/"Additional" workout logged alongside an otherwise-untouched
     // rest day -- see addExtraWorkout()). Checked directly rather than trusting dd.completed as a
     // whole, which can carry a stale flag left over from before a day was reset back to plain rest.
-    if(dd.manualEntries.length>0 || dd.extraWorkouts.some(w=>w.completed)) return 'done';
+    if(dd.manualEntries.length>0 || dd.extraWorkouts.some(countsDone)) return 'done';
     // (A big step day -- 15,000 steps or more -- is an active day too.)
     if(bigStepDay(dd.key)) return 'done';
     return 'rest';
@@ -8769,6 +8850,7 @@ function revealOpened(el, topOnly){
     try{ scr.scrollBy({top: d, behavior: smooth ? 'smooth' : 'auto'}); }catch(e){ scr.scrollTop += d; }
   });
 }
+// (Plus 'skipped': Skip it, on Home's card -- not one of the reasons to pick from here.)
 const MISSED_REASONS = ['sick','injured','vacation','busy','rest','other'];
 // These pause the streak: a week that falls short because of them doesn't break it (see computeStreak).
 const STREAK_PAUSE_REASONS = ['sick','injured','vacation'];
@@ -8796,6 +8878,20 @@ function ensureDayLog(key){
   if(!state.dayLog[key]) state.dayLog[key] = {completedOverride:null, manualEntries:[], session:null, extraWorkouts:[]};
   if(!state.dayLog[key].extraWorkouts) state.dayLog[key].extraWorkouts = []; // back-compat for logs created before this existed
   return state.dayLog[key];
+}
+// The rest-day stretch (Home's "Start a 10-min stretch"): saved with the day like any added workout, but it
+// never counts as one -- not toward the week, the streak, badges or reminders -- so those keep meaning real
+// training, and a rest day with one is still a rest day. (With exercises of the user's own in it, it's a workout.)
+const STRETCH_TITLE = 'Mobility & Stretch';
+function isStretch(w){
+  const s = w && w.session;
+  return !!s && s.t==='strength' && !!s.en && s.en.title===STRETCH_TITLE && !(Array.isArray(s.exercises) && s.exercises.some(e=> !e.fromPlan));
+}
+const countsDone = w=> !!w.completed && !isStretch(w);
+function startStretch(){
+  const key = dateKey(TODAY_DATE);
+  const w = getExtraWorkouts(key).find(x=> isStretch(x) && !x.completed) || addExtraWorkout(key, COMPANION.mobility());
+  openLogPerformance(w.id);
 }
 // A day can hold more than one user-added workout -- the first custom workout for a day still
 // takes the "primary" plan slot (dd.p, unchanged from before), but every additional one goes here
@@ -9863,32 +9959,90 @@ function reorderAcrossPlan(sourceFlatIdx, targetFlatIdx){
    whatever was already scheduled from today onward slides one slot later.
    The missed day itself clears to rest. Nothing gets re-shifted into another
    day that's already in the past (that would just relabel a new "miss"). */
-function shiftWeekFromMissed(missedIdx){
-  const range = [];
-  for(let i=TODAY_IDX;i<=6;i++) range.push(i);
-  const movable = range.filter(i => !(state.week[i].p.t!=='rest' && state.week[i].completed));
-  const missedContent = {p: state.week[missedIdx].p, c: state.week[missedIdx].c};
-  const contents = [missedContent, ...movable.map(i => ({p: state.week[i].p, c: state.week[i].c}))];
-
-  state.week[missedIdx].p = ses('rest','Rest Day','','Día de descanso','');
-  state.week[missedIdx].c = null;
-  state.week[missedIdx].completed = false;
-
-  movable.forEach((idx,k)=>{
-    state.week[idx].p = contents[k].p;
-    state.week[idx].c = contents[k].c;
-    state.week[idx].completed = false;
-  });
+// Everything here is saved to the account (it used to change only this device: signing in again undid it),
+// and works from any missed day, last week's too.
+const plainRestDay = ()=> ses('rest','Rest Day','','Día de descanso','');
+function putOnDay(key, slot){
+  const rest = slot.p.t==='rest', log = ensureDayLog(key);
+  writeDaySlot(parseDateKey(key), {p: rest ? plainRestDay() : cloneSession(slot.p), c: rest ? null : slot.c || null, completed: false, isCustom: true});
+  if(rest) log.completedOverride = null;
+  if(log.missed) setMissedReason(key, null);
+  if(key===dateKey(TODAY_DATE)) state.todayCompleted = false;
+  cloudSavePlannedSession(key, slot.p);
+  cloudSetCompletedOverride(key, rest ? null : false);
+}
+// Takes the day's workout off it -- its own, or one added to a rest day -- and returns it.
+function takeOffDay(key){
+  const dd = getDayData(parseDateKey(key)), slot = {p: dd.p, c: dd.c};
+  if(dd.primarySource==='extra') deleteExtraWorkout(key, dd.primaryExtraId);
+  else putOnDay(key, {p: plainRestDay(), c: null});
+  return slot;
+}
+function moveWorkoutToDay(fromKey, toKey){
+  putOnDay(toKey, takeOffDay(fromKey));
   state.doneCount = computeDoneCount();
 }
-function moveSessionTo(fromIdx, toIdx){
-  state.week[toIdx].p = state.week[fromIdx].p;
-  state.week[toIdx].c = state.week[fromIdx].c;
-  state.week[toIdx].completed = false;
-  state.week[fromIdx].p = ses('rest','Rest Day','','Día de descanso','');
-  state.week[fromIdx].c = null;
-  state.week[fromIdx].completed = false;
+function shiftWeekFromMissed(missedKey){
+  const days = weekDates(0).slice(TODAY_IDX).map(d=> dateKey(d)).filter(k=>{ const dd = getDayData(parseDateKey(k)); return dd.p.t==='rest' || !dd.completed; });
+  if(!days.length) return false;
+  const slots = days.map(k=> getRawDaySlot(parseDateKey(k)));
+  const missed = takeOffDay(missedKey);
+  days.forEach((k, i)=> putOnDay(k, i ? slots[i-1] : missed));
   state.doneCount = computeDoneCount();
+  return true;
+}
+// The open days a missed workout could go on: rest days with nothing on them, today and the 6 after it.
+function openDaysAhead(withToday){
+  const out = [];
+  for(let i = withToday ? 0 : 1; i<7; i++){
+    const date = new Date(TODAY_DATE.getFullYear(), TODAY_DATE.getMonth(), TODAY_DATE.getDate()+i);
+    if(dayDataStatus(getDayData(date))==='rest') out.push(dateKey(date));
+  }
+  return out;
+}
+function dayChipsHtml(keys){
+  return keys.map(k=>{ const d = parseDateKey(k); return `<button type="button" class="chip" data-move-target="${k}">${DAY_NAMES_SHORT[state.lang][(d.getDay()+6)%7]} ${d.getDate()}</button>`; }).join('');
+}
+// ---- Home's "Still want your Easy Run?": the last workout missed, in the 3 days before today, until they
+// choose what to do with it. (One done or excused since then: nothing is asked.)
+const MISSED_OFFER_DAYS = 3, MISSED_CHOSEN_KEY = 'altiro_missed_chosen';
+let homeMissedPick = false;
+function missedChosen(){
+  try{ const s = JSON.parse(localStorage.getItem(MISSED_CHOSEN_KEY)||'null'); return s && s.uid===(state.userId||'') ? s.day : ''; }catch(e){ return ''; }
+}
+function setMissedChosen(day){
+  try{ localStorage.setItem(MISSED_CHOSEN_KEY, JSON.stringify({uid: state.userId||'', day})); }catch(e){}
+}
+function missedToOffer(){
+  for(let i=1; i<=MISSED_OFFER_DAYS; i++){
+    const date = new Date(TODAY_DATE.getFullYear(), TODAY_DATE.getMonth(), TODAY_DATE.getDate()-i);
+    const dd = getDayData(date), status = dayDataStatus(dd);
+    if(status==='rest') continue;
+    if(status!=='missed' || dd.key <= missedChosen() || (!isPro() && !dd.isCustom)) return null;
+    return {key: dd.key, session: dd.p, dayName: DAY_NAMES_FULL[state.lang][(date.getDay()+6)%7], yesterday: i===1};
+  }
+  return null;
+}
+function moveMissedTo(fromKey, toKey){
+  const L = STR[state.lang], name = ST(getDayData(parseDateKey(fromKey)).p).title, before = missedChosen();
+  moveWorkoutToDay(fromKey, toKey);
+  setMissedChosen(fromKey > before ? fromKey : before);
+  homeMissedPick = false;
+  refreshViews();
+  const d = parseDateKey(toKey);
+  showToastWithUndo((toKey===dateKey(TODAY_DATE) ? L.missedMovedToday : L.missedMoved.replace('{day}', DAY_NAMES_FULL[state.lang][(d.getDay()+6)%7])).replace('{name}', name), ()=>{
+    moveWorkoutToDay(toKey, fromKey);
+    setMissedChosen(before);
+    refreshViews();
+  });
+}
+function skipMissed(key){
+  const before = missedChosen();
+  setMissedReason(key, {reason:'skipped', note:''});
+  setMissedChosen(key > before ? key : before);
+  homeMissedPick = false;
+  refreshViews();
+  showToastWithUndo(STR[state.lang].missedSkipped, ()=>{ setMissedReason(key, null); setMissedChosen(before); refreshViews(); });
 }
 
 /* ---------------- navigation ---------------- */
@@ -10711,7 +10865,7 @@ function renderHome(){
   // (On a run + lift day, the run done: the lifting workout is next -- made real, so it takes the main card.)
   if(ownDone) realizePlanLift(dateKey(TODAY_DATE), PLAN_LIFT_ID);
   const focusExtra = (ownEff.t==='rest' || ownDone)
-    ? ((state.dayLog[dateKey(TODAY_DATE)] && state.dayLog[dateKey(TODAY_DATE)].extraWorkouts) || []).find(w=> !w.completed && w.session && w.session.t!=='class' && w.session.t!=='rest')
+    ? ((state.dayLog[dateKey(TODAY_DATE)] && state.dayLog[dateKey(TODAY_DATE)].extraWorkouts) || []).find(w=> !w.completed && w.session && w.session.t!=='class' && w.session.t!=='rest' && !isStretch(w))
     : null;
   state._homeFocusExtraId = focusExtra ? focusExtra.id : null;
   // A rest day whose workout was done anyway (an added or logged one, all finished): the main card shows
@@ -12425,6 +12579,9 @@ document.getElementById('discardWorkoutYes').addEventListener('click', ()=>{
   const t = state._logTarget;
   clearLogPerfDraft();
   endWorkoutStart(t);
+  // (A stretch let go leaves nothing behind on the rest day.)
+  const st = t && t.kind==='extra' && findExtraWorkout(t.dayKey, t.id);
+  if(st && isStretch(st) && !st.completed) deleteExtraWorkout(t.dayKey, t.id);
   closeLogPerformance();
   showToast(STR[state.lang].workoutDiscardedToast);
 });
@@ -12715,6 +12872,8 @@ document.getElementById('recordBtn').addEventListener('click', function(){
     return;
   }
   if(this.classList.contains('disabled') || this.classList.contains('done')) return;
+  // A rest day: the missed workout comes to today (then this button starts it), or a short stretch.
+  if(homeHero){ if(homeHero.kind==='missed') moveMissedTo(homeHero.key, dateKey(TODAY_DATE)); else startStretch(); return; }
   // The workout up next today (after the day's own is done) is the one the button starts.
   const nextId = state._homeFocusExtraId;
   if(nextId && findExtraWorkout(dateKey(TODAY_DATE), nextId)){
@@ -14878,7 +15037,7 @@ function renderDayDetail(){
   // Today's own workout done and another still to do: that one is shown as the day's workout (same as
   // Home), and the finished one moves down to "Done".
   const ddPending = dd.isToday && dd.primarySource==='plan' && dd.p.t!=='rest' && isTodayDone()
-    ? dd.extraWorkouts.find(w=> !w.completed && w.session && w.session.t!=='class' && w.session.t!=='rest') : null;
+    ? dd.extraWorkouts.find(w=> !w.completed && w.session && w.session.t!=='class' && w.session.t!=='rest' && !isStretch(w)) : null;
   if(ddPending){
     planRowEl.className = `day-row ${statusClassFor('today', true)} editable`;
     planRowEl.innerHTML = planRowHtml({...dd, p: ddPending.session, c: null, completed: false}, 'today');
@@ -14916,18 +15075,17 @@ function renderDayDetail(){
   if(dd.isCustom && !ddPending && (dd.isToday || dd.isFuture) && !sameSession(dd.p, (sessionForDate(dd.date) || {}).p) && !movedOffDay(dd)){
     actionsHtml += `<button class="btn-text" id="ddResetPlanBtn" type="button" style="width:100%;margin-top:12px;">${L.resetPlanBtn}</button>`;
   }
-  let rescheduleIdx = -1;
+  let rescheduleKey = null;
   if(status==='missed' || status==='excused' && !dd.isToday){
-    rescheduleIdx = currentWeekIdxFor(state.openDayKey);
-    const laterRestDays = [];
-    for(let j=Math.max(rescheduleIdx+1, TODAY_IDX);j<=6;j++){ if(state.week[j].p.t==='rest') laterRestDays.push(j); }
+    rescheduleKey = state.openDayKey;
+    const laterRestDays = openDaysAhead(true);
     actionsHtml += `<div class="reschedule-actions" style="margin-top:14px;">
       <button class="btn btn-ghost" id="ddShiftBtn">${L.shiftWeekBtn}</button>
       <button class="btn btn-ghost" id="ddMoveBtn">${L.moveToLaterBtn}</button>
     </div>`;
-    if(state._moveSourceIdx === rescheduleIdx){
+    if(state._moveSourceKey === rescheduleKey){
       actionsHtml += laterRestDays.length
-        ? `<div class="move-target-row"><div class="mt-label">${L.chooseDayPrompt}</div><div class="chip-row">${laterRestDays.map(j=>`<div class="chip" data-move-target="${j}">${DAY_NAMES_SHORT[state.lang][j]}</div>`).join('')}</div></div>`
+        ? `<div class="move-target-row"><div class="mt-label">${L.chooseDayPrompt}</div><div class="chip-row">${dayChipsHtml(laterRestDays)}</div></div>`
         : `<div class="move-target-row"><div class="mt-label">${L.noLaterRestDays}</div></div>`;
     }
   }
@@ -14950,24 +15108,24 @@ function renderDayDetail(){
   });
   const ddShiftBtn = document.getElementById('ddShiftBtn');
   if(ddShiftBtn) ddShiftBtn.addEventListener('click', ()=>{
-    shiftWeekFromMissed(rescheduleIdx);
-    state._moveSourceIdx = null;
+    const shifted = shiftWeekFromMissed(rescheduleKey);
+    state._moveSourceKey = null;
+    if(!shifted){ showToast(STR[state.lang].noLaterRestDays); return; }
     closeDayDetail();
     refreshViews();
     showToast(STR[state.lang].toastUpdated);
   });
   const ddMoveBtn = document.getElementById('ddMoveBtn');
   if(ddMoveBtn) ddMoveBtn.addEventListener('click', ()=>{
-    state._moveSourceIdx = (state._moveSourceIdx===rescheduleIdx) ? null : rescheduleIdx;
+    state._moveSourceKey = (state._moveSourceKey===rescheduleKey) ? null : rescheduleKey;
     renderDayDetail();
   });
   actionsEl.querySelectorAll('[data-move-target]').forEach(chip=>{
     chip.addEventListener('click', ()=>{
-      moveSessionTo(state._moveSourceIdx, parseInt(chip.getAttribute('data-move-target'),10));
-      state._moveSourceIdx = null;
+      const from = state._moveSourceKey;
+      state._moveSourceKey = null;
       closeDayDetail();
-      refreshViews();
-      showToast(STR[state.lang].toastUpdated);
+      moveMissedTo(from, chip.getAttribute('data-move-target'));
     });
   });
 
@@ -16247,7 +16405,7 @@ function doneWorkoutsOn(key){
     out.push({type: dd.p.t, perf, distance, time: perf && perf.time, own: !!dd.isCustom});
   }
   dd.extraWorkouts.forEach(w=>{
-    if(!w.completed || !w.session) return;
+    if(!countsDone(w) || !w.session) return;
     const perf = w.performance || null;
     out.push({type: w.session.t, perf, distance: w.actualDistance!=null ? w.actualDistance : perf && perf.distance, time: perf && perf.time, own: true});
   });
@@ -17889,6 +18047,100 @@ function openWorkoutSummary(target){
   document.getElementById('screen-summary').scrollTop = 0;
 }
 document.getElementById('summaryEditBtn').addEventListener('click', ()=>{ if(summaryView) openLogPerformanceFor(summaryView.target, 'revisit'); });
+// ---- compared with last time: what each lift did against the last time it was logged ----
+// The lifting workouts logged before `dayKey`, newest first: [{key, title, perf}].
+function liftsLoggedBefore(dayKey){
+  const out = [];
+  Object.keys(state.dayLog).filter(k=> k < dayKey).sort().reverse().forEach(k=>{
+    const log = state.dayLog[k], titleOf = s=> s && s.en && s.en.title;
+    const own = log.performance && (log.performance.session || getRawDaySlot(parseDateKey(k)).p);
+    [[log.performance, titleOf(own)], ...(log.extraWorkouts||[]).map(w=> [w.performance, titleOf(w.session)]), ...(log.manualEntries||[]).map(e=> [e.performance, e.name])]
+      .forEach(([perf, title])=>{ if(perf && Array.isArray(perf.exercises) && perf.exercises.length) out.push({key: k, title, perf}); });
+  });
+  return out;
+}
+const setsOf = e=> Array.isArray(e.sets) && e.sets.length ? e.sets : [{weight: e.weight, reps: e.reps, sec: e.sec}];
+// {dir: 1, 0 or -1, text: "5 lb"}: the heaviest set first; the same weight, then the reps done with it (over
+// as many sets), then how many sets. A hold: its longest. Null: nothing to compare (a move with no weight logged).
+function liftChange(now, before){
+  if(now.bodyweight || before.bodyweight || !!now.hold!==!!before.hold) return null;
+  const L = STR[state.lang], change = (d, unit)=> ({dir: Math.sign(d), text: d ? `${fmtShareWeight(Math.abs(+d.toFixed(1)))} ${unit}` : L.changeSame});
+  const a = setsOf(now), b = setsOf(before), top = (sets, f)=> Math.max(0, ...sets.map(x=> Number(x[f]) || 0));
+  const dw = top(a, 'weight') - top(b, 'weight');
+  if(now.hold){
+    const ds = top(a, 'sec') - top(b, 'sec');
+    return ds || !dw ? change(ds, L.unitSec) : change(dw, state.weightUnit);
+  }
+  if(Math.abs(dw) >= 0.05) return change(dw, state.weightUnit);
+  const w = top(a, 'weight'), at = sets=> sets.filter(x=> Math.abs((Number(x.weight)||0) - w) < 0.05).map(x=> Number(x.reps)||0).sort((x, y)=> y-x);
+  const ra = at(a), rb = at(b), n = Math.min(ra.length, rb.length), sum = l=> l.slice(0, n).reduce((x, y)=> x+y, 0);
+  const dr = sum(ra) - sum(rb), ds = ra.length - rb.length;
+  if(dr) return change(dr, Math.abs(dr)===1 ? L.unitRep : L.unitReps);
+  return change(ds, Math.abs(ds)===1 ? L.unitSet : L.unitSets);
+}
+// Up in green with an arrow; the same or less in plain grey -- a lighter day isn't a mistake.
+function changeChip(c){
+  return `<span class="chg${c.dir>0 ? ' up' : ''}">${c.dir>0 ? '↑ ' : c.dir<0 ? '↓ ' : ''}${escapeHtml(c.text)}</span>`;
+}
+// Against the last workout of the same name; a lift that wasn't in it, against the last time it was done at all.
+function compareWithLast(session, logged, dayKey){
+  if(!logged || !Array.isArray(logged.exercises) || !session || session.t!=='strength') return null;
+  const past = liftsLoggedBefore(dayKey), title = session.en && session.en.title, same = past.find(x=> x.title===title);
+  const find = (x, key)=> x.perf.exercises.find(e=> sameLift(e.key, key));
+  const days = new Set();
+  const changes = logged.exercises.map(ex=>{
+    const from = same && find(same, ex.key) ? same : past.find(x=> find(x, ex.key));
+    const c = from ? liftChange(ex, find(from, ex.key)) : null;
+    if(c) days.add(from.key);
+    return c;
+  });
+  if(!changes.some(Boolean)) return null;
+  const dv = same ? loggedLiftVolume(logged) - loggedLiftVolume(same.perf) : 0;
+  return {changes, day: days.size===1 ? [...days][0] : null, volume: same && loggedLiftVolume(same.perf)>0 && dv ? {dir: Math.sign(dv), text: `${Math.abs(Math.round(dv)).toLocaleString()} ${state.weightUnit}`} : null};
+}
+// "3 × 8 at 140 lb" when every set was the same; otherwise each set, as it's always been listed.
+function setsText(ex, result){
+  if(ex.bodyweight || ex.hold) return result;
+  const s = setsOf(ex), same = s.every(x=> Number(x.weight)===Number(s[0].weight) && Number(x.reps)===Number(s[0].reps));
+  if(!same) return result;
+  return Number(s[0].weight) > 0 ? STR[state.lang].setsAt.replace('{s}', s.length).replace('{r}', s[0].reps).replace('{w}', `${fmtShareWeight(Number(s[0].weight))} ${state.weightUnit}`) : `${s.length} × ${s[0].reps}`;
+}
+// What's next after this one: something still to do today, or the next planned day.
+function nextAfterSummary(){
+  const key = dateKey(TODAY_DATE), own = todaySession();
+  if(own.t!=='rest' && !isTodayDone()) return {session: own, date: TODAY_DATE, inDays: 0};
+  const lift = pendingPlanLift(key), w = lift || getExtraWorkouts(key).find(x=> !x.completed && x.session && !['class', 'rest'].includes(x.session.t) && !isStretch(x));
+  return w ? {session: w.session, date: TODAY_DATE, inDays: 0} : nextPlannedWorkout();
+}
+function renderSummaryNext(viewing){
+  const L = STR[state.lang], el = document.getElementById('summaryNext'), next = viewing ? null : nextAfterSummary();
+  el.hidden = !next;
+  if(!next){ el.innerHTML = ''; return; }
+  // (Only where reminders can be turned on from here, for a day that isn't today.)
+  const canRemind = !!state.userId && !state.notifications && next.inDays>0 && !['unsupported', 'denied'].includes(pushSupport());
+  el.innerHTML = `<span class="sw-ic" aria-hidden="true">${TYPE_ICON[next.session.t] || ICONS.play}</span><div class="a"><div class="n">${escapeHtml(nextUpName(next))}</div><div class="l">${escapeHtml(nextUpLabel(next))}</div></div>${canRemind ? `<button type="button" id="summaryRemindBtn">${escapeHtml(L.nextRemindBtn)}</button>` : ''}`;
+  const b = document.getElementById('summaryRemindBtn');
+  if(b) b.addEventListener('click', async ()=>{ await toggleReminders(); renderSummaryNext(viewing); });
+}
+function renderSummaryStreak(session){
+  const L = STR[state.lang], $ = id=> document.getElementById(id), s = state.streak;
+  $('summaryStreakVal').textContent = s>0 ? (s===1 ? L.summaryStreakOne : L.summaryStreakMany.replace('{n}', s))
+    : L.streakThisWeek.replace('{c}', workoutsInWeek(mondayOf(TODAY_DATE))).replace('{n}', streakWeekNeed());
+  const today = dateKey(TODAY_DATE), keys = new Set([...Object.keys(state.dayLog), ...weekDates(0).map(d=> dateKey(d))]);
+  const done = [...keys].filter(k=> k<=today).reduce((n, k)=> n + doneWorkoutsOn(k).length, 0);
+  const next = isStretch({session}) ? null : BADGES.find(b=> /^workouts_/.test(b.id) && b.n > done);
+  $('summaryStreakIcon').innerHTML = next ? badgeSvg(next, true, 34) : ICONS.flame;
+  $('summaryStreakSub').textContent = next ? (next.n - done===1 ? L.nextBadgeOne : L.nextBadgeLine).replace('{n}', next.n).replace('{left}', next.n - done)
+    : isStretch({session}) ? L.stretchNoCount : streakNudge(true);
+  $('summaryBadgeBar').hidden = !next;
+  if(next) $('summaryBadgeBar').firstElementChild.style.width = Math.round(done/next.n*100)+'%';
+}
+document.getElementById('summaryRecoveryHead').addEventListener('click', function(){
+  const list = document.getElementById('summaryRecoveryList');
+  list.hidden = !list.hidden;
+  this.setAttribute('aria-expanded', !list.hidden);
+  revealOpened(document.getElementById('summaryRecovery'));
+});
 function renderSummary(){
   const L = STR[state.lang];
   const session = state._lastSession || todaySession();
@@ -17908,14 +18160,22 @@ function renderSummary(){
   backBtn.textContent = L[backBtn.getAttribute('data-i18n')];
   const logged = state._lastLogged;
   const stats = getSummaryStats(session, session.t==='strength' ? liftIntensity() : runIntensity(), logged);
-  document.getElementById('summaryStats').innerHTML = stats.map(s=>`<div class="cell"><div class="l">${s.l}</div><div class="v">${s.v}</div></div>`).join('');
+  const cmp = compareWithLast(session, logged, shareCardDayKeyFor());
+  document.getElementById('summaryStats').innerHTML = stats.map(s=>{
+    const chg = cmp && cmp.volume && s.l===L.statTotalVolume ? changeChip(cmp.volume) : '';
+    return `<div class="cell"><div class="l">${s.l}</div><div class="v${chg ? ' with-chg' : ''}">${chg ? `<span>${s.v}</span>${chg}` : s.v}</div></div>`;
+  }).join('');
   const exercisesEl = document.getElementById('summaryExercisesList');
   const exResults = session.t==='swim' ? swimSummaryRows(logged) : getSummaryExercises(logged);
   exercisesEl.hidden = !exResults;
   renderSummaryRoute(logged);
   // A long list of sets goes under the exercise's name, wrapping, instead of off the side of the card.
-  if(exResults) exercisesEl.innerHTML = exResults.map(r=>`<div class="se-row${String(r.result).length>24 ? ' stack' : ''}${r.best ? ' best' : ''}"><span class="se-name">${escapeHtml(r.name)}</span><span class="se-result">${escapeHtml(r.result)}</span></div>`).join('');
-  document.getElementById('summaryRecoveryHead').textContent = RECOVERY_TIPS.head[state.lang];
+  if(exResults && cmp) exercisesEl.innerHTML = `<div class="se-head"><b>${escapeHtml(L.compareTitle)}</b>${cmp.day ? `<span>${escapeHtml(fmtDayDate(cmp.day, state.lang))}</span>` : ''}</div>`
+    + exResults.map((r, i)=>`<div class="se-row cmp${r.best ? ' best' : ''}"><div class="se-what"><span class="se-name">${escapeHtml(r.name)}</span><span class="se-result">${escapeHtml(setsText(logged.exercises[i], r.result))}</span></div>${cmp.changes[i] ? changeChip(cmp.changes[i]) : ''}</div>`).join('');
+  else if(exResults) exercisesEl.innerHTML = exResults.map(r=>`<div class="se-row${String(r.result).length>24 ? ' stack' : ''}${r.best ? ' best' : ''}"><span class="se-name">${escapeHtml(r.name)}</span><span class="se-result">${escapeHtml(r.result)}</span></div>`).join('');
+  document.getElementById('summaryWrapTitle').textContent = viewing ? '' : L.wrapTitle;
+  document.getElementById('summaryRecovery').hidden = isStretch({session});
+  document.getElementById('summaryRecoveryTitle').textContent = RECOVERY_TIPS.head[state.lang];
   document.getElementById('summaryRecoveryList').innerHTML = recoveryTips(session, logged, viewing && summaryView.target ? summaryView.target.dayKey : dateKey(TODAY_DATE))
     .map(t=> `<li><b>${escapeHtml(t.label)}:</b> ${escapeHtml(t.text)}</li>`).join('');
   document.getElementById('shareWorkoutBtn').hidden = !logged;
@@ -17928,10 +18188,12 @@ function renderSummary(){
   sourceEl.hidden = !(logged && nativeHealth() && numbersFromHealth(logged));
   if(!sourceEl.hidden) sourceEl.textContent = L.fromHealth.replace('{name}', healthName());
   refreshStreak();
-  document.getElementById('summaryStreakVal').textContent = `${state.streak} ${L.dayStreakSuffix}`;
+  renderSummaryStreak(session);
+  renderSummaryNext(viewing);
   const progNoteEl = document.getElementById('summaryProgressNote');
   const reviewCardEl = document.getElementById('summaryReviewCard');
-  if(viewing){
+  // (Nor is there anything to rate about a stretch.)
+  if(viewing || isStretch({session})){
     reviewCardEl.hidden = true;
     progNoteEl.hidden = true;
   } else if(logged && !state._reviewSubmitted){
@@ -21423,6 +21685,7 @@ async function loadWorkoutDataFromCloud(){
         const key = row.log_date;
         const session = ses(row.session_type, row.title, row.detail||'', row.title, row.detail||'');
         if(row.exercises) session.exercises = row.exercises;
+        if(isStretch({session})) session.es = COMPANION.mobility().es; // (saved by its English name)
         if(row.session_type==='interval' && row.interval_rounds!=null){
           session.interval = {rounds: row.interval_rounds, workSec: row.interval_work_sec, restSec: row.interval_rest_sec,
             ...(Array.isArray(row.interval_sets) && row.interval_sets.length ? {sets: row.interval_sets} : {})};
@@ -24377,7 +24640,7 @@ document.getElementById('tutorialDots').addEventListener('click', e=>{
 // Whether any workout was done that day (the day's own, an Additional Workout, or a logged entry).
 function workoutDoneOn(key){
   const log = state.dayLog[key];
-  const other = !!log && ((log.manualEntries||[]).length>0 || (log.extraWorkouts||[]).some(w=>w.completed));
+  const other = !!log && ((log.manualEntries||[]).length>0 || (log.extraWorkouts||[]).some(countsDone));
   if(key===dateKey(TODAY_DATE) && isTodayDone()) return true;
   if(!log) return false;
   if(log.completedOverride===false) return other;
@@ -24503,6 +24766,14 @@ function weekRingSvg(done, goal){
   const arcs = Array.from({length:n}, (_,i)=>`<circle cx="36" cy="36" r="${r}" fill="none" stroke="${i<done ? 'var(--accent)' : 'var(--divider)'}" stroke-width="6" stroke-linecap="butt" stroke-dasharray="${seg} ${c-seg}" stroke-dashoffset="${-i*(seg+gap)}"/>`).join('');
   return `<svg viewBox="0 0 72 72">${arcs}</svg>`;
 }
+// What the main button does on a rest day: {kind:'missed', key} or {kind:'stretch'}. Null: starts the workout.
+let homeHero = null;
+function logSomethingToday(){
+  state.openDayKey = dateKey(TODAY_DATE);
+  openManualEntry();
+  manualEntryAlongside = true;
+}
+const NEXT_CHEVRON = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 4.5L13 10l-5.5 5.5"/></svg>';
 function renderTodayHero(eff, effL, workoutGoal, focusExtra){
   const L = STR[state.lang];
   const hero = document.getElementById('todayHero');
@@ -24512,16 +24783,34 @@ function renderTodayHero(eff, effL, workoutGoal, focusExtra){
   const done = !underway && !focusExtra && eff.t!=='rest' && isTodayDone(), rest = !underway && eff.t==='rest';
   hero.classList.toggle('done', done);
   hero.classList.toggle('rest', rest);
-  btn.classList.remove('disabled','done','recording');
+  btn.classList.remove('disabled','done','recording','calm');
+  // The last workout missed: on a rest day it's what the card asks about; with a workout of today's own
+  // still to do, that stays the big button and the missed one is a line under it.
+  const missed = !underway && !done ? missedToOffer() : null;
+  homeHero = null;
+  let alts = null;
   document.getElementById('thArt').innerHTML = done ? ICONS.checkSm : (TYPE_ICON[eff.t] || ICONS.flame);
   let eyebrow, title, sub;
-  if(rest && ownMode()){
+  if(rest && missed){
+    const fill = s=> s.replace('{name}', ST(missed.session).title).replace('{day}', missed.dayName);
+    eyebrow = missed.yesterday ? L.missedEyebrowYesterday : fill(L.missedEyebrow);
+    title = fill(L.missedTitle); sub = fill(missed.yesterday ? L.missedSubYesterday : L.missedSub);
+    icon.innerHTML = TYPE_ICON[missed.session.t] || ICONS.play; label.textContent = L.missedDoToday;
+    homeHero = {kind:'missed', key: missed.key};
+    alts = [[L.missedPickDay, ()=>{ homeMissedPick = !homeMissedPick; renderMissedPick(missed, false); }], [L.missedSkip, ()=> skipMissed(missed.key)]];
+    document.getElementById('homeGreeting').textContent = L.greetingMissed;
+  } else if(rest && ownMode()){
     // Their own workouts: nothing planned today yet -- the button adds one.
     eyebrow = L.heroEyebrowOwn; title = L.heroTitleOwn; sub = L.heroSubOwn;
     icon.innerHTML = ICONS.plus; label.textContent = L.addWorkoutBtn.replace(/^\+\s*/, '');
   } else if(rest){
-    eyebrow = L.heroEyebrowRest; title = L.heroTitleRest; sub = L.heroSubRest;
-    btn.classList.add('disabled'); icon.innerHTML = ICONS.rest; label.textContent = L.recordRestLabel;
+    // A rest day: a short stretch, a walk, or anything else they did. (Stretched already: no button for it.)
+    const stretched = getExtraWorkouts(dateKey(TODAY_DATE)).some(w=> isStretch(w) && w.completed);
+    eyebrow = L.heroEyebrowRest; title = L.heroTitleRest; sub = stretched ? L.heroSubStretched : L.heroSubRest;
+    icon.innerHTML = ICONS.rest;
+    if(stretched){ btn.classList.add('disabled'); label.textContent = L.recordRestLabel; }
+    else { btn.classList.add('calm'); label.textContent = L.startStretchLabel; homeHero = {kind:'stretch'}; }
+    alts = [[L.restWalkBtn, ()=> openGpsTracker(null, 'walk')], [L.restLogBtn, logSomethingToday]];
   } else if(done){
     eyebrow = L.heroEyebrowDone; title = L.heroTitleDone;
     sub = streakNudge(true);
@@ -24537,6 +24826,7 @@ function renderTodayHero(eff, effL, workoutGoal, focusExtra){
     const u = resolveLogTarget(underway.target);
     icon.innerHTML = TYPE_ICON[u.session.t] || ICONS.play;
     title = L[HERO_TITLE_KEY[u.session.t]] || title;
+    if(isStretch(u)){ title = ST(u.session).title; sub = L.heroSubStretching; }
     label.innerHTML = `${escapeHtml(L.resumeWorkoutLabel)} · <span class="record-clock" id="recordClock"></span>`;
     startHomeWorkoutClock();
   } else stopHomeWorkoutClock();
@@ -24545,11 +24835,41 @@ function renderTodayHero(eff, effL, workoutGoal, focusExtra){
   document.getElementById('thSub').textContent = sub;
   const goal = Math.max(1, workoutGoal||0);
   document.getElementById('thRing').innerHTML = `${weekRingSvg(Math.min(state.doneCount, goal), goal)}<div class="th-ring-label"><b>${state.doneCount}/${goal}</b><span>${L.heroRingLabel}</span></div>`;
-  // Done or resting: what's next. Still to do: nothing extra -- the button says it.
-  const next = (done || rest) ? nextPlannedWorkout() : null;
-  document.getElementById('thNext').innerHTML = next
-    ? L.heroNext.replace('{name}', escapeHtml(ST(next.session).title)).replace('{day}', next.inDays===1 ? L.heroTomorrow : DAY_NAMES_FULL[state.lang][(next.date.getDay()+6)%7])
-    : '';
+  const row = document.getElementById('thRow');
+  row.hidden = !alts;
+  if(alts) alts.forEach(([text, fn], i)=>{ const b = document.getElementById(i ? 'thAltB' : 'thAltA'); b.textContent = text; b.onclick = fn; });
+  // (Not on a rest day of their own workouts: the button there adds one, and the card asks about it instead.)
+  const line = document.getElementById('thMissed');
+  line.hidden = !missed || rest;
+  if(!line.hidden){
+    line.innerHTML = L.missedLine.replace('{name}', escapeHtml(ST(missed.session).title)).replace('{day}', missed.dayName);
+    line.onclick = ()=>{ homeMissedPick = !homeMissedPick; renderMissedPick(missed, true); };
+  }
+  renderMissedPick(missed, !rest);
+  // Done or resting: what's next, a tap away. Still to do: nothing extra -- the button says it.
+  const next = (done || rest) ? nextPlannedWorkout() : null, nextEl = document.getElementById('thNext');
+  nextEl.innerHTML = next ? `<button type="button"><span class="a"><span class="e">${escapeHtml(nextUpLabel(next))}</span><span class="n">${escapeHtml(nextUpName(next))}</span></span>${NEXT_CHEVRON}</button>` : '';
+  if(next) nextEl.querySelector('button').addEventListener('click', ()=> openDayDetail(dateKey(next.date)));
+}
+function nextUpLabel(next){
+  const L = STR[state.lang];
+  return next.inDays===0 ? L.nextUpToday : next.inDays===1 ? L.nextUpTomorrow : L.nextUpDay.replace('{day}', DAY_NAMES_FULL[state.lang][(next.date.getDay()+6)%7]);
+}
+// (Its name and its distance or length: "Easy Run + Strides · 3.5 mi" -- the rest is a tap away.)
+function nextUpName(next){ const s = ST(next.session), amount = (s.detail || '').split(' · ')[0]; return amount ? `${s.title} · ${amount}` : s.title; }
+// The open days to move it to (and, from the line under today's own workout, Skip it).
+function renderMissedPick(missed, withSkip){
+  const el = document.getElementById('thPick'), L = STR[state.lang];
+  if(!missed) homeMissedPick = false;
+  el.hidden = !homeMissedPick;
+  document.getElementById(withSkip ? 'thMissed' : 'thAltA').setAttribute('aria-expanded', homeMissedPick);
+  if(el.hidden){ el.innerHTML = ''; return; }
+  const days = openDaysAhead(false);
+  el.innerHTML = `<div class="mt-label">${days.length ? L.chooseDayPrompt : L.noLaterRestDays}</div>
+    <div class="chip-row">${dayChipsHtml(days)}${withSkip ? `<button type="button" class="chip" data-skip-missed>${escapeHtml(L.missedSkip)}</button>` : ''}</div>`;
+  el.querySelectorAll('[data-move-target]').forEach(c=> c.addEventListener('click', ()=> moveMissedTo(missed.key, c.getAttribute('data-move-target'))));
+  const skip = el.querySelector('[data-skip-missed]');
+  if(skip) skip.addEventListener('click', ()=> skipMissed(missed.key));
 }
 
 // ---- Weather: the real forecast where the user is, from Open-Meteo (free, no key). Location is asked
@@ -24897,7 +25217,7 @@ function buildReminderSchedule(){
     const items = [];
     if(!dd.completed){
       if(dd.p && dd.p.t!=='rest') items.push(dd.p);
-      dd.extraWorkouts.forEach(w=>{ if(!w.completed && w.session && w.session!==dd.p && w.session.t!=='rest' && w.session.t!=='class') items.push(w.session); });
+      dd.extraWorkouts.forEach(w=>{ if(!w.completed && w.session && w.session!==dd.p && w.session.t!=='rest' && w.session.t!=='class' && !isStretch(w)) items.push(w.session); });
     }
     // The day's classes still to go, with their times ("Jiu-Jitsu · 3:00 PM · 1h 30m").
     classItemsFor(dd.key).forEach(it=>{ if(!it.done) items.push(it.session); });

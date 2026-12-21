@@ -71,7 +71,7 @@ alter table workout_logs add column if not exists planned_interval_sets jsonb; -
 alter table workout_logs add column if not exists actual_run_distance numeric; -- what was actually run, from Log Performance -- distinct from the plan's prescribed distance
 alter table workout_logs add column if not exists performance jsonb; -- what was logged for the day's own planned workout in Log Performance (sets/weights, distance/time, notes), shown again when it's reopened
 alter table workout_logs add column if not exists planned_exercises jsonb; -- the day's own workout's exercise list, when the user built or changed it
-alter table workout_logs add column if not exists missed_reason text; -- why the day's workout was missed: sick | injured | vacation | busy | rest | other (sick/injured/vacation pause the streak)
+alter table workout_logs add column if not exists missed_reason text; -- why the day's workout was missed: sick | injured | vacation | busy | rest | other | skipped (sick/injured/vacation pause the streak)
 alter table workout_logs add column if not exists missed_note text;   -- the user's own note on it
 
 -- manual_entries: free-text "+ Add a Workout" logs, children of a workout_log

@@ -1,7 +1,7 @@
 // Run with: ALTIRO_REVENUECAT_TEST=1 deno test supabase/functions/revenuecat-webhook/index_test.ts
 // (tests/run-all.js runs it too when `deno` is installed.) The database is faked.
 import { assertEquals } from "jsr:@std/assert@1";
-import { makeHandler, type Deps, type PaymentRow, type SubscriptionRow } from "./index.ts";
+import { heycatchTrack, HEYCATCH_KEY, makeHandler, type Deps, type PaymentRow, type SubscriptionRow } from "./index.ts";
 
 const USER = "0b3f2a9e-5c1d-4e7a-9b2f-1a2b3c4d5e6f";
 const AUTH = "Bearer test-secret";
@@ -171,4 +171,31 @@ Deno.test("revenue share: a payment arriving late is still saved", async () => {
   assertEquals((await res.json()).ignored, "older_event");
   assertEquals(t.payments.length, 1);
   assertEquals(t.payments[0].proceeds_usd, null);
+});
+
+Deno.test("HeyCatch: subscription_started goes over HTTP as a server event for that user", async () => {
+  const sent: { url: string; body: any }[] = [];
+  const track = heycatchTrack((async (url: string, init: RequestInit) => {
+    sent.push({ url: String(url), body: JSON.parse(String(init.body)) });
+    return new Response('{"status":"Ok"}', { status: 200 });
+  }) as typeof fetch);
+  await track(USER, "subscription_started", { plan: "yearly", store: "app_store" });
+  assertEquals(sent.length, 1);
+  assertEquals(sent[0].url, "https://in.heycatch.ai/capture/");
+  const e = sent[0].body;
+  assertEquals([e.event, e.distinct_id], ["subscription_started", USER]);
+  assertEquals(e.properties.heycatch_project_key, HEYCATCH_KEY);
+  assertEquals(e.properties.$groups, { project: HEYCATCH_KEY });
+  assertEquals(e.properties.$lib, "heycatch-python");
+  assertEquals(e.properties.heycatch_custom_user_event, true);
+  assertEquals([e.properties.plan, e.properties.store], ["yearly", "app_store"]);
+  assertEquals("$session_id" in e.properties, false);
+  assertEquals(typeof e.api_key, "string");
+});
+
+Deno.test("HeyCatch: an error answer is a failure (the delivery still succeeds; see above)", async () => {
+  const track = heycatchTrack((async () => new Response("bad", { status: 500 })) as typeof fetch);
+  let threw = false;
+  try { await track(USER, "subscription_started", {}); } catch { threw = true; }
+  assertEquals(threw, true);
 });

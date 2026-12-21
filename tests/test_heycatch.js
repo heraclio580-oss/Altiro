@@ -19,7 +19,7 @@ function check(label, ok, detail){
 }
 const sleep = ms => new Promise(r=>setTimeout(r,ms));
 const www = path.join(__dirname, '..', 'www');
-const SDK_URL = 'https://esm.sh/@heycatch/sdk@0.8.5';
+const SDK_URL = 'https://esm.sh/@heycatch/sdk@0.8.6';
 const KEY = 'hck_pk_lLJ2SwhN4rLJ0wp-8UntgVCFFkwVs-DN';
 // The stand-in SDK: the same calls as @heycatch/sdk's `analytics`, recorded in window.__hc.
 const FAKE_SDK = `const log = (window.__hc = window.__hc || []);
@@ -137,7 +137,10 @@ const FAKE = (o)=>{
   }
 
   // ---- The other pages ----
-  for(const pg of ['support.html', 'terms.html', 'privacy.html', 'delete-account.html']){
+  // (Every page pins the same version; the two sign-in / Strava hand-off pages only pass through.)
+  const pinned = fs.readdirSync(www).filter(f=> f.endsWith('.html') && !/callback/.test(f)).filter(f=> !fs.readFileSync(path.join(www, f), 'utf8').includes(SDK_URL));
+  check('Every page pins the same SDK version', !pinned.length, pinned.join(', '));
+  for(const pg of ['support.html', 'terms.html', 'privacy.html', 'delete-account.html', 'hybrid-training.html', 'altiro-vs-runna.html', 'altiro-vs-edge.html', 'changelog.html', 'get.html?stay']){
     const {ctx, log} = await open({page: pg});
     const init = calls(await log(), 'init');
     check(`${pg}: HeyCatch starts, sending right away (requestBatching off)`, init.length===1 && init[0][1].projectKey===KEY && init[0][1].requestBatching===false, JSON.stringify(init));

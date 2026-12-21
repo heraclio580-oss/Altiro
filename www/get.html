@@ -18,6 +18,17 @@
   else if(/Android/.test(u)) location.replace(PLAY);
 })();
 </script>
+<!-- HeyCatch analytics (see heycatch.ai/agents.md): a separate page, each visit a full page load, so events
+     go out right away (requestBatching: false). (A phone is sent on to its store at once, usually before this
+     loads; a computer's visit is counted.) -->
+<script type="module">
+import { analytics } from 'https://esm.sh/@heycatch/sdk@0.8.6';
+analytics.init({
+  projectKey: 'hck_pk_lLJ2SwhN4rLJ0wp-8UntgVCFFkwVs-DN',
+  install: { framework: 'web', agent: 'claude-code' },
+  requestBatching: false,
+});
+</script>
 <meta name="description" content="Get Altiro, the running and strength planner, on the App Store or Google Play.">
 <meta name="robots" content="noindex">
 <link rel="canonical" href="https://getaltiro.app/get">

@@ -199,14 +199,39 @@ function supabaseDb(): Db {
   };
 }
 
-// HeyCatch, server side: the same project key as the website (a public key), and the same user id.
-async function heycatchTrack(): Promise<Track> {
-  const { analytics } = await import("npm:@heycatch/sdk@0.8.5");
-  analytics.init({ projectKey: "hck_pk_lLJ2SwhN4rLJ0wp-8UntgVCFFkwVs-DN" });
-  return async (userId, name, props) => { await analytics.trackEvent(name, props, { userId }); };
+// HeyCatch, server side. This runs on Deno, not Node, so the event goes over plain HTTP (heycatch.ai/agents.md,
+// "Backend not on Node"): the same project key as the website (a public key), the same user id as the app's
+// setIdentity, "$lib": "heycatch-python" (HeyCatch's marker for "a server sent this"), and no session (a
+// webhook has none). Sent once per first purchase, with a short timeout; a failure never fails the delivery.
+export const HEYCATCH_KEY = "hck_pk_lLJ2SwhN4rLJ0wp-8UntgVCFFkwVs-DN";
+export function heycatchEvent(userId: string, name: string, props: Record<string, unknown>, at: Date) {
+  return {
+    api_key: "phc_oiDt6uXiBiEA2aT43SMzMAFE9D4gMVkRP3BtvYRsmHqe",
+    event: name,
+    distinct_id: userId,
+    timestamp: at.toISOString(),
+    properties: {
+      ...props,
+      heycatch_project_key: HEYCATCH_KEY,
+      $groups: { project: HEYCATCH_KEY },
+      $lib: "heycatch-python",
+      heycatch_custom_user_event: true,
+    },
+  };
+}
+export function heycatchTrack(send: typeof fetch = fetch): Track {
+  return async (userId, name, props) => {
+    const res = await send("https://in.heycatch.ai/capture/", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(heycatchEvent(userId, name, props, new Date())),
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!res.ok) throw new Error(`heycatch ${res.status}`);
+  };
 }
 
 if (!Deno.env.get("ALTIRO_REVENUECAT_TEST")) {
-  const track = await heycatchTrack().catch(() => undefined);
+  const track = heycatchTrack();
   Deno.serve(makeHandler({ db: supabaseDb(), auth: Deno.env.get("REVENUECAT_WEBHOOK_AUTH"), track }));
 }

@@ -86,6 +86,11 @@ const badgeOpen = d => !d.getElementById('badgeOverlay').hidden && /Founding Mem
 async function logWorkout(a){
   const doc = a.doc;
   a.go('home'); await wait(20);
+  // (A new account's "first workout" card opens on Home about 1.5 seconds in. A person can't reach the add
+  // button behind it, so wait for it and close it with "Later", as they would -- otherwise the card could open
+  // mid-way, under the add sheet, and hold back the badge that follows.)
+  await wait(1600);
+  if(!doc.getElementById('firstWorkoutOverlay').hidden){ doc.getElementById('fwLaterBtn').click(); await wait(20); }
   doc.getElementById('addTodayWorkoutBtn').click(); await wait(20);
   doc.getElementById('manualNameInput').value = 'First Walk';
   doc.getElementById('manualNameInput').dispatchEvent(new a.w.Event('input', {bubbles:true}));

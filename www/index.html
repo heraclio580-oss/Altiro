@@ -2000,6 +2000,11 @@ a.install-nudge-add{text-decoration:none;}
 .quote-card{margin:0;background:var(--well);border:1px solid var(--divider);border-radius:var(--r-lg);padding:11px 12px;}
 .quote-card blockquote{margin:0;font-size:calc(13px * var(--fs, 1));color:var(--text);line-height:1.45;}
 .quote-card figcaption{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:calc(11.5px * var(--fs, 1));color:var(--text-3);}
+.quote-stars{color:#f5a623;font-size:calc(14px * var(--fs, 1));letter-spacing:1px;line-height:1;}
+#device[data-theme="light"] .quote-stars{color:#8A5700;} /* (a deeper gold: readable on the light page) */
+.quote-title{font-weight:700;font-size:calc(13.5px * var(--fs, 1));color:var(--text);margin:6px 0 4px;}
+.quote-all{display:inline-flex;align-items:center;min-height:44px;font-size:calc(12.5px * var(--fs, 1));color:var(--accent);text-decoration:none;font-weight:600;}
+.quote-all[hidden]{display:none;}
 .quote-card figcaption img{width:28px;height:28px;border-radius:50%;object-fit:cover;}
 .iphone-list{margin-top:18px;text-align:center;}
 .iphone-list-t{font-size:calc(13px * var(--fs, 1));color:var(--text-2);text-wrap:balance;}
@@ -2230,8 +2235,9 @@ a.install-nudge-add{text-decoration:none;}
         <p class="pricing-note" data-i18n="pricingFree">Without Pro, logging, GPS runs and your own workouts stay free.</p>
       </section>
       <section class="welcome-sec" id="testerQuotes" aria-labelledby="testerQuotesTitle" hidden>
-        <h2 class="welcome-h2" id="testerQuotesTitle" data-i18n="testerQuotesTitle">From our beta testers</h2>
+        <h2 class="welcome-h2" id="testerQuotesTitle" data-i18n="testerQuotesTitle">What real Altiro users have to say</h2>
         <div class="quote-row" id="testerQuoteRow"></div>
+        <a class="quote-all" id="reviewsAllLink" href="https://apps.apple.com/app/altiro-run-strength-plans/id6840811282?see-all=reviews" target="_blank" rel="noopener" data-i18n="reviewsAll">Read all reviews on the App Store</a>
       </section>
       <!-- The apps: both stores on every phone and computer, the visitor's own store first (not in the store apps). -->
       <div class="play-get" id="welcomePlay" hidden>
@@ -4740,7 +4746,8 @@ const STR = {
     priceMonthly: "Monthly", pricePerMonth: "/month", priceMonthlySub: "Billed monthly. Cancel anytime.",
     pricingFree: "Without Pro, logging, GPS runs and your own workouts stay free.",
     trialPricePrelaunch: "Altiro Pro is {mo} a month or {y} a year from December 1. Make your account before then and Pro is free for life.",
-    testerQuotesTitle: "From our beta testers",
+    testerQuotesTitle: "What real Altiro users have to say",
+    reviewsAll: "Read all reviews on the App Store",
     founderTitle: "Why Altiro exists",
     faqTitle: "Questions",
     healthBoth: "Health Connect or Apple Health",
@@ -5690,7 +5697,8 @@ const STR = {
     priceMonthly: "Mensual", pricePerMonth: "/mes", priceMonthlySub: "Cobro mensual. Cancela cuando quieras.",
     pricingFree: "Sin Pro, el registro, las carreras con GPS y tus propios entrenamientos siguen gratis.",
     trialPricePrelaunch: "Altiro Pro cuesta {mo} al mes o {y} al año desde el 1 de diciembre. Crea tu cuenta antes y Pro es gratis de por vida.",
-    testerQuotesTitle: "De nuestros testers",
+    testerQuotesTitle: "Lo que opinan los usuarios reales de Altiro",
+    reviewsAll: "Ver todas las reseñas en el App Store",
     founderTitle: "Por qué existe Altiro",
     faqTitle: "Preguntas frecuentes",
     healthBoth: "Health Connect o Apple Health",
@@ -25184,7 +25192,9 @@ function playNudgeDismissed(){ try{ return localStorage.getItem(PLAY_NUDGE_KEY)=
 // Proof on the welcome screen. Each block stays hidden until it's filled in with something real and
 // permission-cleared: never made-up numbers, quotes or people.
 //   WELCOME_PROOF: a count ("N training weeks planned") and up to 12 tester photos (image URLs).
-//   TESTER_QUOTES: {name, context, quote, photo} -- up to 3 show, as a row of cards.
+//   TESTER_QUOTES: real reviews -- {stars, title, quote, source} (text in both languages; no reviewer names or
+//   handles), or {name, context, quote, photo} -- up to 3 show, as a row of cards. Quotes are the reviewer's own
+//   words, shortened only with "…"; the Spanish is a translation and says so.
 //   FOUNDER: why Altiro exists -- {name (the signature), story (3 sentences), links: [{label, url}]}, signed by the team.
 const WELCOME_PROOF = {count: null, label: {en: 'people have built a training plan with Altiro', es: 'personas ya armaron su plan de entrenamiento con Altiro'}, avatars: []};
 // The count is real: accounts with a plan, from Supabase's altiro_public_stats (a number only, nothing about
@@ -25204,7 +25214,16 @@ async function loadPublicStats(){
     if(Number.isInteger(plans) && plans >= PROOF_MIN){ WELCOME_PROOF.count = plans; renderWelcomeProof(); }
   }catch(e){}
 }
-const TESTER_QUOTES = [];
+const TESTER_QUOTES = [
+  {stars: 5, title: {en: 'Love this app', es: 'Me encanta esta app'},
+   quote: {en: "I run and lift, and I used to juggle two separate apps. Altiro handles both with my results side by side in one place. Logging a run takes about 10 seconds… After a few weeks, I'm much more consistent.",
+           es: 'Corro y levanto pesas, y antes usaba dos apps distintas. Altiro maneja las dos, con mis resultados lado a lado en un solo lugar. Registrar una carrera toma unos 10 segundos… Después de unas semanas, soy mucho más constante.'},
+   source: {en: 'App Store review · December 2026', es: 'Reseña del App Store · diciembre 2026 · traducida del inglés'}},
+  {stars: 5, title: {en: 'Excellent app', es: 'Excelente app'},
+   quote: {en: "I love how everything is right at my finger tips… You could make your workouts into straight sets superset or circuit set all with just a click of a button. So no more looking up at the clock with the built-in timer that'll let you know that it's time to hit the weight.",
+           es: 'Me encanta tener todo al alcance de la mano… Puedes convertir tus entrenamientos en series normales, superseries o circuitos con solo tocar un botón. Ya no tienes que estar mirando el reloj: el temporizador integrado te avisa cuándo toca volver a las pesas.'},
+   source: {en: 'App Store review · December 2026', es: 'Reseña del App Store · diciembre 2026 · traducida del inglés'}},
+];
 const FOUNDER = {
   name: {en: '– The Altiro team', es: '– El equipo de Altiro'},
   story: {
@@ -25228,14 +25247,19 @@ function renderWelcomeProof(){
     const av = document.getElementById('proofAvatars');
     av.replaceChildren(...WELCOME_PROOF.avatars.slice(0, 12).map(src=>{ const i = document.createElement('img'); i.src = src; i.alt = ''; i.loading = 'lazy'; return i; }));
   }
-  const quotes = TESTER_QUOTES.filter(q=> q && q.name && q.quote).slice(0, 3);
+  const trq = v=> v && typeof v==='object' ? (v[lang] || v.en) : (v || '');
+  const quotes = TESTER_QUOTES.filter(q=> q && q.quote && (q.name || q.source)).slice(0, 3);
   document.getElementById('testerQuotes').hidden = !quotes.length;
+  // (The reviews are the App Store's; the Android app doesn't send people there.)
+  document.getElementById('reviewsAllLink').hidden = isNativeShell() && !(window.Capacitor.getPlatform && window.Capacitor.getPlatform()==='ios');
   document.getElementById('testerQuoteRow').replaceChildren(...quotes.map(q=>{
     const card = document.createElement('figure'); card.className = 'quote-card';
-    const t = document.createElement('blockquote'); t.textContent = `“${q.quote}”`;
+    if(q.stars){ const s = document.createElement('div'); s.className = 'quote-stars'; s.textContent = '★'.repeat(q.stars); s.setAttribute('role', 'img'); s.setAttribute('aria-label', `${q.stars} / 5`); card.append(s); }
+    if(q.title){ const h = document.createElement('div'); h.className = 'quote-title'; h.textContent = trq(q.title); card.append(h); }
+    const t = document.createElement('blockquote'); t.textContent = `“${trq(q.quote)}”`;
     const who = document.createElement('figcaption');
     if(q.photo){ const i = document.createElement('img'); i.src = q.photo; i.alt = ''; i.loading = 'lazy'; who.append(i); }
-    const n = document.createElement('span'); n.textContent = q.context ? `${q.name} · ${q.context}` : q.name; who.append(n);
+    const n = document.createElement('span'); n.textContent = q.source ? trq(q.source) : q.context ? `${q.name} · ${q.context}` : q.name; who.append(n);
     card.append(t, who); return card;
   }));
   const f = FOUNDER, fb = document.getElementById('founderBlock');

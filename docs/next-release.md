@@ -20,6 +20,11 @@ Live now: Android 1.0.21, iPhone 1.0.18.
   subscription_started over HTTP (Deno isn't Node). Needs a website publish (the revenuecat-webhook
   function is already redeployed in Supabase).
 
+- **Reviews on the welcome screen / homepage:** "What real Altiro users have to say" -- the two 5-star App
+  Store reviews (stars, their title, their own words shortened with "…", no names), "App Store review ·
+  December 2026", and a link to all the reviews (not in the Android app). Spanish: translated, and says so.
+  Live on the website; the apps get it with the next builds.
+
 ## Noted, not changed yet
 - **Pyramid weights at light loads:** a light pyramid can repeat a weight ("30 · 30 · 35").
 

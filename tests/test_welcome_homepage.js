@@ -7,7 +7,8 @@ const http = require('http');
 // ones only once those scroll away), prices under the free week (before Pro launches: free for life; in an
 // iPhone's browser: Pro free there), common questions, links to the other pages, and a list for the iPhone
 // app. The Prototype Navigator is hidden and wordless for visitors (shown, labeled, only with ?proto). Why Altiro exists
-// block shows; the count and tester quotes stay hidden until real content is filled in. The head has a real title, description,
+// block shows; the count stays hidden until it's real; two real App Store reviews show (stars, title, the reviewer's own
+// words, no names), with a link to all the reviews. The head has a real title, description,
 // share tags and structured data; robots.txt, sitemap.xml, llms.txt, the hybrid-training guide and the
 // changelog exist. Skipped without Playwright.
 let chromium;
@@ -150,7 +151,15 @@ for(const f of ['hybrid-training.html', 'changelog.html']){
       const imgs = [...document.querySelectorAll('.app-shots img')];
       return imgs.length===4 && imgs.every(i=> /^img\/screens\/.+-en\.webp$/.test(i.getAttribute('src')) && i.alt.length > 10 && i.loading==='lazy');
     }));
-    check('No made-up proof: no count (Supabase didn\'t answer) and no quotes', !(await shown(page, '#proofCount')) && !(await shown(page, '#testerQuotes')));
+    check('No made-up proof: no count (Supabase didn\'t answer)', !(await shown(page, '#proofCount')));
+    check('Real users: two 5-star App Store reviews, in their own words, no names, and a link to all of them', await shown(page, '#testerQuotes') && await page.evaluate(()=>{
+      const cards = [...document.querySelectorAll('#testerQuoteRow .quote-card')], a = document.getElementById('reviewsAllLink');
+      const t = cards.map(c=> c.textContent);
+      return document.getElementById('testerQuotesTitle').textContent==='What real Altiro users have to say' && cards.length===2
+        && cards.every(c=> c.querySelector('.quote-stars').textContent==='★★★★★' && c.querySelector('figcaption').textContent==='App Store review · December 2026')
+        && /I used to juggle two separate apps/.test(t[0]) && /built-in timer/.test(t[1])
+        && !a.hidden && /^https:\/\/apps\.apple\.com\/app\/altiro-run-strength-plans\/id6840811282/.test(a.href) && a.target==='_blank';
+    }));
     // Why Altiro exists: the story, signed by the team -- no one's name, photo or personal profiles (the founder's call).
     check('Why Altiro exists: the story, signed by the Altiro team', await shown(page, '#founderBlock') && await page.evaluate(()=>{
       const links = [...document.querySelectorAll('#founderLinks a')];
@@ -192,11 +201,13 @@ for(const f of ['hybrid-training.html', 'changelog.html']){
   // ---- In Spanish ----
   {
     const {ctx, page} = await open('desktop', {lang: 'es', launch: '2026-01-01T00:00:00Z'});
-    check('Spanish: the h1, the price line, the questions and the day names', /planificador híbrido/.test(await txt(page, '#screen-welcome h1')) && /suscríbete en la app de Altiro/.test(await txt(page, '#trialPrice'))
+    check('Spanish: the h1, the price line, the questions, the day names and the reviews (translated, and says so)', /planificador híbrido/.test(await txt(page, '#screen-welcome h1')) && /suscríbete en la app de Altiro/.test(await txt(page, '#trialPrice'))
       && /Anual.*\$49\.99\/año/.test(await txt(page, '#pricing')) && await page.evaluate(()=> document.querySelector('.app-shots img').getAttribute('src')==='img/screens/1-today-es.webp')
       && await txt(page, '#faqTitle')==='Preguntas frecuentes' && await txt(page, '[data-hero-dow="0"]')==='LUN'
       && /^Altiro nació porque/.test(await txt(page, '#founderStory')) && await txt(page, '#founderName')==='– El equipo de Altiro'
-      && await txt(page, '#founderTitle')==='Por qué existe Altiro', await txt(page, '#trialPrice'));
+      && await txt(page, '#founderTitle')==='Por qué existe Altiro'
+      && await txt(page, '#testerQuotesTitle')==='Lo que opinan los usuarios reales de Altiro' && /^“Corro y levanto pesas/.test(await txt(page, '#testerQuoteRow blockquote'))
+      && /traducida del inglés/.test(await txt(page, '#testerQuoteRow figcaption')) && await txt(page, '#reviewsAllLink')==='Ver todas las reseñas en el App Store', await txt(page, '#trialPrice'));
     await ctx.close();
   }
   // ---- The count: a real number from Supabase, from 10 up ----

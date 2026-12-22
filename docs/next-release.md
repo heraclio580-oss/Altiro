@@ -73,6 +73,10 @@ Live now: Android 1.0.21, iPhone 1.0.18.
   green and lilac open at the bottom to try, then "Set color", with "You can always change it in Settings." Once set, never
   again. It replaces the "Prefer a lighter look?" card.
 
+## For the builds after 1.0.23 and 1.0.20 (asked for, not built yet)
+- **GPS walkthrough, first part:** "What are you doing?" can sound rude, as if they'd made a mistake. Make it "Select your
+  activity" ("Elige tu actividad"), and the line under it to match.
+
 ## Ideas for later (nothing built)
 - **Beat the Clock (AMRAP, For time, EMOM):** mockups, name ideas and questions for friends are saved at
   https://claude.ai/artifact/8s6rLYytjmgi2xrBipBsPG (private). Waiting on what the friends say.

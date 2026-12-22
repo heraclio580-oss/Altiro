@@ -95,10 +95,13 @@ const want = SETS.map(s=> s.weight+'x'+s.reps).join(' ');
     const {doc, backend} = await open({noSetsColumn: true});
     doc.getElementById('recordBtn').click();
     await wait(950);
+    const boxes = [...doc.querySelectorAll('#logPerfExercisesList .exercise-log-row[data-exercise-key="Wrist wrench Left"] [data-field="weight"]')];
+    check('Never done, and not one the app knows: no weight is guessed', boxes.length>0 && boxes.every(i=> i.value===''), boxes.map(i=> i.value).join());
+    boxes.forEach(i=>{ i.value = '40'; });
     doc.getElementById('saveLogPerf').click();
     await wait(40);
     const saved = backend.upserts.filter(u=> u.session_key===KEY).pop();
-    check('Without the sets column: the rest is still saved', saved && saved.weight>0 && !('sets' in saved), saved && JSON.stringify(saved));
+    check('Without the sets column: the rest is still saved', saved && saved.weight===40 && !('sets' in saved), saved && JSON.stringify(saved));
   }
   {
     // Numbers set by hand (the workout's lift numbers) are for every set.

@@ -148,7 +148,7 @@ const scenarios = {
     check('...then the phone\'s question, and the GPS screen', el('locPromptOverlay').hidden && !el('gpsOverlay').hidden && w.__geoAsked>0, a.open());
     const seen = []; let holdOnly = true;
     for(let i=0; i<7 && flat(el('tourCount')); i++){ const t = flat(el('tourTitle')); seen.push(t); if((t==='Hold to finish')===el('gpsHoldFinish').hidden) holdOnly = false; await a.tap('tourNext', 40); }
-    check('Walked through: what you\'re doing, the signal, start and pause, hold to finish', seen.join('|')==='What are you doing?|Finding you|Start and pause|Hold to finish', seen.join('|'));
+    check('Walked through: their activity, the signal, start and pause, hold to finish', seen.join('|')==='Select your activity|Finding you|Start and pause|Hold to finish', seen.join('|'));
     check('...Hold to finish shown for its own stop only', holdOnly && el('gpsHoldFinish').hidden);
     await a.tap('tourNext');
     check('...then the GPS screen, ready and not started', el('tourOverlay').hidden && !el('gpsOverlay').hidden && flat(el('gpsStartBtn'))==='Start');

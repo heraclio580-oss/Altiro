@@ -1685,6 +1685,15 @@ a.install-nudge-add{text-decoration:none;}
 /* Guided tour. The dimming is the spotlight's own shadow; four clear blocks around it (and one over
    it, except where the step lets the user change something) stop taps reaching the app underneath. */
 .live-add{margin-top:10px;}
+#logPerfAddExercise{margin:18px 0 14px;}
+.live-add-head .st-label{margin-bottom:4px;}
+.live-add-head .footer-note{text-align:left;margin:0 0 10px;}
+/* All sets done, the first time: the add box lights up ("Feeling good?"). */
+#logPerfAddExercise.lit{padding:14px;border:1px solid var(--accent);border-radius:var(--r-md);background:var(--well);}
+.log-top-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:6px 0 8px;}
+.log-top-row[hidden]{display:none;}
+.add-ex-btn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;margin-left:auto;border-radius:999px;border:1px solid var(--accent);background:var(--well);color:var(--text);font-family:var(--font-body);font-weight:600;font-size:calc(13px * var(--fs, 1));cursor:pointer;}
+.add-ex-btn[hidden]{display:none;}
 .live-add-row{display:flex;gap:8px;margin-top:10px;}
 .live-add-row .text-input{flex:1;min-width:0;}
 .live-add-row .btn{width:auto;flex-shrink:0;padding:0 18px;height:44px;}
@@ -1692,6 +1701,18 @@ a.install-nudge-add{text-decoration:none;}
 .name-suggest button{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--border);color:var(--text);font-family:var(--font-body);font-size:calc(15px * var(--fs, 1));padding:0 12px;min-height:44px;cursor:pointer;}
 .name-suggest button:first-child{border-top:0;}
 .name-suggest button:active{background:var(--well);}
+.name-suggest .own-ex{display:flex;align-items:center;gap:10px;padding:8px 12px;}
+.name-suggest .own-ex b{display:block;font-weight:600;overflow-wrap:anywhere;}
+.name-suggest .own-ex small{font-size:calc(12px * var(--fs, 1));color:var(--text-3);}
+.own-ic{display:inline-flex;flex:none;width:28px;height:28px;align-items:center;justify-content:center;border-radius:999px;border:1px solid var(--accent);font-size:calc(18px * var(--fs, 1));line-height:1;}
+/* A sample workout with one of the user's own exercises in it (the homepage, and the tour's card). */
+.own-demo{display:flex;flex-direction:column;gap:7px;text-align:left;}
+.own-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 11px;border:1px solid var(--border);border-radius:10px;background:var(--well);font-size:calc(12.5px * var(--fs, 1));font-weight:600;color:var(--text);}
+.own-row em{font-style:normal;font-weight:400;font-family:var(--font-mono);font-size:calc(11px * var(--fs, 1));color:var(--text-2);white-space:nowrap;}
+.own-row.mine{border-color:var(--accent);}
+.own-tag{margin-left:6px;padding:1px 7px;border:1px solid var(--accent);border-radius:999px;font-size:calc(10px * var(--fs, 1));white-space:nowrap;}
+.tm-phone .own-demo{margin-top:9px;}
+.tm-phone:has(.own-demo){height:auto;min-height:226px;}
 .ex-more-btn{background:none;border:1px solid var(--border);color:var(--text-2);border-radius:999px;width:32px;height:32px;margin-left:6px;font-size:calc(18px * var(--fs, 1));line-height:1;cursor:pointer;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;}
 .ex-more-panel{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px;}
 .ex-more-panel .btn{flex:1 1 140px;min-height:44px;}
@@ -2255,6 +2276,16 @@ a.install-nudge-add{text-decoration:none;}
         <span data-i18n="seeHowItWorks">See how it works</span>
       </button>
       <!-- Inside the app: four real screens (the store screenshots), so the page shows what you get. -->
+      <section class="welcome-sec own-sec" aria-labelledby="ownSecTitle">
+        <h2 class="welcome-h2" id="ownSecTitle" data-i18n="ownSecTitle">Your plan, plus your own exercises</h2>
+        <p data-i18n="ownSecBody">Got a move that isn't in our list? Type its name and it's in your workout. Keep it in your plan, or add it just for the day. No starting your plan over.</p>
+        <div class="own-demo">
+          <div class="own-row"><span data-own-ex="Incline Barbell Press">Incline Barbell Press</span><em>4 x 8</em></div>
+          <div class="own-row"><span data-own-ex="T-Bar Row">T-Bar Row</span><em>4 x 10</em></div>
+          <div class="own-row"><span data-own-ex="Hammer Curl">Hammer Curl</span><em>4 x 12</em></div>
+          <div class="own-row mine"><span><span data-i18n="ownDemoName">Wrist Cupping</span><span class="own-tag" data-i18n="ownDemoTag">Yours</span></span><em>3 x 12</em></div>
+        </div>
+      </section>
       <section class="welcome-sec app-shots" aria-labelledby="shotsTitle">
         <h2 class="welcome-h2" id="shotsTitle" data-i18n="shotsTitle">Inside the app</h2>
         <div class="shot-row">
@@ -3624,6 +3655,7 @@ a.install-nudge-add{text-decoration:none;}
         <div id="wpSkippedList"></div>
         <!-- Another exercise for this day's workout, before it's started -->
         <div class="live-add" id="wpAddExercise" hidden>
+          <div class="live-add-head"><div class="st-label" data-i18n="addExTitle"></div><div class="footer-note" data-i18n="addExSub"></div></div>
           <div class="live-add-row">
             <input type="text" class="text-input" id="wpAddExerciseInput" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-controls="wpAddSuggest">
             <button type="button" class="btn btn-ghost" id="wpAddExerciseBtn" data-i18n="liveAddBtn"></button>
@@ -3846,15 +3878,16 @@ a.install-nudge-add{text-decoration:none;}
         <div class="route-mini" id="logPerfRouteMap"></div>
         <div class="footer-note" id="logPerfRouteNote" style="text-align:left;margin-top:6px;"></div>
       </div>
-      <button class="btn-text" id="logPerfChangeExercisesBtn" type="button" data-i18n="changeExercisesBtn" style="padding:0;margin-top:4px;" hidden></button>
+      <div class="log-top-row" id="logPerfTopRow" hidden>
+        <button class="btn-text" id="logPerfChangeExercisesBtn" type="button" data-i18n="changeExercisesBtn" style="padding:0;" hidden></button>
+        <button class="add-ex-btn" id="logPerfAddTop" type="button"><svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg><span data-i18n="addExTop"></span></button>
+      </div>
       <div class="tip-note" id="logPerfReorderTip" hidden><p data-i18n="reorderTip"></p><button class="tip-close" type="button" data-close-tip data-i18n-aria="tipCloseLabel">×</button></div>
       <div class="wunit-row" id="logPerfUnitRow" hidden><span data-i18n="weightUnitShort"></span><div class="lang-toggle"><button class="lang-btn" data-wunit="lb" type="button">LB</button><button class="lang-btn" data-wunit="kg" type="button">KG</button></div></div>
       <div id="logPerfExercisesList"></div>
-      <button class="btn-text circuit-btn" id="logPerfCircuitBtn" type="button" hidden></button>
-      <!-- Deleting exercises: one clear button at the bottom, then pick them (a × beside + was too easy to hit mid-workout) -->
-      <div class="ex-del-bar" id="logPerfDelBar" hidden></div>
       <!-- "Log as you go": exercises added while the workout is being done -->
       <div class="live-add" id="logPerfAddExercise" hidden>
+        <div class="live-add-head" id="logPerfAddHead"><div class="st-label" id="logPerfAddTitle"></div><div class="footer-note" data-i18n="addExSub"></div></div>
         <div class="footer-note" id="logPerfLiveEmpty" style="text-align:left;" data-i18n="liveEmptyNote" hidden></div>
         <span class="ex-mode live-mode" id="liveAddMode" role="group" data-i18n-aria="exModeLabel"><button type="button" data-live-mode="reps" aria-pressed="true" data-i18n="exModeReps"></button><button type="button" data-live-mode="hold" aria-pressed="false" data-i18n="exModeHold"></button></span>
         <div class="live-add-row">
@@ -3866,6 +3899,9 @@ a.install-nudge-add{text-decoration:none;}
         <div class="name-suggest" id="logPerfAddSuggest" role="listbox" hidden></div>
         <div class="keep-ex" id="logPerfKeepEx" role="group" hidden></div>
       </div>
+      <button class="btn-text circuit-btn" id="logPerfCircuitBtn" type="button" hidden></button>
+      <!-- Deleting exercises: one clear button at the bottom, then pick them (a × beside + was too easy to hit mid-workout) -->
+      <div class="ex-del-bar" id="logPerfDelBar" hidden></div>
 
       <div class="sheet-section" id="logPerfWeightSection">
         <div class="st-label" id="logPerfWeightLabel"></div>
@@ -4172,8 +4208,23 @@ a.install-nudge-add{text-decoration:none;}
         <div class="tut-body" data-i18n="tourLogB"></div>
       </div>
 
-      <!-- 8. progress + calendar swipe -->
+      <!-- 8. their own exercises -->
       <div class="tut-slide" data-slide="7" hidden>
+        <div class="tut-illus"><div class="tm-phone">
+          <div class="tm-sheet-title" data-i18n="ownDemoTitle"></div>
+          <div class="own-demo">
+            <div class="own-row"><span data-own-ex="Incline Barbell Press">Incline Barbell Press</span><em>4 x 8</em></div>
+            <div class="own-row"><span data-own-ex="T-Bar Row">T-Bar Row</span><em>4 x 10</em></div>
+            <div class="own-row"><span data-own-ex="Hammer Curl">Hammer Curl</span><em>4 x 12</em></div>
+            <div class="own-row mine tm-show-54"><span><span data-i18n="ownDemoName">Wrist Cupping</span><span class="own-tag" data-i18n="ownDemoTag">Yours</span></span><em>3 x 12</em></div>
+          </div>
+        </div></div>
+        <div class="tut-headline" data-i18n="tourOwnH"></div>
+        <div class="tut-body" data-i18n="tourOwnB"></div>
+      </div>
+
+      <!-- 9. progress + calendar swipe -->
+      <div class="tut-slide" data-slide="8" hidden>
         <div class="tut-illus"><div class="tm-phone">
           <div class="tut-bars">
             <div class="tut-bar"></div><div class="tut-bar"></div><div class="tut-bar"></div><div class="tut-bar"></div>
@@ -4189,8 +4240,8 @@ a.install-nudge-add{text-decoration:none;}
         <div class="tut-body" data-i18n="tourProgressB"></div>
       </div>
 
-      <!-- 9. finding your way around -->
-      <div class="tut-slide" data-slide="8" hidden>
+      <!-- 10. finding your way around -->
+      <div class="tut-slide" data-slide="9" hidden>
         <div class="tut-illus">
           <div class="tut-nav-full">
             <div class="tut-pencil-mock">
@@ -5360,6 +5411,7 @@ const STR = {
     walk_rest_t: "Your rest timer", walk_rest_b: "It counts down between sets. Add or take off 15 seconds, or skip it when you feel ready.",
     walk_sets_t: "Make it yours", walk_sets_b: "− and + change how many sets you do. The ⋯ swaps the exercise or takes it off today.",
     walk_setsown_t: "Make it yours", walk_setsown_b: "− and + change how many sets you do.",
+    walk_add_t: "Got a move of your own?", walk_add_b: "Add any exercise as you go. If it isn't in our list, just type its name. Your plan carries on as usual.",
     walk_save_t: "All done?", walk_save_b: "Tap Save Workout. You'll see how you did and what's next.",
     walk_act_t: "What are you doing?", walk_act_b: "Pick it before you start. On a treadmill, turn on the indoor switch.",
     walk_signal_t: "Finding you", walk_signal_b: "This turns green when GPS is ready. It's quickest outside, under open sky.",
@@ -5761,6 +5813,13 @@ const STR = {
     liveLogStartBtn: "Start workout",
     liveLogNamePlaceholder: "Name it (optional), e.g. Push day",
     liveLogDefaultName: "Workout",
+    repsOnly: "{reps} reps", addExTop: "Add exercise", addExTitle: "Want to do more?", addExDone: "Feeling good? Add another exercise", addExSub: "Any exercise works. Not in our list? Just type its name.",
+    ownExAdd: "Add “{name}”", ownExSub: "Your own exercise",
+    keepPlanAsk: "Keep {ex} in your plan?", keepPlanEvery: "Every {name} day", keepPlanToday: "Just today", keepPlanDone: "{ex} is now in every {name} day",
+    keptInPlan: "In every {name} day.", keptStop: "Take out of plan", keptStopped: "{ex} is out of your {name} days",
+    ownSecTitle: "Your plan, plus your own exercises", ownSecBody: "Got a move that isn't in our list? Type its name and it's in your workout. Keep it in your plan, or add it just for the day. No starting your plan over.",
+    ownDemoTitle: "Upper Body Strength", ownDemoName: "Wrist Cupping", ownDemoTag: "Yours",
+    tourOwnH: "Got a move of your own?", tourOwnB: "Add any exercise to your plan's workouts, even mid-workout. If it isn't in our list, just type its name. Keep it in your plan, or do it just that day.",
     liveAddBtn: "Add",
     liveAddPlaceholder: "Add an exercise, e.g. Bench Press",
     liveEmptyNote: "Add your first exercise below. Weights and reps save as you type them.",
@@ -6365,6 +6424,7 @@ const STR = {
     walk_rest_t: "Tu temporizador de descanso", walk_rest_b: "Cuenta el tiempo entre series. Suma o resta 15 segundos, o sáltalo cuando quieras seguir.",
     walk_sets_t: "Hazlo a tu manera", walk_sets_b: "− y + cambian cuántas series haces. Con ⋯ cambias el ejercicio o lo quitas por hoy.",
     walk_setsown_t: "Hazlo a tu manera", walk_setsown_b: "− y + cambian cuántas series haces.",
+    walk_add_t: "¿Tienes tus propios ejercicios?", walk_add_b: "Añade cualquier ejercicio mientras entrenas. Si no está en la lista, escribe su nombre. Tu plan sigue igual.",
     walk_save_t: "¿Listo?", walk_save_b: "Toca Guardar entrenamiento. Verás cómo te fue y qué sigue.",
     walk_act_t: "¿Qué vas a hacer?", walk_act_b: "Elígelo antes de empezar. En una cinta, activa la opción de interior.",
     walk_signal_t: "Buscando tu ubicación", walk_signal_b: "Se pone verde cuando el GPS está listo. Es más rápido afuera, a cielo abierto.",
@@ -6766,6 +6826,13 @@ const STR = {
     liveLogStartBtn: "Empezar entrenamiento",
     liveLogNamePlaceholder: "Ponle nombre (opcional), p. ej. Día de empuje",
     liveLogDefaultName: "Entrenamiento",
+    repsOnly: "{reps} reps", addExTop: "Añadir ejercicio", addExTitle: "¿Quieres hacer más?", addExDone: "¿Te sientes bien? Añade otro ejercicio", addExSub: "Vale cualquier ejercicio. ¿No está en la lista? Escribe su nombre.",
+    ownExAdd: "Añadir «{name}»", ownExSub: "Tu propio ejercicio",
+    keepPlanAsk: "¿Dejar {ex} en tu plan?", keepPlanEvery: "En cada «{name}»", keepPlanToday: "Solo hoy", keepPlanDone: "{ex} estará en cada «{name}»",
+    keptInPlan: "En cada «{name}».", keptStop: "Quitar del plan", keptStopped: "{ex} ya no está en «{name}»",
+    ownSecTitle: "Tu plan, con tus propios ejercicios", ownSecBody: "¿Haces un ejercicio que no está en la lista? Escribe su nombre y ya está en tu entrenamiento. Déjalo en tu plan o añádelo solo por ese día. Sin empezar el plan de nuevo.",
+    ownDemoTitle: "Fuerza de tren superior", ownDemoName: "Cupping de muñeca", ownDemoTag: "Tuyo",
+    tourOwnH: "¿Tienes tus propios ejercicios?", tourOwnB: "Añade cualquier ejercicio a los entrenamientos de tu plan, incluso mientras entrenas. Si no está en la lista, escribe su nombre. Déjalo en tu plan o hazlo solo ese día.",
     liveAddBtn: "Añadir",
     liveAddPlaceholder: "Añade un ejercicio, p. ej. Press de Banca",
     liveEmptyNote: "Añade tu primer ejercicio abajo. Los pesos y repeticiones se guardan mientras escribes.",
@@ -7828,7 +7895,7 @@ function withRealMinutes(p, date){
     // (Only read from the plan -- never exercisesForSession here: that gives every lift it hasn't seen a
     // starting weight, and this runs as the app opens, before the user's own settings and workouts are in.)
     const ladder = pyramidLadder(liftWaveFor(p, date) || {deload: isRecoveryWeek(planWeekIndex(date))}, planLevel()).reduce((t, st)=> t + LIFT_SET_SECS[st[2]], 0);
-    const secs = applyStandingSwaps(plannedExercises(p, date) || []).reduce((t, ex, i)=> t + SETUP_SECS
+    const secs = withKeptAdds(applyStandingSwaps(plannedExercises(p, date) || []), p, date).reduce((t, ex, i)=> t + SETUP_SECS
       + (i===0 && !ex.bodyweight && ex.durationSec==null ? ladder : ex.sets*OTHER_SET_SECS), 0);
     mins = Math.max(10, Math.round(secs/300)*5);
     liftTimeCache.set(key, mins);
@@ -8613,6 +8680,28 @@ function setKeptLift(movement, key){
   state.exerciseSwaps = swaps;
   saveProfileToCloud();
 }
+// ---- An exercise of the user's own, kept in the plan ----
+// Added to one of the plan's lifting workouts and kept ("Every Upper Body day"): it comes at the end of every
+// one of them from then on (A and B alike), whether it's in the app's list or only has a name they typed.
+// Kept with their standing exercise changes, as '__add:<workout>': [{key, name, sets, reps, from}].
+const ADD_PREFIX = '__add:';
+function keptAddGroup(title){
+  const t = liftTemplateFor(title), base = title.replace(/ [BC]$/, '');
+  return t && !t.program && LIFT_TEMPLATES[base] ? base : null; // (a coach's program stays as written)
+}
+function keptAddsIn(group){ const l = group && state.exerciseSwaps && state.exerciseSwaps[ADD_PREFIX+group]; return Array.isArray(l) ? l : []; }
+function withKeptAdds(list, session, date){
+  const group = keptAddGroup(session.en.title), day = dateKey(date || TODAY_DATE);
+  const out = list.slice(), has = new Set(list.map(ex=> ex.key.toLowerCase()));
+  // (Not in workouts from before it was added.)
+  keptAddsIn(group).filter(ex=> !(ex.from > day) && !has.has(ex.key.toLowerCase())).forEach(ex=>{
+    const add = localizedExercise({...ex, kept: true, live: true, ownOf: group});
+    delete add.from;
+    out.push(add);
+  });
+  out.skipped = list.skipped || [];
+  return out;
+}
 // A strength session's exercises, or null when it has none -- the list the user built or changed
 // (session.exercises), else the plan's picks; the user's standing swaps/skips applied either way.
 function exercisesForSession(session, date){
@@ -8631,9 +8720,9 @@ function exercisesForSessionRaw(session, date){
   // (A lift the user put in a workout themselves keeps its own numbers in that workout -- see ownLiftKey.)
   // (One of the app's lifts shows its name as the app has it now -- "Barbell Bench Press" -- not as it was saved.)
   const current = ex=> EXERCISES[ex.key] && EXERCISES[ex.key].en ? {...ex, en: EXERCISES[ex.key].en, es: EXERCISES[ex.key].es} : ex;
-  if(session.exercises && session.exercises.length) return applyPyramid(applyLiftTargets(applyStandingSwaps(session.exercises.map(ex=> localizedExercise(ex.fromPlan ? current(ex) : {...current(ex), ownOf: session.en.title})))), session, date);
+  if(session.exercises && session.exercises.length) return applyPyramid(applyLiftTargets(applyStandingSwaps(session.exercises.map(ex=> localizedExercise(ex.fromPlan ? current(ex) : {...current(ex), ownOf: ex.kept && keptAddGroup(session.en.title) || session.en.title})))), session, date);
   const planned = plannedExercises(session, date);
-  return planned ? applyPyramid(applyLiftTargets(applyStandingSwaps(planned)), session, date) : null;
+  return planned ? applyPyramid(applyLiftTargets(withKeptAdds(applyStandingSwaps(planned), session, date)), session, date) : null;
 }
 
 // The pyramid: a workout's main lift climbs in clean sets of 10, switches to 5s when 10 would get
@@ -11535,6 +11624,7 @@ function exerciseProgressionKey(exerciseKey){
 }
 function seedExerciseTarget(ex, intensityIdx){
   if(ex.bodyweight) return null; // nothing to load/track -- just a sets x reps (or duration) prescription
+  if(!exerciseDef(ex.key)) return null; // one the user named themselves: no guessing what it should weigh
   const base = [95,135,195][liftIntensity()];
   return {weight: liftSeedWeight(Math.round(base*(ex.seedFactor||0.5)/5)*5), reps: ex.reps || 10};
 }
@@ -11674,7 +11764,11 @@ function wireSetCheckDot(dot, rowEl, ex){
     // A set just done: rest before the next one -- none after the very last set of the workout, and
     // none between the exercises of a superset. (Unticking a set leaves a running rest alone.)
     if(checks[idx]){
-      if(Object.values(logPerfSetChecks).every(c=> c.every(Boolean))) stopRest(); else if(rest) startRest(ex.pyramid || ex.mainLift ? 'main' : 'other');
+      if(Object.values(logPerfSetChecks).every(c=> c.every(Boolean))){
+        stopRest();
+        const t = state._logTarget, w = t && resolveLogTarget(t);
+        if(state._logMode==='record' && !document.getElementById('logPerfAddExercise').hidden && !addExSeen() && !(w && isStretch(w))){ setAddExSeen(); lightAddBox(true); }
+      } else if(rest) startRest(ex.pyramid || ex.mainLift ? 'main' : 'other');
     }
   });
 }
@@ -12095,6 +12189,10 @@ function openLogPerformanceFor(logTarget, mode){
   const canAdd = mode==='record' && logTarget.kind!=='entry' && Array.isArray(exercises);
   document.getElementById('logPerfAddExercise').hidden = !canAdd;
   document.getElementById('logPerfLiveEmpty').hidden = !(building && exercises && !exercises.length);
+  document.getElementById('logPerfAddTop').hidden = !(canAdd && exercises.length); // (none yet: the box is right there)
+  document.getElementById('logPerfTopRow').hidden = document.getElementById('logPerfAddTop').hidden && document.getElementById('logPerfChangeExercisesBtn').hidden;
+  document.getElementById('logPerfAddHead').hidden = !(canAdd && exercises.length);
+  lightAddBox(false);
   if(canAdd){ fillExerciseNameList(); document.getElementById('logPerfAddExerciseInput').placeholder = STR[state.lang].liveAddPlaceholder; }
   const exercisesListEl = document.getElementById('logPerfExercisesList');
   logPerfSetChecks = {};
@@ -12130,7 +12228,7 @@ function openLogPerformanceFor(logTarget, mode){
       // (One added while doing a workout starts from the last time it was done in any workout.)
       const dayBefore = dateKey(new Date(parseDateKey(logTarget.dayKey).getTime() - 86400000));
       // (Its numbers keep last time's sets too, so they're still there after the lift or workout is renamed.)
-      const lastSets = !loggedSets && !ex.fromPlan && !ex.pyramid && !ex.bodyweight ? lastLoggedSets(ex.key, dayBefore, ex.ownOf) || ex.loggedSets || (ex.live ? lastLoggedSets(ex.key, dayBefore) : null) : null;
+      const lastSets = !loggedSets && !ex.fromPlan && !ex.pyramid && !ex.bodyweight ? (ex.kept ? ex.loggedSets : lastLoggedSets(ex.key, dayBefore, ex.ownOf)) || ex.loggedSets || (ex.live ? lastLoggedSets(ex.key, dayBefore) : null) : null;
       // What was already typed for it in this workout (kept through a re-render or the app closing).
       const draftEx = draft && draft.ex[ex.key];
       const setCount = draftEx ? Math.max(1, draftEx.done.length) : loggedSets ? loggedSets.length : lastSets ? Math.min(LOG_PERF_MAX_SETS, lastSets.length) : ((loggedEx && loggedEx.setCount) || ex.sets || 1);
@@ -12177,7 +12275,8 @@ function openLogPerformanceFor(logTarget, mode){
         const step = !loggedSets && ex.pyramid ? ex.pyramid.steps[i] : null;
         const prev = lastSets ? lastSets[i] : null;
         const typed = draftEx && draftEx.sets[i];
-        const w = typed ? typed.weight : loggedSets ? loggedSets[i].weight : step ? step.weight : prev ? prev.weight : (t?t.weight:'');
+        const some = v=> Number(v) > 0 ? v : ''; // (done with no weight: the box stays empty, not 0)
+        const w = typed ? typed.weight : loggedSets ? some(loggedSets[i].weight) : step ? step.weight : prev ? some(prev.weight) : (t?t.weight:'');
         const r = typed ? typed.reps : loggedSets ? loggedSets[i].reps : step ? step.reps : prev ? prev.reps : (t?t.reps:ex.reps);
         return `
         <div class="set-log-row" data-set-idx="${i}" data-stage="${step ? step.stage : ''}">
@@ -12392,8 +12491,9 @@ function setSessionExercises(t, list){
 // was changed in those workouts stays as it is, and done ones aren't touched.
 const KEEP_EX_DAYS = 400;
 // The user's own workouts named `title` still to come after `fromKey` (not done): as log targets.
-function upcomingSameWorkouts(title, fromKey){
-  if(!title) return [];
+function upcomingSameWorkouts(title, fromKey){ return title ? upcomingWorkouts(p=> namedAs(p, title), fromKey) : []; }
+// The lifting workouts saved on their own days after `fromKey`, not done, that `is` says yes to.
+function upcomingWorkouts(is, fromKey){
   const out = [], start = parseDateKey(fromKey);
   // (As far as anything is saved ahead -- or the end of this week, whose days live on the week itself.)
   const lastKey = [...Object.keys(state.dayLog), dateKey(weekDates(0)[6])].filter(k=> k>fromKey).sort().pop();
@@ -12402,8 +12502,8 @@ function upcomingSameWorkouts(title, fromKey){
     const date = new Date(start.getFullYear(), start.getMonth(), start.getDate()+i), key = dateKey(date);
     if(key > lastKey) break;
     const dd = getDayData(date);
-    if(dd.isCustom && dd.primarySource==='plan' && !dd.completed && !(state.dayLog[key] && state.dayLog[key].performance) && dd.p.t==='strength' && namedAs(dd.p, title)) out.push({dayKey: key, kind:'primary', id:null});
-    dd.extraWorkouts.forEach(w=>{ if(!w.completed && !w.performance && w.session && w.session.t==='strength' && namedAs(w.session, title)) out.push({dayKey: key, kind:'extra', id: w.id}); });
+    if(dd.isCustom && dd.primarySource==='plan' && !dd.completed && !(state.dayLog[key] && state.dayLog[key].performance) && dd.p.t==='strength' && is(dd.p)) out.push({dayKey: key, kind:'primary', id:null});
+    dd.extraWorkouts.forEach(w=>{ if(!w.completed && !w.performance && w.session && w.session.t==='strength' && is(w.session)) out.push({dayKey: key, kind:'extra', id: w.id}); });
   }
   return out;
 }
@@ -12460,6 +12560,24 @@ function repeatHasSameNamed(src, targets){
 function askKeepExercise(boxId, t, ex, source){
   const box = document.getElementById(boxId);
   const r = t && resolveLogTarget(t), title = r && r.session && r.session.t==='strength' && ST(r.session).title;
+  // One of the plan's workouts: every one like it from now on, or just this one.
+  const group = title && !state.ownWorkouts && (source || []).some(e=> e.fromPlan) && keptAddGroup(r.session.en.title);
+  if(group && !keptAddsIn(group).some(e=> sameLift(e.key, ex.key))){
+    const L = STR[state.lang];
+    box.innerHTML = `<p>${escapeHtml(L.keepPlanAsk.replace('{ex}', ()=> ex.name || ex.key))}</p>
+      <div class="keep-ex-btns"><button type="button" class="btn btn-primary" data-keep-every>${escapeHtml(keptAddWhere(r.session, L.keepPlanEvery))}</button>
+      <button type="button" class="btn btn-ghost" data-keep-just>${escapeHtml(t.dayKey===dateKey(TODAY_DATE) ? L.keepPlanToday : L.keepExJust)}</button></div>`;
+    box.hidden = false;
+    box.querySelector('[data-keep-every]').addEventListener('click', ()=>{
+      const current = boxId==='wpKeepEx' && wp ? {dayKey: wp.dayKey, ...wp.target} : t; // (a run + lift day's workout gets its own place once it's changed)
+      box.hidden = true; box.innerHTML = '';
+      keepInPlan(group, current, ex);
+      if(boxId==='wpKeepEx'){ if(wp) wp.changed = true; renderWorkoutPreview(); } else { saveLogPerfDraft(); rerenderLogPerf(); }
+      showToast(keptAddWhere(r.session, L.keepPlanDone).replace('{ex}', ()=> ex.name || ex.key));
+    });
+    box.querySelector('[data-keep-just]').addEventListener('click', ()=>{ box.hidden = true; box.innerHTML = ''; });
+    return;
+  }
   const upcoming = title ? upcomingSameWorkouts(r.session.en.title, t.dayKey) : [];
   if(!upcoming.length){ box.hidden = true; box.innerHTML = ''; return; }
   const L = STR[state.lang], n = upcoming.length, fill = (s, k)=> s.replace('{ex}', ex.name || ex.key).replace('{n}', k==null ? n : k).replace('{name}', title);
@@ -12475,6 +12593,59 @@ function askKeepExercise(boxId, t, ex, source){
   });
   box.querySelector('[data-keep-just]').addEventListener('click', ()=>{ box.hidden = true; box.innerHTML = ''; });
 }
+// "Every Upper Body day": a plan workout's name in `text`, without its A/B letter.
+function keptAddWhere(session, text){
+  const name = ST(session).title.replace(/ [BC]$/, '');
+  return text.replace('{name}', ()=> state.lang==='es' ? name : name.replace(/ Strength$/, '').replace(/ Day$/, ''));
+}
+function setKeptAdds(group, list){
+  const swaps = {...state.exerciseSwaps};
+  if(list.length) swaps[ADD_PREFIX+group] = list; else delete swaps[ADD_PREFIX+group];
+  state.exerciseSwaps = swaps;
+  saveProfileToCloud();
+}
+// The plan's workouts of a kind that have their own list written out (changed for that day), after `fromKey`.
+function changedPlanWorkouts(group, fromKey){
+  return upcomingWorkouts(p=> p.en && keptAddGroup(p.en.title)===group && Array.isArray(p.exercises) && p.exercises.some(e=> e.fromPlan), fromKey);
+}
+// An exercise just added to one of the plan's workouts (t), in every one like it from that day on.
+function keepInPlan(group, t, ex){
+  const kept = {key: ex.key, name: ex.name || ex.key, sets: ex.sets>1 ? ex.sets : 3, from: t.dayKey};
+  ['reps','hold','durationSec','bodyweight','en','es'].forEach(k=>{ if(ex[k]!=null) kept[k] = ex[k]; });
+  setKeptAdds(group, keptAddsIn(group).filter(e=> !sameLift(e.key, ex.key)).concat(kept));
+  const mark = list=> list.map(e=> sameLift(e.key, ex.key) && !e.fromPlan ? {...e, kept: true, live: true} : e);
+  const list = ownExerciseList(t);
+  if(list) setSessionExercises(t, mark(list));
+  // (Ones the user changed for their day have their own list: it goes into those too.)
+  changedPlanWorkouts(group, t.dayKey).forEach(u=>{
+    const l = ownExerciseList(u), {from, ...add} = kept;
+    if(l) setSessionExercises(u, l.some(e=> sameLift(e.key, ex.key)) ? mark(l) : l.concat({...add, kept: true, live: true}));
+  });
+  refreshViews();
+}
+// Taken back out of the plan: today's workout (if it isn't done) and every one after it.
+function stopKeeping(group, key){
+  setKeptAdds(group, keptAddsIn(group).filter(e=> !sameLift(e.key, key)));
+  const yesterday = dateKey(new Date(TODAY_DATE.getFullYear(), TODAY_DATE.getMonth(), TODAY_DATE.getDate()-1));
+  changedPlanWorkouts(group, yesterday).forEach(u=>{
+    const l = ownExerciseList(u);
+    if(l && l.some(e=> e.kept && sameLift(e.key, key))) setSessionExercises(u, l.filter(e=> !(e.kept && sameLift(e.key, key))));
+  });
+}
+// Every set ticked: the add box lights up once ("Feeling good? Add another exercise"), in the first workout it
+// happens in -- not again after that, nor for someone who has already added one.
+const ADD_SEEN_KEY = 'altiro_add_ex_seen';
+function addExSeen(){ try{ return localStorage.getItem(ADD_SEEN_KEY)==='1'; }catch(e){ return true; } }
+function setAddExSeen(){ try{ localStorage.setItem(ADD_SEEN_KEY, '1'); }catch(e){} }
+function lightAddBox(on){
+  document.getElementById('logPerfAddExercise').classList.toggle('lit', on);
+  document.getElementById('logPerfAddTitle').textContent = STR[state.lang][on ? 'addExDone' : 'addExTitle'];
+}
+document.getElementById('logPerfAddTop').addEventListener('click', ()=>{
+  const box = document.getElementById('logPerfAddExercise');
+  if(box.scrollIntoView) box.scrollIntoView({block:'center'});
+  document.getElementById('logPerfAddExerciseInput').focus({preventScroll: true});
+});
 // Exercise names to pick from as they're typed: the app's lifts, and any the user has logged before.
 function fillExerciseNameList(){
   const names = new Set(Object.values(EXERCISES).map(d=> state.lang==='es' ? d.es : d.en));
@@ -12501,11 +12672,19 @@ function nameSuggestionsFor(typed, names){
   });
   return starts.concat(words).slice(0, NAME_SUGGEST_MAX);
 }
+// What's typed, when it isn't an exercise the app or the user already has: it can be added as it is.
+function ownNameFor(typed){
+  const name = typed.trim().replace(/\s+/g, ' ');
+  return name.length>=2 && !EXERCISES[exerciseFromTyped(name).key] && !logPerfNameList.some(n=> sameLift(n, name)) ? name : '';
+}
 function renderNameSuggestions(inputId, boxId){
   const input = document.getElementById(inputId || 'logPerfAddExerciseInput'), box = document.getElementById(boxId || 'logPerfAddSuggest');
   const list = document.activeElement===input ? nameSuggestionsFor(input.value, logPerfNameList) : [];
-  box.innerHTML = list.map(n=> `<button type="button" role="option" data-name="${escapeHtml(n)}">${escapeHtml(n)}</button>`).join('');
-  box.hidden = !list.length;
+  const own = document.activeElement===input ? ownNameFor(input.value) : '';
+  const L = STR[state.lang];
+  box.innerHTML = list.map(n=> `<button type="button" role="option" data-name="${escapeHtml(n)}">${escapeHtml(n)}</button>`).join('')
+    + (own ? `<button type="button" role="option" class="own-ex" data-name="${escapeHtml(own)}"><span class="own-ic" aria-hidden="true">+</span><span><b>${escapeHtml(L.ownExAdd.replace('{name}', ()=> own))}</b><small>${escapeHtml(L.ownExSub)}</small></span></button>` : '');
+  box.hidden = !list.length && !own;
 }
 // Reps | Hold beside the add box: picked, or (until it's picked) what the name sounds like.
 let liveAddModePicked = null;
@@ -12534,6 +12713,7 @@ function addLiveExercise(){
       : {...to, sets: 1, reps: (EXERCISES[key] && EXERCISES[key].reps) || 10, live: true};
     setLiveAddMode(null);
     list.push(added);
+    setAddExSeen();
     saveLogPerfDraft();
     setSessionExercises(t, list);
     rerenderLogPerf();
@@ -14966,6 +15146,7 @@ function renderWorkoutPreview(){
     document.getElementById('wpExerciseList').innerHTML = exercises.map((ex, i)=>{
       const note = ex.swappedFrom
         ? `<div class="wp-ex-note">${escapeHtml(L.wpReplaces.replace('{name}', exerciseDisplayName(ex.swappedFrom)))}<button class="btn-text" type="button" data-undo-swap="${escapeHtml(ex.swappedFrom)}">${L.wpUndo}</button></div>`
+        : ex.kept ? `<div class="wp-ex-note">${escapeHtml(keptAddWhere(session, L.keptInPlan))} <button class="btn-text" type="button" data-stop-keep="${escapeHtml(ex.key)}">${escapeHtml(L.keptStop)}</button></div>`
         : '';
       // A lift's numbers are tappable to set your own (a timed move has none to set).
       const rx = ex.durationSec!=null || ex.hold
@@ -15264,6 +15445,17 @@ document.getElementById('wpExerciseSection').addEventListener('click', (e)=>{
     refreshViews();
     renderWorkoutPreview();
     showToast(STR[state.lang][on ? 'keepLiftOffToast' : 'keepLiftOnToast'].replace('{name}', exerciseDisplayName(key)));
+    return;
+  }
+  const stop = e.target.closest('[data-stop-keep]');
+  if(stop){
+    const r = previewedWorkout(), key = stop.getAttribute('data-stop-keep'), group = r && keptAddGroup(r.session.en.title);
+    if(!group) return;
+    stopKeeping(group, key);
+    wp.changed = true;
+    refreshViews();
+    renderWorkoutPreview();
+    showToast(keptAddWhere(r.session, STR[state.lang].keptStopped).replace('{ex}', ()=> exerciseDisplayName(key)));
     return;
   }
   const undo = e.target.closest('[data-undo-swap]');
@@ -18333,7 +18525,10 @@ function getSummaryExercises(logged){
       const isBest = before!=null && best > before;
       return {name: res.name, result: sets.map(holdSetText).join(', ') + (isBest ? ` · ${STR[state.lang].holdNewBest}` : ''), best: isBest};
     }
+    const sets = Array.isArray(res.sets) && res.sets.length ? res.sets : [res];
     if(res.bodyweight) result = res.prescription;
+    // (One of their own done with no weight typed: just its reps, not "0 lb".)
+    else if(!sets.some(s=> Number(s.weight) > 0)) result = STR[state.lang].repsOnly.replace('{reps}', sets.map(s=> Number(s.reps) || 0).join(', '));
     else if(res.sets && res.sets.length>1) result = res.sets.map(s=>`${s.weight}x${s.reps}`).join(', ');
     else result = `${res.weight} ${state.weightUnit} x ${res.reps}`;
     return {name: res.name, result};
@@ -24937,6 +25132,7 @@ const WALK_STEPS = {
       off: ()=>{ if(!rest) walkRestBar().hidden = true; }},
     {key:'sets',  target: ()=>{ const m = logRow('.ex-more-btn'); return m && [...m.closest('.exercise-log-row').querySelectorAll('.set-stepper-btn, .ex-more-btn')]; }},
     {key:'setsown', target: ()=>{ if(logRow('.ex-more-btn')) return null; const b = logRow('.set-stepper-btn'); return b && [...b.closest('.exercise-log-row').querySelectorAll('.set-stepper-btn')]; }},
+    {key:'add',   target: ()=> document.getElementById('logPerfAddTop')},
     {key:'save',  target: ()=> document.getElementById('saveLogPerf')},
     {key:'end',   target: null},
   ],
@@ -26127,6 +26323,7 @@ function renderWelcome(){
   // (In the iPhone app, the questions about phones and cancelling answer for the iPhone.)
   const ios = isNativeShell() && window.Capacitor.getPlatform && window.Capacitor.getPlatform()==='ios';
   ['faqA2', 'faqA4'].forEach(k=>{ const el = document.querySelector(`[data-i18n="${k}"]`); if(el) el.textContent = STR[state.lang][ios ? k+'Ios' : k]; });
+  document.querySelectorAll('[data-own-ex]').forEach(el=>{ el.textContent = exerciseDisplayName(el.dataset.ownEx); });
   document.querySelectorAll('[data-hero-dow]').forEach(el=>{ el.textContent = DAY_NAMES_SHORT[state.lang][+el.dataset.heroDow]; });
   renderTrialPrice();
   renderWelcomeProof();

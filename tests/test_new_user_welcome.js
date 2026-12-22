@@ -100,7 +100,7 @@ const scenarios = {
     check('Joined today, first workout today: "Before we start, would you like a tour?"', hero.classList.contains('welcome') && /Your first workout is today\. Before we start, would you like a tour\?/.test(flat(el('thSub'))) && flat(el('thEyebrow'))==='Day one', flat(hero));
     check('...shown how it works, straight to it, or the whole app', flat(el('recordBtn'))==='Show me how it works' && flat(el('thAltA'))==='Go straight to my workout' && el('thAltB').hidden && flat(el('welLink'))==='Tour the whole app instead');
     await a.tap('recordBtn'); await a.shows('tourOverlay');
-    check('Show me how it works: the workout opens, and its walkthrough', !el('logPerfOverlay').hidden && !el('tourOverlay').hidden && flat(el('tourCount'))==='1 of 6' && flat(el('tourSkip'))==='Skip', a.open());
+    check('Show me how it works: the workout opens, and its walkthrough', !el('logPerfOverlay').hidden && !el('tourOverlay').hidden && flat(el('tourCount'))==='1 of 7' && flat(el('tourSkip'))==='Skip', a.open());
     const walking = Date.now(); // the walkthrough is under way from here at the latest
     const seen = [], ticked = ()=> a.doc.querySelectorAll('#logPerfExercisesList .set-check-dot.on, #logPerfExercisesList .set-check-dot.done, #logPerfExercisesList .set-check-dot[aria-pressed="true"]').length;
     let restShown = false, restElse = false;
@@ -109,7 +109,7 @@ const scenarios = {
       if(/rest timer/.test(t)) restShown = !el('restBar').hidden && /2:30/.test(flat(el('restBar'))); else if(!el('restBar').hidden) restElse = true;
       await a.tap('tourNext', 40);
     }
-    check('Six parts: how to do it, weight and reps, a set done, the rest timer, sets and swaps, Save', seen.join('|')==='New to this move?|Weight and reps|Finished a set?|Your rest timer|Make it yours|All done?', seen.join('|'));
+    check('Seven parts: how to do it, weight and reps, a set done, the rest timer, sets and swaps, their own exercises, Save', seen.join('|')==='New to this move?|Weight and reps|Finished a set?|Your rest timer|Make it yours|Got a move of your own?|All done?', seen.join('|'));
     check('...the rest timer shown for its own stop only, no set ticked for them', restShown && !restElse && ticked()===0, `${restShown} ${restElse} ${ticked()}`);
     check('...then "You\'re ready, Sam."', flat(el('tourTitle'))==="You're ready, Sam." && flat(el('tourNext'))==='Start my workout');
     const before = JSON.parse(w.localStorage.getItem('altiro_workout_start')).at;
@@ -126,7 +126,7 @@ const scenarios = {
     await a.tap('settingsWalkBtn');
     check('Settings: See how a workout works -- the next time one is started', /next time you start a workout/.test(flat(el('toast'))));
     await a.tap('recordBtn'); await a.shows('tourOverlay');
-    check('...and it is', !el('tourOverlay').hidden && flat(el('tourCount'))==='1 of 6');
+    check('...and it is', !el('tourOverlay').hidden && flat(el('tourCount'))==='1 of 7');
     await a.tap('tourSkip');
     check('Skip leaves them in the workout', el('tourOverlay').hidden && !el('logPerfOverlay').hidden);
     a.done();

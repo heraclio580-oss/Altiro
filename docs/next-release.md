@@ -61,7 +61,13 @@ Live now: Android 1.0.21, iPhone 1.0.18.
   never a repeat, arms and core last; from 8 up, everything after the main lift is 3 sets at most. Deload weeks, a plan's
   first week, recovery days and hard-class days don't grow. Not for a coach's program or a running-only plan.
 - **Workout times come from the workout:** its sets, the rest between them and setting up, not a fixed 35/45/55 minutes.
-- **For you, in Supabase:** `alter table profiles add column if not exists exercises_per_workout int;`
+- **For you, in Supabase:** `alter table profiles add column if not exists exercises_per_workout int;` (done, Dec 22)
+- **Your own exercises, easy to find:** + Add exercise at the top of a workout; a name the app doesn't have is offered as
+  "Your own exercise", with no made-up starting weight (it was 100 lb on high intensity); the box lights up once after the
+  last set. In one of the plan's workouts it asks whether to keep it: every workout of that kind (A and B, from that day),
+  or just today. "Take out of plan" is on the exercise, in the workout's preview. Not for a coach's program.
+- **New users hear about it:** a stop in the first-workout walkthrough, a section on the homepage, and a card in the tour.
+- Nothing to run in Supabase for this one: it's saved with the user's other exercise changes.
 
 ## Looked at, left as it is
 - **Pyramid weights at light loads:** a light pyramid can repeat a weight ("30 · 30 · 35"). Weights are rounded to

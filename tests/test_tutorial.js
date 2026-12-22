@@ -38,9 +38,9 @@ function check(label, ok, detail){
   await wait(10);
   check('The tour opens', doc.getElementById('tutorialOverlay').hidden===false);
   const heads = slides().map(s => s.querySelector('.tut-headline').textContent);
-  check('It tours the app in 9 screens', heads.join(' | ')==="Build your plan | Your week, ready to go | Tap any workout | Life happens | Make your own workouts | Repeat your week | Log it, get stronger | Watch it add up | Everything's a tap away", heads.join(' | '));
+  check('It tours the app in 10 screens', heads.join(' | ')==="Build your plan | Your week, ready to go | Tap any workout | Life happens | Make your own workouts | Repeat your week | Log it, get stronger | Got a move of your own? | Watch it add up | Everything's a tap away", heads.join(' | '));
   check('Every screen has an animated picture and an explanation', slides().every(s => s.querySelector('.tut-illus').children.length && s.querySelector('.tut-body').textContent.length > 40));
-  check('9 dots', doc.querySelectorAll('#tutorialDots .tut-dot').length===9, doc.querySelectorAll('#tutorialDots .tut-dot').length);
+  check('10 dots', doc.querySelectorAll('#tutorialDots .tut-dot').length===10, doc.querySelectorAll('#tutorialDots .tut-dot').length);
   check('Back is hidden on the first screen', doc.getElementById('tutorialBack').style.visibility==='hidden');
   check('Next says "Next"', doc.getElementById('tutorialNext').textContent==='Next');
 
@@ -71,11 +71,12 @@ function check(label, ok, detail){
     && [...slides()[4].querySelectorAll('.tm-ex-name')].map(e=>e.textContent).join(',')==='Hammer Curl,Skull Crusher,Preacher Curl' && slides()[4].querySelector('.tm-save').textContent==='Save Workout');
   check('Screen 6: Repeat copies the week ahead', slides()[5].querySelector('.tm-btn').textContent.trim()==='Repeat' && slides()[5].querySelectorAll('.tm-cells').length===4 && slides()[5].querySelector('[data-tour-copied]').textContent==='Copied into 3 weeks',
     slides()[5].querySelector('[data-tour-copied]').textContent);
-  check('Screen 8: the calendar swipes from this month to the next', [...slides()[7].querySelectorAll('[data-tour-month]')].map(e=>e.textContent).join(',')==='September 2026,October 2026',
-    [...slides()[7].querySelectorAll('[data-tour-month]')].map(e=>e.textContent).join(','));
-  const navLbls = [...slides()[8].querySelectorAll('.tut-navitem .lbl')].map(e=>e.textContent).join(',');
-  check('Screen 9: all five tabs, as in the real bottom bar', navLbls==='Today,Plan,Progress,Calendar,Settings', navLbls);
-  check('...and the wrench to adjust the plan', slides()[8].querySelector('.tut-pencil-caption').textContent==='Adjust plan');
+  check('Screen 8: a plan workout with one of their own exercises in it', [...slides()[7].querySelectorAll('[data-own-ex]')].map(e=>e.textContent).join(',')==='Incline Barbell Press,T-Bar Row,Hammer Curl' && slides()[7].querySelector('.own-row.mine').textContent.replace(/\s+/g, ' ').includes('Wrist CuppingYours'), slides()[7].querySelector('.own-demo').textContent);
+  check('Screen 9: the calendar swipes from this month to the next', [...slides()[8].querySelectorAll('[data-tour-month]')].map(e=>e.textContent).join(',')==='September 2026,October 2026',
+    [...slides()[8].querySelectorAll('[data-tour-month]')].map(e=>e.textContent).join(','));
+  const navLbls = [...slides()[9].querySelectorAll('.tut-navitem .lbl')].map(e=>e.textContent).join(',');
+  check('Screen 10: all five tabs, as in the real bottom bar', navLbls==='Today,Plan,Progress,Calendar,Settings', navLbls);
+  check('...and the wrench to adjust the plan', slides()[9].querySelector('.tut-pencil-caption').textContent==='Adjust plan');
 
   // Dots jump
   doc.querySelectorAll('#tutorialDots .tut-dot')[6].click();
@@ -85,10 +86,10 @@ function check(label, ok, detail){
   check('Back goes back one', current()===5, current());
 
   const nextBtn = doc.getElementById('tutorialNext');
-  while(current() < 8) nextBtn.click();
+  while(current() < 9) nextBtn.click();
   check('On the last screen, the button says "Get Started"', nextBtn.textContent==='Get Started', nextBtn.textContent);
   swipe(300, 100);
-  check('Swiping left on the last screen doesn\'t close the tour', current()===8 && !doc.getElementById('tutorialOverlay').hidden);
+  check('Swiping left on the last screen doesn\'t close the tour', current()===9 && !doc.getElementById('tutorialOverlay').hidden);
   nextBtn.click();
   await wait(10);
   check('"Get Started" closes the tour and offers the app first', doc.getElementById('tutorialOverlay').hidden===true && !doc.getElementById('storeSheetOverlay').hidden);
@@ -105,7 +106,7 @@ function check(label, ok, detail){
   check('ES: the first screen is translated', headline()==='Crea tu plan', headline());
   check('ES: days and exercise names in Spanish', [...slides()[0].querySelectorAll('.tm-chip.dow')].map(c=>c.textContent).join(',')==='LUN,MAR,MIÉ,JUE,VIE,SÁB,DOM'
     && slides()[2].querySelector('.tm-ex-name').textContent==='Press de Banca con Barra');
-  check('ES: tab labels', [...slides()[8].querySelectorAll('.tut-navitem .lbl')].map(e=>e.textContent).join(',')==='Hoy,Plan,Progreso,Calendario,Ajustes');
+  check('ES: tab labels', [...slides()[9].querySelectorAll('.tut-navitem .lbl')].map(e=>e.textContent).join(',')==='Hoy,Plan,Progreso,Calendario,Ajustes');
   const esHeads = slides().map(s => s.querySelector('.tut-headline').textContent);
   check('ES: no English left in the headlines', !esHeads.some((h,i)=>h===heads[i] && i!==0) && esHeads.every(Boolean), esHeads.join(' | '));
   doc.getElementById('tutorialSkip').click();

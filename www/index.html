@@ -400,6 +400,10 @@ html.boot-signed-in #screen-welcome{visibility:hidden;}
 .swim-u{font-family:var(--font-mono);font-size:calc(12px * var(--fs, 1));color:var(--text-2);}
 .swim-pp{font-family:var(--font-mono);font-size:calc(11.5px * var(--fs, 1));color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .swim-del{padding:0;font-size:calc(12px * var(--fs, 1));}
+.chip-row.ex-count{flex-wrap:nowrap;gap:6px;}
+.ex-count .chip{font-family:inherit;flex:1 1 0;min-width:0;min-height:44px;padding:8px 0;text-align:center;}
+.ex-count .chip:first-child{flex-grow:1.5;}
+.ex-count .chip:disabled{opacity:.4;cursor:default;}
 .swim-quick .chip{padding:7px 11px;}
 .swim-note{text-align:left;margin-top:8px;}
 .manual-swim{margin-top:12px;}
@@ -3495,6 +3499,12 @@ a.install-nudge-add{text-decoration:none;}
         </div>
       </div>
 
+      <div class="sheet-section" id="adjCountSection">
+        <div class="st-label" id="adjCountLabel" data-i18n="exCountLabel"></div>
+        <div class="chip-row ex-count" id="adjCountChips" role="group" aria-labelledby="adjCountLabel"></div>
+        <div class="footer-note" style="text-align:left;margin-top:8px;" id="adjCountNote" aria-live="polite"></div>
+      </div>
+
       <div class="sheet-section" id="adjMilesSection">
         <div class="st-label-row"><div class="st-label" data-i18n="weeklyMilesLabel"></div><div class="lang-toggle unit-mini"><button class="lang-btn" data-dist="mi" type="button">MI</button><button class="lang-btn" data-dist="km" type="button">KM</button></div></div>
         <div class="chip-row" id="adjMilesChips"></div>
@@ -5143,6 +5153,12 @@ const STR = {
     equipmentLabel: "Equipment for strength workouts",
     strengthFocusLabel: "What do you most want to get stronger at?",
     liftSplitLabel: "How do you want to split your lifting?",
+    exCountLabel: "Exercises per workout", exCountAuto: "Auto",
+    exCountNoteAuto: "Auto: {n} for your level, core included. About {m} min.",
+    exCountNote: "{n} exercises, core included. About {m} min.",
+    exCountMany: "3 sets each, after your main lift.",
+    exCountLighter: "Lighter weeks and recovery days stay shorter.",
+    exCountHigh: "9 and 10 go with high intensity.",
     liftSplitNote: "{n} lifting days a week: {days}",
     liftSplitNote1: "1 lifting day a week: {days}",
     pyramidRx: "Pyramid · {n} sets",
@@ -6142,6 +6158,12 @@ const STR = {
     equipmentLabel: "Equipo para los entrenamientos de fuerza",
     strengthFocusLabel: "¿En qué quieres ganar más fuerza?",
     liftSplitLabel: "¿Cómo quieres dividir tus pesas?",
+    exCountLabel: "Ejercicios por entrenamiento", exCountAuto: "Auto",
+    exCountNoteAuto: "Auto: {n} para tu nivel, con el de core. Unos {m} min.",
+    exCountNote: "{n} ejercicios, con el de core. Unos {m} min.",
+    exCountMany: "3 series de cada uno, después del principal.",
+    exCountLighter: "Las semanas ligeras y los días de recuperación siguen más cortos.",
+    exCountHigh: "9 y 10 van con intensidad alta.",
     liftSplitNote: "{n} días de pesas por semana: {days}",
     liftSplitNote1: "1 día de pesas por semana: {days}",
     pyramidRx: "Pirámide · {n} series",
@@ -7033,6 +7055,19 @@ const STRENGTH_FOCUS_OPTIONS = [
 // overall), state.liftIntensityIdx lifting's when set apart from it (null = the same).
 function runIntensity(){ return state.intensityIdx; }
 function liftIntensity(){ return state.liftIntensityIdx ?? state.intensityIdx; }
+// "Exercises per workout": how many a lifting workout has, its core move at the end included. null is Auto,
+// the level's own (AUTO_EXERCISES, see LIFT_TEMPLATES). Nine and ten are for high intensity only.
+const EXERCISE_COUNTS = [5,6,7,8,9,10], EXERCISES_MAX = 8, AUTO_EXERCISES = {beginner:5, intermediate:6, advanced:7};
+// From this many on, everything but the main lift is 3 sets at most, so the workout stays doable.
+const MANY_EXERCISES = 8;
+function exerciseCountFor(count, lifting){ return EXERCISE_COUNTS.includes(count) ? Math.min(count, lifting>=2 ? 10 : EXERCISES_MAX) : null; }
+// How many this workout gets, or null for the template's own. The plan's lighter days -- a deload week, the
+// first week, a recovery day, a day with a hard class -- never get more than the level's own.
+function exercisesWanted(cfg, wave, n){
+  if(!cfg.exercises) return null;
+  const lighter = isRecoveryWeek(n) || n===0 && cfg.easeFirst || wave && (wave.deload || wave.classDay || wave.planFirst || wave.pos==='recovery');
+  return lighter ? Math.min(cfg.exercises, AUTO_EXERCISES[cfg.level]) : cfg.exercises;
+}
 function hasRunAndLift(focus){ return focus>0 && focus<4; }
 // "Run + lift days": training days that get a lifting workout on top of the run -- only in a plan with both
 // (Running only is just running; Weights only has no runs to pair one with).
@@ -7051,6 +7086,8 @@ function planConfig(overrides){
     goal: state.goal,
     level: LEVEL_PLAN[state.level] ? state.level : 'intermediate',
     intensity: state.intensityIdx,
+    liftIntensity: liftIntensity(),
+    exercises: exerciseCountFor(state.exerciseCount, liftIntensity()),
     miles: state.weeklyMiles,
     equipment: planEquipment(),
     jog: state.jogBaseline || null,
@@ -7727,6 +7764,13 @@ function generatePlanWeek(cfg, n){
       if(week[d][k]) week[d][k] = {...week[d][k], pos:'light', focus:null, first: i===0, planFirst: i===0};
     });
   }
+  // How long each one takes, from its own sets (a coach's program says its own).
+  allLiftDays.forEach(d=>{
+    const p = liftAt(d).get();
+    if((liftTemplateFor(p.en.title) || {}).program) return;
+    const mins = `${liftMinutes(cfg, liftAt(d).wave(), n)} min`;
+    liftAt(d).set(ses('strength', p.en.title, mins, p.es.title, mins));
+  });
   // Full body days take turns leading with a different body part, carrying on from week to week; the
   // week's peak day leads with the part its peak lift belongs to.
   const fullDays = allLiftDays.filter(d=> /^Full Body Strength/.test(liftAt(d).get().en.title));
@@ -7756,6 +7800,47 @@ function generatePlanWeek(cfg, n){
     });
   }
   return week;
+}
+
+// About how long a lifting workout takes, to the nearest 5 minutes: every set done and rested from -- the
+// main lift's pyramid step by step (a warm-up set needs less rest than a heavy one) -- and half a minute
+// to set up each exercise.
+const LIFT_SET_SECS = {warm:105, work:135, heavy:175, top:210, down:120}, OTHER_SET_SECS = 115, SETUP_SECS = 30;
+function liftMinutes(cfg, wave, n){
+  const recovery = isRecoveryWeek(n), easy = recovery || !!wave && wave.pos==='recovery';
+  const wanted = exercisesWanted(cfg, wave, n);
+  const count = wave && wave.pos==='recovery' ? 4 : wanted || AUTO_EXERCISES[cfg.level];
+  const main = cfg.equipment==='bodyweight' ? Math.max(2, 4 + (cfg.level==='beginner' ? -1 : cfg.level==='advanced' ? 1 : 0) - (recovery ? 1 : 0)) * OTHER_SET_SECS
+    : pyramidLadder(wave, cfg.level).reduce((t, st)=> t + LIFT_SET_SECS[st[2]], 0);
+  let others = 0;
+  for(let i=1; i<count; i++) others += otherSets(3, i, cfg.level, cfg.liftIntensity, easy, wanted);
+  return Math.max(15, Math.round((main + others*OTHER_SET_SECS + count*SETUP_SECS) / 300) * 5);
+}
+// A plan's lifting workout with the length its own exercises that day take -- the user's swaps, or a main lift
+// with no pyramid (push-ups), make it shorter or longer than the plan's estimate.
+const liftTimeCache = new Map();
+function withRealMinutes(p, date){
+  if(p.t!=='strength' || !/^\d+ min/.test(p.en.detail||'') || !liftTemplateFor(p.en.title) || liftTemplateFor(p.en.title).program) return p;
+  const key = [dateKey(date), p.en.title, JSON.stringify(planConfig()), JSON.stringify(state.exerciseSwaps||{})].join('|');
+  let mins = liftTimeCache.get(key);
+  if(mins==null){
+    if(liftTimeCache.size>400) liftTimeCache.clear();
+    // (Only read from the plan -- never exercisesForSession here: that gives every lift it hasn't seen a
+    // starting weight, and this runs as the app opens, before the user's own settings and workouts are in.)
+    const ladder = pyramidLadder(liftWaveFor(p, date) || {deload: isRecoveryWeek(planWeekIndex(date))}, planLevel()).reduce((t, st)=> t + LIFT_SET_SECS[st[2]], 0);
+    const secs = applyStandingSwaps(plannedExercises(p, date) || []).reduce((t, ex, i)=> t + SETUP_SECS
+      + (i===0 && !ex.bodyweight && ex.durationSec==null ? ladder : ex.sets*OTHER_SET_SECS), 0);
+    mins = Math.max(10, Math.round(secs/300)*5);
+    liftTimeCache.set(key, mins);
+  }
+  const say = l=> ({...l, detail: l.detail.replace(/^\d+ min/, `${mins} min`)});
+  return {...p, en: say(p.en), es: say(p.es)};
+}
+// The sets of a workout's exercise after the main one: a set less for a beginner, one more on an advanced
+// lifter's second lift, then by lifting intensity, and one less when the day is an easy one.
+function otherSets(base, i, level, lifting, easy, wanted){
+  const sets = Math.max(2, base + (level==='beginner' ? -1 : level==='advanced' && i<2 ? 1 : 0) + ([-1, 0, 1][lifting] ?? 0) - (easy ? 1 : 0));
+  return wanted>=MANY_EXERCISES ? Math.min(3, sets) : sets;
 }
 
 // The weekly wave: lifting starts the week light, builds to one peak day in the middle -- the week's
@@ -7857,7 +7942,7 @@ function plannedSessionFor(date){
       'Día de descanso', STR.es.planStartsOn.replace('{date}', fmtDayDate(state.planStartDate,'es'))), c: null};
   }
   const e = planWeekFor(date)[(date.getDay()+6)%7];
-  return {p:{...e.p}, c: e.c ? {...e.c} : null};
+  return {p: withRealMinutes({...e.p}, date), c: e.c ? {...e.c} : null};
 }
 
 /* ---------------- exercises ---------------- */
@@ -8281,7 +8366,10 @@ function plannedExercises(session, date){
   const wave = liftWaveFor(session, d);
   let slots = liftSlotsFor(session, focus, level);
   if(!slots) return null;
-  const addonDrops = !(liftTemplateFor(title) || {}).program && typeof addonDropsOn==='function' && addonDropsOn(d); // (the plan builder also runs on its own, without the add-on)
+  const program = !!(liftTemplateFor(title) || {}).program;
+  const wanted = program ? null : exercisesWanted(planConfig(), wave, planWeekIndex(d));
+  if(wanted) slots = fewerSlots(slots, wanted);
+  const addonDrops = !program && typeof addonDropsOn==='function' && addonDropsOn(d); // (the plan builder also runs on its own, without the add-on)
   if(addonDrops) slots = slots.filter((sl, i)=> i===0 || sl.core || !addonDrops.has(sl.m));
   // A recovery day (the last of 5 or more lifting days) is short -- the main lift, the next one and the
   // last (arms stay last), then the core -- since the mobility work is the main part of it.
@@ -8344,12 +8432,9 @@ function plannedExercises(session, date){
       || options[rotation % options.length];
     used.add(key);
     const base = EXERCISES[key];
-    let sets = slot.sets || base.sets;
-    if(level==='beginner') sets -= 1;
-    else if(level==='advanced' && i<2) sets += 1;
-    if(i>0) sets += [-1, 0, 1][liftIntensity()] ?? 0; // accessory volume follows lifting intensity
-    if(recovery || wave && wave.pos==='recovery' && i>0) sets -= 1;
-    const ex = {...base, key, sets: Math.max(2, sets), fromPlan:true, movement: slot.m};
+    const sets = i>0 ? otherSets(slot.sets || base.sets, i, level, liftIntensity(), recovery || wave && wave.pos==='recovery', wanted)
+      : Math.max(2, (slot.sets || base.sets) + (level==='beginner' ? -1 : level==='advanced' ? 1 : 0) - (recovery ? 1 : 0));
+    const ex = {...base, key, sets, fromPlan:true, movement: slot.m};
     if(i===0) ex.mainLift = true;
     if(slot.core) ex.finisher = true;
     if(slot.reps && !base.bodyweight) ex.reps = slot.reps; // a bodyweight move keeps its own rep count
@@ -8357,7 +8442,80 @@ function plannedExercises(session, date){
     return localizedExercise(ex);
   });
   // The focus lift can land on a move another slot also picked -- keep the first.
-  return list.filter((ex,i)=> ex && list.findIndex(o=>o && o.key===ex.key)===i);
+  const own = list.filter((ex,i)=> ex && list.findIndex(o=>o && o.key===ex.key)===i);
+  return wanted && !(wave && wave.pos==='recovery') ? withMoreLifts(own, wanted, title, seed, recovery, addonDrops) : own;
+}
+// Fewer exercises than the level's own: the level's additions go first, then the last supporting lifts --
+// never the main lift, the arms' last one or the core.
+function fewerSlots(slots, wanted){
+  const out = slots.slice();
+  while(out.length>wanted){
+    let at = -1;
+    for(const lvl of [2, 1, 0]){
+      for(let i=out.length-1; i>0 && at<0; i--) if(!out[i].core && !out[i].focus && (out[i].lvl||0)===lvl && !(lvl===0 && i===out.length-2)) at = i;
+      if(at>=0) break;
+    }
+    if(at<0) break;
+    out.splice(at, 1);
+  }
+  return out;
+}
+// More exercises than the level's own (up to 10): the movements each kind of workout adds, in turn, each
+// time with an exercise the workout doesn't have yet. What a day trains stays the same -- a leg day adds leg
+// work -- and arms still come last of the weights, with the core after them.
+const MORE_LIFTS = {
+  'Full Body Strength':   ['vpush','lunge','vpull','lateral','hinge','calves','chest2','reardelt','hpull','triceps','biceps'],
+  'Upper Body Strength':  ['lateral','chest2','reardelt','vpush','triceps','biceps','vpull','hpull'],
+  'Lower Body Strength':  ['hinge','lunge','calves','squat'],
+  'Push Day Strength':    ['chest2','frontraise','triceps','hpush','vpush','lateral'],
+  'Pull Day Strength':    ['reardelt','hpull','biceps','vpull','grip','armstrength'],
+  'Leg Day':              ['hinge','lunge','calves','squat'],
+  'Push & Legs Day':      ['chest2','lunge','lateral','calves','hinge','triceps','squat'],
+  'Pull & Legs Day':      ['hinge','reardelt','calves','hpull','squat','biceps','lunge'],
+  'Chest Day':            ['chest2','vpush','hpush','triceps','frontraise'],
+  'Back Day':             ['hpull','vpull','reardelt','biceps','grip','armstrength'],
+  'Shoulder Day':         ['reardelt','vpush','frontraise','lateral','triceps'],
+  'Arm Day':              ['armstrength','triceps','biceps','grip'],
+  'Shoulders & Arms Day': ['lateral','triceps','biceps','vpush','reardelt','armstrength'],
+  'Chest & Triceps Day':  ['chest2','hpush','vpush','triceps','frontraise'],
+  'Back & Biceps Day':    ['hpull','vpull','biceps','reardelt','grip','armstrength'],
+  'Legs & Shoulders Day': ['hinge','lateral','squat','reardelt','calves','lunge','vpush'],
+};
+function withMoreLifts(list, wanted, title, seed, easy, addonDrops){
+  const equipment = planEquipment(), level = planLevel();
+  const moves = (MORE_LIFTS[title] || MORE_LIFTS[title.replace(/ [BC]$/, '')] || []).filter(m=> !addonDrops || !addonDrops.has(m));
+  const out = list.slice(), has = new Set(list.map(ex=> ex.key));
+  list.forEach(ex=>{ const swap = standingSwapFor(ex.key); if(swap) has.add(swap); }); // (what one is swapped for is in the workout too)
+  const fits = k=> !has.has(k) && !PRIMARY_ONLY.has(k) && !standingSwapFor(k) && fitsUser(k, equipment, level);
+  // Everything the user can do for a movement, their own equipment first.
+  const reach = m=> [...new Set((EQUIP_ACCESS[equipment] || [equipment]).flatMap(tier=> MOVEMENTS[m][tier] || []))];
+  const last = ex=> ex.finisher ? 3 : ARM_MOVEMENTS.has(ex.movement) ? 2 : ex.movement==='calves' ? 1 : 0;
+  const add = (m, key)=>{
+    has.add(key);
+    const base = EXERCISES[key], ex = {...base, key, sets: otherSets(base.sets, 2, level, liftIntensity(), easy, wanted), fromPlan:true, movement: m};
+    if(m==='core') ex.finisher = true;
+    delete ex.minLevel; delete ex.beginnerOnly; delete ex.machine;
+    let at = out.length;
+    while(at>1 && last(out[at-1])>last(ex)) at--;
+    out.splice(at, 0, localizedExercise(ex));
+  };
+  // The movement the workout has least of comes next: first from the moves the plan would pick, then from any
+  // other the user can do. When those run out, more core.
+  const own = m=> homeBackOptions(m, equipment, supportingOptions(m, equipment, level));
+  const trained = m=> out.filter(ex=> Object.values(MOVEMENTS[m]).some(keys=> keys.includes(ex.key))).length;
+  for(const options of [own, reach]){
+    while(out.length<wanted){
+      const next = moves.map(m=>{ const from = options(m); return {m, n: trained(m), key: from.map((_, i)=> from[(seed + i) % from.length]).find(fits)}; })
+        .filter(o=> o.key).sort((a, b)=> a.n-b.n)[0];
+      if(!next) break;
+      add(next.m, next.key);
+    }
+  }
+  for(const key of reach('core')) if(out.length<wanted && fits(key)) add('core', key);
+  // (A beginner's arm day with no equipment runs out of arm moves: a few whole-body ones finish it.)
+  for(const m of ['hpush','hpull','calves','squat','lunge','hinge'].filter(m=> !addonDrops || !addonDrops.has(m)))
+    for(const key of reach(m)) if(out.length<wanted && fits(key)) add(m, key);
+  return out;
 }
 // A generated lifting workout's movement slots, in order: the level's share of its template (see
 // LIFT_TEMPLATES), the week's focus lift worked in, and the core finisher last. null when it isn't a
@@ -8510,6 +8668,13 @@ function pyramidTop(target){ return roundPlate(estimatedMax(target.weight, targe
 function pyramidSteps(ladder, top){
   return ladder.map(([pct, reps, stage])=>({weight: roundPlate(top*pct), reps, stage}));
 }
+// Beginners build up to the heavy 5s but don't do the single yet.
+// (A lift on a hard class's day is light and short: the deload week's shorter ladder.)
+// (The plan's very first workout, too: see planFirst.)
+function pyramidLadder(wave, level){
+  if(wave && (wave.deload || wave.classDay || wave.planFirst || wave.pos==='recovery')) return PYRAMID_DELOAD;
+  return wave && wave.pos==='peak' ? PYRAMID_PEAK.filter(st=> level!=='beginner' || st[2]!=='top') : PYRAMID_LIGHT;
+}
 function applyPyramid(list, session, date){
   const ex = list[0];
   if(!ex || !ex.fromPlan || ex.bodyweight || ex.durationSec!=null || !liftTemplateFor(session.en.title) || liftTemplateFor(session.en.title).program) return list; // (a coach's program: their sets as written)
@@ -8520,11 +8685,7 @@ function applyPyramid(list, session, date){
   const wave = liftWaveFor(session, d) || {pos: deloadWeek ? 'light' : 'build', focus:null, deload: deloadWeek};
   const top = pyramidTop(target);
   const peak = wave.pos==='peak' && !wave.deload;
-  // Beginners build up to the heavy 5s but don't do the single yet.
-  // (A lift on a hard class's day is light and short: the deload week's shorter ladder.)
-  // (The plan's very first workout, too: see planFirst.)
-  const ladder = wave.deload || wave.classDay || wave.planFirst || wave.pos==='recovery' ? PYRAMID_DELOAD : peak ? PYRAMID_PEAK.filter(st=> planLevel()!=='beginner' || st[2]!=='top') : PYRAMID_LIGHT;
-  const steps = pyramidSteps(ladder, peak ? top : top*WAVE_TOP[wave.pos]*(wave.deload ? DELOAD_FACTOR : 1));
+  const steps = pyramidSteps(pyramidLadder(wave, planLevel()), peak ? top : top*WAVE_TOP[wave.pos]*(wave.deload ? DELOAD_FACTOR : 1));
   const out = list.slice();
   out[0] = {...ex, sets: steps.length, reps: 10, pyramid: {peak, pos: wave.pos, deload: !!wave.deload, steps, top: Math.max(...steps.map(st=>st.weight))}};
   out.skipped = list.skipped || [];
@@ -8656,6 +8817,7 @@ const defaultState = () => ({
   weeklyMiles:null, // about how many miles a week they run now (onboarding / Adjust) -- where the plan's mileage starts
   equipment:null, // 'gym' | 'dumbbells' | 'bodyweight' -- what the plan's lifts can use
   strengthFocus:'allround', // no longer asked (the split is) -- the peak lift rotates press/squat/deadlift
+  exerciseCount:null, // how many exercises a lifting workout has, 5-10; null = Auto, by level (see exercisesWanted)
   liftSplit:'auto', // LIFT_SPLIT_OPTIONS key -- how lifting days are split (see LIFT_SPLIT_STYLES)
   planStart:null, // dateKey of the Monday the plan started (its week 0) -- see planWeekIndex()
   planStartDate:null, // dateKey of the day the plan begins -- nothing is planned before it (see beforePlanStart)
@@ -8765,7 +8927,9 @@ function keptWorkout(key, p, isCustom){
   const was = loggedSession(log.performance);
   return was && !sameWorkout(was, p) ? was : null;
 }
-const sameWorkout = (a, b)=> b.t!=='rest' && a.t===b.t && a.en.title===b.en.title && (a.en.detail||'')===(b.en.detail||'');
+// (A lifting workout's length doesn't make it another workout: it follows the plan's settings.)
+const workoutDetail = p=> p.t==='strength' ? (p.en.detail||'').replace(/^\d+ min/, '') : p.en.detail||'';
+const sameWorkout = (a, b)=> b.t!=='rest' && a.t===b.t && a.en.title===b.en.title && workoutDetail(a)===workoutDetail(b);
 // Marked not done: true, except on the day just switched off by hand (state._undoneKey), so a slip can be
 // switched straight back on -- until the plan is next changed, or the app reopened. (Days before
 // UNDONE_GOES_FROM stay as they were.)
@@ -9064,7 +9228,7 @@ function planLiftFor(date){
   if(!isPro()) return null;
   if((state.runLiftSkips||[]).includes(key)) return null;
   const e = planWeekFor(date)[(date.getDay()+6)%7];
-  return e && e.x ? e.x : null;
+  return e && e.x ? withRealMinutes(e.x, date) : null;
 }
 // It, once made real: the day's Additional Workout of the same name.
 function planLiftExtra(key, x){
@@ -9832,7 +9996,7 @@ function syncActualRunDistanceFromEntry(dayKey, entry){
   }
 }
 // Two sessions are the same workout: same kind, name and detail ("Long Run", "9.5 mi").
-const sameSession = (a, b) => !!a && !!b && a.t===b.t && a.en.title===b.en.title && (a.en.detail||'')===(b.en.detail||'');
+const sameSession = (a, b) => !!a && !!b && a.t===b.t && a.en.title===b.en.title && workoutDetail(a)===workoutDetail(b);
 // A day reset to its suggested workout, when that workout was moved to another day nearby (dragged in
 // Plan, up to a week either way): it's moved back, and that day goes back to its own suggested workout
 // -- not copied, which left two of it (a long run back on Saturday, still on Sunday too). Only a copy
@@ -10698,6 +10862,7 @@ function renderBaselineChips(prefix, holder, onChange){
   renderMileSection(prefix, holder);
   renderChipRow(prefix+'LiftSplitChips', LIFT_SPLIT_OPTIONS, holder.liftSplit || 'auto', k=>{ holder.liftSplit = k; onChange(); });
   renderLiftSplitNote(prefix, holder);
+  if(prefix==='adj') renderAdjCount();
 }
 // Setup's steps in order: "Your running" only when the plan has running, "Your lifting" only when it has
 // lifting -- the step numbers ("Step 5 of 8") and the bars follow.
@@ -17604,7 +17769,7 @@ document.getElementById('confirmDeleteAccount').addEventListener('click', async 
 function openAdjustSheet(){
   if(!isPro()){ openProSheet('adjust'); return; }
   ensureWeek();
-  state.adjustDraft = {own: !!state.ownWorkouts, focusRatio: state.focusRatio, intensityIdx: state.focusRatio>=4 ? liftIntensity() : state.intensityIdx, liftIntensityIdx: state.liftIntensityIdx ?? null, trainingDays: state.trainingDays.slice(), weeklyMiles: state.weeklyMiles, equipment: state.equipment, liftSplit: state.liftSplit, mileTime: state.mileTime, hardRunDay: state.hardRunDay, longRunDay: state.longRunDay, runLiftDays: (state.runLiftDays||[]).slice(),
+  state.adjustDraft = {own: !!state.ownWorkouts, focusRatio: state.focusRatio, intensityIdx: state.focusRatio>=4 ? liftIntensity() : state.intensityIdx, liftIntensityIdx: state.liftIntensityIdx ?? null, trainingDays: state.trainingDays.slice(), weeklyMiles: state.weeklyMiles, equipment: state.equipment, exerciseCount: state.exerciseCount, liftSplit: state.liftSplit, mileTime: state.mileTime, hardRunDay: state.hardRunDay, longRunDay: state.longRunDay, runLiftDays: (state.runLiftDays||[]).slice(),
     // (The days the long run / fast run go on anyway, a hard class that day or not -- see planClassLoad.)
     longOkDay: runDayOkOf('longRunOkDay', state.longRunDay), hardOkDay: runDayOkOf('fastRunOkDay', state.hardRunDay), askRunDay: null,
     addon: state.addon ? {...state.addon, days: (state.addon.days || []).slice()} : null};
@@ -17698,7 +17863,30 @@ function renderAdjIntensityTabs(){
   document.getElementById('adjLiftIntensitySection').hidden = !both;
   document.getElementById('adjLiftIntensityNote').textContent = L.liftIntensityNote;
   renderIntensityTabs('adjLiftIntensityTabs', LIFT_INTENSITY, d.liftIntensityIdx ?? d.intensityIdx, idx=>{ d.liftIntensityIdx = idx; renderAdjIntensityTabs(); });
+  renderAdjCount();
 }
+// "Exercises per workout": Auto, or a number, with about how long that makes a usual workout. (Not in a plan
+// with no lifting, nor with a coach's program, whose exercises are its own.)
+function renderAdjCount(){
+  const L = STR[state.lang], d = state.adjustDraft;
+  if(!d) return;
+  document.getElementById('adjCountSection').hidden = !d.focusRatio || String(d.liftSplit||'').startsWith('p:');
+  const lifting = d.focusRatio>=4 ? d.intensityIdx : d.liftIntensityIdx ?? d.intensityIdx;
+  const count = exerciseCountFor(d.exerciseCount, lifting), auto = AUTO_EXERCISES[planLevel()];
+  document.getElementById('adjCountChips').innerHTML = [null, ...EXERCISE_COUNTS].map(n=>
+    `<button type="button" class="chip${n===count ? ' sel' : ''}" data-count="${n ?? ''}" aria-pressed="${n===count}"${n>EXERCISES_MAX && lifting<2 ? ' disabled' : ''}>${n ?? L.exCountAuto}</button>`).join('');
+  const mins = liftMinutes({level: planLevel(), equipment: MOVEMENTS.squat[d.equipment] ? d.equipment : 'gym', liftIntensity: lifting, exercises: count}, {pos:'light'}, 0);
+  const about = (count ? L.exCountNote : L.exCountNoteAuto).replace('{n}', count || auto).replace('{m}', mins);
+  document.getElementById('adjCountNote').textContent = [about, count>=MANY_EXERCISES ? L.exCountMany : '', count>auto ? L.exCountLighter : '', lifting<2 ? L.exCountHigh : ''].filter(Boolean).join(' ');
+}
+document.getElementById('adjCountChips').addEventListener('click', e=>{
+  const b = e.target.closest('[data-count]');
+  if(!b || b.disabled || !state.adjustDraft) return;
+  state.adjustDraft.exerciseCount = +b.getAttribute('data-count') || null;
+  renderAdjCount();
+  const again = document.querySelector(`#adjCountChips [data-count="${b.getAttribute('data-count')}"]`);
+  if(again) again.focus({preventScroll:true});
+});
 function renderAdjDaysChips(){
   const L = STR[state.lang];
   const draft = state.adjustDraft;
@@ -17808,6 +17996,7 @@ document.getElementById('applyAdjust').addEventListener('click', ()=>{
   state.liftIntensityIdx = d.focusRatio>=4 || d.liftIntensityIdx==null || d.liftIntensityIdx===d.intensityIdx ? null : d.liftIntensityIdx;
   state.trainingDays = d.trainingDays.slice();
   state.equipment = d.equipment;
+  state.exerciseCount = exerciseCountFor(d.exerciseCount, liftIntensity());
   state.liftSplit = d.liftSplit || 'auto';
   state.hardRunDay = d.hardRunDay!=null && d.trainingDays.includes(d.hardRunDay) ? d.hardRunDay : null;
   state.longRunDay = d.longRunDay!=null && d.trainingDays.includes(d.longRunDay) ? d.longRunDay : null;
@@ -21447,6 +21636,7 @@ async function loadProfileFromCloud(){
   if(data.weekly_miles!=null) state.weeklyMiles = Number(data.weekly_miles);
   if(data.equipment) state.equipment = data.equipment;
   if(data.lift_split) state.liftSplit = data.lift_split;
+  if('exercises_per_workout' in data) state.exerciseCount = EXERCISE_COUNTS.includes(data.exercises_per_workout) ? data.exercises_per_workout : null;
   if('hard_run_day' in data) state.hardRunDay = Number.isInteger(data.hard_run_day) ? data.hard_run_day : null;
   if('long_run_day' in data) state.longRunDay = Number.isInteger(data.long_run_day) ? data.long_run_day : null;
   if('run_lift_days' in data) state.runLiftDays = Array.isArray(data.run_lift_days) ? data.run_lift_days.filter(Number.isInteger) : [];
@@ -21503,6 +21693,7 @@ async function saveProfileToCloud(){
       hidden_lifts: state.hiddenLifts,
       ...(badgesReady ? {badges: state.badges} : {}), // (never before they're worked out: that would wipe saved ones)
       lift_split: state.liftSplit,
+      exercises_per_workout: state.exerciseCount,
       hard_run_day: state.hardRunDay,
       long_run_day: state.longRunDay,
       run_lift_days: state.runLiftDays,
@@ -21517,6 +21708,10 @@ async function saveProfileToCloud(){
     let { error } = await sb.from('profiles').update(payload).eq('id', state.userId);
     // The newest columns first (the add-on program, run + lift days, then the run-day choices), so
     // everything else still saves before they exist.
+    if(error){
+      delete payload.exercises_per_workout;
+      ({ error } = await sb.from('profiles').update(payload).eq('id', state.userId));
+    }
     if(error){
       delete payload.addon_program;
       ({ error } = await sb.from('profiles').update(payload).eq('id', state.userId));

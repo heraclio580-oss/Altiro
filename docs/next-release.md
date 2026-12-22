@@ -55,6 +55,14 @@ Live now: Android 1.0.21, iPhone 1.0.18.
 - **For you, in Supabase:** run the updated `founding_steps` function from supabase/founding-members.sql, so a stretch
   alone doesn't claim a founding spot.
 
+## After those builds (for Android 1.0.23, iPhone 1.0.20)
+- **Exercises per workout** (Adjust, under intensity): Auto (5, 6 or 7 by level, as before) or 5 to 10, core included;
+  9 and 10 with high lifting intensity only. The added ones follow what the day trains, whatever it has least of first,
+  never a repeat, arms and core last; from 8 up, everything after the main lift is 3 sets at most. Deload weeks, a plan's
+  first week, recovery days and hard-class days don't grow. Not for a coach's program or a running-only plan.
+- **Workout times come from the workout:** its sets, the rest between them and setting up, not a fixed 35/45/55 minutes.
+- **For you, in Supabase:** `alter table profiles add column if not exists exercises_per_workout int;`
+
 ## Looked at, left as it is
 - **Pyramid weights at light loads:** a light pyramid can repeat a weight ("30 · 30 · 35"). Weights are rounded to
   5 lb (2.5 kg) so they can be loaded with real plates; it isn't a mistake.

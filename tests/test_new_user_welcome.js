@@ -97,6 +97,7 @@ const scenarios = {
     check('...shown how it works, straight to it, or the whole app', flat(el('recordBtn'))==='Show me how it works' && flat(el('thAltA'))==='Go straight to my workout' && el('thAltB').hidden && flat(el('welLink'))==='Tour the whole app instead');
     await a.tap('recordBtn', 1200);
     check('Show me how it works: the workout opens, and its walkthrough', !el('logPerfOverlay').hidden && !el('tourOverlay').hidden && flat(el('tourCount'))==='1 of 6' && flat(el('tourSkip'))==='Skip', a.open());
+    const walking = Date.now(); // the walkthrough is under way from here at the latest
     const seen = [], ticked = ()=> a.doc.querySelectorAll('#logPerfExercisesList .set-check-dot.on, #logPerfExercisesList .set-check-dot.done, #logPerfExercisesList .set-check-dot[aria-pressed="true"]').length;
     let restShown = false, restElse = false;
     for(let i=0; i<8 && flat(el('tourCount')); i++){
@@ -109,9 +110,10 @@ const scenarios = {
     check('...then "You\'re ready, Sam."', flat(el('tourTitle'))==="You're ready, Sam." && flat(el('tourNext'))==='Start my workout');
     const before = JSON.parse(w.localStorage.getItem('altiro_workout_start')).at;
     await wait(1200);
+    const tapped = Date.now();
     await a.tap('tourNext');
     const after = JSON.parse(w.localStorage.getItem('altiro_workout_start')).at;
-    check('Start my workout: still in the workout, its clock from now', el('tourOverlay').hidden && !el('logPerfOverlay').hidden && after - before >= 1200 && Date.now() - after < 900, `${after-before} ${Date.now()-after}`);
+    check('Start my workout: still in the workout, its clock from now', el('tourOverlay').hidden && !el('logPerfOverlay').hidden && tapped - walking >= 1200 && after - before >= tapped - walking && after <= Date.now(), `${after-before} ${tapped-walking}`);
     await a.tap('closeLogPerf');
     check('Closed part-way: Resume, not the welcome', !hero.classList.contains('welcome') && /Resume/.test(flat(el('recordBtn'))), flat(hero));
     await a.tap('recordBtn', 900);

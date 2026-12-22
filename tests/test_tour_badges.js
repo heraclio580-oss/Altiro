@@ -1,6 +1,6 @@
-// A new account's badges wait for the guided tour: none pops up while it runs (or in the moment before it
-// opens) -- they show once it's finished or skipped. (Seen on a phone: Day One opened just before the tour,
-// which then ran over it.)
+// A new account is offered the guided tour on its welcome card (it doesn't start by itself), and no badge pops up
+// before, during or after it: Day One is a line on the card. (Seen on a phone: Day One opened just before the
+// tour, which then ran over it.)
 const fs = require('fs');
 const path = require('path');
 const { JSDOM } = require('jsdom');
@@ -21,8 +21,6 @@ function app(){
     beforeParse(w){
       w.supabase = { createClient: () => client }; w.__ALTIRO_TEST_TODAY__ = '2026-12-18';
       w.HTMLElement.prototype.scrollIntoView = function(){};
-      // (The first-workout sheet already seen: Day One is its own pop-up, as in the store build.)
-      w.localStorage.setItem('altiro_first_workout_card', JSON.stringify({uid:'u1', n:2, last:''}));
     } });
 }
 
@@ -33,19 +31,21 @@ function app(){
   const badge = doc.getElementById('badgeOverlay'), tour = doc.getElementById('tourOverlay');
   [...doc.querySelectorAll('.proto-pill')].find(p => p.dataset.navId === 'loading').click();
   doc.documentElement.classList.remove('proto-on');
-  // Plan built, Today shows; the tour opens a moment later.
-  // (This account was greeted with Day One at sign-in, before setup: still open when the tour comes.)
-  const openAtStart = !badge.hidden;
-  for(let t=0; t<80 && tour.hidden; t++) await wait(100);
-  check('The tour starts on Today after setup', !tour.hidden);
-  check('...and a Day One still open steps aside for it (not left under the tour)', openAtStart && badge.hidden, `open before: ${openAtStart}`);
+  // Plan built, Today shows its welcome card.
+  const hero = doc.getElementById('todayHero');
+  for(let t=0; t<80 && !(hero.classList.contains('welcome') && !doc.getElementById('screen-home').hidden); t++) await wait(100);
+  await wait(1800);
+  check('After setup: the welcome card, and the tour waits to be asked for', hero.classList.contains('welcome') && tour.hidden);
+  check('...Day One is a line on it, not a pop-up', badge.hidden && !doc.getElementById('welDayOne').hidden);
+  [...hero.querySelectorAll('button')].find(b=> !b.hidden && /Tour the whole app|Take a quick tour/.test(b.textContent)).click();
+  await wait(100);
+  check('Asked for: the tour starts', !tour.hidden);
   let badgeDuringTour = false;
-  for(let i=0; i<3; i++){ await wait(800); if(!badge.hidden) badgeDuringTour = true; doc.getElementById('tourNext').click(); }
-  await wait(1600);
-  check('...or under it while it runs', !badgeDuringTour && badge.hidden && !tour.hidden);
+  for(let i=0; i<3; i++){ await wait(500); if(!badge.hidden) badgeDuringTour = true; doc.getElementById('tourNext').click(); }
+  check('...no badge pops up while it runs', !badgeDuringTour && badge.hidden && !tour.hidden);
   doc.getElementById('tourSkip').click();
-  await wait(2500);
-  check('Tour skipped: then Day One shows', tour.hidden && !badge.hidden && /Day One/.test(doc.getElementById('badgeBody').textContent), doc.getElementById('badgeBody').textContent.replace(/\s+/g,' ').slice(0, 60));
+  await wait(2000);
+  check('Tour skipped: back to the welcome card, nothing over it', tour.hidden && badge.hidden && hero.classList.contains('welcome') && doc.getElementById('locPromptOverlay').hidden);
   console.log(failures ? `${failures} FAILED` : 'ALL DONE');
   process.exit(failures ? 1 : 0);
 })().catch(e => { console.log('TEST THREW:', e.stack || e); process.exit(1); });

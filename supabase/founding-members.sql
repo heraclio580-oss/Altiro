@@ -58,7 +58,8 @@ returns json language sql stable security definer set search_path = public as $$
     'workout', exists (select 1 from workout_logs w where w.user_id = uid
                          and (w.completed_override is true or w.actual_run_distance > 0 or w.performance is not null
                               or exists (select 1 from manual_entries m where m.workout_log_id = w.id)))
-            or exists (select 1 from planned_workouts pw where pw.user_id = uid and pw.completed)
+            or exists (select 1 from planned_workouts pw where pw.user_id = uid and pw.completed
+                         and pw.title <> 'Mobility & Stretch') -- (Home's 10-minute stretch isn't a workout)
             or exists (select 1 from recorded_sessions r where r.user_id = uid)
             or exists (select 1 from profiles p where p.id = uid and p.total_workouts > 0)
   );

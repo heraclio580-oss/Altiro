@@ -39,9 +39,9 @@ const client = {
   await wait(900);
   const doc = dom.window.document, ov = doc.getElementById('badgeOverlay');
   await wait(1200);
-  // (With a first workout planned, Day One shows in the first-workout sheet.)
-  check('First sign-in: the Day One welcome', !doc.getElementById('firstWorkoutOverlay').hidden && !doc.getElementById('fwDayOne').hidden && /Day One/.test(doc.getElementById('fwDayOne').textContent));
-  doc.getElementById('fwLaterBtn').click();
+  // (Joined two days ago with a workout missed since: Today asks about that one, so Day One is its own pop-up.)
+  check('First sign-in: the Day One welcome', !ov.hidden && /Day One/.test(doc.getElementById('badgeBody').textContent));
+  doc.getElementById('badgeDoneBtn').click();
   await wait(50);
   check('...saved with the account', saved && saved.day_one==='2026-09-16', JSON.stringify(saved));
 

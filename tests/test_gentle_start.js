@@ -1,5 +1,5 @@
-// A plan started part-way through the week eases in: no long run or fast run in that first part-week (an
-// easy run instead, the long run from the next week), and the streak asks only for what that week has left.
+// A plan's first week eases in, whatever day it starts: no long run or fast run in it (an easy run instead,
+// the long run from the next week), and the streak asks only for what that week has left.
 const fs = require('fs');
 const path = require('path');
 const { JSDOM } = require('jsdom');
@@ -38,10 +38,18 @@ const miles = row => { const m = / ([\d.]+) mi/.exec(row || ''); return m ? Numb
     ok('The streak asks for the 1 workout this week has', hero.includes('1 workout this week starts your streak.') && !hero.includes('1 more'), hero);
     ok('...matching the week ring (0/1)', hero.includes('0/1this week'), hero);
   }
-  // Monday Dec 21: a whole first week, as before.
+  // Monday Dec 28: a whole first week, and a lighter one too.
+  {
+    const { hero, rows } = await startPlan('2026-12-28');
+    const wk = rows.slice(0, 7).join('|');
+    ok('Monday start: no fast run or long run in the first week', /^MON 28 /.test(rows[0]) && /Easy Run/.test(wk) && !/Tempo|Interval|Hill|Fartlek|Long Run/.test(wk), wk);
+    ok('...both start the next week', /Tempo|Interval|Hill|Fartlek/.test(rows.slice(7).join('|')) && /Long Run/.test(rows.slice(7).join('|')), rows.slice(7).join(' | '));
+    ok('...and the streak asks for 2', hero.includes('2 workouts this week start your streak'), hero);
+  }
+  // Monday Dec 21, before this: that plan keeps the first week it was given.
   {
     const { hero, rows } = await startPlan('2026-12-21');
-    ok('Monday start: the first week keeps its fast run and long run', /^MON 21 (Tempo|Interval|Hill|Fartlek)/.test(rows[0]) && /^FRI 25 Long Run/.test(rows[4]), `${rows[0]} / ${rows[4]}`);
+    ok('A Monday start from before keeps its fast run and long run', /^MON 21 (Tempo|Interval|Hill|Fartlek)/.test(rows[0]) && /^FRI 25 Long Run/.test(rows[4]), `${rows[0]} / ${rows[4]}`);
     ok('...and the streak asks for 2', hero.includes('2 workouts this week start your streak'), hero);
   }
   // A plan started before this existed keeps the first week it had.

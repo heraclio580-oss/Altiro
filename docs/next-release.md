@@ -37,6 +37,21 @@ Live now: Android 1.0.21, iPhone 1.0.18.
   week failed outright. "Move to a Later Day" also reaches into next week now.
 - **Fixed:** the exercise list on the finish screen touched the boxes above it.
 
+- **A new user's welcome:** until their first workout, Home welcomes them by name with a thank-you, when their plan
+  starts, their first workout (and "Remind me"), and three choices: the tour, how to get ready (water, sleep, food,
+  what to pack), or something light today (a walk, a 15-minute starter or a stretch). No "0 week streak" or "0/1".
+  It takes the place of the "Your first workout" pop-up; Day One is a line on the card; the tour is offered, not
+  started by itself. On the day of the first workout: "Show me how it works", "Go straight to my workout", or the app tour.
+- **First workout walkthrough:** six parts of the workout page lit up one at a time (how to do it, weight and reps, a set
+  done, the rest timer, sets and swaps, Save); a run gets the GPS screen (what you're doing, signal, start and pause,
+  hold to finish). Once, skippable, and its time isn't counted. Again from Settings: "See how a workout works".
+- **Location is asked for when it's needed:** someone new is asked the first time they open the GPS tracker, with
+  Altiro's explanation before the phone's own question (or from the checklist or weather), not on their first minute in.
+- **Lighter first week for Monday starts too** (plans starting Dec 28 or later): no peak lifting day, long run or fast
+  run in a plan's first week, whatever day it starts. Plans already under way keep the week they have.
+- **For you, in Supabase:** run the updated `founding_steps` function from supabase/founding-members.sql, so a stretch
+  alone doesn't claim a founding spot.
+
 ## Noted, not changed yet
 - **Pyramid weights at light loads:** a light pyramid can repeat a weight ("30 · 30 · 35").
 

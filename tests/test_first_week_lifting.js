@@ -16,7 +16,7 @@ function check(label, ok, detail){
 function backend(planStart){
   const user = {id:'u1', email:'sam@example.com', user_metadata:{}};
   // (plan_start: the plan's first Monday, as an account stores it; plan_start_date: the day it began.)
-  const rows = {profiles: [{id:'u1', full_name:'Sam', goal:'mix', level:'intermediate', training_days:[2,4,6], focus_ratio:4, intensity_idx:1, equipment:'gym', plan_start: '2026-12-14', plan_start_date: planStart}]};
+  const rows = {profiles: [{id:'u1', full_name:'Sam', goal:'mix', level:'intermediate', training_days:[2,4,6], focus_ratio:4, intensity_idx:1, equipment:'gym', plan_start: planStart==='2026-12-28' ? planStart : '2026-12-14', plan_start_date: planStart}]};
   const from = t => { const api = { select(){return api;}, eq(){return api;}, order(){return api;}, in(){return api;}, is(){return api;}, not(){return api;}, gte(){return api;}, lte(){return api;}, limit(){return api;},
     upsert(){return api;}, update(){return api;}, insert(){return api;}, delete(){return api;},
     maybeSingle(){ return Promise.resolve({data:(rows[t]||[])[0]||null, error:null}); }, single(){ return api.maybeSingle(); },
@@ -77,6 +77,19 @@ async function openToday(doc){
       seen.push(day.slice(8) + ': ' + txt(doc.getElementById('wpDetail')));
     }
     check('The next week has its peak day again', seen.filter(x=> /Peak day/.test(x)).length===1, seen.join(' | '));
+  }
+  // Started on a Monday (Dec 28): the whole first week is light, its first workout the shorter one; the peak is back after.
+  {
+    const week = [], next = [];
+    for(const day of ['2026-12-28', '2026-12-30', '2027-01-01', '2027-01-03', '2027-01-04', '2027-01-06', '2027-01-08', '2027-01-10']){
+      const {doc} = await open(day, '2026-12-28');
+      if(!doc.querySelector('[data-lift-key]')) continue; // (a rest day)
+      await openToday(doc);
+      const d = txt(doc.getElementById('wpDetail'));
+      (day < '2027-01-04' ? week : next).push(d);
+    }
+    check('Started on a Monday: no peak day in the first week', week.length>=2 && week.every(x=> !/Peak/.test(x)), week.join(' | '));
+    check('...the next week has one', next.filter(x=> /Peak day/.test(x)).length===1, next.join(' | '));
   }
   // A future day's sheet: no Start Workout.
   {

@@ -73,6 +73,10 @@ Live now: Android 1.0.21, iPhone 1.0.18.
   green and lilac open at the bottom to try, then "Set color", with "You can always change it in Settings." Once set, never
   again. It replaces the "Prefer a lighter look?" card.
 
+## Ideas for later (nothing built)
+- **Beat the Clock (AMRAP, For time, EMOM):** mockups, name ideas and questions for friends are saved at
+  https://claude.ai/artifact/8s6rLYytjmgi2xrBipBsPG (private). Waiting on what the friends say.
+
 ## Looked at, left as it is
 - **Pyramid weights at light loads:** a light pyramid can repeat a weight ("30 · 30 · 35"). Weights are rounded to
   5 lb (2.5 kg) so they can be loaded with real plates; it isn't a mistake.

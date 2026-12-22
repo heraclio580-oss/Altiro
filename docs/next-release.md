@@ -68,6 +68,10 @@ Live now: Android 1.0.21, iPhone 1.0.18.
   or just today. "Take out of plan" is on the exercise, in the workout's preview. Not for a coach's program.
 - **New users hear about it:** a stop in the first-workout walkthrough, a section on the homepage, and a card in the tour.
 - Nothing to run in Supabase for this one: it's saved with the user's other exercise changes.
+- **Light and dark from Today:** a sun or moon beside the wrench. The first time someone turns light mode on there, blue,
+  green and lilac open at the bottom to try, then "Set color", with "You can always change it in Settings." Once set, never
+  again. It replaces the
+  "Prefer a lighter look?" card.
 
 ## Looked at, left as it is
 - **Pyramid weights at light loads:** a light pyramid can repeat a weight ("30 · 30 · 35"). Weights are rounded to

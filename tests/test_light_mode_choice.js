@@ -4,8 +4,8 @@ const { JSDOM } = require('jsdom');
 
 // Light mode, easy to find: a new device starts in whatever the phone or computer is set to (light or
 // dark); the first screen has a sun / moon switch beside the language; light mode is blue unless green or lilac is picked (light mode from before blue, with no color
-// picked, stays green); and someone who's never tried it gets one card on Home -- "Try it" turns it on and
-// asks for a color, × puts it away for good.
+// picked, stays green); and Today has the same sun / moon switch, which asks for a color the first time it
+// turns light mode on, and never again.
 const html = fs.readFileSync(path.join(__dirname, '..', 'www', 'index.html'), 'utf8');
 function wait(ms){ return new Promise(r=>setTimeout(r,ms)); }
 let failures = 0;
@@ -88,37 +88,62 @@ function signedIn(){
     dom.window.close();
   }
 
-  // ---- The card on Home, for someone who's never tried it ----
+  // ---- Today's sun and moon ----
+  const today = async store=>{
+    const dom = open({store: {altiro_lang: 'en', altiro_tour_done: '1', ...store}, light: true, backend: signedIn()}); await wait(400);
+    const w = dom.window, doc = w.document, el = id=> doc.getElementById(id);
+    const go = async id=>{ [...doc.querySelectorAll('.proto-pill')].find(p=> p.dataset.navId===id).click(); await wait(30); };
+    await go('home');
+    return {dom, w, doc, el, go, look: ()=> el('device').getAttribute('data-theme')+' '+el('device').getAttribute('data-accent'),
+      tap: async id=>{ el(id).click(); await wait(20); }, label: ()=> el('homeTheme').getAttribute('aria-label'), pick: async c=>{ doc.querySelector(`#colorOverlay [data-accent-pick="${c}"]`).click(); await wait(10); }};
+  };
+  const text = e=> e.textContent.replace(/\s+/g, ' ').trim();
+  let kept = {};
   {
-    const dom = open({store: {altiro_lang: 'en', altiro_tour_done: '1'}, light: true, backend: signedIn()}); await wait(400);
-    const w = dom.window, doc = w.document, card = doc.getElementById('themeNudge'), dev = doc.getElementById('device');
-    [...doc.querySelectorAll('.proto-pill')].find(p=> p.dataset.navId==='home').click(); await wait(30);
-    check('Home, dark, never picked, a workout logged: "Prefer a lighter look?" with Try it', !card.hidden && /Prefer a lighter look\?/.test(card.textContent) && /blue, green or lilac/.test(card.textContent) && !doc.getElementById('themeNudgeTry').hidden);
-    doc.getElementById('themeNudgeTry').click(); await wait(20);
-    check('Try it: light mode (blue), and the card asks for a color', dev.getAttribute('data-theme')==='light' && dev.getAttribute('data-accent')==='blue' && /Light mode is on/.test(card.textContent)
-      && !doc.getElementById('themeNudgeColors').hidden && doc.getElementById('themeNudgeTry').hidden && w.localStorage.getItem('altiro_theme')==='light');
-    doc.querySelector('#themeNudgeColors [data-accent-pick="green"]').click(); await wait(10);
-    check('...a color picked there: green', dev.getAttribute('data-accent')==='green' && doc.querySelector('#themeNudgeColors [data-accent-pick="green"]').classList.contains('on'));
-    doc.getElementById('themeNudgeClose').click(); await wait(10);
-    [...doc.querySelectorAll('.proto-pill')].find(p=> p.dataset.navId==='week').click(); await wait(10);
-    [...doc.querySelectorAll('.proto-pill')].find(p=> p.dataset.navId==='home').click(); await wait(20);
-    check('× : gone, and not back', card.hidden && w.localStorage.getItem('altiro_theme_nudge')==='done');
-    dom.window.close();
+    const a = await today();
+    check('Today, dark: a sun beside the wrench, and no card about light mode', a.label()==='Light mode' && a.look().startsWith('dark') && !!a.el('homeTheme').closest('#screen-home .head-btns').querySelector('[data-open-adjust]') && !/lighter look/.test(a.el('screen-home').textContent));
+    await a.tap('homeTheme');
+    check('The first tap: light mode, and the three colors open', a.look()==='light blue' && !a.el('colorOverlay').hidden && [...a.doc.querySelectorAll('#colorOverlay .color-pick')].map(text).join()==='Blue,Green,Lilac', a.look()+' '+a.el('colorOverlay').hidden);
+    check('...blue marked, and where to change it later', a.doc.querySelector('#colorOverlay .color-pick.on').dataset.accentPick==='blue' && /You can always change it in Settings\./.test(text(a.el('colorOverlay'))));
+    await a.pick('green');
+    check('A color tapped: the app turns it, still open to try another', a.look()==='light green' && !a.el('colorOverlay').hidden);
+    await a.pick('lilac'); await a.tap('setColorBtn');
+    check('Set color: closed, the color kept', a.el('colorOverlay').hidden && a.look()==='light lilac' && a.w.localStorage.getItem('altiro_accent')==='lilac');
+    check('...a moon now', a.label()==='Dark mode');
+    await a.tap('homeTheme');
+    check('The moon: dark again, nothing asked', a.look().startsWith('dark') && a.el('colorOverlay').hidden && a.w.localStorage.getItem('altiro_theme')==='dark');
+    await a.tap('homeTheme');
+    check('The sun again: light, in the same color, and it isn\'t asked again', a.look()==='light lilac' && a.el('colorOverlay').hidden, a.look());
+    await a.tap('homeTheme');
+    await a.go('settings');
+    check('Settings follows it (its switch is off)', !a.el('themeToggle').classList.contains('on'));
+    for(let i=0; i<a.w.localStorage.length; i++){ const k = a.w.localStorage.key(i); kept[k] = a.w.localStorage.getItem(k); }
+    a.dom.window.close();
   }
   {
-    const dom = open({store: {altiro_lang: 'en', altiro_tour_done: '1'}, backend: signedIn()}); await wait(400);
-    const w = dom.window, doc = w.document;
-    [...doc.querySelectorAll('.proto-pill')].find(p=> p.dataset.navId==='home').click(); await wait(30);
-    doc.getElementById('themeNudgeClose').click(); await wait(10);
-    check('× straight away: dark stays, the card is done for good', doc.getElementById('device').getAttribute('data-theme')==='dark' && w.localStorage.getItem('altiro_theme_nudge')==='done');
-    dom.window.close();
+    const a = await today(kept);
+    await a.tap('homeTheme');
+    check('Opening the app again: only switches', a.look()==='light lilac' && a.el('colorOverlay').hidden, a.look());
+    a.dom.window.close();
   }
   {
-    const dom = open({store: {altiro_lang: 'en', altiro_tour_done: '1', altiro_theme: 'dark'}, backend: signedIn()}); await wait(400);
-    const doc = dom.window.document;
-    [...doc.querySelectorAll('.proto-pill')].find(p=> p.dataset.navId==='home').click(); await wait(30);
-    check('Someone who picked dark: no card', doc.getElementById('themeNudge').hidden);
-    dom.window.close();
+    const a = await today();
+    await a.tap('homeTheme'); a.el('colorOverlay').click(); await wait(10);
+    check('A tap outside: closed, stays light in blue', a.el('colorOverlay').hidden && a.look()==='light blue');
+    await a.tap('homeTheme'); await a.tap('homeTheme');
+    check('...not set yet, so it asks the next time', !a.el('colorOverlay').hidden);
+    await a.tap('setColorBtn'); await a.tap('homeTheme'); await a.tap('homeTheme');
+    check('...set as it is (blue): not asked again', a.el('colorOverlay').hidden && a.look()==='light blue');
+    a.dom.window.close();
+  }
+  {
+    const a = await today({altiro_lang: 'es'});
+    await a.go('settings'); await a.tap('themeToggle');
+    check('Settings\' own switch opens no sheet (its colors are right there)', a.el('colorOverlay').hidden && !a.el('accentRow').hidden);
+    a.doc.querySelector('#accentRow [data-accent-pick="green"]').click(); await a.tap('themeToggle'); await a.go('home'); await a.tap('homeTheme');
+    check('A color picked there: Today doesn\'t ask', a.look()==='light green' && a.el('colorOverlay').hidden);
+    check('Spanish', a.label()==='Modo oscuro' && /Elige tu color.*Azul ?Verde ?Lila ?Usar este color ?Puedes cambiarlo cuando quieras en Ajustes\./.test(text(a.el('colorOverlay'))), text(a.el('colorOverlay')));
+    a.dom.window.close();
   }
 
   console.log(failures ? `${failures} FAILED` : 'ALL DONE');

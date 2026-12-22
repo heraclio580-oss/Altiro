@@ -474,6 +474,11 @@ textarea.text-input{height:auto;min-height:64px;padding:10px 12px;resize:vertica
 /* ---------- home header ---------- */
 .home-header{padding:18px 20px 0;}
 .greeting-row{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;}
+/* (Small round buttons, but a thumb-sized place to tap: 42 by 44.) */
+.head-btns{display:flex;gap:12px;flex-shrink:0;}
+.head-btns .iconbtn{position:relative;}
+.head-btns .iconbtn::after{content:'';position:absolute;inset:-8px -7px;border-radius:50%;}
+.head-btns svg{width:16px;height:16px;}
 .home-greeting{font-family:var(--font-display);font-weight:600;font-size:calc(20px * var(--fs, 1));color:var(--text);}
 .home-date{font-family:var(--font-mono);font-size:calc(11px * var(--fs, 1));letter-spacing:0.04em;color:var(--text-3);text-transform:uppercase;margin-top:3px;}
 .chip-strip{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;}
@@ -1298,10 +1303,13 @@ a.install-nudge-add{text-decoration:none;}
 .install-nudge-add{flex-shrink:0;font-weight:700;color:var(--accent-bright);padding:8px 6px;}
 .install-nudge-x{width:28px;height:28px;flex-shrink:0;}
 .install-nudge-x svg{width:14px;height:14px;}
-.theme-nudge-ic{width:40px;height:40px;border-radius:10px;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:var(--accent-tint);color:var(--accent-bright);}
-.theme-nudge-ic svg{width:20px;height:20px;}
-.theme-nudge .accent-swatches{flex-wrap:wrap;margin-top:6px;}
-.theme-nudge .accent-swatches[hidden],#themeNudgeTry[hidden]{display:none;}
+/* The first time light mode is turned on from Today: its three colors (the page behind shows each one). */
+#colorOverlay{background:rgba(10,10,11,0.3);}
+.color-picks{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 14px;}
+.color-pick{display:flex;flex-direction:column;align-items:center;gap:9px;padding:14px 4px 12px;border-radius:14px;border:1px solid var(--divider);background:var(--card);color:var(--text-2);font-family:var(--font-body);font-size:calc(14px * var(--fs, 1));cursor:pointer;}
+.color-pick .dot{width:40px;height:40px;border-radius:50%;}
+.color-pick.on{border-color:var(--accent);color:var(--text);font-weight:600;box-shadow:0 0 0 1px var(--accent) inset;}
+.color-note{margin:12px 0 0;text-align:center;font-size:calc(13px * var(--fs, 1));line-height:1.45;color:var(--text-2);}
 #installSection[hidden]{display:none;}
 .install-steps{margin:4px 0 6px;padding:0;list-style:none;counter-reset:step;display:flex;flex-direction:column;gap:12px;}
 .install-steps li{counter-increment:step;display:flex;align-items:flex-start;gap:12px;font-size:calc(14px * var(--fs, 1));line-height:1.45;color:var(--text-2);}
@@ -2670,7 +2678,10 @@ a.install-nudge-add{text-decoration:none;}
           <div class="home-greeting" id="homeGreeting"></div>
           <div class="home-date" id="homeDateLine"></div>
         </div>
-        <button class="iconbtn" data-open-adjust title="Adjust plan"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M13.5 3a3.5 3.5 0 0 0-4.6 4.2L3 13.1V17h3.9l5.9-5.9A3.5 3.5 0 0 0 17 6.5l-2.6 2.6-2-2L15 4.4"/></svg></button>
+        <div class="head-btns">
+          <button class="iconbtn" id="homeTheme" type="button"></button>
+          <button class="iconbtn" data-open-adjust title="Adjust plan"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M13.5 3a3.5 3.5 0 0 0-4.6 4.2L3 13.1V17h3.9l5.9-5.9A3.5 3.5 0 0 0 17 6.5l-2.6 2.6-2-2L15 4.4"/></svg></button>
+        </div>
       </div>
       <div class="chip-strip">
         <button class="weather-chip" id="weatherChip" type="button"></button>
@@ -2685,20 +2696,6 @@ a.install-nudge-add{text-decoration:none;}
       <button class="btn-text install-nudge-add" id="installNudgeAdd" type="button" data-i18n="installNudgeAdd"></button>
       <a class="btn-text install-nudge-add" id="playNudgeGet" data-play-link href="https://play.google.com/store/apps/details?id=com.altiro.app" target="_blank" rel="noopener" data-i18n="playNudgeGet" hidden></a>
       <button class="iconbtn install-nudge-x" id="installNudgeClose" type="button" aria-label="Close"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M6 6l8 8M14 6l-8 8"/></svg></button>
-    </div>
-
-    <!-- Light mode, for anyone who's never tried it: once, on Home (see renderThemeNudge). -->
-    <div class="install-nudge theme-nudge" id="themeNudge" hidden>
-      <span class="theme-nudge-ic" id="themeNudgeIc"></span>
-      <div class="install-nudge-text"><b id="themeNudgeTitle"></b><span id="themeNudgeSub"></span>
-        <div class="accent-swatches" id="themeNudgeColors" role="group" hidden>
-          <button class="accent-swatch" type="button" data-accent-pick="blue"><span class="dot" style="background:#1A66CC"></span><span data-i18n="accentBlue"></span></button>
-          <button class="accent-swatch" type="button" data-accent-pick="green"><span class="dot" style="background:#1E8449"></span><span data-i18n="accentGreen"></span></button>
-          <button class="accent-swatch" type="button" data-accent-pick="lilac"><span class="dot" style="background:#7650B8"></span><span data-i18n="accentLilac"></span></button>
-        </div>
-      </div>
-      <button class="btn-text install-nudge-add" id="themeNudgeTry" type="button"></button>
-      <button class="iconbtn install-nudge-x" id="themeNudgeClose" type="button" aria-label="Close"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M6 6l8 8M14 6l-8 8"/></svg></button>
     </div>
 
     <div class="today-hero" id="todayHero">
@@ -3189,6 +3186,22 @@ a.install-nudge-add{text-decoration:none;}
       <div id="welSheetList"></div>
       <button class="btn btn-primary" id="welSheetBtn" type="button" style="width:100%;margin-top:14px;"></button>
       <button class="btn-text" id="closeWelcome" type="button"></button>
+    </div>
+  </div>
+
+  <!-- The first time light mode is turned on from Today (see homeTheme): its colors, once. -->
+  <div class="sheet-overlay" id="colorOverlay" hidden>
+    <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="colorTitle">
+      <div class="sheet-handle"></div>
+      <div class="wel-sheet-title" id="colorTitle" data-i18n="colorTitle"></div>
+      <p class="wel-sheet-sub" data-i18n="colorSub"></p>
+      <div class="color-picks" role="group" aria-labelledby="colorTitle">
+        <button class="color-pick" type="button" data-accent-pick="blue"><span class="dot" style="background:#1A66CC"></span><span data-i18n="accentBlue"></span></button>
+        <button class="color-pick" type="button" data-accent-pick="green"><span class="dot" style="background:#1E8449"></span><span data-i18n="accentGreen"></span></button>
+        <button class="color-pick" type="button" data-accent-pick="lilac"><span class="dot" style="background:#7650B8"></span><span data-i18n="accentLilac"></span></button>
+      </div>
+      <button class="btn btn-primary" id="setColorBtn" type="button" style="width:100%;" data-i18n="colorSet"></button>
+      <p class="color-note" data-i18n="colorNote"></p>
     </div>
   </div>
 
@@ -5573,8 +5586,8 @@ const STR = {
     weekDetailDistanceLabel: "Distance",
     appearanceLabel: "Appearance",
     lightModeTitle: "Light Mode", accentTitle: "Color", accentGreen: "Green", accentLilac: "Lilac", accentBlue: "Blue",
-    themeToLight: "Light mode", themeToDark: "Dark mode", themeNudgeTitle: "Prefer a lighter look?", themeNudgeSub: "Try light mode: a bright background, in blue, green or lilac.",
-    themeNudgeTry: "Try it", themeNudgeDoneTitle: "Light mode is on", themeNudgeDoneSub: "Pick a color. You can change it anytime in Settings.",
+    themeToLight: "Light mode", themeToDark: "Dark mode", colorTitle: "Pick your color", colorSub: "Light mode is on. Tap each color to try it.",
+    colorSet: "Set color", colorNote: "You can always change it in Settings.",
     lightModeSub: "Switch between light and dark theme",
     notificationsLabel: "Notifications",
     connectedAppsLabel: "Connected Apps",
@@ -6586,8 +6599,8 @@ const STR = {
     weekDetailDistanceLabel: "Distancia",
     appearanceLabel: "Apariencia",
     lightModeTitle: "Modo claro", accentTitle: "Color", accentGreen: "Verde", accentLilac: "Lila", accentBlue: "Azul",
-    themeToLight: "Modo claro", themeToDark: "Modo oscuro", themeNudgeTitle: "¿Prefieres un look más claro?", themeNudgeSub: "Prueba el modo claro: un fondo claro, en azul, verde o lila.",
-    themeNudgeTry: "Probar", themeNudgeDoneTitle: "El modo claro está activado", themeNudgeDoneSub: "Elige un color. Puedes cambiarlo cuando quieras en Ajustes.",
+    themeToLight: "Modo claro", themeToDark: "Modo oscuro", colorTitle: "Elige tu color", colorSub: "El modo claro está activado. Toca cada color para probarlo.",
+    colorSet: "Usar este color", colorNote: "Puedes cambiarlo cuando quieras en Ajustes.",
     lightModeSub: "Cambia entre el tema claro y oscuro",
     notificationsLabel: "Notificaciones",
     connectedAppsLabel: "Apps conectadas",
@@ -10666,6 +10679,7 @@ function closeAllOverlays(){
   if(!document.getElementById('weatherOverlay').hidden) closeWeatherSheet();
   if(!document.getElementById('moveDemoOverlay').hidden) closeMoveDemo();
   closeWelcomeSheet();
+  closeColorSheet();
 }
 const pillsWrap = document.getElementById('protoPills'); // (not in the published website -- see publish-web.js)
 const protoOn = document.documentElement.classList.contains('proto-on'); // (labels only for the team -- see its markup)
@@ -11216,7 +11230,6 @@ function renderHome(){
   ensureWeek();
   const L = STR[state.lang];
   renderInstallUI();
-  renderThemeNudge();
   renderWatchCard();
 
   // (Today's own month -- a week that started in the last one still has today in this one: Sunday, Nov 1.)
@@ -17815,7 +17828,7 @@ document.getElementById('saveEditName').addEventListener('click', ()=>{
   closeEditName();
   showToast(STR[state.lang].nameUpdatedToast);
 });
-// Light or dark, picked (from Settings, the first screen or the tip on Home): kept on this device.
+// Light or dark, picked (from Settings, the first screen or Today): kept on this device.
 function setTheme(theme){
   state.theme = theme==='light' ? 'light' : 'dark';
   try{
@@ -17835,14 +17848,16 @@ try{ window.matchMedia('(prefers-color-scheme: light)').addEventListener('change
   state.theme = systemTheme(); applyTheme(state.theme, state.accent); renderAccentRow();
 }); }catch(e){}
 // Everything that shows light or dark and the color: Settings' switch and colors (with Light Mode on), the
-// first screen's sun or moon.
+// first screen's and Today's sun or moon.
 function renderAccentRow(){
   const L = STR[state.lang], light = state.theme==='light';
   document.getElementById('themeToggle').classList.toggle('on', light);
   document.getElementById('accentRow').hidden = !light;
-  const wt = document.getElementById('welcomeTheme');
-  wt.innerHTML = light ? ICONS.rest : ICONS.sun;
-  wt.setAttribute('aria-label', light ? L.themeToDark : L.themeToLight); wt.title = wt.getAttribute('aria-label');
+  ['welcomeTheme', 'homeTheme'].forEach(id=>{
+    const b = document.getElementById(id);
+    b.innerHTML = light ? ICONS.rest : ICONS.sun;
+    b.setAttribute('aria-label', light ? L.themeToDark : L.themeToLight); b.title = b.getAttribute('aria-label');
+  });
   document.querySelectorAll('[data-accent-pick]').forEach(b=>{
     const on = b.dataset.accentPick===(state.accent || 'blue');
     b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
@@ -17853,43 +17868,28 @@ document.addEventListener('click', e=>{
   if(!b) return;
   state.accent = b.dataset.accentPick;
   try{ localStorage.setItem('altiro_accent', state.accent); }catch(e){}
+  if(!b.closest('#colorOverlay')) colorSettled();
   // (A color picked is light mode picked too.)
   if(state.theme==='light') try{ localStorage.setItem('altiro_theme', 'light'); }catch(e){}
   applyTheme(state.theme, state.accent);
   renderAccentRow();
 });
-// ---- Light mode, for anyone who's never tried it: once, on Home ----
-// Only on a device where light or dark has never been picked, running dark, once a workout's been logged
-// (a new account's first days have enough to read); not beside the app's own nudge (one card at a time).
-// "Try it" turns light mode on and the card asks for a color; × puts it away for good.
-const THEME_NUDGE_KEY = 'altiro_theme_nudge';
-let themeNudgeTried = false;
-function renderThemeNudge(){
-  const el = document.getElementById('themeNudge'), L = STR[state.lang];
-  let done = false, picked = false;
-  try{ done = localStorage.getItem(THEME_NUDGE_KEY)==='done'; picked = !!localStorage.getItem('altiro_theme'); }catch(e){}
-  const show = themeNudgeTried || (!done && !picked && state.theme==='dark' && state.signedIn && !tour.on && document.getElementById('installNudge').hidden && anyWorkoutLogged());
-  el.hidden = !show;
-  if(!show) return;
-  document.getElementById('themeNudgeIc').innerHTML = ICONS.sun;
-  document.getElementById('themeNudgeTitle').textContent = themeNudgeTried ? L.themeNudgeDoneTitle : L.themeNudgeTitle;
-  document.getElementById('themeNudgeSub').textContent = themeNudgeTried ? L.themeNudgeDoneSub : L.themeNudgeSub;
-  document.getElementById('themeNudgeColors').hidden = !themeNudgeTried;
-  const tryBtn = document.getElementById('themeNudgeTry');
-  tryBtn.hidden = themeNudgeTried; tryBtn.textContent = L.themeNudgeTry;
-}
-document.getElementById('themeNudgeTry').addEventListener('click', ()=>{
-  try{ localStorage.setItem(THEME_NUDGE_KEY, 'done'); }catch(e){}
-  heycatchCall(a=> a.trackEvent('theme_nudge_try', {lang: state.lang}));
-  themeNudgeTried = true;
-  setTheme('light');
-  renderThemeNudge();
+// ---- Today's sun or moon ----
+// The first time it turns light mode on, on this device, the three colors open at the bottom: each one shows
+// as it's tapped, and "Set color" keeps it. After that (or once a color's been picked in Settings) it only
+// switches. Closed without setting one, it asks the next time.
+const COLOR_ASKED_KEY = 'altiro_color_asked';
+function colorSettled(){ try{ localStorage.setItem(COLOR_ASKED_KEY, '1'); }catch(e){} }
+function closeColorSheet(){ document.getElementById('colorOverlay').hidden = true; }
+document.getElementById('homeTheme').addEventListener('click', ()=>{
+  setTheme(state.theme==='light' ? 'dark' : 'light');
+  if(state.theme!=='light') return;
+  try{ if(localStorage.getItem(COLOR_ASKED_KEY)) return; }
+  catch(e){ return; } // (nowhere to keep that it's set: it would ask every time)
+  document.getElementById('colorOverlay').hidden = false;
 });
-document.getElementById('themeNudgeClose').addEventListener('click', ()=>{
-  try{ localStorage.setItem(THEME_NUDGE_KEY, 'done'); }catch(e){}
-  themeNudgeTried = false;
-  document.getElementById('themeNudge').hidden = true;
-});
+document.getElementById('setColorBtn').addEventListener('click', ()=>{ colorSettled(); closeColorSheet(); });
+document.getElementById('colorOverlay').addEventListener('click', e=>{ if(e.target.id==='colorOverlay') closeColorSheet(); });
 document.getElementById('signOutBtn').addEventListener('click', async ()=>{
   commitPendingDelete(); // a delete still waiting on its Undo is final now
   await forgetThisDeviceForReminders(); // the next person to sign in here shouldn't get this account's reminders

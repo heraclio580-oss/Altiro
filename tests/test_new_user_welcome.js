@@ -9,6 +9,8 @@ const { JSDOM } = require('jsdom');
 
 const html = fs.readFileSync(path.join(__dirname, '..', 'www', 'index.html'), 'utf8');
 const wait = ms => new Promise(r => setTimeout(r, ms));
+// The scenarios share one thread, so how long a screen takes varies: wait for the screen itself (or give up and let the check say so).
+const until = async (cond, max)=>{ const end = Date.now() + (max || 20000); while(!cond() && Date.now()<end) await wait(20); };
 let failures = 0;
 const check = (label, ok, detail) => { if(!ok) failures++; console.log(label + ':', ok ? 'OK' : `FAIL${detail!==undefined ? ` (${detail})` : ''}`); };
 const flat = el => el ? el.textContent.replace(/\s+/g, ' ').trim() : '';
@@ -38,6 +40,8 @@ async function app(o){
   await wait(1800);
   const w = dom.window, doc = w.document, el = id => doc.getElementById(id);
   return {w, doc, el, saves, hero: el('todayHero'), tap: async(id, ms)=>{ el(id).click(); await wait(ms || 60); },
+    // Until it's on screen; and until a workout is open with time for a walkthrough to have come up after it (0.3 s), when none should.
+    shows: id=> until(()=> !el(id).hidden), opensPlain: async()=>{ await until(()=> !el('logPerfOverlay').hidden); await wait(900); },
     open: ()=> [...doc.querySelectorAll('[id$="Overlay"]')].filter(e=> !e.hidden).map(e=> e.id).join(), done: ()=> w.close()};
 }
 
@@ -61,11 +65,11 @@ const scenarios = {
     check('Take a quick tour: it starts, on what a rest day\'s card is', !el('tourOverlay').hidden && flat(el('tourTitle'))==='Your day', flat(el('tourTitle')));
     await a.tap('tourNext');
     check('...skipping Start Workout (nothing to start today)', flat(el('tourTitle'))==='Your week', flat(el('tourTitle')));
-    await a.tap('tourSkip', 900);
+    await a.tap('tourSkip'); await until(()=> el('tourOverlay').hidden && flat(el('thAltA'))==='Take the tour again');
     check('Back from it: get ready is the main button, the tour can be taken again', el('tourOverlay').hidden && flat(el('recordBtn'))==='Get ready for Monday' && flat(el('thAltA'))==='Take the tour again', flat(hero));
     await a.tap('thAltB');
     check('Something light, on a computer: the starter or a stretch, no walk', /Something light today.*15-minute starter.*10-minute stretch/.test(flat(el('welcomeOverlay'))) && !/quick walk/.test(flat(el('welcomeOverlay'))));
-    a.doc.querySelector('[data-wel-act="starter"]').click(); await wait(1200);
+    a.doc.querySelector('[data-wel-act="starter"]').click(); await a.shows('tourOverlay');
     const keys = [...a.doc.querySelectorAll('#logPerfExercisesList .exercise-log-row')].map(r=> r.getAttribute('data-exercise-key'));
     check('The starter opens: squats, knee push-ups, glute bridges, a plank', !el('logPerfOverlay').hidden && keys.join('|')==='Bodyweight Squat|Knee Push-Up|Glute Bridge|Plank', keys.join('|'));
     check('...with the walkthrough: it\'s their first workout', !el('tourOverlay').hidden && /^1 of \d$/.test(flat(el('tourCount'))), flat(el('tourCount')));
@@ -86,7 +90,7 @@ const scenarios = {
     a.done();
     a = await app({day:'2026-12-30', joined:'2026-12-26', badges:{day_one:'2026-12-26', first_workout:'2026-12-28'}});
     check('Their first workout done: Today\'s usual card', !a.hero.classList.contains('welcome'));
-    await a.tap('recordBtn', 1100);
+    await a.tap('recordBtn'); await a.opensPlain();
     check('...and the next workout isn\'t walked through', !a.el('logPerfOverlay').hidden && a.el('tourOverlay').hidden, a.open());
     a.done();
   },
@@ -95,7 +99,7 @@ const scenarios = {
     const a = await app({day:'2026-12-28'}), {el, hero, w} = a;
     check('Joined today, first workout today: "Before we start, would you like a tour?"', hero.classList.contains('welcome') && /Your first workout is today\. Before we start, would you like a tour\?/.test(flat(el('thSub'))) && flat(el('thEyebrow'))==='Day one', flat(hero));
     check('...shown how it works, straight to it, or the whole app', flat(el('recordBtn'))==='Show me how it works' && flat(el('thAltA'))==='Go straight to my workout' && el('thAltB').hidden && flat(el('welLink'))==='Tour the whole app instead');
-    await a.tap('recordBtn', 1200);
+    await a.tap('recordBtn'); await a.shows('tourOverlay');
     check('Show me how it works: the workout opens, and its walkthrough', !el('logPerfOverlay').hidden && !el('tourOverlay').hidden && flat(el('tourCount'))==='1 of 6' && flat(el('tourSkip'))==='Skip', a.open());
     const walking = Date.now(); // the walkthrough is under way from here at the latest
     const seen = [], ticked = ()=> a.doc.querySelectorAll('#logPerfExercisesList .set-check-dot.on, #logPerfExercisesList .set-check-dot.done, #logPerfExercisesList .set-check-dot[aria-pressed="true"]').length;
@@ -116,12 +120,12 @@ const scenarios = {
     check('Start my workout: still in the workout, its clock from now', el('tourOverlay').hidden && !el('logPerfOverlay').hidden && tapped - walking >= 1200 && after - before >= tapped - walking && after <= Date.now(), `${after-before} ${tapped-walking}`);
     await a.tap('closeLogPerf');
     check('Closed part-way: Resume, not the welcome', !hero.classList.contains('welcome') && /Resume/.test(flat(el('recordBtn'))), flat(hero));
-    await a.tap('recordBtn', 900);
+    await a.tap('recordBtn'); await a.opensPlain();
     check('...and it isn\'t walked through again', !el('logPerfOverlay').hidden && el('tourOverlay').hidden);
     await a.tap('closeLogPerf');
     await a.tap('settingsWalkBtn');
     check('Settings: See how a workout works -- the next time one is started', /next time you start a workout/.test(flat(el('toast'))));
-    await a.tap('recordBtn', 900);
+    await a.tap('recordBtn'); await a.shows('tourOverlay');
     check('...and it is', !el('tourOverlay').hidden && flat(el('tourCount'))==='1 of 6');
     await a.tap('tourSkip');
     check('Skip leaves them in the workout', el('tourOverlay').hidden && !el('logPerfOverlay').hidden);
@@ -130,7 +134,7 @@ const scenarios = {
   async straight(){
     const a = await app({day:'2026-12-28', joined:'2026-12-26'}), {el} = a;
     check('Joined days ago, first workout today: "Today\'s the day, Sam."', flat(el('thTitle'))==="Today's the day, Sam." && !/Thank you/.test(flat(el('thSub'))), flat(a.hero));
-    await a.tap('thAltA', 1200);
+    await a.tap('thAltA'); await a.opensPlain();
     check('Go straight to my workout: it opens, with no walkthrough', !el('logPerfOverlay').hidden && el('tourOverlay').hidden, a.open());
     a.done();
   },
@@ -138,9 +142,9 @@ const scenarios = {
   async run(){
     const a = await app({day:'2026-12-28', phone:true, profile:{focus_ratio:0, level:'intermediate', weekly_miles:20}}), {el, w} = a;
     check('(set-up) the first workout is a run', /Run/.test(flat(el('welFirst'))), flat(el('welFirst')));
-    await a.tap('recordBtn', 300);
+    await a.tap('recordBtn'); await a.shows('locPromptOverlay');
     check('Show me how it works: Altiro says why it needs location first', !el('locPromptOverlay').hidden && /Track your runs with GPS/.test(flat(el('locPromptOverlay'))) && el('gpsOverlay').hidden && w.__geoAsked===0, `${a.open()} ${w.__geoAsked}`);
-    await a.tap('locPromptAllow', 900);
+    await a.tap('locPromptAllow'); await a.shows('gpsOverlay'); await a.shows('tourOverlay');
     check('...then the phone\'s question, and the GPS screen', el('locPromptOverlay').hidden && !el('gpsOverlay').hidden && w.__geoAsked>0, a.open());
     const seen = []; let holdOnly = true;
     for(let i=0; i<7 && flat(el('tourCount')); i++){ const t = flat(el('tourTitle')); seen.push(t); if((t==='Hold to finish')===el('gpsHoldFinish').hidden) holdOnly = false; await a.tap('tourNext', 40); }
@@ -154,8 +158,8 @@ const scenarios = {
     const a = await app({day:'2026-12-26', phone:true}), {el} = a;
     await a.tap('thAltB');
     check('Something light, on a phone: a quick walk first', /^Take a quick walk/.test(flat(el('welSheetList'))));
-    a.doc.querySelector('[data-wel-act="walk"]').click(); await wait(100);
-    await a.tap('locPromptLater', 700);
+    a.doc.querySelector('[data-wel-act="walk"]').click();
+    await a.shows('locPromptOverlay'); await a.tap('locPromptLater'); await a.shows('gpsOverlay'); await wait(300);
     const on = a.doc.querySelector('#gpsOverlay [data-gps-act="walk"]');
     check('...the GPS tracker, set to Walk', !el('gpsOverlay').hidden && on && on.getAttribute('aria-checked')==='true');
     a.done();
@@ -163,7 +167,7 @@ const scenarios = {
   async stretch(){
     const a = await app({day:'2026-12-26'}), {el} = a;
     await a.tap('thAltB');
-    a.doc.querySelector('[data-wel-act="stretch"]').click(); await wait(900);
+    a.doc.querySelector('[data-wel-act="stretch"]').click(); await a.opensPlain();
     check('A stretch: opens, and isn\'t the workout to be walked through', !el('logPerfOverlay').hidden && el('tourOverlay').hidden, a.open());
     a.done();
   },

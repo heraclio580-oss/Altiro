@@ -1,6 +1,6 @@
 # Next release notes
 
-Changes waiting for the next website publish and app builds (Android 1.0.22, iPhone 1.0.19).
+Changes in the Android 1.0.22 and iPhone 1.0.19 builds (started Dec 22). All of it is live on the website.
 Live now: Android 1.0.21, iPhone 1.0.18.
 
 ## Done, on audit-fixes
@@ -55,8 +55,9 @@ Live now: Android 1.0.21, iPhone 1.0.18.
 - **For you, in Supabase:** run the updated `founding_steps` function from supabase/founding-members.sql, so a stretch
   alone doesn't claim a founding spot.
 
-## Noted, not changed yet
-- **Pyramid weights at light loads:** a light pyramid can repeat a weight ("30 · 30 · 35").
+## Looked at, left as it is
+- **Pyramid weights at light loads:** a light pyramid can repeat a weight ("30 · 30 · 35"). Weights are rounded to
+  5 lb (2.5 kg) so they can be loaded with real plates; it isn't a mistake.
 
 ## To check
 - A run with only the watch (no Altiro): its map should come in from Strava on the next sync.

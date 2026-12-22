@@ -297,13 +297,13 @@ Google Play uses its own order and captions: see `PLAY` in `scripts/store-screen
 | 1 | Today | Your workout for today, ready to start | Tu entrenamiento de hoy, listo para empezar |
 | 2 | Plan | Running and lifting in one weekly plan | Correr y pesas en un plan semanal |
 | 3 | Workout | Every set, weight and rep, checked off | Cada serie, peso y repetición, marcada |
-| 4 | Walks, hikes, rides | Runs, walks, hikes and rides, all in one place | Carreras, caminatas, senderismo y bici, todo en un lugar |
-| 5 | Share card | Share every workout, route and all | Comparte cada entrenamiento, con tu ruta |
-| 6 | Progress | See your progress week by week | Mira tu progreso semana a semana |
-| 7 | Adjust | Your days, your mix, your intensity | Tus días, tu mezcla, tu intensidad |
-| 8 | Classes | Plans around your classes | Planea alrededor de tus clases |
-| 9 (show it 4th) | Their own exercise | Not in our list? Add your own exercise | ¿No está en la lista? Añade tu propio ejercicio |
-| 10 (show it 5th) | Light mode | Go light, in the color you like | Modo claro, en el color que te guste |
+| 4 | Their own exercise | Not in our list? Add your own exercise | ¿No está en la lista? Añade tu propio ejercicio |
+| 5 | Light mode | Go light, in the color you like | Modo claro, en el color que te guste |
+| 6 | Walks, hikes, rides | Runs, walks, hikes and rides, all in one place | Carreras, caminatas, senderismo y bici, todo en un lugar |
+| 7 | Share card | Share every workout, route and all | Comparte cada entrenamiento, con tu ruta |
+| 8 | Progress | See your progress week by week | Mira tu progreso semana a semana |
+| 9 | Adjust | Your days, your mix, your intensity | Tus días, tu mezcla, tu intensidad |
+| 10 | Classes | Plans around your classes | Planea alrededor de tus clases |
 
-Ten is the App Store's most. Google Play's is 8, so there the last two took the place of the sample week and the
-walks and hikes.
+Ten is the App Store's most. Google Play's is 8, so there 4 and 5 took the place of the sample week and the walks
+and hikes.

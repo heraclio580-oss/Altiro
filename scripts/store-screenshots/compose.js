@@ -32,6 +32,8 @@ function colorsFrame(S, src){
     + ph('colors-green', side, sh, `left:${Math.round((S.w-side)/2)+off}px;top:${S.top+drop}px;`)
     + ph('colors-pick', w, h, `left:${Math.round((S.w-w)/2)}px;top:${S.top}px;`);
 }
+// The App Store's order (its first three show in search).
+const PHONE = ['1-today', '2-plan', '3-workout', '9-own-exercise', 'colors', '4-activities', '5-share', '6-progress', '7-adjust', '8-classes'];
 // Google Play's order (from the listing audit): the one-plan-for-both frame first, today second. Play takes 8 at
 // most (the App Store 10), so it has no share card or walks and hikes. ('week' -- the homepage's sample week as a
 // card -- can still be a frame; their own exercises took its place.)
@@ -81,7 +83,7 @@ const SIZES = {
     const dir = path.join(__dirname, '.raw', lang);
     const frames = size==='android'
       ? PLAY.map(([raw, name, en, es])=>({raw, file: name + '.png', cap: lang==='es' ? es : en}))
-      : [...fs.readdirSync(dir).filter(f=>/^\d-.*\.png$/.test(f)).sort().map((f,i)=>({raw: f.replace(/\.png$/,''), file: f, cap: CAP[lang][i]})), {raw:'colors', file:'10-light-mode.png', cap: COLORS_CAP[lang]}];
+      : PHONE.map((raw, i)=>({raw, file: `${String(i+1).padStart(2,'0')}-${raw.replace(/^\d-/,'')}${raw==='colors' ? '-light-mode' : ''}.png`.replace('colors-',''), cap: raw==='colors' ? COLORS_CAP[lang] : CAP[lang][parseInt(raw,10)-1]}));
     const out = path.join(__dirname, '..', '..', 'docs', 'store', 'screenshots', size, lang); fs.mkdirSync(out, {recursive:true});
     for(const f of fs.readdirSync(out)) if(f.endsWith('.png') && !frames.some(x=>x.file===f)) fs.unlinkSync(path.join(out, f));
     const page = await browser.newPage({viewport:{width:S.w, height:S.h}, deviceScaleFactor:3});
@@ -95,11 +97,11 @@ const SIZES = {
       await page.setContent(`<!doctype html><html><head><style>${fontCss()}
         *{margin:0;box-sizing:border-box}
         body{width:${S.w}px;height:${S.h}px;overflow:hidden;background:radial-gradient(120% 70% at 50% 0%, #3a0a0c 0%, #140708 45%, #0a0a0a 100%);font-family:Montserrat,sans-serif;color:#fff;position:relative}
-        .cap{position:absolute;left:${Math.round(S.w*0.09)}px;right:${Math.round(S.w*0.09)}px;top:0;height:${S.top}px;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:${S.cap}px;line-height:1.12;letter-spacing:-0.01em}
+        .cap{position:absolute;left:${Math.round(S.w*0.09)}px;right:${Math.round(S.w*0.09)}px;top:0;height:${S.top}px;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:${S.cap}px;line-height:1.12;letter-spacing:-0.01em;text-wrap:balance}
         .phone{position:absolute;left:${(S.w-S.shotW)/2}px;top:${S.top}px;width:${S.shotW}px;height:${shotH}px;border-radius:${Math.round(S.shotW*0.11)}px;overflow:hidden;box-shadow:0 0 0 ${Math.max(3,Math.round(S.shotW*0.018))}px #2a2a2d, 0 24px 60px rgba(0,0,0,0.65)}
         .phone img{width:100%;height:100%;display:block}
         .phone.lt{box-shadow:0 0 0 ${Math.max(3,Math.round(S.shotW*0.018))}px #fff, 0 0 0 ${Math.max(4,Math.round(S.shotW*0.018)+1)}px #c9d3e6, 0 18px 50px rgba(30,50,90,0.4)}
-        ${colors ? '.cap{text-wrap:balance}body{background:radial-gradient(120% 70% at 50% 0%, #ffffff 0%, #dfe9fa 55%, #c3d6f5 100%);color:#10131a}' : ''}
+        ${colors ? 'body{background:radial-gradient(120% 70% at 50% 0%, #ffffff 0%, #dfe9fa 55%, #c3d6f5 100%);color:#10131a}' : ''}
       </style></head><body><div class="cap">${fr.cap}</div>${img ? `<div class="phone"><img src="${img}"></div>` : colors ? colorsFrame(S, src) : weekCard(lang, S)}</body></html>`);
       await page.evaluate(()=>document.fonts.ready);
       // Long captions shrink until they fit on two lines.

@@ -1,6 +1,7 @@
 # Next release notes
 
-Changes in the Android 1.0.22 and iPhone 1.0.19 builds (started Dec 22). All of it is live on the website.
+Changes in the Android 1.0.23 and iPhone 1.0.20 builds (Dec 22). All of it is live on the website. They take the place
+of Android 1.0.22 and iPhone 1.0.19, which were built but not released.
 Live now: Android 1.0.21, iPhone 1.0.18.
 
 ## Done, on audit-fixes
@@ -55,7 +56,7 @@ Live now: Android 1.0.21, iPhone 1.0.18.
 - **For you, in Supabase:** run the updated `founding_steps` function from supabase/founding-members.sql, so a stretch
   alone doesn't claim a founding spot.
 
-## After those builds (for Android 1.0.23, iPhone 1.0.20)
+## Added for these builds (not in Android 1.0.22)
 - **Exercises per workout** (Adjust, under intensity): Auto (5, 6 or 7 by level, as before) or 5 to 10, core included;
   9 and 10 with high lifting intensity only. The added ones follow what the day trains, whatever it has least of first,
   never a repeat, arms and core last; from 8 up, everything after the main lift is 3 sets at most. Deload weeks, a plan's
@@ -70,8 +71,7 @@ Live now: Android 1.0.21, iPhone 1.0.18.
 - Nothing to run in Supabase for this one: it's saved with the user's other exercise changes.
 - **Light and dark from Today:** a sun or moon beside the wrench. The first time someone turns light mode on there, blue,
   green and lilac open at the bottom to try, then "Set color", with "You can always change it in Settings." Once set, never
-  again. It replaces the
-  "Prefer a lighter look?" card.
+  again. It replaces the "Prefer a lighter look?" card.
 
 ## Looked at, left as it is
 - **Pyramid weights at light loads:** a light pyramid can repeat a weight ("30 · 30 · 35"). Weights are rounded to

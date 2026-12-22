@@ -302,3 +302,8 @@ Google Play uses its own order and captions: see `PLAY` in `scripts/store-screen
 | 6 | Progress | See your progress week by week | Mira tu progreso semana a semana |
 | 7 | Adjust | Your days, your mix, your intensity | Tus días, tu mezcla, tu intensidad |
 | 8 | Classes | Plans around your classes | Planea alrededor de tus clases |
+| 9 (show it 4th) | Their own exercise | Not in our list? Add your own exercise | ¿No está en la lista? Añade tu propio ejercicio |
+| 10 (show it 5th) | Light mode | Go light, in the color you like | Modo claro, en el color que te guste |
+
+Ten is the App Store's most. Google Play's is 8, so there the last two took the place of the sample week and the
+walks and hikes.

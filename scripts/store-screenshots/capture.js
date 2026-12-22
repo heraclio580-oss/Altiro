@@ -1,4 +1,4 @@
-// Store screenshots, step 2: the eight screens with the demo account, at 1290x2796 (EN or ES).
+// Store screenshots, step 2: the ten screens with the demo account, at 1290x2796 (EN or ES).
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 // The app's own fonts (Montserrat, IBM Plex Sans/Mono from @fontsource), served to the page locally.
@@ -67,6 +67,16 @@ const FAKE = ({logs, lang}) => {
   const shot = async name => { await sleep(500); await page.screenshot({path:`${OUT}/${name}.png`}); };
   const top = () => page.evaluate(()=>{ const s=[...document.querySelectorAll('.screen')].find(x=>!x.hidden); if(s) s.scrollTop=0; });
   if(LANG==='es'){ await nav('settings'); await sleep(200); await page.evaluate(()=>document.querySelector('#screen-settings .lang-btn[data-lang="es"]').click()); await sleep(200); }
+  // Light mode, turned on from Today: its three colors to pick from, and Today in each (one frame shows them all).
+  // First, before a workout's been opened, then back to dark. (The page behind the sheet isn't dimmed here, so
+  // its color shows.)
+  await nav('home'); await top(); await page.click('#homeTheme');
+  await page.evaluate(()=>{ document.getElementById('colorOverlay').style.background = 'rgba(10,10,11,0.06)'; }); await shot('colors-pick');
+  for(const c of ['green', 'lilac', 'blue']){
+    await page.evaluate(c=>{ document.querySelector(`#colorOverlay [data-accent-pick="${c}"]`).click(); document.getElementById('colorOverlay').hidden = true; }, c);
+    await shot('colors-' + c);
+  }
+  await page.click('#homeTheme'); await sleep(300);
   await nav('home'); await top(); await shot('1-today');
   await nav('week'); await sleep(300); await top(); await shot('2-plan');
   await nav('home'); await top(); await page.click('#recordBtn'); await sleep(900); await shot('3-workout');
@@ -97,5 +107,18 @@ const FAKE = ({logs, lang}) => {
   await page.evaluate(()=>{ document.getElementById('classTimeInput').value='18:00'; document.getElementById('classLenHInput').value='1'; document.getElementById('classLenMInput').value='30';
     const sh = document.querySelector('#manualEntryOverlay .sheet-panel'); if(sh) sh.scrollTop = 0; });
   await shot('8-classes');
+  await page.evaluate(()=>{ document.querySelectorAll('.sheet-overlay').forEach(o=>o.hidden=true); });
+  // An exercise of their own, just added to today's workout: "Keep it in your plan?"
+  await nav('home'); await sleep(300); await page.click('#recordBtn'); await sleep(900);
+  const own = LANG==='es' ? 'Flexión de muñeca' : 'Wrist Cupping';
+  await page.evaluate(()=>document.getElementById('logPerfAddTop').click()); await sleep(300);
+  await page.keyboard.type(own); await page.evaluate(()=>document.getElementById('logPerfAddExerciseBtn').click()); await sleep(400);
+  const row = `#logPerfExercisesList .exercise-log-row[data-exercise-key="${own}"]`;
+  for(let i=0; i<2; i++){ await page.locator(`${row} .set-stepper-btn[data-step="1"]`).first().click(); await sleep(150); }
+  await page.evaluate(sel=>{ document.querySelectorAll(sel + ' [data-field="weight"]').forEach(i=>{ i.value = '25'; }); document.querySelectorAll(sel + ' [data-field="reps"]').forEach(i=>{ i.value = '10'; });
+    if(document.activeElement) document.activeElement.blur();
+    const ask = document.querySelector('[data-keep-just]'), p = document.querySelector('#logPerfOverlay .sheet-panel');
+    p.scrollTop += ask.getBoundingClientRect().bottom - p.getBoundingClientRect().bottom + 28; }, row);
+  await shot('9-own-exercise');
   await browser.close();
 })();

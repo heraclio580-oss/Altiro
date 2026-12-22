@@ -8736,8 +8736,43 @@ function regenerateUpcomingWeek(){
   return state.week.map((d, i)=> (i<fromIdx || d.isCustom) ? {...d} : {...plannedSessionFor(dates[i]), completed:false});
 }
 
+// After the plan changes: this week's workouts marked done with nothing logged for them are saved as that
+// day's workout (a logged one is kept by what was logged, see keptWorkout) -- the plan no longer has
+// them, so the next time the app opened the day would read as something else, not done.
+function keepDoneDays(){
+  weekDates(0).slice(0, TODAY_IDX+1).forEach((date, i)=>{
+    const key = dateKey(date), d = state.week[i], log = state.dayLog[key];
+    if(d.isCustom || d.p.t==='rest' || (log && log.performance)) return;
+    if(!(i===TODAY_IDX ? isTodayDone() : getDayData(date).completed) || sameWorkout(d.p, plannedSessionFor(date).p)) return;
+    d.isCustom = true;
+    ensureDayLog(key).session = {p: {...d.p}, c: d.c ? {...d.c} : null, isCustom: true};
+    cloudSavePlannedSession(key, d.p);
+  });
+}
+// (A workout already done today stays today's workout, whatever the plan has changed to since.)
 function todaySession(){
-  return state.week[TODAY_IDX].p;
+  const d = state.week[TODAY_IDX];
+  return keptWorkout(dateKey(TODAY_DATE), d.p, !!d.isCustom) || d.p;
+}
+// The workout logged on a day, when it isn't the one planned there now -- the plan changed under it
+// (restarted, other training days, a new weekly mileage): the day keeps showing it, on every page. Not
+// when the user changed the day themselves (isCustom), and not once it's marked not done: then it's no
+// longer a workout they did or have planned, and the day follows the plan (its numbers stay saved).
+function keptWorkout(key, p, isCustom){
+  const log = state.dayLog[key];
+  if(!log || !log.performance || isCustom || !(p.t==='rest' || log.performance.session)) return null;
+  if(undoneWorkoutGoes(key)) return null;
+  const was = loggedSession(log.performance);
+  return was && !sameWorkout(was, p) ? was : null;
+}
+const sameWorkout = (a, b)=> b.t!=='rest' && a.t===b.t && a.en.title===b.en.title && (a.en.detail||'')===(b.en.detail||'');
+// Marked not done: true, except on the day just switched off by hand (state._undoneKey), so a slip can be
+// switched straight back on -- until the plan is next changed, or the app reopened. (Days before
+// UNDONE_GOES_FROM stay as they were.)
+const UNDONE_GOES_FROM = '2026-12-21';
+function undoneWorkoutGoes(key){
+  const log = state.dayLog[key];
+  return key>=UNDONE_GOES_FROM && !!log && log.completedOverride===false && state._undoneKey!==key;
 }
 // A day's workout that came from a logged entry (logCompletedEntry made it the day's workout -- a rest
 // day's log, or a run logged on a run day) is done: the log IS that workout.
@@ -8819,7 +8854,7 @@ function getDayData(date){
   let p, c, planCompleted, isCustom=false;
   if(idxInCurrentWeek>=0){
     const d = state.week[idxInCurrentWeek];
-    p = (idxInCurrentWeek===TODAY_IDX) ? todaySession() : d.p;
+    p = d.p;
     c = d.c;
     planCompleted = (idxInCurrentWeek===TODAY_IDX) ? state.todayCompleted : d.completed;
     isCustom = !!d.isCustom;
@@ -8835,6 +8870,7 @@ function getDayData(date){
     isCustom = !!(overrideLog && overrideLog.session && overrideLog.session.isCustom);
   }
   const log = state.dayLog[key];
+  const kept = keptWorkout(key, p, isCustom);
   const manualEntries = (log && log.manualEntries) ? log.manualEntries : [];
   const extraWorkouts = (log && log.extraWorkouts) ? log.extraWorkouts : [];
   // A rest day that somehow still has a real logged entry (data logged before promotePrimaryFromLog
@@ -8844,12 +8880,8 @@ function getDayData(date){
   // Which record the displayed session actually came from -- a tap on it has to open Log Performance
   // for THAT workout (see primaryLogTarget()), not for the empty rest slot underneath it.
   let primarySource = 'plan', primaryExtraId = null, inferredFromLog = false;
-  // A day with a workout logged on it shows that workout -- even if the plan later changed under it
-  // (restarted, a new weekly mileage) -- unless the user changed the day themselves (isCustom).
-  if(log && log.performance && !isCustom && (p.t==='rest' || log.performance.session)){
-    const was = loggedSession(log.performance);
-    if(was && (p.t==='rest' || was.t!==p.t || was.en.title!==p.en.title || (was.en.detail||'')!==(p.en.detail||''))){ p = was; c = null; inferredFromLog = !log.performance.session; }
-  }
+  // A day with a workout logged on it shows that workout, even if the plan later changed under it.
+  if(kept){ p = kept; c = null; inferredFromLog = !log.performance.session; }
   if(p.t==='rest' && manualEntries.length>0){
     const first = manualEntries[0];
     p = ses(first.type, first.name, first.volume||'', first.name, first.volume||'');
@@ -10597,15 +10629,16 @@ function isPlanTitle(title){
     || Object.values(LIFT_SESSIONS).some(L=>L.en===title) || !!MOBILITY_TEMPLATES[title];
 }
 function clearOldPlanDays(startKey){
+  const doneKey = isTodayDone() ? dateKey(TODAY_DATE) : null; // (today's workout, already done, stays)
   Object.entries(state.dayLog).forEach(([key, log])=>{
-    if(key < startKey || !log.session || !isPlanTitle(log.session.p.en.title)) return;
+    if(key < startKey || key===doneKey || !log.session || !isPlanTitle(log.session.p.en.title)) return;
     delete log.session;
     cloudClearPlannedSession(key);
   });
   const todayKey = dateKey(TODAY_DATE);
   weekDates(0).forEach((date, i)=>{
     const key = dateKey(date), d = state.week[i];
-    if(key >= startKey && key >= todayKey && d.isCustom && isPlanTitle(d.p.en.title)){
+    if(key >= startKey && key >= todayKey && key!==doneKey && d.isCustom && isPlanTitle(d.p.en.title)){
       d.isCustom = false;
       cloudClearPlannedSession(key);
     }
@@ -10974,7 +11007,7 @@ function renderHome(){
   // Today's plan workout was placed around a hard class today (see placeSessions): say so.
   const hardClass = !focusExtra && eff.t!=='rest' && !state.week[TODAY_IDX].isCustom && classItemsFor(dateKey(TODAY_DATE)).find(it=> it.cls && CLASS_LOAD[it.cls.kind]);
   const aroundClass = hardClass ? ST(hardClass.session).title : '';
-  const comp = focusExtra ? null : state.week[TODAY_IDX].c; const compL = comp ? ST(comp) : null;
+  const comp = focusExtra ? null : ddToday.c; const compL = comp ? ST(comp) : null;
   const canStart = eff.t!=='rest' && !state.todayCompleted;
   // A structured strength session tracks progression per exercise, not for the session as a whole,
   // so there's no single "Next Suggested" number to show here anymore -- the exercise list itself
@@ -11655,7 +11688,9 @@ function resolveLogTarget(t){
     return e ? {session: ses(e.type, e.name, e.volume||'', e.name, e.volume||''), completed: true, performance: e.performance||null, record: e} : null;
   }
   const dd = getDayData(parseDateKey(t.dayKey));
-  return {session: dd.p, completed: dd.completed, performance: (log && log.performance) || null, record: null};
+  // (What was logged for another workout, since marked not done, isn't this one's.)
+  const other = log && log.performance && log.performance.session && undoneWorkoutGoes(t.dayKey) && !sameWorkout(log.performance.session, dd.p);
+  return {session: dd.p, completed: dd.completed, performance: (!other && log && log.performance) || null, record: null};
 }
 // The day's displayed session can really be its first logged entry or first extra (getDayData()'s
 // rest-day fallback), or a primary that was itself promoted from the first logged entry the moment
@@ -15383,6 +15418,7 @@ document.getElementById('dayCompleteToggle').addEventListener('click', ()=>{
   if(!state.openDayKey) return;
   const dd = getDayData(parseDateKey(state.openDayKey));
   const next = !dd.completed;
+  state._undoneKey = next ? null : state.openDayKey;
   // A rest day whose workout is one added to it: that workout is what's marked done or not.
   if(dd.primarySource==='extra'){
     const w = dd.extraWorkouts.find(x=> x.id===dd.primaryExtraId);
@@ -15418,6 +15454,7 @@ document.getElementById('dayCompleteToggle').addEventListener('click', ()=>{
 });
 function toggleTodayCompleted(){
   const next = !isTodayDone();
+  state._undoneKey = next ? null : dateKey(TODAY_DATE);
   ensureDayLog(dateKey(TODAY_DATE)).completedOverride = next;
   cloudSetCompletedOverride(dateKey(TODAY_DATE), next);
   state.todayCompleted = next;
@@ -17799,7 +17836,9 @@ document.getElementById('applyAdjust').addEventListener('click', ()=>{
   const ad = d.addon && d.addon.days.length ? d.addon : null;
   const sameAddon = ad && state.addon && state.addon.key===ad.key && String(state.addon.days)===String(ad.days);
   state.addon = !ad ? null : sameAddon ? state.addon : {key: ad.key, days: ad.days.slice(), from: dateKey(TODAY_DATE), skips: []};
+  state._undoneKey = null;
   state.week = regenerateUpcomingWeek();
+  keepDoneDays();
   state.doneCount = computeDoneCount();
   // Without this, Apply only ever updated local state -- a refresh would reload the profile from
   // Supabase and silently revert training days/focus/intensity back to whatever was last saved

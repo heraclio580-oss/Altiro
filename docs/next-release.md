@@ -49,6 +49,9 @@ Live now: Android 1.0.21, iPhone 1.0.18.
   Altiro's explanation before the phone's own question (or from the checklist or weather), not on their first minute in.
 - **Lighter first week for Monday starts too** (plans starting Dec 28 or later): no peak lifting day, long run or fast
   run in a plan's first week, whatever day it starts. Plans already under way keep the week they have.
+- **Fixed: today's workout after changing the plan.** One saved and then marked not done stayed on Plan, Calendar and
+  in the week's count while Today said Rest Day; now it's gone from all of them. One already done vanished from Today;
+  now it stays there too, done.
 - **For you, in Supabase:** run the updated `founding_steps` function from supabase/founding-members.sql, so a stretch
   alone doesn't claim a founding spot.
 

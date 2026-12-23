@@ -40,7 +40,7 @@ const flat = el => el ? el.textContent.replace(/\s+/g,' ').trim() : '';
 
   next = 'down';
   await f('https://x.supabase.co/rest/v1/manual_entries', {method:'POST'}).catch(()=>{});
-  check('A change that fails: it says so plainly, and it stays', !bar.hidden && /didn't save/.test(flat(bar)) && chip.hidden, flat(bar));
+  check('A change that fails: it says so plainly, and it stays', !bar.hidden && /kept on this device, and Altiro will keep trying/.test(flat(bar)) && chip.hidden, flat(bar));
   await wait(1600);
   check('...still there a moment later', !bar.hidden);
 
@@ -61,7 +61,7 @@ const flat = el => el ? el.textContent.replace(/\s+/g,' ').trim() : '';
   check('Offline, a change says it won\'t be saved until back online', !bar.hidden && /offline/.test(flat(bar)), flat(bar));
   online = true; next = 'ok';
   dom.window.dispatchEvent(new dom.window.Event('online'));
-  check('Back online, it still says the last change didn\'t save', !bar.hidden && /didn't save/.test(flat(bar)), flat(bar));
+  check('Back online, it still says the last change didn\'t save', !bar.hidden && /Not saved to your account yet/.test(flat(bar)), flat(bar));
   doc.getElementById('netBarClose').click();
   check('The bar can be closed', bar.hidden);
 

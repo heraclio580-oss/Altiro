@@ -70,7 +70,7 @@ function openSession(backend){
   doc.getElementById('applyAdjust').click();
   await wait(50);
 
-  const saved = backend.updates[backend.updates.length-1];
+  const saved = Object.assign({}, ...backend.updates); // (each save sends what changed: this is what the account has)
   console.log('The new setup is saved to the profile:',
     saved.weekly_miles===25 && saved.focus_ratio===0 && JSON.stringify(saved.training_days)==='[1,2,3,5,6]' ? 'OK' : `FAIL (${JSON.stringify(saved)})`);
   console.log('Changing current miles restarts the build-up from this week:', saved.plan_start==='2026-09-14' ? 'OK' : `FAIL (${saved.plan_start})`);

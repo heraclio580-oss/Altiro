@@ -116,8 +116,8 @@ async function openApp(profile, x){
   check('Still there the next time the app opens', a.picked()==='9', a.picked());
   a = await openApp({}, {noColumn:true});
   a.go('adjust'); await wait(20); a.chip(8).click(); a.doc.getElementById('applyAdjust').click(); await wait(60);
-  const q = a.backend.saved[a.backend.saved.length-1];
-  check('Before the new column exists, the rest still saves', q && !('exercises_per_workout' in q) && q.lift_split==='auto' && 'addon_program' in q, JSON.stringify(q));
+  const q = Object.assign({}, ...a.backend.saved); // (each save sends what changed: this is what the account has)
+  check('Before the new column exists, the rest still saves', q && !('exercises_per_workout' in q) && q.lift_split==='auto', JSON.stringify(q));
   a = await openApp({focus_ratio:0, weekly_miles:20});
   a.go('adjust'); await wait(20);
   check('Running only: not asked', a.doc.getElementById('adjCountSection').hidden);

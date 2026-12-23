@@ -82,6 +82,17 @@ Live now: Android 1.0.21, iPhone 1.0.18.
 - **Strava's route fills a gap in the phone's:** a tenth of a mile missed is enough when the phone's line has a hole in it
   (it took a quarter mile, or a tenth of the run).
 
+## For the builds after 1.0.23 and 1.0.20 (done, on audit-fixes; not on the website yet)
+- **Deleted exercises stay deleted:** deleting one that was added to every workout of its kind asks once: "Take out of my
+  plan" or "Just today" ("Just this day" on another day). The answer holds after clearing the workout or changing the plan.
+  Undo puts it back. Before, only that day changed, so it came back.
+- **Changes are kept until they're saved:** made with no signal, they're written down on the device and sent in order by
+  themselves once there's a connection, even if Altiro was closed. The message at the top says so.
+- **One device doesn't undo another:** each save sends only what changed, and Altiro looks for newer changes when it's
+  opened again after a minute or more away. An older app version still saves everything at once, so this holds fully only
+  once every device has the new version.
+- **Swapping keeps the sets already done:** they stay in the workout, above the new exercise, and in the history.
+
 ## Ideas for later (nothing built)
 - **Beat the Clock (AMRAP, For time, EMOM):** mockups, name ideas and questions for friends are saved at
   https://claude.ai/artifact/8s6rLYytjmgi2xrBipBsPG (private). Waiting on what the friends say.

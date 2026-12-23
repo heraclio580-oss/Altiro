@@ -1722,6 +1722,14 @@ a.install-nudge-add{text-decoration:none;}
 .tm-phone .own-demo{margin-top:9px;}
 .tm-phone:has(.own-demo){height:auto;min-height:226px;}
 .ex-more-btn{background:none;border:1px solid var(--border);color:var(--text-2);border-radius:999px;width:32px;height:32px;margin-left:6px;font-size:calc(18px * var(--fs, 1));line-height:1;cursor:pointer;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;}
+.kept-del{z-index:96;} /* over the workout it was deleted in */
+.kept-del-btns{display:flex;flex-direction:column;gap:10px;margin-top:18px;}
+.kept-del-btns .btn{display:flex;flex-direction:column;align-items:center;gap:3px;padding:13px 14px;height:auto;}
+.kept-del-btns .btn b{font-weight:700;}
+.kept-del-btns .btn-ghost b{color:var(--text);}
+.kept-del-btns .btn small{font-family:var(--font-body);font-size:calc(12.5px * var(--fs, 1));font-weight:500;letter-spacing:0;text-transform:none;opacity:.85;}
+.swap-done{display:flex;align-items:center;gap:7px;margin:0 0 9px;padding:8px 10px;border-radius:10px;background:var(--well);border:1px solid var(--divider);font-size:calc(12.5px * var(--fs, 1));line-height:1.35;color:var(--text-2);}
+.swap-done svg{width:14px;height:14px;flex-shrink:0;color:var(--ok-icon);}
 .ex-more-panel{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px;}
 .ex-more-panel .btn{flex:1 1 140px;min-height:44px;}
 .ex-more-panel .chip-row{flex:1 1 100%;}
@@ -3393,6 +3401,23 @@ a.install-nudge-add{text-decoration:none;}
     </div>
   </div>
 
+  <!-- DELETING AN EXERCISE KEPT IN THE PLAN (overlay) -->
+  <div class="sheet-overlay kept-del" id="keptDelOverlay" hidden>
+    <div class="sheet-panel">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <span class="label" data-i18n="keptDelTitle"></span>
+        <button class="iconbtn" id="closeKeptDel"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M5 5l10 10M15 5L5 15"/></svg></button>
+      </div>
+      <p class="fb-sub" id="keptDelAsk"></p>
+      <div class="kept-del-btns">
+        <button type="button" class="btn btn-primary" id="keptDelPlan"><b data-i18n="keptDelPlan"></b><small id="keptDelPlanSub"></small></button>
+        <button type="button" class="btn btn-ghost" id="keptDelJust"><b id="keptDelJustLabel"></b><small id="keptDelJustSub"></small></button>
+        <button type="button" class="btn-text" id="keptDelCancel" data-i18n="wpCancel"></button>
+      </div>
+    </div>
+  </div>
+
   <!-- FEEDBACK SHEET (overlay) -->
   <div class="sheet-overlay" id="streakOverlay" hidden>
     <div class="sheet-panel">
@@ -4368,25 +4393,55 @@ const AUTH_RETURN = (()=>{
 // Saving, saved, or not saved: every change sent to the cloud goes through here, so the app can say
 // "Saved" (a small mark at the top), and say plainly when something didn't save or the phone is offline.
 let saveInFlight = 0, saveFailed = false, saveChipTimer = null, savingShowTimer = null;
+const SAVE_GIVE_UP_MS = 45000;
+// The changes that are kept on the phone and sent again by themselves until they land (see "Keeping every
+// change"); anything else that can't be sent -- feedback, say -- says so where it's done.
+const KEPT_TABLES = /\/rest\/v1\/(profiles|workout_logs|manual_entries|planned_workouts|recorded_sessions|progression_targets|personal_records|body_weights|reminder_settings)\b/;
+function sentWithoutSignIn(init){
+  try{ return new Headers((init && init.headers) || {}).get('Authorization')==='Bearer ' + SUPABASE_ANON_KEY; }catch(e){ return false; }
+}
+// Whether a change didn't reach the account (no connection, a sign-in being renewed, the server having a bad
+// moment) -- worth sending again -- rather than being turned down for what it says.
+function saveUnreachable(res){
+  const e = res && res.error;
+  if(!e) return false;
+  if(res.status===0) return true;
+  const st = Number(res.status || e.status);
+  if(st) return st===401 || st===403 || st===408 || st===429 || st>=500;
+  return /failed to fetch|fetch failed|network|load failed|connection|timed? ?out|abort|offline/i.test(String(e.message || e));
+}
 function trackedFetch(input, init){
   const url = typeof input==='string' ? input : (input && input.url) || '';
   const method = String((init && init.method) || (input && input.method) || 'GET').toUpperCase();
   // (Database functions -- promo codes, founding members -- answer for themselves: a lookup that can't connect
   // isn't a change that didn't save.)
-  if(!/\/rest\/v1\//.test(url) || /\/rest\/v1\/rpc\//.test(url) || method==='GET' || method==='HEAD') return fetch(input, init);
+  if(!/\/rest\/v1\//.test(url) || /\/rest\/v1\/rpc\//.test(url)) return fetch(input, init);
+  // (Signed in, but the sign-in couldn't be renewed just now -- a weak connection: without it the database
+  // would answer as if the account were empty, and take a change without keeping it. Not reached, then.)
+  if(state.userId && !/\/app_errors\b/.test(url) && sentWithoutSignIn(init)) return Promise.reject(new TypeError('Failed to fetch'));
+  if(method==='GET' || method==='HEAD') return fetch(input, init);
+  // (One that never gets an answer is given up on, so the changes waiting behind it can go.)
+  let giveUp = null;
+  if(typeof AbortController!=='undefined' && !(init && init.signal)){
+    const stop = new AbortController();
+    init = {...init, signal: stop.signal};
+    giveUp = setTimeout(()=> stop.abort(), SAVE_GIVE_UP_MS);
+  }
   saveInFlight++;
   clearTimeout(savingShowTimer);
   savingShowTimer = setTimeout(()=>{ if(saveInFlight>0) showSaveChip('saving'); }, 600);
   return fetch(input, init).then(res=>{
+    clearTimeout(giveUp);
     saveInFlight = Math.max(0, saveInFlight-1);
     if(res.ok) noteSaved();
-    else if(res.status>=500 || res.status===401 || res.status===403) noteSaveFailed();
+    else if(saveUnreachable({error: {}, status: res.status})) noteSaveFailed(url);
     // (Other answers, like a column this database doesn't have yet, are retried by the caller.)
     else if(!saveInFlight) hideSaveChip();
     return res;
   }, err=>{
+    clearTimeout(giveUp);
     saveInFlight = Math.max(0, saveInFlight-1);
-    noteSaveFailed();
+    noteSaveFailed(url);
     throw err;
   });
 }
@@ -4406,7 +4461,8 @@ function noteSaved(){
   if(saveFailed){ saveFailed = false; if(navigator.onLine!==false) hideNetBar(); }
   showSaveChip('saved');
 }
-function noteSaveFailed(){
+function noteSaveFailed(url){
+  if(url && !KEPT_TABLES.test(url)){ if(!saveInFlight) hideSaveChip(); return; }
   saveFailed = true;
   clearTimeout(savingShowTimer);
   hideSaveChip();
@@ -4421,6 +4477,8 @@ function showNetBar(key){
 function hideNetBar(){ const bar = document.getElementById('netBar'); if(bar) bar.hidden = true; }
 window.addEventListener('offline', ()=>{ if(state.signedIn) showNetBar('offlineBar'); });
 window.addEventListener('online', ()=>{
+  sendWaitingSaves();
+  if(state.signedIn) scheduleReminderSync();
   if(document.getElementById('netBar').hidden) return;
   if(saveFailed) showNetBar('saveFailedBar');
   else { hideNetBar(); showToast(STR[state.lang].backOnlineToast); }
@@ -5747,8 +5805,8 @@ const STR = {
     promoAppliedToast: "Code {code} applied: {extra} of Pro.", promoSettingsOn: "Promo code {code}: {extra}, included in your free trial.",
     promoSettingsAdd: "Have a promo code? Add it during your free week.", promoTooLate: "Promo codes can only be added in a new account's first week.", promoError: "Couldn't add the code right now. Try again in a moment.",
     savingChip: "Saving…", savedChip: "Saved", backOnlineToast: "Back online",
-    offlineBar: "You're offline. Changes won't be saved until you're back online.",
-    saveFailedBar: "Your last change didn't save. Check your connection, then do it again.",
+    offlineBar: "You're offline. Your changes are kept on this device and save when you're back online.",
+    saveFailedBar: "Not saved to your account yet. Your change is kept on this device, and Altiro will keep trying.",
     textSizeLabel: "Text size", textSizeNote: "Makes the words in Altiro bigger on this device.",
     paywallTitle: "Altiro Pro",
     paywallPerk1: "A personalized plan built around your goal, days and equipment",
@@ -5831,6 +5889,9 @@ const STR = {
     repsOnly: "{reps} reps", addExTop: "Add exercise", addExTitle: "Want to do more?", addExDone: "Feeling good? Add another exercise", addExSub: "Any exercise works. Not in our list? Just type its name.",
     ownExAdd: "Add “{name}”", ownExSub: "Your own exercise",
     keepPlanAsk: "Keep {ex} in your plan?", keepPlanEvery: "Every {name} day", keepPlanToday: "Just today", keepPlanDone: "{ex} is now in every {name} day",
+    keptDelTitle: "Delete from your plan too?", keptDelAskOne: "{ex} is in every {name} day.", keptDelAskMany: "{ex} are in every {name} day.",
+    keptDelPlan: "Take out of my plan", keptDelPlanSub: "Gone from every {name} day from now on", keptDelToday: "Just today", keptDelDay: "Just this day", keptDelJustSub: "Back in your next {name} day",
+    keptStoppedMany: "{n} exercises are out of your {name} days", exRemovedDayToast: "{name} removed from this day", exDelManyDayToast: "{n} exercises removed from this day", listAnd: "and",
     keptInPlan: "In every {name} day.", keptStop: "Take out of plan", keptStopped: "{ex} is out of your {name} days",
     ownSecTitle: "Your plan, plus your own exercises", ownSecBody: "Got a move that isn't in our list? Type its name and it's in your workout. Keep it in your plan, or add it just for the day. No starting your plan over.",
     ownDemoTitle: "Upper Body Strength", ownDemoName: "Wrist Cupping", ownDemoTag: "Yours",
@@ -5852,7 +5913,8 @@ const STR = {
     exDelGo: "Delete ({n})",
     exDelKeepOne: "A workout keeps at least one exercise.",
     exDelManyToast: "{n} exercises removed from today's workout",
-    exSwappedToast: "Swapped for {name}, just today",
+    exSwappedToast: "Swapped for {name}, just today", exSwappedKeptOne: "Swapped for {name}. Your finished {ex} set is kept.", exSwappedKept: "Swapped for {name}. Your {n} finished {ex} sets are kept.",
+    swapDoneOne: "{ex}: 1 set done before you swapped", swapDone: "{ex}: {n} sets done before you swapped",
     workoutLoggedToast: "Workout logged",
     dragHandleHint: "Hold and drag to move this workout to another day",
     exDragHint: "Hold and drag to change the order",
@@ -6762,8 +6824,8 @@ const STR = {
     promoAppliedToast: "Código {code} aplicado: {extra} de Pro.", promoSettingsOn: "Código promocional {code}: {extra}, incluido en tu prueba gratis.",
     promoSettingsAdd: "¿Tienes un código promocional? Añádelo durante tu semana gratis.", promoTooLate: "Los códigos promocionales solo se pueden añadir en la primera semana de una cuenta nueva.", promoError: "No se pudo añadir el código ahora. Inténtalo de nuevo en un momento.",
     savingChip: "Guardando…", savedChip: "Guardado", backOnlineToast: "De nuevo en línea",
-    offlineBar: "Sin conexión. Los cambios no se guardarán hasta que vuelvas a estar en línea.",
-    saveFailedBar: "Tu último cambio no se guardó. Revisa tu conexión y vuelve a hacerlo.",
+    offlineBar: "Sin conexión. Tus cambios quedan en este dispositivo y se guardan cuando vuelvas a estar en línea.",
+    saveFailedBar: "Aún no se guardó en tu cuenta. Tu cambio queda en este dispositivo y Altiro lo seguirá intentando.",
     textSizeLabel: "Tamaño del texto", textSizeNote: "Agranda las letras de Altiro en este dispositivo.",
     paywallTitle: "Altiro Pro",
     paywallPerk1: "Un plan personalizado según tu objetivo, tus días y tu equipo",
@@ -6846,6 +6908,9 @@ const STR = {
     repsOnly: "{reps} reps", addExTop: "Añadir ejercicio", addExTitle: "¿Quieres hacer más?", addExDone: "¿Te sientes bien? Añade otro ejercicio", addExSub: "Vale cualquier ejercicio. ¿No está en la lista? Escribe su nombre.",
     ownExAdd: "Añadir «{name}»", ownExSub: "Tu propio ejercicio",
     keepPlanAsk: "¿Dejar {ex} en tu plan?", keepPlanEvery: "En cada «{name}»", keepPlanToday: "Solo hoy", keepPlanDone: "{ex} estará en cada «{name}»",
+    keptDelTitle: "¿Quitar también de tu plan?", keptDelAskOne: "{ex} está en cada «{name}».", keptDelAskMany: "{ex} están en cada «{name}».",
+    keptDelPlan: "Quitar de mi plan", keptDelPlanSub: "Fuera de todos los «{name}» desde ahora", keptDelToday: "Solo hoy", keptDelDay: "Solo este día", keptDelJustSub: "Vuelve en el próximo «{name}»",
+    keptStoppedMany: "{n} ejercicios ya no están en «{name}»", exRemovedDayToast: "{name} quitado de este día", exDelManyDayToast: "{n} ejercicios quitados de este día", listAnd: "y",
     keptInPlan: "En cada «{name}».", keptStop: "Quitar del plan", keptStopped: "{ex} ya no está en «{name}»",
     ownSecTitle: "Tu plan, con tus propios ejercicios", ownSecBody: "¿Haces un ejercicio que no está en la lista? Escribe su nombre y ya está en tu entrenamiento. Déjalo en tu plan o añádelo solo por ese día. Sin empezar el plan de nuevo.",
     ownDemoTitle: "Fuerza de tren superior", ownDemoName: "Cupping de muñeca", ownDemoTag: "Tuyo",
@@ -6867,7 +6932,8 @@ const STR = {
     exDelGo: "Eliminar ({n})",
     exDelKeepOne: "Un entrenamiento conserva al menos un ejercicio.",
     exDelManyToast: "{n} ejercicios quitados del entrenamiento de hoy",
-    exSwappedToast: "Cambiado por {name}, solo hoy",
+    exSwappedToast: "Cambiado por {name}, solo hoy", exSwappedKeptOne: "Cambiado por {name}. Tu serie hecha de {ex} se guarda.", exSwappedKept: "Cambiado por {name}. Tus {n} series hechas de {ex} se guardan.",
+    swapDoneOne: "{ex}: 1 serie hecha antes de cambiarlo", swapDone: "{ex}: {n} series hechas antes de cambiarlo",
     workoutLoggedToast: "Entrenamiento registrado",
     dragHandleHint: "Mantén presionado y arrastra para mover este entrenamiento a otro día",
     exDragHint: "Mantén presionado y arrastra para cambiar el orden",
@@ -8700,7 +8766,7 @@ function setKeptLift(movement, key){
 // ---- An exercise of the user's own, kept in the plan ----
 // Added to one of the plan's lifting workouts and kept ("Every Upper Body day"): it comes at the end of every
 // one of them from then on (A and B alike), whether it's in the app's list or only has a name they typed.
-// Kept with their standing exercise changes, as '__add:<workout>': [{key, name, sets, reps, from}].
+// Kept with their standing exercise changes, as '__add:<workout>': [{key, name, sets, reps, from, not: [days without it]}].
 const ADD_PREFIX = '__add:';
 function keptAddGroup(title){
   const t = liftTemplateFor(title), base = title.replace(/ [BC]$/, '');
@@ -8710,10 +8776,10 @@ function keptAddsIn(group){ const l = group && state.exerciseSwaps && state.exer
 function withKeptAdds(list, session, date){
   const group = keptAddGroup(session.en.title), day = dateKey(date || TODAY_DATE);
   const out = list.slice(), has = new Set(list.map(ex=> ex.key.toLowerCase()));
-  // (Not in workouts from before it was added.)
-  keptAddsIn(group).filter(ex=> !(ex.from > day) && !has.has(ex.key.toLowerCase())).forEach(ex=>{
+  // (Not in workouts from before it was added, nor on a day it was deleted from -- see deleteKept.)
+  keptAddsIn(group).filter(ex=> !(ex.from > day) && !(ex.not || []).includes(day) && !has.has(ex.key.toLowerCase())).forEach(ex=>{
     const add = localizedExercise({...ex, kept: true, live: true, ownOf: group});
-    delete add.from;
+    delete add.from; delete add.not;
     out.push(add);
   });
   out.skipped = list.skipped || [];
@@ -11678,6 +11744,7 @@ function applyProgressionResult(session, logged){
     // Structured strength session -- advance each exercise independently.
     let advanced = 0, total = 0;
     logged.exercises.forEach(res=>{
+      if(res.swappedFor) return; // (cut short by a swap: nothing to go up from)
       if(res.bodyweight || res.own || res.hold) return; // the user's own lifts are set from what they did (see saveLogPerf)
       total++;
       const target = state.progression[exerciseProgressionKey(res.key)];
@@ -11732,7 +11799,7 @@ function lastLoggedSets(exKey, onOrBeforeKey, inWorkout){
     const perfs = [[log.performance, slot && slot.p && slot.p.en && slot.p.en.title], ...(log.extraWorkouts||[]).map(w=>[w.performance, w.session && w.session.en && w.session.en.title]),
       ...(log.manualEntries||[]).map(e=>[e.performance, e.name])];
     for(const [perf, title] of perfs){
-      const hit = perf && Array.isArray(perf.exercises) && perf.exercises.find(e=> sameLift(e.key, exKey) && Array.isArray(e.sets) && e.sets.length);
+      const hit = perf && Array.isArray(perf.exercises) && perf.exercises.find(e=> !e.swappedFor && sameLift(e.key, exKey) && Array.isArray(e.sets) && e.sets.length); // (not one cut short by a swap)
       if(!hit) continue;
       if(!inWorkout || title===inWorkout) return hit.sets;
     }
@@ -12230,15 +12297,21 @@ function openLogPerformanceFor(logTarget, mode){
     if(logDelPick && (logDelPick.target!==logTargetKey(logTarget) || !canAdd)) logDelPick = null;
     if(logDelPick) logDelPick.sel = logDelPick.sel.filter(k=> exercises.some(e=> e.key===k));
     const picking = !!logDelPick;
+    // Sets done of an exercise before it was swapped out: over the one that took its place (or, that one
+    // gone too, over the first).
+    const swapDone = draft && draft.out ? draft.out.map(o=> ({name: EXERCISES[o.key] ? exerciseDisplayName(o.key) : o.name, by: o.by, n: o.done.filter(Boolean).length}))
+      : perf && Array.isArray(perf.exercises) ? perf.exercises.filter(e=> e.swappedFor).map(e=> ({name: e.name, by: e.swappedFor, n: e.setCount || (e.sets || []).length})) : [];
+    const swapDoneOver = (ex, i)=> swapDone.filter(o=> o.by===ex.key || i===0 && !exercises.some(x=> x.key===o.by)).map(o=> swapDoneHtml(o.name, o.n)).join('');
     exercisesListEl.innerHTML = exercises.map((ex, exIdx)=>{
       const ssLab = ssLabels[exIdx];
       const ssHead = (canAdd && exIdx>0 && !picking ? (()=>{
           const on = !!ex.superset && ex.superset===exercises[exIdx-1].superset;
           return `<button class="ss-link live-ss-link" type="button" data-ss-live="${escapeHtml(ex.key)}" aria-pressed="${on}" title="${escapeHtml(STR[state.lang].supersetLinkBtn)}">${ICONS.link}<span>${STR[state.lang][on ? 'supersetLinkedBtn' : 'supersetLinkBtn']}</span></button>`;
         })() : '')
-        + (ssLab && ssLab.first ? `<div class="ss-head">${escapeHtml(STR[state.lang].supersetHead.replace('{g}', ssLab.group))}${termBtn('superset')}</div>` : '');
+        + (ssLab && ssLab.first ? `<div class="ss-head">${escapeHtml(STR[state.lang].supersetHead.replace('{g}', ssLab.group))}${termBtn('superset')}</div>` : '')
+        + swapDoneOver(ex, exIdx);
       const t = getExerciseTarget(ex, state.intensityIdx);
-      const loggedEx = perf && perf.exercises ? perf.exercises.find(p=>p.key===ex.key) : null;
+      const loggedEx = perf && perf.exercises ? perf.exercises.find(p=>p.key===ex.key && !p.swappedFor) : null;
       const loggedSets = loggedEx && Array.isArray(loggedEx.sets) && loggedEx.sets.length ? loggedEx.sets : null;
       // Not logged yet: a lift the user added themselves starts from what they did last time -- every
       // set's weight and reps. (The plan's own lifts start from their progressed target, or their pyramid.)
@@ -12476,7 +12549,43 @@ function captureLogPerfDraft(){
     ex[key] = {sets, done: (logPerfSetChecks[key]||[]).slice()};
   });
   const order = [...document.querySelectorAll('#logPerfExercisesList .exercise-log-row')].map(row=> row.getAttribute('data-exercise-key'));
-  return {target: logTargetKey(t), ex, order};
+  const before = loadLogPerfDraft(t);
+  return {target: logTargetKey(t), ex, order, ...(before && before.out && before.out.length ? {out: before.out} : {})};
+}
+// ---- Swapping an exercise with sets already done ----
+// The sets ticked before the swap were done, so they stay with the workout: shown over the exercise that took
+// its place, and saved with the rest. (In the draft's `out`: [{key, by, name, ex, sets, done}].) Swapped back,
+// it carries on where it was. Returns how many sets were kept.
+function keepSwappedSets(t, ex, by){
+  const d = loadLogPerfDraft(t);
+  if(!d) return 0;
+  const typed = d.ex[ex.key], n = typed ? (typed.done || []).filter(Boolean).length : 0;
+  let out = (d.out || []).map(o=> o.by===ex.key ? {...o, by} : o);
+  if(n) out = out.filter(o=> o.key!==ex.key).concat({key: ex.key, by, name: ex.name,
+    ex: {fromPlan: !!ex.fromPlan, hold: !!ex.hold, bodyweight: !!ex.bodyweight, reps: ex.reps ?? null, durationSec: ex.durationSec ?? null}, sets: typed.sets, done: typed.done});
+  const back = out.find(o=> o.key===by);
+  if(back){ out = out.filter(o=> o!==back); d.ex[by] = {sets: back.sets, done: back.done}; }
+  if(d.order && !d.order.includes(by)) d.order = d.order.map(k=> k===ex.key ? by : k);
+  delete d.ex[ex.key];
+  if(out.length) d.out = out; else delete d.out;
+  try{ localStorage.setItem(LOG_DRAFT_KEY, JSON.stringify(d)); }catch(e){}
+  return n;
+}
+// Those sets as they're saved with the workout.
+function swappedSetsLogged(o){
+  const done = o.sets.filter((_, i)=> o.done[i]), base = {key: o.key, name: o.name, swappedFor: o.by, own: !o.ex.fromPlan};
+  if(o.ex.hold){
+    const sets = done.map(x=> ({weight: parseFloat(x.weight) || 0, reps: 0, sec: parseMinSec(x.hold, 0) || o.ex.durationSec || 0}));
+    return {...base, hold: true, weight: Math.max(0, ...sets.map(x=> x.weight)), reps: 0, sec: Math.max(0, ...sets.map(x=> x.sec)), sets};
+  }
+  const n = o.done.filter(Boolean).length;
+  if(o.ex.bodyweight) return {...base, bodyweight: true, setCount: n, reps: Number(o.ex.reps) || null, prescription: fmtExercisePrescription({key: o.key, bodyweight: true, sets: n, reps: o.ex.reps, durationSec: o.ex.durationSec ?? undefined})};
+  const sets = done.map(x=> ({weight: parseFloat(x.weight) || 0, reps: parseFloat(x.reps) || o.ex.reps || 0}));
+  const top = sets.reduce((b, x)=> x.weight>b.weight ? x : b, sets[0]);
+  return {...base, weight: top.weight, reps: top.reps, sets};
+}
+function swapDoneHtml(name, n){
+  return `<div class="swap-done">${ICONS.checkSm}<span>${escapeHtml(STR[state.lang][n===1 ? 'swapDoneOne' : 'swapDone'].replace('{n}', n).replace('{ex}', ()=> name))}</span></div>`;
 }
 function saveLogPerfDraft(){
   if(state._logMode!=='record' || document.getElementById('logPerfOverlay').hidden) return;
@@ -12579,6 +12688,9 @@ function askKeepExercise(boxId, t, ex, source){
   const r = t && resolveLogTarget(t), title = r && r.session && r.session.t==='strength' && ST(r.session).title;
   // One of the plan's workouts: every one like it from now on, or just this one.
   const group = title && !state.ownWorkouts && (source || []).some(e=> e.fromPlan) && keptAddGroup(r.session.en.title);
+  // (Kept already, and put back on a day it had been deleted from: that day has it again.)
+  if(group && keptAddsIn(group).some(e=> sameLift(e.key, ex.key) && (e.not || []).includes(t.dayKey)))
+    setKeptAdds(group, keptAddsIn(group).map(e=> sameLift(e.key, ex.key) ? {...e, not: e.not.filter(k=> k!==t.dayKey)} : e));
   if(group && !keptAddsIn(group).some(e=> sameLift(e.key, ex.key))){
     const L = STR[state.lang];
     box.innerHTML = `<p>${escapeHtml(L.keepPlanAsk.replace('{ex}', ()=> ex.name || ex.key))}</p>
@@ -12640,6 +12752,65 @@ function keepInPlan(group, t, ex){
   });
   refreshViews();
 }
+// ---- Deleting one that's kept in the plan ----
+// It would be back with the plan's next workout like it (or as soon as this one was cleared), so every way of
+// deleting it asks once: out of the plan, or just this day -- which stays without it, whatever's done to the
+// plan. Undo puts back all of it.
+// The ones among `gone` (just deleted from workout t) that are kept in the plan, and where.
+function keptAmong(session, gone){
+  const group = session && session.en && keptAddGroup(session.en.title), kept = keptAddsIn(group);
+  return {group, list: gone.filter(ex=> !ex.fromPlan && kept.some(e=> sameLift(e.key, ex.key)))};
+}
+let keptDel = null; // {dayKey, session, group, list, gone, remove, putBack} while asking
+// remove(): takes them off this workout; putBack(): the way back. Asks first if any is kept in the plan.
+function deleteExercises(dayKey, session, gone, remove, putBack){
+  const {group, list} = keptAmong(session, gone), L = STR[state.lang], today = dayKey===dateKey(TODAY_DATE);
+  if(!list.length){ remove(); exercisesDeletedToast(dayKey, gone, putBack); return; }
+  const names = list.map(e=> e.name || e.key);
+  keptDel = {dayKey, session, group, list, gone, remove, putBack};
+  document.getElementById('keptDelAsk').textContent = keptAddWhere(session, names.length===1 ? L.keptDelAskOne : L.keptDelAskMany)
+    .replace('{ex}', ()=> names.length===1 ? names[0] : names.slice(0, -1).join(', ') + ` ${L.listAnd} ` + names[names.length-1]);
+  document.getElementById('keptDelPlanSub').textContent = keptAddWhere(session, L.keptDelPlanSub);
+  document.getElementById('keptDelJustLabel').textContent = today ? L.keptDelToday : L.keptDelDay;
+  document.getElementById('keptDelJustSub').textContent = keptAddWhere(session, L.keptDelJustSub);
+  document.getElementById('keptDelOverlay').hidden = false;
+}
+function exercisesDeletedToast(dayKey, gone, undo){
+  const L = STR[state.lang], today = dayKey===dateKey(TODAY_DATE);
+  showToastWithUndo(gone.length===1 ? L[today ? 'exRemovedToast' : 'exRemovedDayToast'].replace('{name}', ()=> gone[0].name || gone[0].key)
+    : L[today ? 'exDelManyToast' : 'exDelManyDayToast'].replace('{n}', gone.length), undo);
+}
+function closeKeptDel(){ document.getElementById('keptDelOverlay').hidden = true; keptDel = null; }
+function answerKeptDel(fromPlan){
+  const d = keptDel;
+  if(!d) return;
+  closeKeptDel();
+  const L = STR[state.lang], before = keptAddsIn(d.group), days = [];
+  d.remove();
+  if(fromPlan){
+    // (Other days' own lists it comes out of, as they were: for Undo.)
+    changedPlanWorkouts(d.group, dateKey(new Date(TODAY_DATE.getFullYear(), TODAY_DATE.getMonth(), TODAY_DATE.getDate()-1))).forEach(u=>{ if(u.dayKey!==d.dayKey) days.push([u, ownExerciseList(u)]); });
+    d.list.forEach(ex=> stopKeeping(d.group, ex.key));
+  } else {
+    const from = dateKey(new Date(TODAY_DATE.getFullYear(), TODAY_DATE.getMonth(), TODAY_DATE.getDate()-14));
+    setKeptAdds(d.group, before.map(e=> d.list.some(ex=> sameLift(ex.key, e.key)) ? {...e, not: [...new Set((e.not || []).filter(k=> k>=from).concat(d.dayKey))]} : e));
+  }
+  refreshViews();
+  if(!document.getElementById('workoutPreviewOverlay').hidden) renderWorkoutPreview();
+  const undo = ()=>{
+    setKeptAdds(d.group, before);
+    days.forEach(([u, list])=>{ if(list && resolveLogTarget(u)) setSessionExercises(u, list); });
+    d.putBack();
+    refreshViews();
+  };
+  if(!fromPlan){ exercisesDeletedToast(d.dayKey, d.gone, undo); return; }
+  showToastWithUndo(d.list.length===1 ? keptAddWhere(d.session, L.keptStopped).replace('{ex}', ()=> d.list[0].name || d.list[0].key)
+    : keptAddWhere(d.session, L.keptStoppedMany).replace('{n}', d.list.length), undo);
+}
+document.getElementById('keptDelPlan').addEventListener('click', ()=> answerKeptDel(true));
+document.getElementById('keptDelJust').addEventListener('click', ()=> answerKeptDel(false));
+['keptDelCancel', 'closeKeptDel'].forEach(id=> document.getElementById(id).addEventListener('click', closeKeptDel));
+document.getElementById('keptDelOverlay').addEventListener('click', e=>{ if(e.target.id==='keptDelOverlay') closeKeptDel(); });
 // Taken back out of the plan: today's workout (if it isn't done) and every one after it.
 function stopKeeping(group, key){
   setKeptAdds(group, keptAddsIn(group).filter(e=> !sameLift(e.key, key)));
@@ -12824,15 +12995,14 @@ function exMoreAction(ex, act, alt){
   logExMore = null;
   if(act==='remove'){
     if(before.length<2) return; // (a workout keeps at least one)
-    setSessionExercises(t, before.filter((_, j)=> j!==i));
-    rerenderLogPerf();
-    showToastWithUndo(L.exRemovedToast.replace('{name}', ex.name), restore);
+    deleteExercises(t.dayKey, resolved.session, [{...before[i], name: ex.name}], ()=>{ setSessionExercises(t, before.filter((_, j)=> j!==i)); rerenderLogPerf(); }, restore);
   } else if(act==='pick' && alt){
     const list = before.slice();
     list[i] = exerciseFromKey(alt, ex);
+    const kept = keepSwappedSets(t, ex, alt);
     setSessionExercises(t, list);
     rerenderLogPerf();
-    showToastWithUndo(L.exSwappedToast.replace('{name}', exerciseDisplayName(alt)), restore);
+    showToastWithUndo(L[!kept ? 'exSwappedToast' : kept===1 ? 'exSwappedKeptOne' : 'exSwappedKept'].replace('{name}', ()=> exerciseDisplayName(alt)).replace('{ex}', ()=> ex.name).replace('{n}', kept), restore);
   }
 }
 // ---- Deleting exercises from the workout being done ----
@@ -12896,12 +13066,11 @@ function deletePickedExercises(){
   const before = liveExerciseList(t, resolved).slice(), sel = logDelPick.sel.slice();
   const after = before.filter(e=> !sel.includes(e.key));
   if(!sel.length || after.length < delMinLeft()) return;
-  const restore = restoreExercisesFn(t, before);
-  logDelPick = null;
-  setSessionExercises(t, after);
-  rerenderLogPerf();
-  const L = STR[state.lang], gone = before.filter(e=> sel.includes(e.key));
-  showToastWithUndo(gone.length===1 ? L.exRemovedToast.replace('{name}', gone[0].name) : L.exDelManyToast.replace('{n}', gone.length), restore);
+  deleteExercises(t.dayKey, resolved.session, before.filter(e=> sel.includes(e.key)), ()=>{
+    logDelPick = null;
+    setSessionExercises(t, after);
+    rerenderLogPerf();
+  }, restoreExercisesFn(t, before));
 }
 // ---- Changing the order while doing a workout ----
 // The busy gym: the next machine is free, so that exercise goes to the top. Only this workout's order
@@ -13233,6 +13402,14 @@ document.getElementById('saveLogPerf').addEventListener('click', function(){
       // (In a workout of their own, just in that workout -- see ownLiftKey.)
       if(!ex.fromPlan && top.weight>0) saveExerciseTarget(key, {...(liftTargetOf(ex)||{}), weight: top.weight, reps: top.reps, sets: sets.map(x=> ({weight: x.weight, reps: x.reps}))}, ex.ownOf);
       return {key, name: loggedName(oldKey, ex), weight: top.weight, reps: top.reps, sets, pyramid: !!ex.pyramid, own: !ex.fromPlan};
+    });
+    // Sets done of one that was then swapped out: kept, before the one that took its place.
+    const swapDraft = state._logMode==='record' ? loadLogPerfDraft(logTarget) : null;
+    const swapped = state._logMode==='record' ? ((swapDraft && swapDraft.out) || []).map(swappedSetsLogged)
+      : ((resolved && resolved.performance && resolved.performance.exercises) || []).filter(e=> e.swappedFor);
+    swapped.forEach(e=>{
+      const at = logged.exercises.findIndex(x=> x.key===e.swappedFor);
+      logged.exercises.splice(at<0 ? 0 : at, 0, e);
     });
     // (Its holds, for "New best": which workout they're from.)
     if(logged.exercises.some(e=> e.hold)) logged.holdId = (resolved && resolved.performance && resolved.performance.holdId) || 'hl' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -15293,7 +15470,21 @@ document.getElementById('wpCircuitBtn').addEventListener('click', ()=> wpToggleL
 function wpRemoveExercise(key){
   const r = previewedWorkout();
   if(!r) return;
-  wpSaveList(r, wpBaseList(r).filter(ex=> wpShownKey(ex)!==key));
+  const list = wpBaseList(r), gone = list.filter(ex=> wpShownKey(ex)===key);
+  if(!keptAmong(r.session, gone).list.length){ wpSaveList(r, list.filter(ex=> wpShownKey(ex)!==key)); return; }
+  wpDeleteKept(r, list, gone);
+}
+// One that's kept in the plan, deleted from the preview: asks first (see deleteExercises).
+function wpDeleteKept(r, list, gone){
+  const dayKey = wp.dayKey;
+  let t = null;
+  deleteExercises(dayKey, r.session, gone, ()=>{
+    wpSaveList(r, list.filter(ex=> !gone.includes(ex)));
+    t = {dayKey, ...(wp.target || {kind:'primary', id:null})}; // (a run + lift day's workout gets its own place once it's changed)
+  }, ()=>{
+    setSessionExercises(t, list.map(ex=>{ const c = {...ex}; delete c.swappedFrom; delete c.pyramid; delete c.ownOf; return c; }));
+    if(wp && wp.dayKey===dayKey && !document.getElementById('workoutPreviewOverlay').hidden) renderWorkoutPreview();
+  });
 }
 document.getElementById('wpAddExerciseBtn').addEventListener('click', ()=>{ wpAddExercise(); renderNameSuggestions('wpAddExerciseInput', 'wpAddSuggest'); });
 document.getElementById('wpAddExerciseInput').addEventListener('keydown', e=>{
@@ -15386,6 +15577,13 @@ function applyExerciseChange(idx, choice, scope){
   const date = parseDateKey(wp.dayKey);
   const exercises = exercisesForSession(r.session, date);
   const ex = exercises[idx];
+  if(choice==='skip' && scope!=='all' && keptAmong(r.session, [ex]).list.length){
+    wp.editIdx = null; wp.choice = null;
+    wpDeleteKept(r, exercises.slice(), [ex]);
+    return;
+  }
+  // (The workout already started: the sets done of it so far are kept.)
+  if(choice!=='skip' && choice!==ex.key) keepSwappedSets({dayKey: wp.dayKey, ...(wp.target || {kind:'primary', id:null})}, ex, choice);
   if(scope==='all'){
     const original = ex.swappedFrom || ex.key;
     const swaps = {...state.exerciseSwaps};
@@ -17896,6 +18094,7 @@ document.getElementById('setColorBtn').addEventListener('click', ()=>{ colorSett
 document.getElementById('colorOverlay').addEventListener('click', e=>{ if(e.target.id==='colorOverlay') closeColorSheet(); });
 document.getElementById('signOutBtn').addEventListener('click', async ()=>{
   commitPendingDelete(); // a delete still waiting on its Undo is final now
+  await flushSaves(4000); // (anything that still can't get through waits here for the next sign-in)
   await forgetThisDeviceForReminders(); // the next person to sign in here shouldn't get this account's reminders
   await sb.auth.signOut();
   heycatchCall(a=> a.resetIdentity()); // (the next person here starts anonymous)
@@ -17953,6 +18152,7 @@ document.getElementById('confirmDeleteAccount').addEventListener('click', async 
   }
   // Gone on the server: forget it on this device too, then back to the start.
   try{ await forgetThisDeviceForReminders(); }catch(e){}
+  saveQueue = []; writeKept(SAVES_KEPT, null); writeKept(PROFILE_KEPT, null);
   try{ await sb.auth.signOut(); }catch(e){}
   heycatchCall(a=> a.resetIdentity());
   ['altiro_pending_signup','altiro_workout_start','altiro_strava_callback','altiro_tour_done'].forEach(k=>{ try{ localStorage.removeItem(k); }catch(e){} });
@@ -21867,8 +22067,31 @@ document.getElementById('toggleAuthMode').addEventListener('click', ()=>{
 async function loadProfileFromCloud(){
   if(!state.userId) return;
   const { data, error } = await sb.from('profiles').select('*').eq('id', state.userId).maybeSingle();
-  if(error) return undefined; // (couldn't tell -- offline, say)
-  if(!data) return null;
+  if(error){
+    // (Couldn't tell -- offline, say. Until it can, only what's changed here is kept: what's on screen isn't
+    // the account's, so none of it may be saved over the account.)
+    profileKnown = false; profileBase = profileNow(); refreshDue = true;
+    refreshSoon();
+    return undefined;
+  }
+  profileKnown = true;
+  if(!data){ profileBase = null; return null; }
+  takeProfile(data);
+  return data;
+}
+// The account's profile, put to use -- with any changes made on this phone that haven't reached it yet on top.
+function takeProfile(data){
+  const newPlan = applyProfileRow(data);
+  profileBase = profileNow();
+  profileStamp = data.updated_at || null;
+  // (Never saved yet: it's saved with the next change -- see saveProfileToCloud.)
+  Object.keys(profileBase).forEach(k=>{ if(data[k]==null && !['null', '[]', '{}', 'false'].includes(profileBase[k])) profileBase[k] = 'null'; });
+  const waiting = readKept(PROFILE_KEPT);
+  if(waiting) applyProfileRow(withWaiting(data, waiting));
+  if(newPlan || waiting) saveProfileToCloud();
+}
+function applyProfileRow(data){
+  let newPlan = false;
   if(data.goal) state.goal = data.goal;
   if(data.level) state.level = data.level;
   if(data.training_days) state.trainingDays = data.training_days;
@@ -21915,80 +22138,410 @@ async function loadProfileFromCloud(){
   else if(!state.planStart){
     // An account from before plans were counted in weeks: its plan starts now.
     state.planStart = dateKey(WEEK_MONDAY);
-    saveProfileToCloud();
+    newPlan = true;
   }
   state.week = buildWeek();
-  return data;
+  return newPlan;
 }
-async function saveProfileToCloud(){
-  if(!state.userId) return;
+// What the account's profile should say now.
+function profileFields(){
+  return {
+    full_name: state.userName,
+    goal: state.goal,
+    level: state.level,
+    training_days: state.trainingDays,
+    focus_ratio: state.focusRatio,
+    intensity_idx: state.intensityIdx,
+    lift_intensity_idx: state.liftIntensityIdx ?? null,
+    age_bracket: state.age,
+    gender: state.gender,
+    weight: state.weight,
+    weight_unit: state.weightUnit,
+    distance_unit: state.distUnit || null,
+    streak: state.streak,
+    best_streak: state.bestStreak,
+    total_workouts: state.totalWorkouts,
+    total_distance: state.totalDistance,
+    last_counted_date: state.lastCountedDate,
+    weekly_miles: state.weeklyMiles,
+    equipment: state.equipment,
+    plan_start: state.planStart,
+    plan_start_date: state.planStartDate,
+    exercise_swaps: state.exerciseSwaps,
+    hidden_lifts: state.hiddenLifts,
+    badges: state.badges,
+    lift_split: state.liftSplit,
+    exercises_per_workout: state.exerciseCount,
+    hard_run_day: state.hardRunDay,
+    long_run_day: state.longRunDay,
+    run_lift_days: state.runLiftDays,
+    run_lift_skips: state.runLiftSkips,
+    jog_baseline: state.jogBaseline,
+    mile_time_sec: state.mileTime,
+    classes: state.classes,
+    own_since: state.ownWorkouts ? state.ownSince : null,
+    addon_program: state.addon,
+  };
+}
+/* ---------------- keeping every change ---------------- */
+// Everything the user changes goes to their account in the order they did it, and nothing is dropped because
+// the signal was: a change is written down on this phone first, taken off once the account has it, and until
+// then sent again by itself -- when the connection comes back, when Altiro is opened again, and every so often
+// in between. Kept per account ('altiro_kept_saves:<user id>' and 'altiro_kept_profile:<user id>').
+const SAVES_KEPT = 'altiro_kept_saves:', PROFILE_KEPT = 'altiro_kept_profile:';
+function readKept(name, uid){ try{ return JSON.parse(localStorage.getItem(name + (uid || state.userId)) || 'null'); }catch(e){ return null; } }
+function writeKept(name, v, uid){
+  try{ if(v) localStorage.setItem(name + (uid || state.userId), JSON.stringify(v)); else localStorage.removeItem(name + (uid || state.userId)); }catch(e){ /* (no room: still in memory) */ }
+}
+// An id for something new, made here: it can be changed or deleted before the account has it, and sending it
+// twice can't make two.
+function newRowId(){
+  try{ if(crypto.randomUUID) return crypto.randomUUID(); }catch(e){}
+  const b = new Uint8Array(16);
+  try{ crypto.getRandomValues(b); }catch(e){ for(let i=0; i<16; i++) b[i] = Math.floor(Math.random()*256); }
+  b[6] = b[6] & 15 | 64; b[8] = b[8] & 63 | 128;
+  const h = [...b].map(x=> x.toString(16).padStart(2, '0')).join('');
+  return `${h.slice(0,8)}-${h.slice(8,12)}-${h.slice(12,16)}-${h.slice(16,20)}-${h.slice(20)}`;
+}
+class NotReached extends Error{ constructor(res){ super('not reached'); this.answered = !!(res && res.status>0 && res.status!==401); } }
+// A request's result, unless it never reached the account.
+function reached(res){ if(saveUnreachable(res)) throw new NotReached(res); return res; }
+function notReached(e){ return e instanceof NotReached || saveUnreachable({error: e}); }
+
+let changeCount = 0;       // goes up with every change made here
+let resendTimer = null, resendTries = 0;
+const RESEND_MS = [4000, 10000, 20000, 40000, 60000, 120000];
+function sendAgainLater(){
+  noteSaveFailed();
+  clearTimeout(resendTimer);
+  resendTimer = setTimeout(sendWaitingSaves, RESEND_MS[Math.min(resendTries++, RESEND_MS.length-1)]);
+}
+function savesWaiting(){ return saveQueue.some(op=> op.u===state.userId) || !!(state.userId && readKept(PROFILE_KEPT)); }
+function sendWaitingSaves(){
+  if(!state.userId) return Promise.resolve();
+  clearTimeout(resendTimer);
+  if(!profileKnown){ refreshDue = true; refreshFromCloud(); }
+  return Promise.all([runSaves(), profileKnown && readKept(PROFILE_KEPT) ? saveProfileToCloud() : null]);
+}
+// Sends what's waiting, for up to `ms`.
+function flushSaves(ms){ return savesWaiting() ? Promise.race([sendWaitingSaves().catch(()=>{}), new Promise(r=> setTimeout(r, ms))]) : Promise.resolve(); }
+// All sent, after a time when it couldn't be.
+function savesAllSent(){
+  if(savesWaiting()) return;
+  resendTries = 0;
+  if(saveFailed) noteSaved();
+}
+
+// ---- The profile: only what's changed ----
+// Each save sends just the settings that changed since the account and this phone last agreed (profileBase),
+// so a phone or browser left open since yesterday can't put back what was changed on another one.
+let profileKnown = true, profileBase = null, profileStamp = null, profileUnsaved = false, profileSaving = false, profileSaved = Promise.resolve();
+// (Added up from what's in the account, so never from a start that couldn't read it.)
+const PROFILE_COUNTED = ['streak', 'best_streak', 'total_workouts', 'total_distance', 'last_counted_date', 'badges'];
+// (Several changes live in each of these, so they're brought together one by one.)
+const PROFILE_MERGED = {exercise_swaps: 'exerciseSwaps', badges: 'badges'};
+function profileNow(){
+  const out = {}, f = profileFields();
+  for(const k in f) if(f[k]!==undefined) out[k] = JSON.stringify(f[k]);
+  return out;
+}
+function profileChanges(){
+  const now = profileNow(), out = {};
+  for(const k in now){
+    if(profileBase && profileBase[k]===now[k]) continue;
+    if(k==='badges' && !badgesReady) continue; // (never before they're worked out: that would wipe saved ones)
+    if(!profileKnown && PROFILE_COUNTED.includes(k)) continue;
+    out[k] = now[k];
+  }
+  return out;
+}
+// What was changed in one of the merged ones: {set: {key: value}, gone: [keys]}, and putting that onto another.
+function entryChanges(from, to){
+  from = from || {}; to = to || {};
+  const set = {}, gone = Object.keys(from).filter(k=> !(k in to));
+  Object.keys(to).forEach(k=>{ if(JSON.stringify(from[k])!==JSON.stringify(to[k])) set[k] = to[k]; });
+  return {set, gone};
+}
+function withEntryChanges(onto, ch){
+  const out = {...(onto || {}), ...ch.set};
+  ch.gone.forEach(k=>{ delete out[k]; });
+  return out;
+}
+function keepProfileChanges(){
+  const changes = profileChanges(), kept = {set: {}, merge: {}};
+  for(const k in changes){
+    if(PROFILE_MERGED[k]) kept.merge[k] = entryChanges(JSON.parse(profileBase && profileBase[k] || 'null'), JSON.parse(changes[k]));
+    else kept.set[k] = JSON.parse(changes[k]);
+  }
+  // (Not loaded yet: with what was already waiting from before.)
+  const before = profileKnown ? null : readKept(PROFILE_KEPT);
+  if(before){
+    kept.set = {...before.set, ...kept.set};
+    for(const k in before.merge){
+      const a = before.merge[k], b = kept.merge[k] || {set: {}, gone: []};
+      const set = {...a.set, ...b.set}; b.gone.forEach(x=>{ delete set[x]; });
+      kept.merge[k] = {set, gone: [...new Set(a.gone.concat(b.gone))].filter(x=> !(x in b.set))};
+    }
+  }
+  writeKept(PROFILE_KEPT, Object.keys(kept.set).length || Object.keys(kept.merge).length ? kept : null);
+}
+function withWaiting(data, kept){
+  const out = {...data, ...kept.set};
+  for(const k in kept.merge) out[k] = withEntryChanges(data[k], kept.merge[k]);
+  return out;
+}
+function saveProfileToCloud(){
+  if(!state.userId) return Promise.resolve();
+  changeCount++;
+  profileUnsaved = true;
+  keepProfileChanges();
+  if(!profileKnown) return Promise.resolve(); // (saved once the account's been read -- see refreshFromCloud)
+  if(!profileSaving) profileSaved = runProfileSaves();
+  return profileSaved;
+}
+async function runProfileSaves(){
+  const uid = state.userId;
+  profileSaving = true;
   try{
-    const payload = {
-      full_name: state.userName,
-      goal: state.goal,
-      level: state.level,
-      training_days: state.trainingDays,
-      focus_ratio: state.focusRatio,
-      intensity_idx: state.intensityIdx,
-      lift_intensity_idx: state.liftIntensityIdx ?? null,
-      age_bracket: state.age,
-      gender: state.gender,
-      weight: state.weight,
-      weight_unit: state.weightUnit,
-      distance_unit: state.distUnit || null,
-      streak: state.streak,
-      best_streak: state.bestStreak,
-      total_workouts: state.totalWorkouts,
-      total_distance: state.totalDistance,
-      last_counted_date: state.lastCountedDate,
-      weekly_miles: state.weeklyMiles,
-      equipment: state.equipment,
-      plan_start: state.planStart,
-      plan_start_date: state.planStartDate,
-      exercise_swaps: state.exerciseSwaps,
-      hidden_lifts: state.hiddenLifts,
-      ...(badgesReady ? {badges: state.badges} : {}), // (never before they're worked out: that would wipe saved ones)
-      lift_split: state.liftSplit,
-      exercises_per_workout: state.exerciseCount,
-      hard_run_day: state.hardRunDay,
-      long_run_day: state.longRunDay,
-      run_lift_days: state.runLiftDays,
-      run_lift_skips: state.runLiftSkips,
-      jog_baseline: state.jogBaseline,
-      mile_time_sec: state.mileTime,
-      classes: state.classes,
-      own_since: state.ownWorkouts ? state.ownSince : null,
-      addon_program: state.addon,
-      updated_at: new Date().toISOString(),
-    };
-    let { error } = await sb.from('profiles').update(payload).eq('id', state.userId);
-    // The newest columns first (the add-on program, run + lift days, then the run-day choices), so
-    // everything else still saves before they exist.
-    if(error){
-      delete payload.exercises_per_workout;
-      ({ error } = await sb.from('profiles').update(payload).eq('id', state.userId));
+    while(profileUnsaved && state.userId===uid){
+      profileUnsaved = false;
+      const changes = profileChanges();
+      if(!Object.keys(changes).length){ keepProfileChanges(); continue; }
+      try{ await sendProfile(uid, changes); }
+      catch(e){
+        if(state.userId===uid && notReached(e)){ sendAgainLater(); return; }
+        // (Turned down for what it says: the rest carries on; this phone still has it.)
+      }
+      if(state.userId!==uid) return;
+      profileBase = {...(profileBase || {}), ...changes};
+      keepProfileChanges();
     }
-    if(error){
-      delete payload.addon_program;
-      ({ error } = await sb.from('profiles').update(payload).eq('id', state.userId));
-    }
-    if(error){
-      delete payload.run_lift_days; delete payload.run_lift_skips;
-      ({ error } = await sb.from('profiles').update(payload).eq('id', state.userId));
-    }
-    if(error){
-      delete payload.hard_run_day; delete payload.long_run_day;
-      ({ error } = await sb.from('profiles').update(payload).eq('id', state.userId));
-    }
-    if(error){
-      // Columns added by newer migrations may not exist yet on this project's live database --
-      // retry without them so the rest of the profile (streak, totals, etc.) still saves instead of
-      // the whole update silently failing over one missing column.
-      ['last_counted_date','weekly_miles','equipment','plan_start','exercise_swaps','strength_focus','jog_baseline','mile_time_sec','plan_start_date','lift_intensity_idx','lift_split','classes','own_since','distance_unit','hidden_lifts','badges','hard_run_day','long_run_day','run_lift_days','run_lift_skips'].forEach(k=>{ delete payload[k]; });
-      await sb.from('profiles').update(payload).eq('id', state.userId);
-    }
-  }catch(e){ /* best-effort; local state remains the source of truth for this session */ }
+  } finally { profileSaving = false; }
+  savesAllSent();
 }
+async function sendProfile(uid, changes){
+  const payload = {};
+  for(const k in changes) payload[k] = JSON.parse(changes[k]);
+  // Changed on another device since? Each exercise change goes onto the account's own list, not over it.
+  let others = false;
+  const shared = Object.keys(PROFILE_MERGED).filter(k=> k in changes);
+  if(profileBase && profileStamp){
+    const { data } = reached(await sb.from('profiles').select('*').eq('id', uid).maybeSingle());
+    if(data && data.updated_at && Date.parse(data.updated_at)!==Date.parse(profileStamp)){
+      others = true;
+      shared.forEach(k=>{ payload[k] = withEntryChanges(data[k], entryChanges(JSON.parse(profileBase[k] || 'null'), payload[k])); });
+    }
+  }
+  payload.updated_at = new Date().toISOString();
+  const send = async ()=> reached(await sb.from('profiles').update(payload).eq('id', uid));
+  let res = await send();
+  // Columns added by newer migrations may not exist yet on this project's live database: without the newest
+  // ones first (then without all of them), so everything else still saves.
+  for(const cols of [['exercises_per_workout'], ['addon_program'], ['run_lift_days','run_lift_skips'], ['hard_run_day','long_run_day'],
+    ['last_counted_date','weekly_miles','equipment','plan_start','exercise_swaps','strength_focus','jog_baseline','mile_time_sec','plan_start_date','lift_intensity_idx','lift_split','classes','own_since','distance_unit','hidden_lifts','badges']]){
+    if(!(res && res.error)) break;
+    const has = cols.filter(k=> k in payload);
+    if(!has.length) continue;
+    has.forEach(k=>{ delete payload[k]; });
+    if(Object.keys(payload).length<2) return;
+    res = await send();
+  }
+  if(res && res.error) return;
+  profileStamp = payload.updated_at;
+  if(!others || state.userId!==uid) return;
+  // This phone's own copy gets the other device's changes too, and the rest of what's new there next.
+  shared.forEach(k=>{
+    if(!(k in payload)) return;
+    const f = PROFILE_MERGED[k];
+    state[f] = withEntryChanges(payload[k], entryChanges(JSON.parse(changes[k]), state[f]));
+    changes[k] = JSON.stringify(payload[k]);
+  });
+  profileStamp = 'other'; // (what else is new there isn't here yet: so the next look at the account takes everything)
+  refreshDue = true;
+  refreshSoon();
+  if(shared.length) refreshViews();
+}
+
+// ---- Workouts, logs, lifts and body weight: one after another ----
+// Each change is an op in a line: {k: kind, a: what it needs, u: whose, id: the id of something new}. They're
+// sent one at a time, in order; one that can't get through waits, and everything behind it with it.
+let saveQueue = [], savesRunning = false, savesDone = Promise.resolve(), savesFromBefore = false;
+const SAVE_STUCK_TRIES = 6, SAVE_STUCK_MS = 7*86400000;
+function keepQueue(){
+  if(!state.userId) return;
+  const mine = saveQueue.filter(op=> op.u===state.userId);
+  writeKept(SAVES_KEPT, mine.length ? mine.map(({k, a, u, id, at, tries})=> ({k, a, u, id, at, tries})) : null);
+}
+// What was still waiting for this account when Altiro was last closed.
+function loadSaveQueue(uid){
+  const kept = readKept(SAVES_KEPT, uid);
+  saveQueue = Array.isArray(kept) ? kept.filter(op=> op && op.u===uid && SAVE_KINDS[op.k]) : [];
+  savesFromBefore = saveQueue.length>0;
+}
+// Puts a change in the line. Resolves once it's saved, or once it's known it will have to wait -- with the id
+// of what was added, if it adds something (null if it was turned down).
+function queueSave(k, a, id){
+  if(!state.userId) return Promise.resolve(null);
+  changeCount++;
+  const op = {k, a: JSON.parse(JSON.stringify(a)), u: state.userId, id, at: Date.now()};
+  const done = new Promise(r=>{ op.done = r; });
+  saveQueue.push(op);
+  keepQueue();
+  if(!savesRunning) savesDone = runSaves();
+  return done;
+}
+async function runSaves(){
+  if(savesRunning) return savesDone;
+  if(!saveQueue.length) return;
+  const uid = state.userId, stuck = new Set();
+  savesRunning = true;
+  let i = 0;
+  try{
+    while(i<saveQueue.length && state.userId===uid){
+      const op = saveQueue[i];
+      const about = [op.a[0], op.id].filter(Boolean); // (the day, or the workout's own id)
+      if(op.u!==uid || about.some(x=> stuck.has(x))){ i++; continue; }
+      let out = null;
+      try{ out = await SAVE_KINDS[op.k](...op.a, op.id); }
+      catch(e){
+        if(state.userId!==uid) return;
+        if(notReached(e)){
+          if(op.done) op.done(op.id ?? null);
+          // (The server answers, but keeps turning this one away: the others go ahead, except ones about the same
+          // workout, and it's tried again each time -- for a week.)
+          if(e.answered) op.tries = (op.tries||0) + 1;
+          if(!(op.tries>=SAVE_STUCK_TRIES)){ saveQueue.forEach(o=>{ if(o.done) o.done(o.id ?? null); }); keepQueue(); sendAgainLater(); return; }
+          if(Date.now() - op.at < SAVE_STUCK_MS){ about.forEach(x=> stuck.add(x)); i++; continue; }
+        }
+        out = null;
+      }
+      const at = saveQueue.indexOf(op);
+      if(at>=0) saveQueue.splice(at, 1);
+      keepQueue();
+      if(op.done) op.done(out ?? null);
+    }
+  } finally { savesRunning = false; }
+  if(state.userId!==uid) return;
+  if(stuck.size){ keepQueue(); sendAgainLater(); return; }
+  savesAllSent();
+  // Changes from the last time Altiro was open have only just landed: what's on screen was read without them.
+  if(savesFromBefore){ savesFromBefore = false; refreshDue = true; if(cloudReady) refreshSoon(); }
+}
+const SAVE_KINDS = {
+  // Something about a day (its workout_logs row, made if there isn't one yet).
+  async day(dateStr, _, fields){
+    const row = await workoutLogRow(dateStr);
+    if(!row) return null;
+    let res = reached(await sb.from('workout_logs').update(fields).eq('id', row.id));
+    // (Columns this database may not have yet: the rest still saves.)
+    for(const k of ['planned_interval_sets', 'planned_exercises']){
+      if(!(res && res.error)) break;
+      if(!(k in fields)) continue;
+      delete fields[k];
+      res = reached(await sb.from('workout_logs').update(fields).eq('id', row.id));
+    }
+  },
+  // Something about one row, by its id.
+  async row(id, table, fields, newer){
+    const res = reached(await sb.from(table).update(fields).eq('id', id));
+    if(res && res.error && newer){
+      newer.forEach(k=>{ delete fields[k]; });
+      reached(await sb.from(table).update(fields).eq('id', id));
+    }
+  },
+  async gone(id, table){ reached(await sb.from(table).delete().eq('id', id)); },
+  // Something new. (newer: columns this database may not have yet.)
+  async add(_, table, row, newer, id){
+    row = {id, ...row};
+    let res = await sb.from(table).insert(row).select('id').maybeSingle();
+    if(res.error && !alreadyThere(reached(res)) && newer){
+      newer.forEach(k=>{ delete row[k]; });
+      res = await sb.from(table).insert(row).select('id').maybeSingle();
+    }
+    if(alreadyThere(reached(res))) return id;
+    if(res.error) throw res.error;
+    return res.data ? res.data.id : id;
+  },
+  // A workout logged by hand, on its day.
+  async entry(dateStr, _, row, becomesDaysWorkout, id){
+    const day = await workoutLogRow(dateStr);
+    if(!day) return null;
+    // A fresh log that becomes the day's workout clears any stale "not done" override, mirroring the
+    // local logic in logCompletedEntry() (one logged alongside a planned workout leaves its done / not
+    // done alone).
+    if(becomesDaysWorkout) reached(await sb.from('workout_logs').update({ completed_override: null }).eq('id', day.id));
+    // (distance, duration_min and performance may not exist yet on this database: without them rather than
+    // losing the whole entry.)
+    return SAVE_KINDS.add(null, 'manual_entries', {workout_log_id: day.id, ...row}, ['distance', 'duration_min', 'performance'], id);
+  },
+  async recorded(dateStr, _, row, id){ reached(await sb.from('recorded_sessions').insert({id, ...row})); },
+  // (A lift of the user's own also keeps every set from last time, in `sets` -- a column added later: until
+  // it's in the database, the rest is still saved.)
+  async target(key, _, row){
+    const save = r => sb.from('progression_targets').upsert(r, { onConflict: 'user_id,session_key' });
+    const res = progressionHasSets ? reached(await save(row)) : null;
+    if(!res || (res.error && /\bsets\b/.test(res.error.message || ''))){
+      if(res) progressionHasSets = false;
+      const {sets, ...rest} = row;
+      reached(await save(rest));
+    }
+  },
+  async bodyWeight(date, _, row){ reached(await sb.from('body_weights').upsert(row, {onConflict: 'user_id,log_date'})); },
+  async bodyWeightGone(date){ reached(await sb.from('body_weights').delete().eq('user_id', state.userId).eq('log_date', date)); },
+};
+let progressionHasSets = true;
+function alreadyThere(res){ return !!(res && res.error && res.error.code==='23505'); }
+
+// ---- Newer changes from another device ----
+// Altiro opened again after a while (or a start that couldn't read the account): what's here goes up first,
+// then anything changed elsewhere comes down. Never in the middle of something -- a sheet open, a workout or a
+// run going, a word being typed, an Undo still showing -- it waits for that.
+const REFRESH_AWAY_MS = 60000, REFRESH_WAIT_MS = 15000;
+let cloudReady = false, refreshDue = false, refreshing = false, refreshTimer = null, awayAt = 0, workSeen = null;
+function refreshSoon(){ clearTimeout(refreshTimer); refreshTimer = setTimeout(refreshFromCloud, REFRESH_WAIT_MS); }
+function refreshBlocked(){
+  const typing = document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
+  return document.visibilityState==='hidden' || typing || !!toastUndoFn || !!pendingUndo || !!topOverlay() || workoutInProgress() || !!(gps && gps.status!=='idle')
+    || !TAB_SCREENS.includes(currentScreenId());
+}
+async function refreshFromCloud(){
+  if(!refreshDue || refreshing || !cloudReady || !state.userId) return;
+  if(refreshBlocked()){ refreshSoon(); return; }
+  const uid = state.userId;
+  refreshing = true;
+  try{
+    if(profileKnown){ await flushSaves(8000); if(savesWaiting()) return; }
+    const seen = changeCount;
+    const { data, error } = await sb.from('profiles').select('*').eq('id', uid).maybeSingle();
+    if(error || !data || state.userId!==uid) return;
+    if(!profileKnown){
+      // The account couldn't be read when Altiro started: start again, now that it can.
+      if(refreshBlocked()) return;
+      refreshDue = false; signedInLoad = null;
+      enterSignedIn(proUser);
+      return;
+    }
+    const work = await readWorkoutData();
+    if(state.userId!==uid || seen!==changeCount || refreshBlocked()) return;
+    refreshDue = false;
+    const same = (data.updated_at ? Date.parse(data.updated_at) : 0)===(profileStamp ? Date.parse(profileStamp) : 0);
+    if(same && workDataKey(work)===workSeen) return;
+    takeProfile(data);
+    takeWorkoutData(work);
+    await Promise.all([loadPRsFromCloud(), loadBodyWeightsFromCloud()]);
+    applyLang();
+    refreshViews();
+  }catch(e){ /* (next time) */ }
+  finally{ refreshing = false; if(refreshDue) refreshSoon(); }
+}
+document.addEventListener('visibilitychange', ()=>{
+  if(document.visibilityState==='hidden'){ awayAt = Date.now(); return; }
+  if(!state.userId) return;
+  if(savesWaiting()) sendWaitingSaves();
+  if(awayAt && Date.now() - awayAt >= REFRESH_AWAY_MS) refreshDue = true;
+  awayAt = 0;
+  if(refreshDue) refreshFromCloud();
+});
 
 /* ---------------- cloud sync: workout logs, manual entries, recorded sessions, progression ---------------- */
 // A day's workout_logs row, found or created once and then remembered -- nearly every save touches it,
@@ -21998,213 +22551,110 @@ const workoutLogRows = new Map(); // 'userId|YYYY-MM-DD' -> Promise<{id} | null>
 function rememberWorkoutLogRow(dateStr, id){
   workoutLogRows.set(state.userId+'|'+dateStr, Promise.resolve({id}));
 }
-// Why a day's workout was missed. Best-effort: on a database without these columns yet it just isn't saved.
-async function cloudSetMissed(dateStr, missed){
-  if(!state.userId) return;
-  try{
-    const row = await cloudGetOrCreateWorkoutLog(dateStr);
-    if(!row) return;
-    await sb.from('workout_logs').update({ missed_reason: missed ? missed.reason : null, missed_note: missed && missed.note ? missed.note : null }).eq('id', row.id);
-  }catch(e){ /* best-effort */ }
-}
-function cloudGetOrCreateWorkoutLog(dateStr){
-  if(!state.userId) return Promise.resolve(null);
+// Why a day's workout was missed. (On a database without these columns yet it just isn't saved.)
+function saveDay(dateStr, fields){ return queueSave('day', [dateStr, null, fields]); }
+async function cloudSetMissed(dateStr, missed){ return saveDay(dateStr, { missed_reason: missed ? missed.reason : null, missed_note: missed && missed.note ? missed.note : null }); }
+function workoutLogRow(dateStr){
   const cacheKey = state.userId+'|'+dateStr;
   if(!workoutLogRows.has(cacheKey)){
+    const find = async ()=> reached(await sb.from('workout_logs').select('id').eq('user_id', state.userId).eq('log_date', dateStr).maybeSingle()).data;
     const lookup = (async ()=>{
-      try{
-        const { data: existing } = await sb.from('workout_logs').select('id')
-          .eq('user_id', state.userId).eq('log_date', dateStr).maybeSingle();
-        if(existing) return existing;
-        const { data: created, error } = await sb.from('workout_logs')
-          .insert({ user_id: state.userId, log_date: dateStr }).select('id').maybeSingle();
-        if(error) throw error;
-        return created;
-      }catch(e){ return null; }
+      const existing = await find();
+      if(existing) return existing;
+      const res = reached(await sb.from('workout_logs').insert({ user_id: state.userId, log_date: dateStr }).select('id').maybeSingle());
+      if(alreadyThere(res)) return find(); // (made by another device just now)
+      if(res.error) throw res.error;
+      return res.data;
     })();
     workoutLogRows.set(cacheKey, lookup);
-    lookup.then(row=>{ if(!row) workoutLogRows.delete(cacheKey); }); // try again next time
+    lookup.then(row=>{ if(!row) workoutLogRows.delete(cacheKey); }, ()=> workoutLogRows.delete(cacheKey)); // try again next time
   }
   return workoutLogRows.get(cacheKey);
 }
-async function cloudSetCompletedOverride(dateStr, value){
-  if(!state.userId) return;
-  try{
-    const row = await cloudGetOrCreateWorkoutLog(dateStr);
-    if(!row) return;
-    await sb.from('workout_logs').update({ completed_override: value }).eq('id', row.id);
-  }catch(e){ /* best-effort */ }
-}
-async function cloudSetActualRunDistance(dateStr, distance){
-  if(!state.userId) return;
-  try{
-    const row = await cloudGetOrCreateWorkoutLog(dateStr);
-    if(!row) return;
-    await sb.from('workout_logs').update({ actual_run_distance: distance }).eq('id', row.id);
-  }catch(e){ /* best-effort */ }
-}
+async function cloudSetCompletedOverride(dateStr, value){ return saveDay(dateStr, { completed_override: value ?? null }); }
+async function cloudSetActualRunDistance(dateStr, distance){ return saveDay(dateStr, { actual_run_distance: distance ?? null }); }
 async function cloudInsertManualEntry(dateStr, entry, becomesDaysWorkout){
   if(!state.userId) return null;
-  try{
-    const row = await cloudGetOrCreateWorkoutLog(dateStr);
-    if(!row) return null;
-    // A fresh log that becomes the day's workout clears any stale "not done" override, mirroring the
-    // local logic in logCompletedEntry() (one logged alongside a planned workout leaves its done / not
-    // done alone).
-    if(becomesDaysWorkout) await sb.from('workout_logs').update({ completed_override: null }).eq('id', row.id);
-    let res = await sb.from('manual_entries').insert({
-      workout_log_id: row.id, name: entry.name, type: entry.type, volume: entry.volume, notes: entry.notes,
-      distance: entry.distance ?? null, duration_min: entry.durationMin ?? null, performance: entry.performance ?? null,
-    }).select('id').maybeSingle();
-    if(res.error){
-      // distance/duration_min/performance may not exist yet if this migration hasn't been applied to this
-      // project's live database -- retry without them rather than losing the whole entry.
-      res = await sb.from('manual_entries').insert({
-        workout_log_id: row.id, name: entry.name, type: entry.type, volume: entry.volume, notes: entry.notes,
-      }).select('id').maybeSingle();
-    }
-    if(res.error) throw res.error;
-    return res.data ? res.data.id : null;
-  }catch(e){ return null; }
+  const id = newRowId();
+  entry.supabaseId = id;
+  const saved = await queueSave('entry', [dateStr, null, {
+    name: entry.name, type: entry.type, volume: entry.volume, notes: entry.notes,
+    distance: entry.distance ?? null, duration_min: entry.durationMin ?? null, performance: entry.performance ?? null,
+  }, !!becomesDaysWorkout], id);
+  if(!saved) delete entry.supabaseId;
+  return saved;
 }
-async function cloudDeleteManualEntry(supabaseId){
-  if(!state.userId || !supabaseId) return;
-  try{ await sb.from('manual_entries').delete().eq('id', supabaseId); }catch(e){ /* best-effort */ }
-}
+function saveRow(table, id, fields, newer){ return state.userId && id ? queueSave('row', [id, table, fields, newer || null]) : Promise.resolve(); }
+function deleteRow(table, id){ return state.userId && id ? queueSave('gone', [id, table]) : Promise.resolve(); }
+async function cloudDeleteManualEntry(supabaseId){ return deleteRow('manual_entries', supabaseId); }
 async function cloudUpdateManualEntry(supabaseId, entry){
-  if(!state.userId || !supabaseId) return;
-  try{
-    const { error } = await sb.from('manual_entries').update({
-      name: entry.name, type: entry.type, volume: entry.volume, notes: entry.notes,
-      distance: entry.distance ?? null, duration_min: entry.durationMin ?? null,
-    }).eq('id', supabaseId);
-    if(error){
-      // Same missing-column fallback as cloudInsertManualEntry -- retry without the newer columns
-      // rather than the whole edit silently failing to save.
-      await sb.from('manual_entries').update({
-        name: entry.name, type: entry.type, volume: entry.volume, notes: entry.notes,
-      }).eq('id', supabaseId);
-    }
-  }catch(e){ /* best-effort */ }
+  return saveRow('manual_entries', supabaseId, {
+    name: entry.name, type: entry.type, volume: entry.volume, notes: entry.notes,
+    distance: entry.distance ?? null, duration_min: entry.durationMin ?? null,
+  }, ['distance', 'duration_min']);
 }
 // planned_workouts: any ADDITIONAL workout added to a day beyond the primary plan slot (which still
 // lives on workout_logs.planned_* as before) -- a day can hold several of these, each independently
 // deletable, since workout_logs is one row per (user, day) and can't hold more than one plan itself.
 async function cloudInsertExtraWorkout(dateStr, entry){
   if(!state.userId) return null;
-  try{
-    const s = entry.session;
-    const row = {
-      user_id: state.userId, log_date: dateStr, session_type: s.t, title: s.en.title, detail: s.en.detail || null,
-      exercises: s.exercises || null,
-      interval_rounds: s.interval ? s.interval.rounds : null,
-      interval_work_sec: s.interval ? s.interval.workSec : null,
-      interval_rest_sec: s.interval ? s.interval.restSec : null,
-      ...(s.interval && s.interval.sets ? {interval_sets: s.interval.sets} : {}),
-      completed: !!entry.completed,
-    };
-    let { data, error } = await sb.from('planned_workouts').insert(row).select('id').maybeSingle();
-    // (interval_sets may not exist yet on this database: the rest still saves.)
-    if(error && row.interval_sets){ delete row.interval_sets; ({ data, error } = await sb.from('planned_workouts').insert(row).select('id').maybeSingle()); }
-    if(error) throw error;
-    return data ? data.id : null;
-  }catch(e){ return null; }
+  const s = entry.session, id = newRowId();
+  entry.supabaseId = id;
+  const saved = await queueSave('add', [null, 'planned_workouts', {
+    user_id: state.userId, log_date: dateStr, session_type: s.t, title: s.en.title, detail: s.en.detail || null,
+    exercises: s.exercises || null,
+    interval_rounds: s.interval ? s.interval.rounds : null,
+    interval_work_sec: s.interval ? s.interval.workSec : null,
+    interval_rest_sec: s.interval ? s.interval.restSec : null,
+    ...(s.interval && s.interval.sets ? {interval_sets: s.interval.sets} : {}),
+    completed: !!entry.completed,
+  }, s.interval && s.interval.sets ? ['interval_sets'] : null], id);
+  if(!saved) delete entry.supabaseId;
+  return saved;
 }
-async function cloudDeleteExtraWorkout(supabaseId){
-  if(!state.userId || !supabaseId) return;
-  try{ await sb.from('planned_workouts').delete().eq('id', supabaseId); }catch(e){ /* best-effort */ }
-}
+async function cloudDeleteExtraWorkout(supabaseId){ return deleteRow('planned_workouts', supabaseId); }
 // An added workout moved to another day (dragged on the Plan).
-async function cloudMoveExtraWorkout(supabaseId, dateStr){
-  if(!state.userId || !supabaseId) return;
-  try{ await sb.from('planned_workouts').update({log_date: dateStr}).eq('id', supabaseId); }catch(e){ /* best-effort */ }
-}
-async function cloudSetExtraWorkoutCompleted(supabaseId, completed){
-  if(!state.userId || !supabaseId) return;
-  try{ await sb.from('planned_workouts').update({completed}).eq('id', supabaseId); }catch(e){ /* best-effort */ }
-}
-async function cloudSetExtraWorkoutExercises(supabaseId, exercises){
-  if(!state.userId || !supabaseId) return;
-  try{ await sb.from('planned_workouts').update({exercises}).eq('id', supabaseId); }catch(e){ /* best-effort */ }
-}
-async function cloudSetExtraWorkoutTitle(supabaseId, title){
-  if(!state.userId || !supabaseId) return;
-  try{ await sb.from('planned_workouts').update({title}).eq('id', supabaseId); }catch(e){ /* best-effort */ }
-}
-async function cloudSetExtraWorkoutDistance(supabaseId, distance){
-  if(!state.userId || !supabaseId) return;
-  try{ await sb.from('planned_workouts').update({actual_distance: distance}).eq('id', supabaseId); }catch(e){ /* best-effort */ }
-}
+async function cloudMoveExtraWorkout(supabaseId, dateStr){ return saveRow('planned_workouts', supabaseId, {log_date: dateStr}); }
+async function cloudSetExtraWorkoutCompleted(supabaseId, completed){ return saveRow('planned_workouts', supabaseId, {completed}); }
+async function cloudSetExtraWorkoutExercises(supabaseId, exercises){ return saveRow('planned_workouts', supabaseId, {exercises}); }
+async function cloudSetExtraWorkoutTitle(supabaseId, title){ return saveRow('planned_workouts', supabaseId, {title}); }
+async function cloudSetExtraWorkoutDistance(supabaseId, distance){ return saveRow('planned_workouts', supabaseId, {actual_distance: distance}); }
 // A workout's logged performance (the Log Performance sheet's sets/weights/distance/time/notes), kept
 // on the same row as the workout itself so reopening it later shows exactly what was logged.
-async function cloudSetDayPerformance(dateStr, performance){
-  if(!state.userId) return;
-  try{
-    const row = await cloudGetOrCreateWorkoutLog(dateStr);
-    if(!row) return;
-    await sb.from('workout_logs').update({ performance }).eq('id', row.id);
-  }catch(e){ /* best-effort */ }
-}
-async function cloudSetExtraWorkoutPerformance(supabaseId, performance){
-  if(!state.userId || !supabaseId) return;
-  try{ await sb.from('planned_workouts').update({ performance }).eq('id', supabaseId); }catch(e){ /* best-effort */ }
-}
-async function cloudSetManualEntryPerformance(supabaseId, performance){
-  if(!state.userId || !supabaseId) return;
-  try{ await sb.from('manual_entries').update({ performance }).eq('id', supabaseId); }catch(e){ /* best-effort */ }
-}
+async function cloudSetDayPerformance(dateStr, performance){ return saveDay(dateStr, { performance: performance ?? null }); }
+async function cloudSetExtraWorkoutPerformance(supabaseId, performance){ return saveRow('planned_workouts', supabaseId, { performance: performance ?? null }); }
+async function cloudSetManualEntryPerformance(supabaseId, performance){ return saveRow('manual_entries', supabaseId, { performance: performance ?? null }); }
 async function cloudInsertRecordedSession(dateStr, session, logged){
   if(!state.userId || !logged) return;
-  try{
-    await sb.from('recorded_sessions').insert({
-      user_id: state.userId, log_date: dateStr, session_type: session.t, session_title: session.en.title,
-      weight: logged.weight ?? null, reps: logged.reps ?? null, time_min: logged.time ?? null, feel: logged.feel ?? null,
-      rating: logged.rating ?? null, review_notes: logged.notes || null,
-      exercises: logged.exercises || null, distance: logged.distance ?? null,
-    });
-  }catch(e){ /* best-effort */ }
+  return queueSave('recorded', [dateStr, null, {
+    user_id: state.userId, log_date: dateStr, session_type: session.t, session_title: session.en.title,
+    weight: logged.weight ?? null, reps: logged.reps ?? null, time_min: logged.time ?? null, feel: logged.feel ?? null,
+    rating: logged.rating ?? null, review_notes: logged.notes || null,
+    exercises: logged.exercises || null, distance: logged.distance ?? null,
+  }], newRowId());
 }
-// (A lift of the user's own also keeps every set from last time, in `sets` -- a column added later: until
-// it's in the database, the rest is still saved.)
-let progressionHasSets = true;
 async function cloudSaveProgressionTarget(session, target){
   if(!state.userId || !target) return;
-  try{
-    const row = {
-      user_id: state.userId, session_key: progressionKey(session),
-      weight: target.weight ?? null, reps: target.reps ?? null, pace_min: target.pace ?? null,
-      updated_at: new Date().toISOString(),
-    };
-    const save = r => sb.from('progression_targets').upsert(r, { onConflict: 'user_id,session_key' });
-    const res = progressionHasSets ? await save({...row, sets: target.sets ?? null}) : null;
-    if(!res || (res.error && /\bsets\b/.test(res.error.message || ''))){
-      if(res) progressionHasSets = false;
-      await save(row);
-    }
-  }catch(e){ /* best-effort */ }
+  return queueSave('target', [progressionKey(session), null, {
+    user_id: state.userId, session_key: progressionKey(session),
+    weight: target.weight ?? null, reps: target.reps ?? null, pace_min: target.pace ?? null,
+    updated_at: new Date().toISOString(), sets: target.sets ?? null,
+  }]);
 }
 async function cloudInsertPR(pr){
   if(!state.userId) return null;
-  try{
-    const { data, error } = await sb.from('personal_records').insert({
-      user_id: state.userId, exercise: pr.exercise, value: pr.value, unit: pr.unit,
-    }).select('id').maybeSingle();
-    if(error) throw error;
-    return data ? data.id : null;
-  }catch(e){ return null; }
+  const id = newRowId();
+  pr.supabaseId = id;
+  const saved = await queueSave('add', [null, 'personal_records', { user_id: state.userId, exercise: pr.exercise, value: pr.value, unit: pr.unit }, null], id);
+  if(!saved) delete pr.supabaseId;
+  return saved;
 }
-async function cloudDeletePR(supabaseId){
-  if(!state.userId || !supabaseId) return;
-  try{ await sb.from('personal_records').delete().eq('id', supabaseId); }catch(e){ /* best-effort */ }
-}
+async function cloudDeletePR(supabaseId){ return deleteRow('personal_records', supabaseId); }
 async function cloudSaveBodyWeight(e){
   if(!state.userId) return;
-  try{ await sb.from('body_weights').upsert({user_id: state.userId, log_date: e.date, weight: e.weight, unit: e.unit}, {onConflict: 'user_id,log_date'}); }catch(err){ /* best-effort */ }
+  return queueSave('bodyWeight', [e.date, null, {user_id: state.userId, log_date: e.date, weight: e.weight, unit: e.unit}]);
 }
-async function cloudDeleteBodyWeight(key){
-  if(!state.userId) return;
-  try{ await sb.from('body_weights').delete().eq('user_id', state.userId).eq('log_date', key); }catch(err){ /* best-effort */ }
-}
+async function cloudDeleteBodyWeight(key){ return state.userId ? queueSave('bodyWeightGone', [key]) : undefined; }
 async function loadBodyWeightsFromCloud(){
   if(!state.userId) return;
   try{
@@ -22225,40 +22675,21 @@ async function loadPRsFromCloud(){
   }catch(e){ /* local state remains authoritative if this fails */ }
 }
 async function cloudSavePlannedSession(dateStr, session){
-  if(!state.userId) return;
-  try{
-    const row = await cloudGetOrCreateWorkoutLog(dateStr);
-    if(!row) return;
-    const fields = {
-      planned_type: session.t, planned_title: session.en.title, planned_detail: session.en.detail || null,
-      planned_interval_rounds: session.interval ? session.interval.rounds : null,
-      planned_interval_work_sec: session.interval ? session.interval.workSec : null,
-      planned_interval_rest_sec: session.interval ? session.interval.restSec : null,
-      planned_exercises: session.exercises || null, // the workout's own exercise list, when the user built or changed it
-      ...(session.interval && session.interval.sets ? {planned_interval_sets: session.interval.sets} : {}),
-    };
-    let { error } = await sb.from('workout_logs').update(fields).eq('id', row.id);
-    if(error && fields.planned_interval_sets){ delete fields.planned_interval_sets; ({ error } = await sb.from('workout_logs').update(fields).eq('id', row.id)); }
-    if(error){
-      // planned_exercises may not exist yet on this project's live database -- save the rest regardless.
-      delete fields.planned_exercises;
-      await sb.from('workout_logs').update(fields).eq('id', row.id);
-    }
-  }catch(e){ /* best-effort */ }
+  return saveDay(dateStr, {
+    planned_type: session.t, planned_title: session.en.title, planned_detail: session.en.detail || null,
+    planned_interval_rounds: session.interval ? session.interval.rounds : null,
+    planned_interval_work_sec: session.interval ? session.interval.workSec : null,
+    planned_interval_rest_sec: session.interval ? session.interval.restSec : null,
+    planned_exercises: session.exercises || null, // the workout's own exercise list, when the user built or changed it
+    ...(session.interval && session.interval.sets ? {planned_interval_sets: session.interval.sets} : {}),
+  });
 }
 async function cloudClearPlannedSession(dateStr){
-  if(!state.userId) return;
-  try{
-    const row = await cloudGetOrCreateWorkoutLog(dateStr);
-    if(!row) return;
-    const fields = {
-      planned_type:null, planned_title:null, planned_detail:null,
-      planned_interval_rounds:null, planned_interval_work_sec:null, planned_interval_rest_sec:null,
-      planned_exercises:null,
-    };
-    const { error } = await sb.from('workout_logs').update(fields).eq('id', row.id);
-    if(error){ delete fields.planned_exercises; await sb.from('workout_logs').update(fields).eq('id', row.id); }
-  }catch(e){ /* best-effort */ }
+  return saveDay(dateStr, {
+    planned_type:null, planned_title:null, planned_detail:null,
+    planned_interval_rounds:null, planned_interval_work_sec:null, planned_interval_rest_sec:null,
+    planned_exercises:null,
+  });
 }
 // Selects this user's rows, trying each column list in turn -- a column added by a newer migration can
 // ship in code before it's been applied to a given project's live database, and a missing column fails
@@ -22274,21 +22705,30 @@ async function selectOwnRows(table, columnLists){
 }
 async function loadWorkoutDataFromCloud(){
   if(!state.userId) return;
+  try{ takeWorkoutData(await readWorkoutData()); }catch(e){ /* local state remains authoritative if this fails */ }
+}
+// What was read, for telling whether anything's new the next time.
+function workDataKey(work){ return JSON.stringify(work.map(r=> r.data || null)); }
+async function readWorkoutData(){
+  const LOG_COLS = 'id, log_date, completed_override, planned_type, planned_title, planned_detail, planned_interval_rounds, planned_interval_work_sec, planned_interval_rest_sec';
+  const EXTRA_COLS = 'id, log_date, session_type, title, detail, exercises, interval_rounds, interval_work_sec, interval_rest_sec, completed';
+  return Promise.all([
+    selectOwnRows('workout_logs', [
+      `${LOG_COLS}, planned_interval_sets, actual_run_distance, performance, planned_exercises, missed_reason, missed_note, manual_entries(id, name, type, volume, notes, distance, duration_min, performance)`,
+      `${LOG_COLS}, actual_run_distance, performance, planned_exercises, missed_reason, missed_note, manual_entries(id, name, type, volume, notes, distance, duration_min, performance)`,
+      `${LOG_COLS}, actual_run_distance, performance, planned_exercises, manual_entries(id, name, type, volume, notes, distance, duration_min, performance)`,
+      `${LOG_COLS}, actual_run_distance, performance, manual_entries(id, name, type, volume, notes, distance, duration_min, performance)`,
+      `${LOG_COLS}, actual_run_distance, manual_entries(id, name, type, volume, notes, distance, duration_min)`,
+      `${LOG_COLS}, manual_entries(id, name, type, volume, notes)`,
+    ]),
+    selectOwnRows('planned_workouts', [`${EXTRA_COLS}, interval_sets, actual_distance, performance`, `${EXTRA_COLS}, actual_distance, performance`, `${EXTRA_COLS}, actual_distance`, EXTRA_COLS]),
+    sb.from('progression_targets').select('*').eq('user_id', state.userId),
+  ]);
+}
+function takeWorkoutData(work){
+  const [logsRes, extrasRes, targetsRes] = work;
+  workSeen = logsRes.data && extrasRes.data ? workDataKey(work) : null;
   try{
-    const LOG_COLS = 'id, log_date, completed_override, planned_type, planned_title, planned_detail, planned_interval_rounds, planned_interval_work_sec, planned_interval_rest_sec';
-    const EXTRA_COLS = 'id, log_date, session_type, title, detail, exercises, interval_rounds, interval_work_sec, interval_rest_sec, completed';
-    const [logsRes, extrasRes, targetsRes] = await Promise.all([
-      selectOwnRows('workout_logs', [
-        `${LOG_COLS}, planned_interval_sets, actual_run_distance, performance, planned_exercises, missed_reason, missed_note, manual_entries(id, name, type, volume, notes, distance, duration_min, performance)`,
-        `${LOG_COLS}, actual_run_distance, performance, planned_exercises, missed_reason, missed_note, manual_entries(id, name, type, volume, notes, distance, duration_min, performance)`,
-        `${LOG_COLS}, actual_run_distance, performance, planned_exercises, manual_entries(id, name, type, volume, notes, distance, duration_min, performance)`,
-        `${LOG_COLS}, actual_run_distance, performance, manual_entries(id, name, type, volume, notes, distance, duration_min, performance)`,
-        `${LOG_COLS}, actual_run_distance, manual_entries(id, name, type, volume, notes, distance, duration_min)`,
-        `${LOG_COLS}, manual_entries(id, name, type, volume, notes)`,
-      ]),
-      selectOwnRows('planned_workouts', [`${EXTRA_COLS}, interval_sets, actual_distance, performance`, `${EXTRA_COLS}, actual_distance, performance`, `${EXTRA_COLS}, actual_distance`, EXTRA_COLS]),
-      sb.from('progression_targets').select('*').eq('user_id', state.userId),
-    ]);
     const logs = logsRes.data;
     if(logs){
       logs.forEach(row=>{
@@ -23917,7 +24357,12 @@ function heycatchIdentify(user){
 }
 function setSignedInUser(user){
   if(state.userId!==user.id) heycatchIdentify(user);
-  if(state.userId!==user.id){ resetBadgeChecks(); state.badges = null; state.joinedOn = null; }
+  if(state.userId!==user.id){
+    resetBadgeChecks(); state.badges = null; state.joinedOn = null;
+    // (This account's own changes, and what's known of its profile.)
+    loadSaveQueue(user.id);
+    profileKnown = true; profileBase = null; profileStamp = null; profileUnsaved = false; cloudReady = false; refreshDue = false; workSeen = null;
+  }
   state.signedIn = true;
   proUser = user; proSub = null; proRc = null; state.pro = null; // (decided once the account's data is in)
   state.userEmail = user.email || '';
@@ -23932,6 +24377,10 @@ function enterSignedIn(user){
   if(signedInLoad && signedInLoad.userId===user.id) return signedInLoad.promise;
   setSignedInUser(user);
   const promise = (async ()=>{
+    if(saveQueue.length){ // (from last time, before reading it all back)
+      await Promise.race([runSaves(), new Promise(r=> setTimeout(r, 6000))]);
+      if(!saveQueue.length) refreshDue = false;
+    }
     const profile = await loadProfileFromCloud(); // rebuilds state.week, which the workout data below is merged into
     const pendingSignup = applyPendingSignup(user, profile);
     // A new account with no plan yet (Google or Apple from "I have an account", say): with the answers it
@@ -23959,8 +24408,9 @@ function enterSignedIn(user){
     if(!state.tourPending) resumeWorkoutIfAny();
     startStravaSync();
     syncHealth({force:true});
-    badgesReady = true;
-    checkBadges();
+    if(profileKnown){ badgesReady = true; checkBadges(); }
+    cloudReady = true;
+    if(refreshDue) refreshSoon();
   })();
   signedInLoad = {userId: user.id, promise};
   return promise;

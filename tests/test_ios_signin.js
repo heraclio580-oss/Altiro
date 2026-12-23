@@ -157,7 +157,7 @@ async function open(opts){
     check('...the questions end in building the plan (no account step: signed in already)', screen()==='screen-loading', screen());
     await wait(6500);
     check('...then Today', screen()==='screen-home', screen());
-    check('...and the plan is saved to the account', log.profileUpdates.some(p=> p.own_since && p.plan_start), JSON.stringify(log.profileUpdates.map(p=>({own:p.own_since, start:p.plan_start}))));
+    check('...and the plan is saved to the account', log.profileUpdates.some(p=> p.own_since) && log.profileUpdates.some(p=> p.plan_start), JSON.stringify(log.profileUpdates.map(p=>({own:p.own_since, start:p.plan_start}))));
   }
   {
     // Answers first (Create my own workouts), then Sign in with Apple on the account step.

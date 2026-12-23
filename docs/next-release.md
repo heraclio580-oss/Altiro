@@ -91,6 +91,21 @@ Live now: Android 1.0.21, iPhone 1.0.18.
   once every device has the new version.
 - **Swapping keeps the sets already done:** they stay in the workout, above the new exercise, and in the history.
 
+## Also for those builds (done, on audit-fixes; not on the website yet)
+- **Bigger buttons in the workout:** set circles, + and −, the ⋯ menu and the weight and reps boxes are bigger, and the
+  rest timer is large enough to read from the floor, with bigger −15, +15 and Skip.
+- **Undo after changing an exercise:** the message names the new exercise and has Undo, for today only or for every
+  workout, and for skipping one. A swap for one day keeps a note under it, "Replaces Seated Cable Row, just today", with
+  its own Undo. Sets already done are kept, both ways.
+- **Your week:** on Sunday and Monday, a card on Today opens the week: workouts done, time, weight lifted, miles, what
+  went well, and next week's plan; Share makes a picture of it. After a quieter week it offers a lighter one (a deload
+  week, with Undo). Once done with, it's gone until the next Sunday.
+- **Sign-in messages in plain words, in both languages, with a way on:** wrong password (Reset password), an email that
+  already has an account (Sign in instead -- it used to say "Check your email" for an email that never came), no
+  connection (Try again), a short password, a mistyped email, too many tries.
+- **Fixed: past workouts in Spanish** came back from the account with their English names; now in Spanish.
+- **Fixed: Getting started** could untick "Do your first workout" on a Monday.
+
 ## Ideas for later (nothing built)
 - **Beat the Clock (AMRAP, For time, EMOM):** mockups, name ideas and questions for friends are saved at
   https://claude.ai/artifact/8s6rLYytjmgi2xrBipBsPG (private). Waiting on what the friends say.

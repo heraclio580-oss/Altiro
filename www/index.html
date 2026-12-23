@@ -493,6 +493,40 @@ textarea.text-input{height:auto;min-height:64px;padding:10px 12px;resize:vertica
 
 /* ---------- record button ---------- */
 /* Today: the day's hero -- a nudge, this week's progress ring, and one clear Start button */
+/* Your week, on Sunday and Monday: the card on Today, and its sheet. */
+.recap-card{flex-shrink:0;margin:16px 20px 0;padding:16px;border-radius:var(--r-lg);background:var(--card);border:1px solid var(--border);}
+.recap-card[hidden]{display:none;}
+.recap-card.below{margin:12px 20px 4px;}
+.recap-card .rc-eb{font-family:var(--font-mono);font-size:calc(11px * var(--fs, 1));font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--accent-hover);}
+.recap-card .rc-title{margin-top:6px;font-family:var(--font-display);font-size:calc(21px * var(--fs, 1));font-weight:700;line-height:1.2;color:var(--text);}
+.recap-card .rc-sub{margin-top:3px;font-size:calc(14px * var(--fs, 1));color:var(--text-2);}
+.recap-card .btn{width:100%;}
+.rc-dots{display:flex;gap:8px;margin:14px 0 16px;}
+.rc-dots i{flex:1;min-width:0;text-align:center;font-style:normal;font-family:var(--font-mono);font-size:calc(11px * var(--fs, 1));color:var(--text-3);}
+.rc-dots b{display:flex;align-items:center;justify-content:center;height:34px;margin-bottom:5px;border-radius:11px;background:var(--well);border:1px solid var(--divider);}
+.rc-dots b.on{background:var(--ok-icon);border-color:var(--ok-icon);color:#fff;}
+.rc-dots b.miss{border-style:dashed;border-color:var(--hover-border);}
+.rc-dots b.now{border-color:var(--accent);}
+.rc-dots svg{width:16px;height:16px;}
+.rc-big{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 9px;margin-top:12px;}
+.rc-big b{font-family:var(--font-display);font-weight:800;font-size:calc(44px * var(--fs, 1));line-height:1;color:var(--text);}
+.rc-big span{font-size:calc(15px * var(--fs, 1));color:var(--text-2);}
+/* (Each as wide as its number needs; one that doesn't fit goes under.) */
+.rc-tiles{display:flex;flex-wrap:wrap;gap:8px;}
+.rc-tiles div{flex:1 1 auto;min-width:0;padding:11px 10px;border-radius:14px;background:var(--well);border:1px solid var(--divider);}
+.rc-tiles b{display:block;font-family:var(--font-mono);font-size:calc(16px * var(--fs, 1));color:var(--text);white-space:nowrap;}
+.rc-tiles span{font-size:calc(12px * var(--fs, 1));color:var(--text-3);}
+.rc-h{margin:18px 0 8px;font-size:calc(13px * var(--fs, 1));font-weight:600;color:var(--text-2);}
+.rc-row{display:flex;align-items:center;gap:11px;padding:8px 0;border-top:1px solid var(--divider);font-size:calc(14.5px * var(--fs, 1));color:var(--text);}
+.rc-row>span{flex:1;min-width:0;overflow-wrap:anywhere;}
+.rc-row small{display:block;font-size:calc(12.5px * var(--fs, 1));color:var(--text-3);}
+.rc-row svg{width:18px;height:18px;flex-shrink:0;color:var(--ok-icon);}
+.rc-row.go svg{color:var(--accent-hover);}
+.rc-row em{flex:0 0 38px;font-style:normal;font-family:var(--font-mono);font-size:calc(12px * var(--fs, 1));color:var(--text-3);}
+.rc-ask{margin:18px 0 0;font-size:calc(15px * var(--fs, 1));font-weight:600;color:var(--text);}
+.rc-note{margin:14px 0 0;font-size:calc(13.5px * var(--fs, 1));color:var(--text-2);}
+.rc-acts{display:flex;gap:9px;margin-top:14px;}
+.rc-acts .btn{flex:1;min-width:0;padding-left:8px;padding-right:8px;}
 .today-hero{position:relative;overflow:hidden;flex-shrink:0;margin:16px 20px 4px;padding:16px 16px 14px;border-radius:var(--r-lg);border:1px solid var(--border);
   background:radial-gradient(120% 140% at 100% 0%, var(--accent-tint) 0%, transparent 55%), var(--card);}
 .today-hero.done{background:radial-gradient(120% 140% at 100% 0%, var(--ok-bg) 0%, transparent 60%), var(--card);}
@@ -522,6 +556,17 @@ textarea.text-input{height:auto;min-height:64px;padding:10px 12px;resize:vertica
 .th-start.done:hover,.th-start.disabled:hover{background:var(--well);}
 .th-start.done:hover{background:var(--ok-bg);}
 #resendConfirmBtn[hidden]{display:none;}
+.auth-msg{display:flex;gap:9px;margin-top:10px;padding:12px 13px;border-radius:var(--r-md);background:var(--well);border:1px solid var(--accent);font-size:calc(14px * var(--fs, 1));line-height:1.45;color:var(--text);}
+.auth-msg[hidden],.auth-msg [hidden]{display:none;}
+.auth-msg>svg{width:18px;height:18px;flex-shrink:0;margin-top:1px;color:var(--accent-hover);}
+.auth-msg.ok{border-color:var(--ok-border);}
+.auth-msg.ok>svg{color:var(--ok-icon);}
+/* (Its button resets the password: no Forgot password? under it as well.) */
+.auth-msg.resets:not([hidden]) + .forgot-link{display:none;}
+.auth-msg .am-body{flex:1;min-width:0;}
+.auth-msg .am-fix{display:block;min-height:40px;margin-top:9px;padding:0 16px;border-radius:var(--r-pill);border:1px solid var(--hover-border);background:var(--card);color:var(--text);font-family:var(--font-body);font-size:calc(14px * var(--fs, 1));font-weight:600;cursor:pointer;}
+.auth-msg .am-tip{margin-top:8px;font-size:calc(13px * var(--fs, 1));color:var(--text-2);}
+.text-input.bad{border-color:var(--accent);}
 .forgot-link{display:block;margin:8px 0 0 auto;padding:4px 0;font-size:calc(12px * var(--fs, 1));}
 .forgot-link[hidden]{display:none;}
 .th-start.disabled{display:none;} /* a rest day: nothing to start -- the card says what's next instead */
@@ -762,20 +807,20 @@ textarea.text-input{height:auto;min-height:64px;padding:10px 12px;resize:vertica
 .ex-rename-btn:hover{color:var(--text);}
 .ex-rename-input{width:100%;height:38px;margin:0 0 8px;}
 .ex-rename-input[hidden]{display:none;}
-.set-stepper-btn{width:30px;height:30px;flex-shrink:0;border-radius:50%;border:1.5px solid var(--hover-border);background:var(--card);color:var(--text);font-size:calc(18px * var(--fs, 1));font-weight:600;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;}
+.set-stepper-btn{width:42px;height:42px;flex-shrink:0;border-radius:50%;border:1.5px solid var(--hover-border);background:var(--card);color:var(--text);font-size:calc(22px * var(--fs, 1));font-weight:600;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;}
 .set-stepper-btn:hover{border-color:var(--hover-border);color:var(--text);}
-.set-log-row{display:flex;align-items:center;gap:6px;margin-bottom:4px;}
+.set-log-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
 /* (The set's number is on its check button, at the end of the row.) */
 .set-log-row .set-log-num{display:none;}
-.set-log-row .text-input{flex:1;min-width:0;height:38px;}
+.set-log-row .text-input{flex:1;min-width:0;height:48px;font-size:calc(19px * var(--fs, 1));font-weight:600;}
 /* Which box is which: the weight unit, then reps. */
-.set-log-head{display:flex;gap:6px;margin:0 0 3px;font-family:var(--font-mono);font-size:calc(10px * var(--fs, 1));letter-spacing:0.08em;text-transform:uppercase;color:var(--text-3);}
+.set-log-head{display:flex;gap:8px;margin:0 0 3px;font-family:var(--font-mono);font-size:calc(10px * var(--fs, 1));letter-spacing:0.08em;text-transform:uppercase;color:var(--text-3);}
 .set-log-head span{flex:1;padding-left:12px;}
-.set-log-head span:last-child{flex:0 0 26px;padding:0;}
+.set-log-head span:last-child{flex:0 0 46px;padding:0;}
 /* A hold's sets: weight (optional), time, the stopwatch, the tick. */
-.set-log-head.hold .hh-go{flex:0 0 38px;padding:0;}
-.hold-go{flex:0 0 38px;height:38px;border-radius:var(--r-md);border:1.5px solid var(--hover-border);background:var(--card);color:var(--text);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;}
-.hold-go svg{width:16px;height:16px;}
+.set-log-head.hold .hh-go{flex:0 0 46px;padding:0;}
+.hold-go{flex:0 0 46px;height:48px;border-radius:var(--r-md);border:1.5px solid var(--hover-border);background:var(--card);color:var(--text);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;}
+.hold-go svg{width:20px;height:20px;}
 .hold-go.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent);animation:holdPulse 1s ease-in-out infinite;}
 @keyframes holdPulse{50%{opacity:.75;}}
 @media (prefers-reduced-motion: reduce){.hold-go.on{animation:none;}}
@@ -800,9 +845,10 @@ textarea.text-input{height:auto;min-height:64px;padding:10px 12px;resize:vertica
 .exercise-log-row{padding:8px;border-radius:var(--r-md);border:1px solid transparent;transition:border-color .15s;cursor:pointer;}
 .exercise-log-row.current-exercise{border-color:var(--accent);background:var(--well);}
 .exercise-log-row.set-complete .exercise-log-name{color:var(--ok-icon);}
-.set-check-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;}
-.set-check-dot{width:26px;height:26px;border-radius:50%;border:1px solid var(--border);background:var(--card);color:var(--text-2);font-family:var(--font-mono);font-size:calc(11px * var(--fs, 1));display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;}
-.set-check-dot svg{width:13px;height:13px;}
+.set-check-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;}
+/* (Big enough to hit mid-workout, with tired or sweaty hands.) */
+.set-check-dot{width:46px;height:46px;border-radius:50%;border:1.5px solid var(--border);background:var(--card);color:var(--text-2);font-family:var(--font-mono);font-size:calc(16px * var(--fs, 1));font-weight:600;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;}
+.set-check-dot svg{width:22px;height:22px;}
 .set-check-dot.checked{background:var(--ok-icon);border-color:var(--ok-icon);color:#fff;}
 .exercise-build-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;font-size:calc(12.5px * var(--fs, 1));border-bottom:1px solid var(--divider-soft);}
 .exercise-build-row .eb-name{color:var(--text);}
@@ -1721,7 +1767,7 @@ a.install-nudge-add{text-decoration:none;}
 .own-tag{margin-left:6px;padding:1px 7px;border:1px solid var(--accent);border-radius:999px;font-size:calc(10px * var(--fs, 1));white-space:nowrap;}
 .tm-phone .own-demo{margin-top:9px;}
 .tm-phone:has(.own-demo){height:auto;min-height:226px;}
-.ex-more-btn{background:none;border:1px solid var(--border);color:var(--text-2);border-radius:999px;width:32px;height:32px;margin-left:6px;font-size:calc(18px * var(--fs, 1));line-height:1;cursor:pointer;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;}
+.ex-more-btn{background:none;border:1px solid var(--border);color:var(--text-2);border-radius:999px;width:42px;height:42px;margin-left:8px;font-size:calc(18px * var(--fs, 1));line-height:1;cursor:pointer;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;}
 .kept-del{z-index:96;} /* over the workout it was deleted in */
 .kept-del-btns{display:flex;flex-direction:column;gap:10px;margin-top:18px;}
 .kept-del-btns .btn{display:flex;flex-direction:column;align-items:center;gap:3px;padding:13px 14px;height:auto;}
@@ -1975,15 +2021,15 @@ a.install-nudge-add{text-decoration:none;}
 .discard-ask-btns .btn{flex:1;}
 .discard-yes{background:transparent;border:1px solid var(--accent);color:var(--accent-hover);}
 #recordLabel .record-clock{font-variant-numeric:tabular-nums;opacity:0.85;}
-.rest-bar{position:sticky;bottom:8px;z-index:5;display:flex;align-items:center;gap:6px;margin:12px 0 4px;padding:10px 10px 10px 14px;border-radius:16px;background:var(--card-2);border:1px solid var(--accent);overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,0.35);}
+.rest-bar{position:sticky;bottom:8px;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:10px 8px;margin:12px 0 4px;padding:14px;border-radius:16px;background:var(--card-2);border:1px solid var(--accent);overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,0.35);}
 .rest-bar[hidden]{display:none;}
 .rest-fill{position:absolute;left:0;top:0;bottom:0;width:100%;background:var(--accent-tint);transform-origin:left;pointer-events:none;}
-.rest-main{position:relative;flex:1;min-width:0;}
-.rest-label{font-family:var(--font-mono);font-size:calc(11px * var(--fs, 1));letter-spacing:0.12em;text-transform:uppercase;color:var(--text-3);}
-.rest-time{font-family:var(--font-mono);font-weight:700;font-size:calc(24px * var(--fs, 1));color:var(--text);line-height:1.1;}
+.rest-main{position:relative;flex:1 1 100%;min-width:0;display:flex;align-items:baseline;justify-content:space-between;gap:10px;}
+.rest-label{font-family:var(--font-mono);font-size:calc(13px * var(--fs, 1));letter-spacing:0.12em;text-transform:uppercase;color:var(--text-3);}
+.rest-time{font-family:var(--font-mono);font-weight:700;font-size:calc(46px * var(--fs, 1));color:var(--text);line-height:1;}
 .rest-bar.done .rest-time{color:var(--ok-icon);}
-.rest-btn{position:relative;height:36px;min-width:46px;padding:0 10px;border-radius:999px;border:1px solid var(--border);background:var(--well);color:var(--text);font-family:var(--font-mono);font-size:calc(12px * var(--fs, 1));cursor:pointer;}
-.rest-btn.skip{font-family:var(--font-body);font-weight:600;}
+.rest-btn{position:relative;flex:1;height:52px;min-width:46px;padding:0 10px;border-radius:999px;border:1px solid var(--border);background:var(--well);color:var(--text);font-family:var(--font-mono);font-size:calc(17px * var(--fs, 1));font-weight:700;cursor:pointer;}
+.rest-btn.skip{font-family:var(--font-body);font-size:calc(16px * var(--fs, 1));background:var(--accent);border-color:var(--accent);color:var(--on-accent);}
 .share-preview{margin:12px 0 4px;position:relative;}
 /* (The image file itself: kept for full screen and sharing, not shown -- the slides show the card at once.) */
 .share-preview img#shareCardPreview{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;}
@@ -2615,7 +2661,7 @@ a.install-nudge-add{text-decoration:none;}
         <div class="footer-note" id="checkEmailMsg" role="status" style="margin-top:10px;"></div>
       </div>
       <div id="authForm">
-      <div style="margin-top:28px;">
+      <div id="authProviders" style="margin-top:28px;">
         <button class="google-btn" id="googleSignInBtn">
           <span class="gicon"><svg viewBox="0 0 18 18"><path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.716v2.259h2.908c1.702-1.567 2.684-3.874 2.684-6.615z"/><path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332C2.438 15.983 5.482 18 9 18z"/><path fill="#FBBC05" d="M3.964 10.71c-.18-.54-.282-1.117-.282-1.71s.102-1.17.282-1.71V4.958H.957C.347 6.173 0 7.548 0 9s.348 2.827.957 4.042l3.007-2.332z"/><path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0 5.482 0 2.438 2.017.957 4.958L3.964 7.29C4.672 5.163 6.656 3.58 9 3.58z"/></svg></span>
           <span class="glabel" data-i18n="googleSignInBtn"></span>
@@ -2652,7 +2698,11 @@ a.install-nudge-add{text-decoration:none;}
         <div class="promo-note" id="promoNote" role="status"></div>
       </div>
       <button class="btn-text" id="toggleAuthMode" type="button" style="margin-top:12px;width:100%;text-align:center;" data-i18n="alreadyHaveAccount"></button>
-      <div id="authError" class="footer-note" style="margin-top:10px;color:var(--accent);"></div>
+<!-- What went wrong (or right), next to what it's about, with a way on (see showAuthMsg). -->
+      <div class="auth-msg" id="authMsg" role="alert" hidden>
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path id="authMsgMark" d=""/></svg>
+        <div class="am-body"><div id="authError"></div><button class="am-fix" id="authMsgFix" type="button" hidden></button><div class="am-tip" id="authMsgTip" hidden></div></div>
+      </div>
       <button class="btn-text" id="resendConfirmBtn" type="button" style="margin-top:6px;width:100%;text-align:center;" data-i18n="resendConfirmBtn" hidden></button>
       </div>
 
@@ -2705,6 +2755,9 @@ a.install-nudge-add{text-decoration:none;}
       <a class="btn-text install-nudge-add" id="playNudgeGet" data-play-link href="https://play.google.com/store/apps/details?id=com.altiro.app" target="_blank" rel="noopener" data-i18n="playNudgeGet" hidden></a>
       <button class="iconbtn install-nudge-x" id="installNudgeClose" type="button" aria-label="Close"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M6 6l8 8M14 6l-8 8"/></svg></button>
     </div>
+
+    <!-- Your week, on Sunday and Monday (see renderRecapCard). -->
+    <div class="recap-card" id="recapCard" hidden></div>
 
     <div class="today-hero" id="todayHero">
       <div class="th-art" id="thArt" aria-hidden="true"></div>
@@ -3419,6 +3472,16 @@ a.install-nudge-add{text-decoration:none;}
   </div>
 
   <!-- FEEDBACK SHEET (overlay) -->
+  <div class="sheet-overlay" id="recapOverlay" hidden>
+    <div class="sheet-panel">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <span class="label" id="recapTitle"></span>
+        <button class="iconbtn" id="closeRecap"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M5 5l10 10M15 5L5 15"/></svg></button>
+      </div>
+      <div id="recapBody"></div>
+    </div>
+  </div>
   <div class="sheet-overlay" id="streakOverlay" hidden>
     <div class="sheet-panel">
       <div class="sheet-handle"></div>
@@ -5252,6 +5315,28 @@ const STR = {
     wpEveryWorkout: "Every workout",
     wpCancel: "Cancel",
     wpReplaces: "Replaces {name} in every workout",
+    wpReplacesToday: "Replaces {name}, just today", wpReplacesDay: "Replaces {name}, just this day",
+    exSwappedDayToast: "Swapped for {name}, just this day", exSwappedEveryToast: "Swapped for {name} in every workout",
+    authNoMatch: "That email and password don't match. Check for typos, or reset your password.", authResetBtn: "Reset password",
+    authTipGoogle: "Signed up with Google? Use that button above.", authTipBoth: "Signed up with Google or Apple? Use that button above.",
+    authHaveAccount: "You already have an account with this email.", authSignInInstead: "Sign in instead",
+    authOffline: "Can't reach Altiro right now. Check your connection and try again.", authTryAgain: "Try again",
+    authShortPassword: "Use at least {n} characters for your password.", authWeakPassword: "That password is too easy to guess. Try a longer one, with numbers or symbols.",
+    authBadEmail: "That email doesn't look right. Check it for typos.", authTooMany: "Too many tries. Wait a few minutes, then try again.",
+    authSamePassword: "That's the password you already have. Choose a different one.", authUnknown: "Something went wrong. Please try again.",
+    recapTitle: "Your week", recapDone: "{c} of {n} workouts done.", recapDoneOne: "{c} of {n} workout done.", recapOwn: "{c} workouts done.", recapOwnOne: "1 workout done.",
+    recapQuiet: "A quiet week.", recapBig: "{c} of {n}", recapBigLabel: "workouts done", recapBigLabelOne: "workout done",
+    recapBest: "Your best week yet.", recapAll: "Every one of them. Nice work.", recapFinish: "{name} today finishes your week.", recapSome: "Good work. Every one counts.",
+    recapStill: "There's still today, and next week.", recapFreshNext: "Next week is a fresh start.", recapFreshNow: "A new week starts today.",
+    recapSee: "See your week", recapDays: "Done on: {days}", recapNoDays: "No workouts done", recapTime: "Time", recapLifted: "Lifted", recapRun: "Run",
+    recapWell: "What went well", recapDidLabel: "What you did", recapHeaviest: "{w}, your heaviest yet", recapUp: "Up {w} from last time",
+    recapLongestEver: "Your longest run yet", recapLongestMonth: "Your longest run in 4 weeks", recapMiOn: "{mi} on {day}", recapCounts: "{day}. It counts.",
+    recapStreak: "{n}-week streak", recapStreakBest: "Your longest so far", recapStreakOn: "Still going",
+    recapKeep: "One more today keeps your streak", recapStart: "One more today starts a streak", recapNew: "A new streak can start this week", recapNeed: "Two workouts a week is all it takes", recapNeedOne: "One workout a week is all it takes",
+    recapNext: "Next week", recapThis: "This week", recapEasier: "Life happens. Want an easier week?", recapKeepPlan: "Keep my plan", recapLighter: "Lighter week",
+    recapAlready: "Next week is already a lighter one.", recapAlreadyNow: "This week is already a lighter one.",
+    recapLighterToast: "Next week is lighter now: fewer miles, lighter weights", recapLighterNowToast: "This week is lighter now: fewer miles, lighter weights",
+    recapShare: "Share", recapClose: "Done", recapShareTitle: "My week", recapShareText: "My week on Altiro: {c}. getaltiro.app",
     wpSkippedEvery: "{name} is skipped in every workout",
     wpUndo: "Undo",
     wpSkipWorkout: "Skip this workout",
@@ -6271,6 +6356,28 @@ const STR = {
     wpEveryWorkout: "Todos los entrenamientos",
     wpCancel: "Cancelar",
     wpReplaces: "Reemplaza a {name} en todos los entrenamientos",
+    wpReplacesToday: "En lugar de {name}, solo hoy", wpReplacesDay: "En lugar de {name}, solo este día",
+    exSwappedDayToast: "Cambiado por {name}, solo este día", exSwappedEveryToast: "Cambiado por {name} en todos los entrenamientos",
+    authNoMatch: "Ese correo y esa contraseña no coinciden. Revisa si hay un error o cambia tu contraseña.", authResetBtn: "Cambiar contraseña",
+    authTipGoogle: "¿Te registraste con Google? Usa ese botón de arriba.", authTipBoth: "¿Te registraste con Google o Apple? Usa ese botón de arriba.",
+    authHaveAccount: "Ya tienes una cuenta con este correo.", authSignInInstead: "Iniciar sesión",
+    authOffline: "No se puede conectar con Altiro. Revisa tu conexión e inténtalo de nuevo.", authTryAgain: "Intentar de nuevo",
+    authShortPassword: "Usa al menos {n} caracteres en tu contraseña.", authWeakPassword: "Esa contraseña es muy fácil de adivinar. Prueba una más larga, con números o símbolos.",
+    authBadEmail: "Ese correo no parece correcto. Revisa si hay un error.", authTooMany: "Demasiados intentos. Espera unos minutos y vuelve a intentarlo.",
+    authSamePassword: "Esa es la contraseña que ya tienes. Elige otra.", authUnknown: "Algo salió mal. Inténtalo de nuevo.",
+    recapTitle: "Tu semana", recapDone: "{c} de {n} entrenamientos hechos.", recapDoneOne: "{c} de {n} entrenamiento hecho.", recapOwn: "{c} entrenamientos hechos.", recapOwnOne: "1 entrenamiento hecho.",
+    recapQuiet: "Una semana tranquila.", recapBig: "{c} de {n}", recapBigLabel: "entrenamientos hechos", recapBigLabelOne: "entrenamiento hecho",
+    recapBest: "Tu mejor semana hasta ahora.", recapAll: "Todos. Buen trabajo.", recapFinish: "{name} hoy y completas tu semana.", recapSome: "Buen trabajo. Todos cuentan.",
+    recapStill: "Todavía queda hoy, y la próxima semana.", recapFreshNext: "La próxima semana empiezas de nuevo.", recapFreshNow: "Hoy empieza una semana nueva.",
+    recapSee: "Ver mi semana", recapDays: "Hechos: {days}", recapNoDays: "Ningún entrenamiento hecho", recapTime: "Tiempo", recapLifted: "Levantado", recapRun: "Corrido",
+    recapWell: "Lo que salió bien", recapDidLabel: "Lo que hiciste", recapHeaviest: "{w}, tu mayor peso hasta ahora", recapUp: "{w} más que la última vez",
+    recapLongestEver: "Tu carrera más larga hasta ahora", recapLongestMonth: "Tu carrera más larga en 4 semanas", recapMiOn: "{mi} el {day}", recapCounts: "{day}. Cuenta.",
+    recapStreak: "{n} semanas seguidas", recapStreakBest: "Tu racha más larga", recapStreakOn: "Sigue así",
+    recapKeep: "Uno más hoy y sigue tu racha", recapStart: "Uno más hoy y empieza una racha", recapNew: "Esta semana puede empezar una racha nueva", recapNeed: "Bastan dos entrenamientos por semana", recapNeedOne: "Basta un entrenamiento por semana",
+    recapNext: "La próxima semana", recapThis: "Esta semana", recapEasier: "A veces pasa. ¿Quieres una semana más ligera?", recapKeepPlan: "Dejar mi plan", recapLighter: "Más ligera",
+    recapAlready: "La próxima semana ya es más ligera.", recapAlreadyNow: "Esta semana ya es más ligera.",
+    recapLighterToast: "La próxima semana es más ligera: menos millas y menos peso", recapLighterNowToast: "Esta semana es más ligera: menos millas y menos peso",
+    recapShare: "Compartir", recapClose: "Listo", recapShareTitle: "Mi semana", recapShareText: "Mi semana en Altiro: {c}. getaltiro.app",
     wpSkippedEvery: "{name} se omite en todos los entrenamientos",
     wpUndo: "Deshacer",
     wpSkipWorkout: "Omitir este entrenamiento",
@@ -7215,7 +7322,7 @@ function exerciseCountFor(count, lifting){ return EXERCISE_COUNTS.includes(count
 // first week, a recovery day, a day with a hard class -- never get more than the level's own.
 function exercisesWanted(cfg, wave, n){
   if(!cfg.exercises) return null;
-  const lighter = isRecoveryWeek(n) || n===0 && cfg.easeFirst || wave && (wave.deload || wave.classDay || wave.planFirst || wave.pos==='recovery');
+  const lighter = isRecoveryWeek(n, cfg) || n===0 && cfg.easeFirst || wave && (wave.deload || wave.classDay || wave.planFirst || wave.pos==='recovery');
   return lighter ? Math.min(cfg.exercises, AUTO_EXERCISES[cfg.level]) : cfg.exercises;
 }
 function hasRunAndLift(focus){ return focus>0 && focus<4; }
@@ -7230,7 +7337,9 @@ const GENTLE_START_FROM = '2026-12-18';
 // ...and, for plans starting on a Monday or later than this, the whole first week when it starts on a Monday too.
 const GENTLE_MONDAY_FROM = '2026-12-28';
 function planConfig(overrides){
+  const light = lightWeeks();
   return {
+    ...(light.length ? {light} : {}),
     days: state.trainingDays.slice().sort((a,b)=>a-b),
     focus: state.focusRatio,
     goal: state.goal,
@@ -7330,7 +7439,23 @@ function classLoadFor(cfg, n){
   });
   return load;
 }
-function isRecoveryWeek(n){ return n%4===3; }
+// (cfg.light: weeks the user made lighter themselves, from the recap -- see lightWeeks.)
+function isRecoveryWeek(n, cfg){ return n%4===3 || !!(cfg && cfg.light && cfg.light.includes(n)); }
+// A week the user asked to be lighter: built as a deload week. Kept with their standing exercise changes, as
+// '__light:<its Monday>'. As plan week numbers, counted from the plan's start.
+const LIGHT_PREFIX = '__light:';
+function lightWeeks(){
+  const start = parseDateKey(planStartKey()).getTime();
+  return Object.keys(state.exerciseSwaps || {}).filter(k=> k.startsWith(LIGHT_PREFIX) && state.exerciseSwaps[k])
+    .map(k=> Math.round((parseDateKey(k.slice(LIGHT_PREFIX.length)).getTime() - start) / (7*86400000))).filter(n=> n>=0).sort((a, b)=> a-b);
+}
+function setLightWeek(mondayKey, on){
+  const swaps = {...state.exerciseSwaps};
+  if(on) swaps[LIGHT_PREFIX+mondayKey] = true; else delete swaps[LIGHT_PREFIX+mondayKey];
+  state.exerciseSwaps = swaps;
+  if(state.week){ state.week = regenerateUpcomingWeek(); state.doneCount = computeDoneCount(); }
+  saveProfileToCloud();
+}
 function mondayOf(date){
   const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
   d.setDate(d.getDate() - (d.getDay()+6)%7);
@@ -7418,7 +7543,7 @@ function weeklyRunMiles(cfg, runDays, n){
   const roomForDays = longest + (runDays-1)*longest*0.55;
   const cap = Math.max(start, Math.min(Math.max(P.weeklyCap*scale, start*1.2), Math.max(start*1.5, start+10), roomForDays));
   const cur = Math.min(cap, start + weeklyBuildStep(cfg, runDays)*buildWeekOf(n));
-  return isRecoveryWeek(n) ? cur*0.8 : cur;
+  return isRecoveryWeek(n, cfg) ? cur*0.8 : cur;
 }
 function qualityRunCount(cfg, runDays, n){
   if(runDays<2) return 0;
@@ -7782,7 +7907,7 @@ function generatePlanWeek(cfg, n){
   const days = cfg.days;
   const week = Array.from({length:7}, ()=>({p:ses('rest','Rest Day','','Día de descanso',''), c:null}));
   if(!days.length) return week;
-  const recovery = isRecoveryWeek(n);
+  const recovery = isRecoveryWeek(n, cfg);
   // Run + lift days are run days that also get a lifting workout: at least that many runs, and the rest
   // of the days split as usual.
   const both = (cfg.runLiftDays||[]).filter(d=> days.includes(d));
@@ -7957,7 +8082,7 @@ function generatePlanWeek(cfg, n){
 // to set up each exercise.
 const LIFT_SET_SECS = {warm:105, work:135, heavy:175, top:210, down:120}, OTHER_SET_SECS = 115, SETUP_SECS = 30;
 function liftMinutes(cfg, wave, n){
-  const recovery = isRecoveryWeek(n), easy = recovery || !!wave && wave.pos==='recovery';
+  const recovery = isRecoveryWeek(n, cfg), easy = recovery || !!wave && wave.pos==='recovery';
   const wanted = exercisesWanted(cfg, wave, n);
   const count = wave && wave.pos==='recovery' ? 4 : wanted || AUTO_EXERCISES[cfg.level];
   const main = cfg.equipment==='bodyweight' ? Math.max(2, 4 + (cfg.level==='beginner' ? -1 : cfg.level==='advanced' ? 1 : 0) - (recovery ? 1 : 0)) * OTHER_SET_SECS
@@ -7977,7 +8102,7 @@ function withRealMinutes(p, date){
     if(liftTimeCache.size>400) liftTimeCache.clear();
     // (Only read from the plan -- never exercisesForSession here: that gives every lift it hasn't seen a
     // starting weight, and this runs as the app opens, before the user's own settings and workouts are in.)
-    const ladder = pyramidLadder(liftWaveFor(p, date) || {deload: isRecoveryWeek(planWeekIndex(date))}, planLevel()).reduce((t, st)=> t + LIFT_SET_SECS[st[2]], 0);
+    const ladder = pyramidLadder(liftWaveFor(p, date) || {deload: isRecoveryWeek(planWeekIndex(date), planConfig())}, planLevel()).reduce((t, st)=> t + LIFT_SET_SECS[st[2]], 0);
     const secs = withKeptAdds(applyStandingSwaps(plannedExercises(p, date) || []), p, date).reduce((t, ex, i)=> t + SETUP_SECS
       + (i===0 && !ex.bodyweight && ex.durationSec==null ? ladder : ex.sets*OTHER_SET_SECS), 0);
     mins = Math.max(10, Math.round(secs/300)*5);
@@ -8011,7 +8136,7 @@ const FOCUS_ROTATION = {
 // arm-strength lift an arms slot.
 const FOCUS_SLOTS = {hpush:['hpush'], squat:['squat'], deadlift:['deadlift','hinge'], vpush:['vpush'], armstrength:['armstrength','arms']};
 function peakFocusFor(cfg, n){
-  if(isRecoveryWeek(n)) return null;
+  if(isRecoveryWeek(n, cfg)) return null;
   const rot = FOCUS_ROTATION[cfg.strengthFocus] || FOCUS_ROTATION.allround;
   const buildWeek = n - Math.floor((n+1)/4);
   return {movement: rot[buildWeek % rot.length], variant: Math.floor(buildWeek / rot.length)};
@@ -8025,7 +8150,7 @@ function liftTemplateFor(title){ return LIFT_TEMPLATES[title] || LIFT_TEMPLATES[
 function liftWave(lifts, cfg, n){
   if(!lifts.length) return [];
   const focus = peakFocusFor(cfg, n);
-  const deload = isRecoveryWeek(n);
+  const deload = isRecoveryWeek(n, cfg);
   const found = lifts.findIndex(it=>it.peak);
   const peak = found>=0 ? found : Math.ceil((lifts.length-1)/2);
   return lifts.map((_,i)=>({
@@ -8528,7 +8653,7 @@ function plannedExercises(session, date){
     if(lifts.length>3) slots = [lifts[0], lifts[1], lifts[lifts.length-1], slots[slots.length-1]];
   }
   const planWeek = planWeekIndex(d);
-  const recovery = isRecoveryWeek(planWeek);
+  const recovery = isRecoveryWeek(planWeek, planConfig());
   const machineFirst = level==='beginner' && equipment==='gym' && planWeek < MACHINE_WEEKS;
   // A workout that trains a movement twice (Arm Day's two curls) takes the next option the second
   // time, or a close movement's, rather than repeating the same exercise.
@@ -8853,7 +8978,7 @@ function applyPyramid(list, session, date){
   const target = getExerciseTarget(ex, state.intensityIdx);
   if(!target || !target.weight) return list;
   const d = date || TODAY_DATE;
-  const deloadWeek = isRecoveryWeek(planWeekIndex(d));
+  const deloadWeek = isRecoveryWeek(planWeekIndex(d), planConfig());
   const wave = liftWaveFor(session, d) || {pos: deloadWeek ? 'light' : 'build', focus:null, deload: deloadWeek};
   const top = pyramidTop(target);
   const peak = wave.pos==='peak' && !wave.deload;
@@ -9139,12 +9264,12 @@ function activeSession(){
   }
   return todaySession();
 }
-function computeDoneCount(){
+function computeDoneCount(offset){
   // Reads through getDayData() (the same override-aware source Calendar/Progress/Plan all use)
   // rather than state.week[i].completed directly -- a day whose completedOverride was set while it
   // was still "today" (via ensureDayLog(...).completedOverride, not state.week[idx].completed) must
   // still count as done here once it's no longer "today", or the ring undercounts real completions.
-  return weekDates(0).filter(date=>{
+  return weekDates(offset||0).filter(date=>{
     const dd = getDayData(date);
     return dd.p.t !== 'rest' && dd.completed;
   }).length;
@@ -9152,8 +9277,8 @@ function computeDoneCount(){
 // How many workouts this week's plan holds: every training day -- including one already missed, which
 // still counts against the week -- except one the user skipped or moved away (a rest day they chose),
 // plus any other day they planned or logged a workout on.
-function weekWorkoutGoal(){
-  return weekDates(0).filter((date, i)=>{
+function weekWorkoutGoal(offset){
+  return weekDates(offset||0).filter((date, i)=>{
     const dd = getDayData(date);
     if(dd.p.t!=='rest') return true;
     return state.trainingDays.includes(i) && !dd.isCustom && !beforePlanStart(date);
@@ -10746,6 +10871,7 @@ function closeAllOverlays(){
   if(!document.getElementById('tutorialOverlay').hidden) closeTutorial();
   if(!document.getElementById('installOverlay').hidden) closeInstallSheet();
   if(!document.getElementById('streakOverlay').hidden) closeStreakSheet();
+  if(!document.getElementById('recapOverlay').hidden) closeRecap();
   if(!document.getElementById('weatherOverlay').hidden) closeWeatherSheet();
   if(!document.getElementById('moveDemoOverlay').hidden) closeMoveDemo();
   closeWelcomeSheet();
@@ -10799,7 +10925,7 @@ function resetToWelcome(){
   document.getElementById('emailInput').value = '';
   document.getElementById('passwordInput').value = '';
   document.getElementById('emailSignupBtn').disabled = true;
-  document.getElementById('authError').textContent = '';
+  clearAuthMsg();
   document.getElementById('tutorialOverlay').hidden = true;
   authMode = 'signup';
   resetInfoUI();
@@ -11540,6 +11666,7 @@ function renderHome(){
   }
   bindClassRows(document.getElementById('homeClassesWrap'), todayKey, ()=> refreshViews());
   renderTodayHero(eff, effL, workoutGoal, focusExtra);
+  renderRecapCard(eff.t!=='rest' && !mainDone);
   renderFoundingCard();
   renderChecklist();
 }
@@ -11552,7 +11679,7 @@ function checklistItems(){
   let loc = false;
   try{ loc = localStorage.getItem('altiro_weather_ok')==='1' || localStorage.getItem('altiro_loc_asked')==='granted'; }catch(e){}
   return [
-    {k:'workout', done: !!(state.badges && state.badges.first_workout) || computeDoneCount()>0},
+    {k:'workout', done: anyWorkoutLogged() || computeDoneCount()>0}, // (any week's: not undone on a Monday)
     {k:'location', done: loc},
     {k:'reminders', done: !!state.notifications},
     // (In the store app: Apple Health on an iPhone, Health Connect on Android.)
@@ -12998,7 +13125,7 @@ function exMoreAction(ex, act, alt){
     deleteExercises(t.dayKey, resolved.session, [{...before[i], name: ex.name}], ()=>{ setSessionExercises(t, before.filter((_, j)=> j!==i)); rerenderLogPerf(); }, restore);
   } else if(act==='pick' && alt){
     const list = before.slice();
-    list[i] = exerciseFromKey(alt, ex);
+    list[i] = swappedForDay({...before[i], name: ex.name}, alt);
     const kept = keepSwappedSets(t, ex, alt);
     setSessionExercises(t, list);
     rerenderLogPerf();
@@ -14054,7 +14181,7 @@ function weekPlanMetaHtml(weekIdx){
   const mi = weekStats(weekIdx).plannedDistance;
   // Their own workouts: no build / deload cycle, just the miles they've planned.
   if(ownMode()) return mi>0 ? `<span class="week-block-meta">${+mi.toFixed(1)} mi</span>` : '';
-  const deload = isRecoveryWeek(planWeekIndex(dates[0]));
+  const deload = isRecoveryWeek(planWeekIndex(dates[0]), planConfig());
   const phase = deload ? L.planWeekRecovery : L.planWeekBuild;
   return `<span class="week-block-meta"><span class="nowrap">${phase}${termBtn(deload ? 'deload' : 'build')}</span>${mi>0 ? ` <span class="nowrap">· ${+mi.toFixed(1)} mi</span>` : ''}</span>`;
 }
@@ -14062,6 +14189,9 @@ function weekRangeLabel(weekIdx){
   const L = STR[state.lang];
   if(weekIdx===0) return L.weekViewTitle;
   if(weekIdx===1) return L.nextWeekLabel;
+  return weekDatesLabel(weekIdx);
+}
+function weekDatesLabel(weekIdx){
   const dates = weekDates(weekIdx);
   const mo = MONTHS_SHORT[state.lang];
   return dates[0].getMonth()===dates[6].getMonth()
@@ -15338,7 +15468,9 @@ function renderWorkoutPreview(){
     const blockStarts = exercises.map((_, i)=> !(wpSs[i] && !wpSs[i].first));
     const dragHtml = canEdit && blockStarts.filter(Boolean).length>=2 ? `<span class="drag-handle ex-drag" title="${escapeHtml(L.exDragHint)}" aria-label="${escapeHtml(L.exDragHint)}">${ICONS.grip}</span>` : '';
     document.getElementById('wpExerciseList').innerHTML = exercises.map((ex, i)=>{
-      const note = ex.swappedFrom
+      const note = ex.insteadOf
+        ? `<div class="wp-ex-note">${escapeHtml(L[wp.dayKey===dateKey(TODAY_DATE) ? 'wpReplacesToday' : 'wpReplacesDay'].replace('{name}', ()=> liftDisplayName(ex.insteadOf.key, ex.insteadOf.name)))}<button class="btn-text" type="button" data-undo-day="${i}">${L.wpUndo}</button></div>`
+        : ex.swappedFrom
         ? `<div class="wp-ex-note">${escapeHtml(L.wpReplaces.replace('{name}', exerciseDisplayName(ex.swappedFrom)))}<button class="btn-text" type="button" data-undo-swap="${escapeHtml(ex.swappedFrom)}">${L.wpUndo}</button></div>`
         : ex.kept ? `<div class="wp-ex-note">${escapeHtml(keptAddWhere(session, L.keptInPlan))} <button class="btn-text" type="button" data-stop-keep="${escapeHtml(ex.key)}">${escapeHtml(L.keptStop)}</button></div>`
         : '';
@@ -15572,6 +15704,42 @@ function saveWorkoutExercises(r, list){
   writeDaySlot(date, {p, c: slot.c, completed: slot.completed, isCustom: true});
   cloudSavePlannedSession(wp.dayKey, p);
 }
+// An exercise as it's kept in a workout's own list (without what's worked out each time it's shown).
+function savedExercise(ex){ const c = {...ex}; delete c.swappedFrom; delete c.pyramid; delete c.ownOf; return c; }
+// Swapped for one day: what takes ex's place in that workout. It remembers the one it replaced (insteadOf),
+// so the swap can be undone later too, with the first one's own sets and reps. Swapped back: just that one.
+function swappedForDay(ex, choice){
+  const was = ex.insteadOf || savedExercise(ex);
+  if(choice===was.key) return {...was};
+  // (A move swapped in for one of the user's own stays theirs: its numbers stay in this workout.)
+  return {...exerciseFromKey(choice, ex), ...(ex.fromPlan ? {} : {fromPlan: false}), insteadOf: was};
+}
+// Puts back what a change in the preview did (its Undo): the workout started on this phone, with every set
+// typed and ticked, then `back`, then whatever's on screen.
+function previewUndo(dayKey, back){
+  let draft = null;
+  try{ draft = localStorage.getItem(LOG_DRAFT_KEY); }catch(e){}
+  return ()=>{
+    if(draft) try{ localStorage.setItem(LOG_DRAFT_KEY, draft); }catch(e){}
+    back();
+    refreshViews();
+    if(wp && wp.dayKey===dayKey && !document.getElementById('workoutPreviewOverlay').hidden){ wp.editIdx = null; wp.choice = null; wp.changed = true; renderWorkoutPreview(); }
+    else if(!document.getElementById('logPerfOverlay').hidden) rerenderLogPerf();
+  };
+}
+function undoDaySwap(idx){
+  const r = previewedWorkout();
+  if(!r) return;
+  const list = exercisesForSession(r.session, parseDateKey(wp.dayKey)).slice(), ex = list[idx];
+  if(!ex || !ex.insteadOf) return;
+  keepSwappedSets({dayKey: wp.dayKey, ...(wp.target || {kind:'primary', id:null})}, ex, ex.insteadOf.key);
+  list[idx] = {...ex.insteadOf};
+  saveWorkoutExercises(r, list);
+  wp.editIdx = null; wp.choice = null; wp.changed = true;
+  refreshViews();
+  renderWorkoutPreview();
+  showToast(STR[state.lang].exerciseChangedToast);
+}
 function applyExerciseChange(idx, choice, scope){
   const r = previewedWorkout();
   const date = parseDateKey(wp.dayKey);
@@ -15582,10 +15750,19 @@ function applyExerciseChange(idx, choice, scope){
     wpDeleteKept(r, exercises.slice(), [ex]);
     return;
   }
+  const L = STR[state.lang], dayKey = wp.dayKey, today = dayKey===dateKey(TODAY_DATE);
+  const original = ex.swappedFrom || ex.key, stood = state.exerciseSwaps && state.exerciseSwaps[original];
+  let t = null;
+  const undo = previewUndo(dayKey, ()=>{
+    if(scope!=='all'){ setSessionExercises(t, exercises.map(savedExercise)); return; }
+    const swaps = {...state.exerciseSwaps};
+    if(stood) swaps[original] = stood; else delete swaps[original];
+    state.exerciseSwaps = swaps;
+    saveProfileToCloud();
+  });
   // (The workout already started: the sets done of it so far are kept.)
-  if(choice!=='skip' && choice!==ex.key) keepSwappedSets({dayKey: wp.dayKey, ...(wp.target || {kind:'primary', id:null})}, ex, choice);
+  const kept = choice!=='skip' && choice!==ex.key ? keepSwappedSets({dayKey, ...(wp.target || {kind:'primary', id:null})}, ex, choice) : 0;
   if(scope==='all'){
-    const original = ex.swappedFrom || ex.key;
     const swaps = {...state.exerciseSwaps};
     if(choice===original) delete swaps[original];
     else swaps[original] = choice;
@@ -15594,14 +15771,18 @@ function applyExerciseChange(idx, choice, scope){
   } else {
     const list = exercises.slice();
     if(choice==='skip') list.splice(idx, 1);
-    // (A move swapped in for one of the user's own stays theirs: its numbers stay in this workout.)
-    else list[idx] = ex.fromPlan ? exerciseFromKey(choice, ex) : {...exerciseFromKey(choice, ex), fromPlan: false};
+    else list[idx] = swappedForDay(ex, choice);
     saveWorkoutExercises(r, list);
+    t = {dayKey, ...(wp.target || {kind:'primary', id:null})}; // (a run + lift day's workout gets its own place once it's changed)
   }
   wp.editIdx = null; wp.choice = null; wp.changed = true;
   refreshViews();
   renderWorkoutPreview();
-  showToast(STR[state.lang].exerciseChangedToast);
+  if(choice===ex.key) return;
+  const says = choice==='skip' ? L[scope==='all' ? 'wpSkippedEvery' : today ? 'exRemovedToast' : 'exRemovedDayToast'].replace('{name}', ()=> ex.name)
+    : L[kept ? (kept===1 ? 'exSwappedKeptOne' : 'exSwappedKept') : scope==='all' ? 'exSwappedEveryToast' : today ? 'exSwappedToast' : 'exSwappedDayToast']
+      .replace('{name}', ()=> exerciseDisplayName(choice)).replace('{ex}', ()=> ex.name).replace('{n}', kept);
+  showToastWithUndo(says, undo);
 }
 document.getElementById('wpExerciseSection').addEventListener('click', (e)=>{
   const rm = e.target.closest('[data-wp-remove]');
@@ -15673,10 +15854,15 @@ document.getElementById('wpExerciseSection').addEventListener('click', (e)=>{
     showToast(keptAddWhere(r.session, STR[state.lang].keptStopped).replace('{ex}', ()=> exerciseDisplayName(key)));
     return;
   }
+  const undoDay = e.target.closest('[data-undo-day]');
+  if(undoDay){ undoDaySwap(parseInt(undoDay.getAttribute('data-undo-day'), 10)); return; }
   const undo = e.target.closest('[data-undo-swap]');
   if(undo){
-    const swaps = {...state.exerciseSwaps};
-    delete swaps[undo.getAttribute('data-undo-swap')];
+    const from = undo.getAttribute('data-undo-swap'), swaps = {...state.exerciseSwaps};
+    // (The workout already started: the sets done of the one going out are kept, and the first one's come back.)
+    const r = previewedWorkout(), now = r && (exercisesForSession(r.session, parseDateKey(wp.dayKey)) || []).find(ex=> ex.swappedFrom===from);
+    if(now) keepSwappedSets({dayKey: wp.dayKey, ...(wp.target || {kind:'primary', id:null})}, now, from);
+    delete swaps[from];
     state.exerciseSwaps = swaps;
     saveProfileToCloud();
     wp.changed = true;
@@ -21934,7 +22120,7 @@ document.getElementById('checkEmailResendBtn').addEventListener('click', async f
 document.getElementById('checkEmailChangeBtn').addEventListener('click', ()=>{
   hideCheckEmail();
   authMode = 'signup';
-  document.getElementById('authError').textContent = '';
+  clearAuthMsg();
   updateAuthModeUI();
   const input = document.getElementById('emailInput'); input.focus(); input.select();
 });
@@ -21946,26 +22132,75 @@ function showResendConfirm(email){
 document.getElementById('resendConfirmBtn').addEventListener('click', async function(){
   const L = STR[state.lang];
   const email = (document.getElementById('emailInput').value.trim() || this.dataset.email || '');
-  const errEl = document.getElementById('authError');
   if(!email){ document.getElementById('emailInput').focus(); return; }
   this.disabled = true;
   try{
     const { error } = await sb.auth.resend({ type: 'signup', email, options: { emailRedirectTo: authRedirectUrl() } });
     if(error) throw error;
     if(!readPendingSignup()) savePendingSignup(email);
-    errEl.style.color = 'var(--ok-icon)';
-    errEl.textContent = L.resendSentMsg;
+    showAuthMsg(L.resendSentMsg, {ok: true});
   }catch(err){
-    errEl.style.color = 'var(--accent)';
-    errEl.textContent = authErrorText(err);
+    showAuthMsg(authErrorText(err));
   }finally{ this.disabled = false; }
 });
 
-// Supabase's own wording, except when it's about the email limit -- say what that means in plain words.
-function authErrorText(err){
-  const msg = (err && err.message) || '';
-  if((err && (err.status===429 || err.code==='over_email_send_rate_limit')) || /rate limit/i.test(msg)) return STR[state.lang].emailRateLimitMsg;
-  return msg || 'Something went wrong.';
+// ---- Sign-in messages: what's wrong in plain words, next to what it's about, with a way on ----
+// o: {ok (good news), at (the element it goes under), bad: [fields to outline], fix: [label, what it does], tip}.
+function showAuthMsg(text, o){
+  o = o || {};
+  const $ = id=> document.getElementById(id), box = $('authMsg'), fix = $('authMsgFix'), tip = $('authMsgTip');
+  clearAuthMsg();
+  $(o.at || 'emailSignupBtn').after(box);
+  box.classList.toggle('ok', !!o.ok);
+  $('authMsgMark').setAttribute('d', o.ok ? 'M6.6 10.4l2.3 2.2 4.5-4.8' : 'M10 6v4.8M10 13.7v.1');
+  $('authError').textContent = text;
+  (o.bad || []).forEach(id=> $(id).classList.add('bad'));
+  fix.hidden = !o.fix; fix.textContent = o.fix ? o.fix[0] : ''; fix.onclick = o.fix ? o.fix[1] : null;
+  tip.hidden = !o.tip; tip.textContent = o.tip || '';
+  box.classList.toggle('resets', !!o.resets);
+  box.hidden = false;
+  if(box.scrollIntoView) box.scrollIntoView({block: 'nearest', behavior: 'smooth'});
+}
+function clearAuthMsg(){
+  const $ = id=> document.getElementById(id);
+  $('authMsg').hidden = true; $('authError').textContent = '';
+  ['emailInput', 'passwordInput'].forEach(id=> $(id).classList.remove('bad'));
+}
+// Which problem it is: {kind, text}. Supabase's own words are in English only, and for developers.
+function authProblem(err){
+  const L = STR[state.lang], msg = String((err && err.message) || ''), code = (err && err.code) || '', status = err && err.status;
+  const is = (kind, text)=> ({kind, text});
+  if(code==='over_email_send_rate_limit' || /email rate limit/i.test(msg)) return is('wait', L.emailRateLimitMsg);
+  if(code==='over_request_rate_limit' || /request rate limit/i.test(msg)) return is('wait', L.authTooMany);
+  if(status===429 || /rate limit|for security purposes/i.test(msg)) return is('wait', /seconds|request/i.test(msg) ? L.authTooMany : L.emailRateLimitMsg);
+  if(code==='invalid_credentials' || /invalid login credentials/i.test(msg)) return is('match', L.authNoMatch);
+  if(code==='user_already_exists' || code==='email_exists' || /already (been )?registered/i.test(msg)) return is('have', L.authHaveAccount);
+  if(code==='same_password' || /different from the old password/i.test(msg)) return is('password', L.authSamePassword);
+  if(code==='weak_password' || /password should/i.test(msg)){
+    const n = msg.match(/at least (\d+) char/i);
+    return is('password', n ? L.authShortPassword.replace('{n}', n[1]) : L.authWeakPassword);
+  }
+  if(code==='email_address_invalid' || /(invalid format|email address .*invalid|validate email)/i.test(msg)) return is('email', L.authBadEmail);
+  if((err && err.name==='AuthRetryableFetchError') || status>=500 || /failed to fetch|load failed|networkerror|network request failed/i.test(msg) || navigator.onLine===false) return is('offline', L.authOffline);
+  // (Anything else, with what Supabase said, so it can be looked into.)
+  return is('other', msg ? `${L.authUnknown} (${msg})` : L.authUnknown);
+}
+function authErrorText(err){ return authProblem(err).text; }
+function showAuthProblem(err, again, at){
+  const L = STR[state.lang], p = authProblem(err), $ = id=> document.getElementById(id);
+  const google = !$('googleSignInBtn').hidden, apple = !$('appleSignInBtn').hidden;
+  const tip = google && apple ? L.authTipBoth : google ? L.authTipGoogle : '';
+  if(p.kind==='match') showAuthMsg(p.text, {at: 'passwordInput', bad: ['emailInput', 'passwordInput'], tip, resets: true, fix: [L.authResetBtn, ()=> $('forgotPasswordBtn').click()]});
+  else if(p.kind==='have') showAuthMsg(p.text, {at: 'emailInput', bad: ['emailInput'], tip, fix: [L.authSignInInstead, ()=>{
+    authMode = 'signin';
+    clearAuthMsg();
+    updateAuthModeUI();
+    updateEmailSignupBtn();
+    $('passwordInput').focus();
+  }]});
+  else if(p.kind==='password') showAuthMsg(p.text, {at: 'passwordInput', bad: ['passwordInput']});
+  else if(p.kind==='email') showAuthMsg(p.text, {at: 'emailInput', bad: ['emailInput']});
+  else showAuthMsg(p.text, {at, fix: p.kind==='offline' && again ? [L.authTryAgain, again] : null});
 }
 /* ---------------- forgot password ---------------- */
 // "Forgot password?" emails a reset link back to this site; the link signs the user in, and the app
@@ -21973,11 +22208,9 @@ function authErrorText(err){
 document.getElementById('forgotPasswordBtn').addEventListener('click', async function(){
   const L = STR[state.lang];
   const email = document.getElementById('emailInput').value.trim();
-  const errEl = document.getElementById('authError');
   document.getElementById('resendConfirmBtn').hidden = true;
   if(!email){
-    errEl.style.color = 'var(--accent)';
-    errEl.textContent = L.forgotNeedEmail;
+    showAuthMsg(L.forgotNeedEmail, {at: 'emailInput', bad: ['emailInput']});
     document.getElementById('emailInput').focus();
     return;
   }
@@ -21985,11 +22218,9 @@ document.getElementById('forgotPasswordBtn').addEventListener('click', async fun
   try{
     const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: authRedirectUrl() });
     if(error) throw error;
-    errEl.style.color = 'var(--ok-icon)';
-    errEl.textContent = L.resetSentMsg;
+    showAuthMsg(L.resetSentMsg, {ok: true, at: 'passwordInput'});
   }catch(err){
-    errEl.style.color = 'var(--accent)';
-    errEl.textContent = authErrorText(err);
+    showAuthProblem(err, ()=> document.getElementById('forgotPasswordBtn').click());
   }finally{ this.disabled = false; }
 });
 function openNewPasswordSheet(){
@@ -22040,7 +22271,7 @@ function openReturningSignIn(){
   hideCheckEmail();
   accountReturning = true;
   authMode = 'signin';
-  document.getElementById('authError').textContent = '';
+  clearAuthMsg();
   document.getElementById('resendConfirmBtn').hidden = true;
   updateAuthModeUI();
   showScreen('onb-account');
@@ -22051,13 +22282,13 @@ document.getElementById('toggleAuthMode').addEventListener('click', ()=>{
   if(accountReturning && authMode==='signin'){
     accountReturning = false;
     authMode = 'signup';
-    document.getElementById('authError').textContent = '';
+    clearAuthMsg();
     updateAuthModeUI();
     showScreen('onb-goal');
     return;
   }
   authMode = authMode==='signup' ? 'signin' : 'signup';
-  document.getElementById('authError').textContent = '';
+  clearAuthMsg();
   updateAuthModeUI();
 });
 
@@ -22725,6 +22956,26 @@ async function readWorkoutData(){
     sb.from('progression_targets').select('*').eq('user_id', state.userId),
   ]);
 }
+// A workout as it's kept in the account: by its English name only. One of the plan's own gets its Spanish
+// name back; any other is as it was typed.
+const PLAN_RUN_ES = {'Brisk Walk':'Caminata rápida', 'Walk + Jog':'Caminar + trotar', 'Long Run':'Carrera larga', 'Recovery Jog':'Trote de recuperación',
+  'Easy Run':'Carrera suave', 'Easy Run + Strides':'Carrera suave + progresiones', 'Tempo Run':'Carrera de tempo', 'Interval Run':'Carrera de intervalos',
+  'Fartlek Run':'Fartlek', 'Hill Repeats':'Repeticiones en cuesta'};
+const PLAN_DETAIL_ES = [[/· the longer easy one$/, '· la suave más larga'], [/ x 20s strides$/, ' x 20s progresiones'], [/ mi at tempo pace$/, ' mi a ritmo de tempo'],
+  [/ x 1 min fast$/, ' x 1 min rápido'], [/ x 60s uphill$/, ' x 60s en subida'],
+  ...Object.keys(FULL_FOCUS_LABEL.en).map(k=> [new RegExp(`· ${FULL_FOCUS_LABEL.en[k]}$`), `· ${FULL_FOCUS_LABEL.es[k]}`])];
+let planNamesEs = null;
+function savedSession(type, title, detail){
+  if(!planNamesEs){
+    planNamesEs = new Map(Object.entries(PLAN_RUN_ES).map(([en, es])=> ['run:'+en, es]));
+    Object.values(LIFT_SESSIONS).forEach(x=> planNamesEs.set('strength:'+x.en, x.es));
+    Object.values(COMPANION).forEach(make=>{ const c = make(); planNamesEs.set(c.t+':'+c.en.title, c.es.title); });
+    planNamesEs.set('run:'+STR.en.gpsRunTitle, STR.es.gpsRunTitle);
+    planNamesEs.set('strength:'+STR.en.loggedLiftTitle, STR.es.loggedLiftTitle);
+  }
+  const d = detail || '', es = planNamesEs.get(type+':'+title);
+  return ses(type, title, d, es || title, es ? PLAN_DETAIL_ES.reduce((t, [from, to])=> t.replace(from, to), d) : d);
+}
 function takeWorkoutData(work){
   const [logsRes, extrasRes, targetsRes] = work;
   workSeen = logsRes.data && extrasRes.data ? workDataKey(work) : null;
@@ -22735,7 +22986,7 @@ function takeWorkoutData(work){
         const key = row.log_date; // Postgres `date` serializes as 'YYYY-MM-DD', same shape as dateKey()
         if(row.id) rememberWorkoutLogRow(key, row.id);
         const customSession = row.planned_type
-          ? ses(row.planned_type, row.planned_title, row.planned_detail||'', row.planned_title, row.planned_detail||'')
+          ? savedSession(row.planned_type, row.planned_title, row.planned_detail)
           : null;
         // (Kept even when empty: a "log as you go" workout started before its first exercise was added.)
         if(customSession && Array.isArray(row.planned_exercises) && (row.planned_exercises.length || row.planned_type==='strength')) customSession.exercises = row.planned_exercises;
@@ -22785,9 +23036,8 @@ function takeWorkoutData(work){
       Object.values(state.dayLog).forEach(log=>{ log.extraWorkouts = []; });
       extras.forEach(row=>{
         const key = row.log_date;
-        const session = ses(row.session_type, row.title, row.detail||'', row.title, row.detail||'');
+        const session = savedSession(row.session_type, row.title, row.detail);
         if(row.exercises) session.exercises = row.exercises;
-        if(isStretch({session})) session.es = COMPANION.mobility().es; // (saved by its English name)
         if(row.session_type==='interval' && row.interval_rounds!=null){
           session.interval = {rounds: row.interval_rounds, workSec: row.interval_work_sec, restSec: row.interval_rest_sec,
             ...(Array.isArray(row.interval_sets) && row.interval_sets.length ? {sets: row.interval_sets} : {})};
@@ -23742,9 +23992,7 @@ function handleAppLink(url){
     openReturningSignIn();
     const pending = readPendingSignup();
     if(pending) document.getElementById('emailInput').value = pending.email;
-    const errEl = document.getElementById('authError');
-    errEl.style.color = 'var(--ok-icon)';
-    errEl.textContent = STR[state.lang].emailConfirmedSignInMsg;
+    showAuthMsg(STR[state.lang].emailConfirmedSignInMsg, {ok: true, at: 'authDivider'});
   }
 }
 (function(){
@@ -24091,7 +24339,7 @@ async function oauthSignIn(btn, provider, labelKey){
   const L = STR[state.lang];
   btn.disabled = true;
   labelEl.textContent = L.signingInMsg;
-  document.getElementById('authError').textContent = '';
+  clearAuthMsg();
   const native = isNativeShell() && window.supabase && window.supabase.createClient;
   // On an iPhone: Apple's own sign-in sheet for Apple; Google in a browser window inside the app (Apple
   // turns away apps that send people out to Safari to sign in).
@@ -24119,7 +24367,7 @@ async function oauthSignIn(btn, provider, labelKey){
   if(error){
     // A provider not switched on in the Supabase dashboard (Authentication -> Providers): say so
     // rather than fake success.
-    document.getElementById('authError').textContent = error.message;
+    showAuthProblem(error, ()=> btn.click(), 'authProviders');
     btn.disabled = false;
     labelEl.textContent = L[labelKey];
   }
@@ -24173,7 +24421,7 @@ function androidGoogleSignIn(){
 }
 // 'done' (signed in, or an error shown), 'cancel' (the sheet closed), or 'fallback' (use the browser way).
 async function googleSheetSignIn(btn, labelEl, labelKey){
-  const L = STR[state.lang], errEl = document.getElementById('authError'), P = androidGoogleSignIn();
+  const L = STR[state.lang], P = androidGoogleSignIn();
   const restore = ()=>{ btn.disabled = false; labelEl.textContent = L[labelKey]; };
   let idToken, nonce;
   try{
@@ -24201,8 +24449,7 @@ async function googleSheetSignIn(btn, labelEl, labelKey){
     signingUp = false;
     trackGoogleSheetError('supabase', e);
     restore();
-    errEl.style.color = 'var(--accent)';
-    errEl.textContent = L.oauthFailedMsg;
+    showAuthMsg(L.oauthFailedMsg, {at: 'authProviders'});
   }
   return 'done';
 }
@@ -24214,7 +24461,7 @@ function trackGoogleSheetError(step, e){
   heycatchCall(a=> a.trackEvent('google_sheet_error', props));
 }
 async function appleSheetSignIn(btn, labelEl, labelKey){
-  const L = STR[state.lang], errEl = document.getElementById('authError');
+  const L = STR[state.lang];
   const restore = ()=>{ btn.disabled = false; labelEl.textContent = L[labelKey]; };
   let res;
   try{
@@ -24224,7 +24471,7 @@ async function appleSheetSignIn(btn, labelEl, labelKey){
   }catch(e){
     restore();
     // (Closing Apple's sheet isn't an error.)
-    if(!(e && (e.code==='SIGN_IN_CANCELED' || /cancel/i.test(e.message || '')))){ errEl.style.color = 'var(--accent)'; errEl.textContent = L.oauthFailedMsg; }
+    if(!(e && (e.code==='SIGN_IN_CANCELED' || /cancel/i.test(e.message || ''))))showAuthMsg(L.oauthFailedMsg, {at: 'authProviders'});
     return;
   }
   signingUp = true; // (enterSignedIn below, once the name is on the account -- not the auth event)
@@ -24241,8 +24488,7 @@ async function appleSheetSignIn(btn, labelEl, labelKey){
   }catch(e){
     signingUp = false;
     restore();
-    errEl.style.color = 'var(--accent)';
-    errEl.textContent = L.oauthFailedMsg;
+    showAuthMsg(L.oauthFailedMsg, {at: 'authProviders'});
   }
 }
 async function finishOAuthReturn(u){
@@ -24266,9 +24512,7 @@ async function finishOAuthReturn(u){
   }
   if(state.signedIn) return;
   openReturningSignIn();
-  const errEl = document.getElementById('authError');
-  errEl.style.color = 'var(--accent)';
-  errEl.textContent = q.get('error_description') || STR[state.lang].oauthFailedMsg;
+  showAuthMsg(q.get('error_description') || STR[state.lang].oauthFailedMsg, {at: 'authProviders'});
 }
 // Which sign-in buttons show: Apple once it's switched on in Supabase (Authentication -> Providers), Google
 // unless it's switched off. Asked when the sign-in screen first opens (not on every start), and
@@ -24303,8 +24547,8 @@ function updateEmailSignupBtn(){
   const pw = document.getElementById('passwordInput').value;
   document.getElementById('emailSignupBtn').disabled = !(email.includes('@') && email.length>4 && pw.length>=4);
 }
-document.getElementById('emailInput').addEventListener('input', updateEmailSignupBtn);
-document.getElementById('passwordInput').addEventListener('input', updateEmailSignupBtn);
+// (Typing again: what was said about it before goes.)
+['emailInput', 'passwordInput'].forEach(id=> document.getElementById(id).addEventListener('input', ()=>{ updateEmailSignupBtn(); clearAuthMsg(); }));
 // Every way of arriving signed in -- a saved session on page load, email sign-in, coming back from
 // Google -- goes through enterSignedIn(). Supabase ALSO reports each of those as a SIGNED_IN event
 // (and again whenever the tab comes back into view), so a given user's data is only loaded once --
@@ -24421,9 +24665,7 @@ document.getElementById('emailSignupBtn').addEventListener('click', async functi
   const L = STR[state.lang];
   const email = document.getElementById('emailInput').value.trim();
   const password = document.getElementById('passwordInput').value;
-  const errEl = document.getElementById('authError');
-  errEl.style.color = 'var(--accent)';
-  errEl.textContent = '';
+  clearAuthMsg();
   document.getElementById('resendConfirmBtn').hidden = true;
   btn.disabled = true;
   btn.textContent = authMode==='signup' ? L.creatingAccountMsg : L.signingInMsg;
@@ -24433,6 +24675,9 @@ document.getElementById('emailSignupBtn').addEventListener('click', async functi
       // signup_source: the confirmation link opens the website; one made in the store app sends them back there.
       const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: authRedirectUrl(), data: { signup_source: isNativeShell() ? 'app' : 'web', altiro_answers: signupAnswers(), ...(pendingPromo() ? {promo_code: pendingPromo()} : {}) } } }).finally(()=>{ signingUp = false; });
       if(error) throw error;
+      // An email that already has an account: Supabase sends nothing and says so only by a user with no ways
+      // to sign in. (It used to go on to "Check your email", for an email that never came.)
+      if(!data.session && data.user && Array.isArray(data.user.identities) && !data.user.identities.length) throw {code: 'user_already_exists'};
       if(!data.session){
         // Email confirmation is required by this Supabase project's Auth settings --
         // there's no session yet, so don't pretend the user is signed in.
@@ -24450,14 +24695,13 @@ document.getElementById('emailSignupBtn').addEventListener('click', async functi
       await enterSignedIn(data.user);
     }
   }catch(err){
-    errEl.style.color = 'var(--accent)';
     // Signing in before confirming: say so plainly, and offer a new link.
     if(/not confirmed/i.test(err.message || '') || err.code==='email_not_confirmed'){
       // (The account exists and the password is right: the same Check your email step as after signing up.)
       showCheckEmail(email, password, L.emailNotConfirmedMsg);
       return;
     }
-    errEl.textContent = authErrorText(err);
+    showAuthProblem(err, ()=> btn.click());
   }finally{
     btn.disabled = false;
     updateAuthModeUI();
@@ -25958,6 +26202,237 @@ function streakNudge(doneToday){
   if(s>0) return (r===1 ? L.heroSubMoreOne : L.heroSubMoreMany).replace('{r}', r).replace('{n}', s+1);
   return (r===1 ? (have ? L.heroSubStartOne : L.heroSubStartJustOne) : L.heroSubStartMany).replace('{r}', r);
 }
+/* ---------------- your week: the recap, on Sunday and Monday ---------------- */
+// On Sunday it's the week just ending (which can still get a workout), on Monday the one that ended yesterday.
+// Its card is on Today until it's done with (Done, or a lighter week chosen) or Tuesday comes.
+const RECAP_KEY = 'altiro_recap_done';
+const RECAP_CHECK = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 10.5l3.6 3.5L15.5 6"/></svg>';
+function recapMonday(off){ return dateKey(weekDates(off)[0]); }
+function recapSeen(){
+  try{ const s = JSON.parse(localStorage.getItem(RECAP_KEY)||'null'); return s && s.uid===(state.userId||'') ? s.week : ''; }catch(e){ return ''; }
+}
+function setRecapSeen(week){ try{ localStorage.setItem(RECAP_KEY, JSON.stringify({uid: state.userId||'', week})); }catch(e){} }
+// The week as the card and the sheet both tell it, or null when there's nothing to tell: another day of the
+// week, not signed in, the account's workouts not read (no signal), before a first workout ever, or a week with
+// nothing planned or done.
+function weekRecap(){
+  const off = TODAY_IDX===6 ? 0 : TODAY_IDX===0 ? -1 : null;
+  if(off==null || !state.signedIn || !state.userId || !profileKnown || !workSeen || tour.on || !anyWorkoutLogged()) return null;
+  const days = weekDates(off).map(date=>{
+    const dd = getDayData(date), status = dayDataStatus(dd), done = dd.p.t!=='rest' && dd.completed;
+    return {date, key: dd.key, session: dd.p, done, open: dd.isToday && !done && dd.p.t!=='rest', missed: status==='missed'};
+  });
+  const done = computeDoneCount(off), goal = Math.max(weekWorkoutGoal(off), done);
+  if(!goal) return null;
+  const today = days.find(d=> d.open) || null, monday = weekDates(off)[0], have = workoutsInWeek(monday), need = streakWeekNeed(monday);
+  return {off, week: recapMonday(off), days, done, goal, today, have, need, paused: weekPaused(monday),
+    quiet: (done + (today ? 1 : 0))*2 < goal};
+}
+function recapCount(r){
+  const L = STR[state.lang];
+  if(ownMode() && r.goal===r.done) return r.done===1 ? L.recapOwnOne : L.recapOwn.replace('{c}', r.done);
+  return L[r.goal===1 ? 'recapDoneOne' : 'recapDone'].replace('{c}', r.done).replace('{n}', r.goal);
+}
+// More workouts than any week before it (with at least two of those to go by).
+function recapBestWeek(r){
+  const first = earliestLogMonday(), at = weekDates(r.off)[0];
+  let weeks = 0;
+  for(let m = new Date(at.getFullYear(), at.getMonth(), at.getDate()-7); m >= first; m = new Date(m.getFullYear(), m.getMonth(), m.getDate()-7)){
+    const n = workoutsInWeek(m);
+    if(n >= r.have) return false;
+    if(n) weeks++;
+  }
+  return weeks>=2 && r.have>=2;
+}
+function recapLine(r){
+  const L = STR[state.lang];
+  if(r.today) return r.done+1>=r.goal ? L.recapFinish.replace('{name}', ()=> ST(r.today.session).title) : L.recapStill;
+  if(r.quiet || !r.done) return r.off ? L.recapFreshNow : r.done && r.need - r.have===1 ? L.recapStill : L.recapFreshNext;
+  if(recapBestWeek(r)) return L.recapBest;
+  return r.done>=r.goal ? L.recapAll : L.recapSome;
+}
+function recapDotsHtml(r){
+  const L = STR[state.lang], names = r.days.filter(d=> d.done).map(d=> DAY_NAMES_FULL[state.lang][(d.date.getDay()+6)%7]);
+  return `<div class="rc-dots" role="img" aria-label="${escapeHtml(names.length ? L.recapDays.replace('{days}', names.join(', ')) : L.recapNoDays)}">${r.days.map((d, i)=>
+    `<i><b class="${d.done ? 'on' : d.missed ? 'miss' : d.open ? 'now' : ''}">${d.done ? RECAP_CHECK : ''}</b>${DAY_NAMES_FULL[state.lang][i].charAt(0)}</i>`).join('')}</div>`;
+}
+// (toDo: today's workout is still to start, or yesterday's can be done today -- that button stays first, and
+// this goes under it.)
+function renderRecapCard(toDo){
+  const el = document.getElementById('recapCard'), hero = document.getElementById('todayHero'), L = STR[state.lang];
+  const r = weekRecap(), show = !!r && recapSeen()!==r.week;
+  el.hidden = !show;
+  if(!show){ el.innerHTML = ''; return; }
+  const below = toDo || !!workoutUnderway() || !!missedToOffer();
+  if(below) hero.after(el); else hero.before(el);
+  el.classList.toggle('below', below);
+  el.innerHTML = `<div class="rc-eb">${L.recapTitle} · ${weekDatesLabel(r.off)}</div>
+    <div class="rc-title">${r.done ? recapCount(r) : L.recapQuiet}</div>
+    <div class="rc-sub">${escapeHtml(recapLine(r))}</div>
+    ${recapDotsHtml(r)}
+    <button class="btn ${below ? 'btn-ghost' : 'btn-primary'}" id="recapOpenBtn" type="button">${L.recapSee}</button>`;
+  document.getElementById('recapOpenBtn').addEventListener('click', openRecap);
+}
+// Time, weight lifted and miles run: the ones there are.
+function recapTiles(r){
+  const L = STR[state.lang], out = [];
+  let min = 0, lifted = 0, miles = 0;
+  r.days.forEach(d=>{
+    if(d.date > TODAY_DATE) return;
+    min += dayActivity(d.date).minutes;
+    doneWorkoutsOn(d.key).forEach(it=>{ lifted += loggedLiftVolume(it.perf); if(it.type==='run') miles += Number(it.distance) || 0; });
+  });
+  if(min>=1) out.push({l: L.recapTime, v: fmtActiveTime(min)});
+  if(lifted>=1) out.push({l: L.recapLifted, v: `${lifted>=10000 ? +(lifted/1000).toFixed(1)+'k' : fmtShareNum(lifted)} ${state.weightUnit}`});
+  if(miles>=0.05) out.push({l: L.recapRun, v: distText(miles, 1)});
+  return out;
+}
+// The lift that went up the most this week: the heaviest it's ever been, else more than the time before.
+function recapLiftWin(r){
+  const L = STR[state.lang], from = r.week, to = r.days[6].key;
+  let best = null;
+  liftHistory().forEach(lift=>{
+    const now = lift.days.filter(d=> d.key>=from && d.key<=to), before = lift.days.filter(d=> d.key<from);
+    if(!now.length || !before.length || (state.hiddenLifts||[]).some(k=> sameLift(k, lift.key))) return;
+    const top = Math.max(...now.map(d=> d.top.weight)), most = Math.max(...before.map(d=> d.top.weight)), last = before[before.length-1].top.weight;
+    if(top - last < 0.05) return;
+    const record = top - most >= 0.05, score = (record ? 10 : 0) + (top - last)/last;
+    if(!best || score > best.score) best = {score, n: lift.name, s: (record ? L.recapHeaviest : L.recapUp).replace('{w}', `${fmtLiftWeight(record ? top : top - last)} ${state.weightUnit}`)};
+  });
+  return best;
+}
+function recapRunWin(r){
+  const L = STR[state.lang], from = r.week, runs = k=> doneWorkoutsOn(k).filter(it=> it.type==='run' && it.distance>0).map(it=> ({key: k, mi: Number(it.distance)}));
+  const now = r.days.filter(d=> d.done).flatMap(d=> runs(d.key)).sort((a, b)=> b.mi - a.mi)[0];
+  if(!now) return null;
+  const before = Object.keys(state.dayLog).filter(k=> k<from).flatMap(runs), month = before.filter(x=> daysApart(x.key, from)<=28);
+  const longer = list=> list.length>0 && list.every(x=> now.mi - x.mi >= 0.05);
+  const n = longer(before) ? L.recapLongestEver : longer(month) ? L.recapLongestMonth : null;
+  const day = DAY_NAMES_FULL[state.lang][(parseDateKey(now.key).getDay()+6)%7];
+  return n && {n, s: L.recapMiOn.replace('{mi}', distText(now.mi, 1)).replace('{day}', state.lang==='es' ? day.toLowerCase() : day)};
+}
+function recapStreakWin(r){
+  const L = STR[state.lang];
+  return r.have>=r.need && state.streak>=2 ? {n: L.recapStreak.replace('{n}', state.streak), s: state.streak>=state.bestStreak ? L.recapStreakBest : L.recapStreakOn} : null;
+}
+// What one more workout does for the streak -- only while it's true.
+function recapStreakTodo(r){
+  const L = STR[state.lang], s = r.need===1 ? L.recapNeedOne : L.recapNeed;
+  if(r.have>=r.need || r.paused) return null;
+  if(r.off===0) return r.need - r.have===1 ? {n: state.streak>0 ? L.recapKeep : L.recapStart, s} : null;
+  return state.streak===0 ? {n: L.recapNew, s: streakWeekNeed()===1 ? L.recapNeedOne : L.recapNeed} : null;
+}
+// What they did, by name: for a week with nothing else to point out.
+function recapDid(r){
+  const L = STR[state.lang];
+  return r.days.filter(d=> d.done).slice(0, 3).map(d=>({n: dayActivity(d.date).names.join(' + ') || ST(d.session).title, s: L.recapCounts.replace('{day}', DAY_NAMES_FULL[state.lang][(d.date.getDay()+6)%7])}));
+}
+function recapWins(r){ return r.done ? [recapLiftWin(r), recapRunWin(r), recapStreakWin(r)].filter(Boolean) : []; }
+// The week after the one it's about, still to do: [{date, name}].
+function recapAhead(r){
+  return weekDates(r.off+1).map(date=>{
+    const dd = getDayData(date), lift = pendingPlanLift(dd.key);
+    return dd.p.t==='rest' || dd.completed ? null : {date, name: nextUpName({session: dd.p}) + (lift ? ` + ${ST(lift.session).title}` : '')};
+  }).filter(Boolean);
+}
+// A lighter week can be asked for: 'offer', 'already' (it's one, by the plan or by them), or null (no plan of ours).
+function recapLighter(r){
+  const dates = weekDates(r.off+1);
+  if(!isPro() || ownMode() || !state.trainingDays.length || beforePlanStart(dates[6])) return null;
+  return isRecoveryWeek(planWeekIndex(dates[0]), planConfig()) ? 'already' : 'offer';
+}
+function openRecap(){
+  const r = weekRecap(), L = STR[state.lang];
+  if(!r) return;
+  refreshStreak();
+  const wins = recapWins(r), todo = recapStreakTodo(r), rows = wins.length ? wins : recapDid(r), tiles = recapTiles(r), ahead = recapAhead(r);
+  const lighter = r.quiet ? recapLighter(r) : null, now = r.off<0;
+  const row = (x, cls, icon)=> `<div class="rc-row${cls}">${icon}<span>${escapeHtml(x.n)}<small>${escapeHtml(x.s)}</small></span></div>`;
+  document.getElementById('recapTitle').textContent = `${L.recapTitle} · ${weekDatesLabel(r.off)}`;
+  const plain = ownMode() && r.goal===r.done;
+  document.getElementById('recapBody').innerHTML = `
+    <div class="rc-big"><b>${plain ? r.done : L.recapBig.replace('{c}', r.done).replace('{n}', r.goal)}</b><span>${(plain ? r.done : r.goal)===1 ? L.recapBigLabelOne : L.recapBigLabel}</span></div>
+    ${recapDotsHtml(r)}
+    ${tiles.length ? `<div class="rc-tiles">${tiles.map(t=> `<div><b>${escapeHtml(t.v)}</b><span>${t.l}</span></div>`).join('')}</div>` : ''}
+    ${rows.length ? `<div class="rc-h">${wins.length ? L.recapWell : L.recapDidLabel}</div>${rows.map(x=> row(x, '', RECAP_CHECK)).join('')}` : ''}
+    ${todo ? row(todo, ' go', ICONS.flame) : ''}
+    ${ahead.length ? `<div class="rc-h">${now ? L.recapThis : L.recapNext}</div>${ahead.map(x=> `<div class="rc-row"><em>${DAY_NAMES_SHORT[state.lang][(x.date.getDay()+6)%7]}</em><span>${escapeHtml(x.name)}</span></div>`).join('')}` : ''}
+    ${lighter==='already' ? `<p class="rc-note">${now ? L.recapAlreadyNow : L.recapAlready}</p>` : lighter ? `<p class="rc-ask">${L.recapEasier}</p>` : ''}
+    <div class="rc-acts">${lighter==='offer'
+      ? `<button class="btn btn-ghost" type="button" data-recap="done">${L.recapKeepPlan}</button><button class="btn btn-primary" type="button" data-recap="lighter">${L.recapLighter}</button>`
+      : `${r.done ? `<button class="btn btn-ghost" type="button" data-recap="share">${L.recapShare}</button>` : ''}<button class="btn btn-primary" type="button" data-recap="done">${L.recapClose}</button>`}</div>`;
+  const on = (k, fn)=> document.querySelectorAll(`#recapBody [data-recap="${k}"]`).forEach(b=> b.addEventListener('click', fn));
+  on('done', ()=>{ setRecapSeen(r.week); closeRecap(); refreshViews(); });
+  on('lighter', ()=>{
+    const week = recapMonday(r.off+1), before = recapSeen();
+    setRecapSeen(r.week);
+    setLightWeek(week, true);
+    closeRecap();
+    refreshViews();
+    showToastWithUndo(now ? L.recapLighterNowToast : L.recapLighterToast, ()=>{ setLightWeek(week, false); setRecapSeen(before); refreshViews(); });
+  });
+  // (Its picture is made as the sheet opens: the phone's share sheet only opens straight from the tap.)
+  const pic = r.done && lighter!=='offer' ? recapPicture(r, tiles, wins) : null;
+  on('share', async e=>{
+    const b = e.currentTarget;
+    if(b.disabled) return;
+    b.disabled = true;
+    try{ await shareImageBlob(await pic, `altiro-week-${r.week}.png`, L.recapShareTitle, L.recapShareText.replace('{c}', recapCount(r).replace(/\.$/, ''))); }
+    finally{ b.disabled = false; }
+  });
+  const o = document.getElementById('recapOverlay');
+  o.hidden = false;
+  o.querySelector('.sheet-panel').scrollTop = 0;
+}
+function closeRecap(){ document.getElementById('recapOverlay').hidden = true; }
+document.getElementById('closeRecap').addEventListener('click', closeRecap);
+// The week as a picture to share, in the look of the other cards.
+async function recapPicture(r, tiles, wins){
+  try{
+    const L = STR[state.lang];
+    await shareFontsReady();
+    const W = 1080, H = 1350, P = 80, c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    const x = c.getContext('2d');
+    if(!x) return null;
+    x.fillStyle = '#0B0B0C'; x.fillRect(0, 0, W, H);
+    let g = x.createRadialGradient(W*0.85, 0, 0, W*0.85, 0, 900);
+    g.addColorStop(0, 'rgba(218,20,25,0.38)'); g.addColorStop(1, 'rgba(218,20,25,0)'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+    const logo = document.getElementById('brandLogoFull');
+    if(logo && logo.naturalWidth){ try{ x.save(); x.globalCompositeOperation = 'lighten'; x.drawImage(logo, P - 6, 80, 118*logo.naturalWidth/logo.naturalHeight, 118); x.restore(); }catch(e){} }
+    x.textBaseline = 'alphabetic'; x.textAlign = 'left';
+    const display = px=> `800 ${px}px Montserrat, "Arial Black", sans-serif`, body = px=> `600 ${px}px "IBM Plex Sans", Arial, sans-serif`, mono = px=> `500 ${px}px "IBM Plex Mono", monospace`;
+    const put = (text, tx, y, maxW, font, px, min, color)=>{ const f = fitText(x, text, maxW, font, px, min); x.font = font(f.px); x.fillStyle = color; x.fillText(f.text, tx, y); };
+    put(`${L.recapShareTitle} · ${weekDatesLabel(r.off)}`.toUpperCase(), P, 320, W-2*P, mono, 34, 22, '#FF5257');
+    put(recapCount(r).replace(/\.$/, ''), P, 415, W-2*P, display, 72, 38, '#F5F5F5');
+    // The days.
+    const gap = 16, dw = (W-2*P-6*gap)/7;
+    r.days.forEach((d, i)=>{
+      const dx = P + i*(dw+gap);
+      roundRect(x, dx, 475, dw, 92, 26);
+      x.fillStyle = d.done ? '#2ECC71' : '#17171A'; x.fill();
+      if(!d.done){ x.strokeStyle = '#2C2C30'; x.lineWidth = 2; x.stroke(); }
+      else { x.strokeStyle = '#FFFFFF'; x.lineWidth = 8; x.lineCap = 'round'; x.lineJoin = 'round'; x.beginPath(); x.moveTo(dx+dw/2-20, 522); x.lineTo(dx+dw/2-5, 537); x.lineTo(dx+dw/2+22, 505); x.stroke(); }
+      x.textAlign = 'center'; x.font = mono(28); x.fillStyle = '#A8A8AC'; x.fillText(DAY_NAMES_FULL[state.lang][i].charAt(0), dx+dw/2, 610); x.textAlign = 'left';
+    });
+    const tw = (W-2*P-(tiles.length-1)*20)/Math.max(1, tiles.length);
+    tiles.forEach((t, i)=>{
+      const tx = P + i*(tw+20);
+      roundRect(x, tx, 665, tw, 160, 28); x.fillStyle = '#17171A'; x.fill();
+      put(t.v, tx+28, 742, tw-56, display, 46, 26, '#F5F5F5');
+      put(t.l, tx+28, 792, tw-56, body, 30, 22, '#A8A8AC');
+    });
+    wins.forEach((w, i)=>{
+      const y = (tiles.length ? 905 : 720) + i*92;
+      x.strokeStyle = '#2ECC71'; x.lineWidth = 6; x.lineCap = 'round'; x.lineJoin = 'round'; x.beginPath(); x.moveTo(P+2, y-10); x.lineTo(P+13, y+1); x.lineTo(P+32, y-22); x.stroke();
+      put(w.n, P+60, y, W-2*P-60, body, 38, 26, '#F5F5F5');
+      put(w.s, P+60, y+38, W-2*P-60, body, 28, 22, '#A8A8AC');
+    });
+    x.fillStyle = '#DA1419'; x.fillRect(P, 1185, W-2*P, 4);
+    x.fillStyle = '#A8A8AC'; x.font = mono(30); x.fillText('getaltiro.app', P, 1250);
+    return await new Promise(res=>{ try{ c.toBlob(b=> res(b), 'image/png'); }catch(e){ res(null); } });
+  }catch(e){ return null; }
+}
 // The next planned workout after today, for "Next up: Leg Day · Thursday".
 function nextPlannedWorkout(){
   for(let i=1; i<=14; i++){
@@ -26999,9 +27474,7 @@ if(bootSplashOn()){
       openReturningSignIn();
       const pending = readPendingSignup();
       if(pending) document.getElementById('emailInput').value = pending.email;
-      const errEl = document.getElementById('authError');
-      errEl.style.color = 'var(--accent)';
-      errEl.textContent = STR[state.lang].confirmLinkExpired;
+      showAuthMsg(STR[state.lang].confirmLinkExpired);
       showResendConfirm(pending ? pending.email : '');
     }
     if(AUTH_RETURN.type || AUTH_RETURN.error){

@@ -26422,11 +26422,13 @@ async function recapPicture(r, tiles, wins){
       put(t.v, tx+28, 742, tw-56, display, 46, 26, '#F5F5F5');
       put(t.l, tx+28, 792, tw-56, body, 30, 22, '#A8A8AC');
     });
+    // (Theirs to post, so it says "my": the sheet says "your".)
+    const mine = t=> state.lang==='es' ? t.replace(/\btu\b/g, 'mi').replace(/\bTu\b/g, 'Mi') : t.replace(/\byour\b/g, 'my').replace(/\bYour\b/g, 'My');
     wins.forEach((w, i)=>{
       const y = (tiles.length ? 905 : 720) + i*92;
       x.strokeStyle = '#2ECC71'; x.lineWidth = 6; x.lineCap = 'round'; x.lineJoin = 'round'; x.beginPath(); x.moveTo(P+2, y-10); x.lineTo(P+13, y+1); x.lineTo(P+32, y-22); x.stroke();
-      put(w.n, P+60, y, W-2*P-60, body, 38, 26, '#F5F5F5');
-      put(w.s, P+60, y+38, W-2*P-60, body, 28, 22, '#A8A8AC');
+      put(mine(w.n), P+60, y, W-2*P-60, body, 38, 26, '#F5F5F5');
+      put(mine(w.s), P+60, y+38, W-2*P-60, body, 28, 22, '#A8A8AC');
     });
     x.fillStyle = '#DA1419'; x.fillRect(P, 1185, W-2*P, 4);
     x.fillStyle = '#A8A8AC'; x.font = mono(30); x.fillText('getaltiro.app', P, 1250);

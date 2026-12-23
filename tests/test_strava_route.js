@@ -255,6 +255,30 @@ const line = (mi, n)=> Array.from({length: n+1}, (_, i)=> [34.20 + i/n*mi*0.0145
     dom.window.close();
   }
 
+  // ---- The phone closed Altiro when the camera opened: a loop of 3.9 mi with 0.31 mi missing, 0.28 mi across
+  // (too short a stretch to tell from the routes alone). The line has a hole in it: Strava's whole route. ----
+  const ring = (from, to, n)=> Array.from({length: n+1}, (_, i)=>{ const a = (from + (to-from)*i/n)*2*Math.PI, r = 3.9/(2*Math.PI); return [34.2 + r*Math.sin(a)*MI_LAT, -117.6 + r*Math.cos(a)*MI_LNG]; });
+  const ringRun = ring(0, 1, 200), holed = [ring(0, 0.7, 140), ring(0.78, 1, 44)], bend = [...ring(0, 0.66, 132), ...ring(0.78, 1, 44)];
+  for(const c of [
+    {id:'e6', sid:804, name:'A short hole in the phone\'s line (0.31 of 3.9 mi)', route: holed, dist: 3.9, take: true},
+    {id:'e7', sid:805, name:'GPS dropped out for 3 minutes, a straight line across a bend', route: [bend], stats: {fixes: 2000, weak: 0, gaps: 1, gapS: 190, maxGapS: 190, hiddenS: 0}, dist: 3.9, take: true},
+    {id:'e8', sid:806, name:'Watch and phone both paused there (3.6 mi each)', route: holed, dist: 3.6, take: false},
+    {id:'e9', sid:807, name:'A pause at a light, picked up where it stopped', route: [ring(0, 0.7, 140), ring(0.705, 1, 59)], dist: 3.9, take: false},
+  ]){
+    const backend = makeBackend({connected:true});
+    const logId = backend.addLog('2026-12-19', {});
+    backend.db.manual_entries[c.id] = {id: c.id, workout_log_id: logId, name:'Easy Run', type:'run', volume:`${c.dist} mi`, notes:'', distance: c.dist, duration_min: 50.37,
+      performance: {distance: c.dist, time: 50.37, source: 'gps', stravaId: c.sid, fromWatch: true, numbersFrom: 'strava', phoneDistance: 3.59, phoneTime: 46,
+        route: c.route, splits: [860, 857, 702], lastSplit: {dist: 0.9, sec: 603}, splitUnit: 'mi', ...(c.stats ? {gpsStats: c.stats} : {})}};
+    const full = encode(ringRun);
+    backend.addStrava(c.sid, '2026-12-19', 'Afternoon Run', Math.round(c.dist*1609.344), 3022, {sport_type:'Run', applied_at:'2026-12-19T16:30:00Z', route_polyline: full});
+    const dom = open(backend, '2026-12-20');
+    await wait(2500);
+    const p = backend.db.manual_entries[c.id].performance, took = p.routeFrom==='strava' && p.route[0]===full;
+    check(`${c.name}: ${c.take ? 'takes Strava\'s whole route, the stretched splits go' : 'keeps its own route and splits'}`, c.take ? took && !p.splits : !took && p.splits && p.splits.length===3, JSON.stringify({rf: p.routeFrom, s: p.splits}));
+    dom.window.close();
+  }
+
   console.log(failures ? `${failures} FAILED` : 'ALL DONE');
   process.exit(failures ? 1 : 0);
 })().catch(e => { console.log('TEST THREW:', e.stack || e); process.exit(1); });

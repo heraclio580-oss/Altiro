@@ -96,6 +96,66 @@ const LAT0 = 37.7749, LNG0 = -122.4194, M_LAT = 1/111195; // metres to degrees o
     check('No page errors', errors.length===0, errors.join(' | '));
     await page.close();
   }
+  // The phone closes Altiro mid-run (the camera needs the memory, say): opened again soon, the run carries on
+  // by itself, the time away counted and the way a straight line. Paused by them, or left for long: it waits.
+  // And a way no runner could have gone (a drive home) isn't counted.
+  const reopen = async (ctx, errors, at)=>{
+    const p = await ctx.newPage();
+    p.on('pageerror', e=> errors.push(e.message));
+    await p.route(u=> !u.href.startsWith(base), r=> r.abort());
+    await p.route(/maplibre-gl\.js$/, r=> r.abort());
+    await p.clock.install({time: new Date(at - 2000)});
+    await p.addInitScript(()=>{
+      window.__ALTIRO_TEST_TODAY__ = '2026-09-19';
+      window.__geo = {cb:null};
+      navigator.geolocation.watchPosition = (cb)=>{ window.__geo.cb = cb; return 7; };
+      navigator.geolocation.clearWatch = ()=>{ window.__geo.cb = null; };
+      window.__fix = (lat, lng, acc)=>{ if(window.__geo.cb) window.__geo.cb({coords:{latitude:lat, longitude:lng, accuracy:acc}, timestamp: Date.now()}); };
+    });
+    await p.goto(base + 'index.html?proto');
+    await sleep(300);
+    await p.clock.pauseAt(new Date(at));
+    await p.evaluate(()=>{ [...document.querySelectorAll('.proto-pill')].find(x=>x.dataset.navId==='home').click(); document.documentElement.classList.remove('proto-on'); });
+    await sleep(300);
+    return p;
+  };
+  for(const c of [
+    {name:'3 minutes away, a loop run meanwhile', awayS:180, toM:750, pause:false, on:true},
+    {name:'paused by them, then closed', awayS:180, toM:750, pause:true, on:false},
+    {name:'20 minutes away', awayS:1200, toM:750, pause:false, on:false},
+    {name:'4 minutes away, 5 km by car', awayS:240, toM:5360, pause:false, on:true, drove:true},
+  ]){
+    const {page, errors, ctx} = await openApp();
+    await tapTrack(page);
+    await sleep(100);
+    await fix(page, 0);
+    await page.tap('#gpsStartBtn');
+    for(let i=1; i<=120; i++){ await page.clock.fastForward(1000); await fix(page, i*3); } // 360 m in 2:00
+    if(c.pause) await page.tap('#gpsStartBtn');
+    const left = await page.evaluate(()=> Date.now());
+    await page.close();
+    const p = await reopen(ctx, errors, left + c.awayS*1000);
+    const btn = await txt(p, '#gpsStartBtn'), note = await txt(p, '#gpsNote'), noteOn = await shown(p, '#gpsNote');
+    if(!c.on){
+      check(`Closed mid-run, ${c.name}: it waits for Resume`, btn==='Resume' && !/closed Altiro/.test(note || ''), `${btn}, ${note}`);
+      check('...at 2:00 and 0.22 mi, as it was', (await txt(p, '#gpsTime'))==='2:00' && (await txt(p, '#gpsDist'))==='0.22', `${await txt(p, '#gpsTime')} ${await txt(p, '#gpsDist')}`);
+    } else {
+      const away = `${Math.floor(c.awayS/60)}:`;
+      check(`Closed mid-run, ${c.name}: it carries on, and says so`, btn==='Pause' && noteOn && note.includes('closed Altiro for ' + away) && /straight line/.test(note), `${btn}, ${note}`);
+      for(let i=0; i<=30; i++){ await fix(p, c.toM + i*3); await p.clock.fastForward(1000); }
+      const time = await txt(p, '#gpsTime'), dist = Number(await txt(p, '#gpsDist'));
+      const saved = await p.evaluate(()=> JSON.parse(localStorage.getItem('altiro_gps_run')));
+      if(c.drove){
+        check('...the drive isn\'t counted, nor the time (2:3x, 0.28 mi), and the line breaks there', /^2:3\d$/.test(time) && Math.abs(dist - 0.28) < 0.015 && saved.segs.length===2 && !(await shown(p, '#gpsNote')), `${time} ${dist} ${saved.segs.length}`);
+      } else {
+        check('...the time away and the way are counted (5:3x, 0.52 mi), one line on the map', /^5:3\d$/.test(time) && Math.abs(dist - 0.52) < 0.015 && saved.segs.length===1, `${time} ${dist} ${saved.segs.length}`);
+        await finishAndSave(p);
+        check('...and the Summary says GPS dropped out for that long', /dropped out for 3:\d\d/.test(await txt(p, '#summaryGpsNote') || ''), await txt(p, '#summaryGpsNote'));
+      }
+    }
+    check('No page errors', errors.length===0, errors.join(' | '));
+    await ctx.close();
+  }
   // Pocket lock: the screen stays on but goes dark and ignores touches; GPS keeps coming in.
   {
     const {page, errors} = await openApp();

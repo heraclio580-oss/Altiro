@@ -158,8 +158,9 @@ const LAT0 = 37.7749, LNG0 = -122.4194, M_LAT = 1/111195; // metres to degrees o
     await sleep(400);
     await again.evaluate(()=>{ [...document.querySelectorAll('.proto-pill')].find(p=>p.dataset.navId==='home').click(); });
     await sleep(300);
-    check('Reopened mid-run: the tracker is back, paused, with the distance so far', await shown(again, '#gpsOverlay') && (await txt(again, '#gpsStartBtn'))==='Resume' && (await txt(again, '#gpsDist'))===before, `${before} -> ${await txt(again, '#gpsDist')}`);
+    check('Reopened mid-run (closed by the phone): the tracker is back and still going, with the distance so far', await shown(again, '#gpsOverlay') && (await txt(again, '#gpsStartBtn'))==='Pause' && Math.abs(Number(await txt(again, '#gpsDist')) - Number(before)) <= 0.011, `${before} -> ${await txt(again, '#gpsDist')}, ${await txt(again, '#gpsStartBtn')}`);
     check('...and its route', await again.evaluate(()=> !!document.querySelector('#gpsMap svg.route-svg polyline')));
+    await again.tap('#gpsStartBtn'); // (Close is offered once it's paused)
     await again.tap('#gpsClose');
     check('Closing a run with distance asks first', await shown(again, '#gpsDiscardConfirm'));
     await again.tap('#gpsDiscardYes');

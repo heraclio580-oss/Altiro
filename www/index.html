@@ -5372,6 +5372,8 @@ const STR = {
     indoorNameRun: "Treadmill run", indoorNameWalk: "Treadmill walk", indoorNameRide: "Indoor ride", indoorTagTread: "Treadmill", indoorTagRide: "Indoor",
     indoorAddDistRun: "Add the distance from the treadmill's screen.", indoorAddDistRide: "Add the distance from the bike's screen.",
     gpsNotifTitle: "Altiro is tracking your run", gpsNotifMsg: "Tap to go back to your run.", gpsRunTitle: "Run", loggedLiftTitle: "Lifting workout",
+    gpsKeptGoing: "Your phone closed Altiro for {t}. Your run kept going: that stretch is a straight line on the map.",
+    gpsKeptGoingTime: "Your phone closed Altiro for {t}. The time kept counting.",
     gpsGapLive: "GPS stopped while the screen was off, so that stretch will read short. Keep Altiro open with the screen on until you finish.",
     gpsPartialNote: "GPS lost signal after {d}, so the route stops there. The distance and time are from your watch.",
     gpsGapSummaryOne: "GPS dropped out for {total} during this run. That stretch is a straight line on the map, so the distance may read short.",
@@ -6385,6 +6387,8 @@ const STR = {
     indoorNameRun: "Carrera en caminadora", indoorNameWalk: "Caminata en caminadora", indoorNameRide: "Bici estática", indoorTagTread: "Caminadora", indoorTagRide: "Interior",
     indoorAddDistRun: "Añade la distancia que marca la caminadora.", indoorAddDistRide: "Añade la distancia que marca la bici.",
     gpsNotifTitle: "Altiro está registrando tu carrera", gpsNotifMsg: "Toca para volver a tu carrera.", gpsRunTitle: "Carrera", loggedLiftTitle: "Entrenamiento de pesas",
+    gpsKeptGoing: "Tu teléfono cerró Altiro durante {t}. Tu recorrido siguió contando: ese tramo es una línea recta en el mapa.",
+    gpsKeptGoingTime: "Tu teléfono cerró Altiro durante {t}. El tiempo siguió contando.",
     gpsGapLive: "El GPS se detuvo mientras la pantalla estaba apagada, así que ese tramo marcará de menos. Deja Altiro abierta con la pantalla encendida hasta terminar.",
     gpsPartialNote: "El GPS perdió la señal después de {d}, así que la ruta termina ahí. La distancia y el tiempo son de tu reloj.",
     gpsGapSummaryOne: "El GPS se cortó durante {total} en esta carrera. Ese tramo es una línea recta en el mapa, así que la distancia puede marcar de menos.",
@@ -19924,6 +19928,7 @@ document.getElementById('shareCardFullBtn').addEventListener('click', openShareF
 // performance as encoded polylines, one per stretch between pauses.
 const MI_M = 1609.344;
 const GPS_KEY = 'altiro_gps_run', GPS_DONE_KEY = 'altiro_gps_done';
+const GPS_AWAY_MS = 6.5, GPS_AWAY_RIDE_MS = 14; // (the most kept up for minutes on end: see carryOnGpsRun)
 const GPS_MAX_ACCURACY_M = 35, GPS_MAX_SPEED_MS = 12, GPS_MAX_RIDE_SPEED_MS = 25;
 // Smoothing: each fix is blended into a running estimate of where the runner really is (a simple Kalman
 // filter -- how much it trusts a fix depends on that fix's accuracy and how long since the last one),
@@ -20112,6 +20117,8 @@ function saveGpsRun(force){
     // are counted now, as a pause would.)
     localStorage.setItem(GPS_KEY, JSON.stringify({...gps, movingMs: gpsElapsedMs(), runningSince:null, status: gps.status==='running' ? 'paused' : gps.status,
       distM: gpsLiveDistM(), lastRaw: gps.status==='running' ? null : gps.lastRaw,
+      // (Still running, and when: closed by the phone, it carries on from here -- see carryOnGpsRun.)
+      wasRunning: gps.status==='running' ? {at: Date.now(), distM: gps.distM} : null, away: null,
       segs: gps.segs.map(s=> encodePolyline(s.map(p=> [p[0], p[1]]))), segTimes: gps.segs.map(s=> s.map(p=> p[2]||0)),
       segAlts: gps.segs.map(s=> s.map(p=> p[3]==null ? null : Math.round(p[3]*10)/10))}));
   }catch(e){}
@@ -20136,6 +20143,24 @@ function loadGpsRun(){
     return g;
   }catch(e){ return null; }
 }
+// The phone closed Altiro in the middle of a run (the camera needs the memory, say) and it's open again: the
+// run carries on by itself, the time away counted. The way run meanwhile is a straight line from the last
+// point, like any other stretch without GPS. Away longer than this, it waits for Resume, as does a run they
+// paused themselves. How long it was away (ms), or 0 when it doesn't carry on.
+const GPS_CARRY_ON_MS = 15*60000;
+function carryOnGpsRun(g){
+  const was = g && g.wasRunning, awayMs = was ? Date.now() - was.at : 0;
+  if(!was || g.status!=='paused' || !(awayMs >= 0 && awayMs <= GPS_CARRY_ON_MS)) return 0;
+  g.status = 'running'; g.movingMs += awayMs; g.runningSince = Date.now(); g.wasRunning = null;
+  const last = g.segs.length ? g.segs[g.segs.length-1] : null;
+  if(!g.indoor && !g.timerOnly && last && last.length){
+    // (Saved with the few metres the smoothed position trails behind counted; from the last point, they come again.)
+    g.distM = Number(was.distM) || 0;
+    g.lastPt = last[last.length-1]; g.newSeg = false; g.kf = null; g.lastRaw = null; g.lastGoodT = g.lastPt[2] || was.at;
+    g.away = awayMs;
+  } else g.lastGoodT = g.runningSince;
+  return Math.max(1, awayMs);
+}
 function nativeGeo(){ return isNativeShell() && window.Capacitor.Plugins && window.Capacitor.Plugins.BackgroundGeolocation || null; }
 function gpsSignalState(){
   if(!gpsLastFix) return 'finding';
@@ -20155,6 +20180,17 @@ function onGpsFix(lat, lng, acc, time, alt, altAcc, speed, bearing){
   }
   if(gps && gps.status==='running' && (acc || 0) <= GPS_MAX_ACCURACY_M){
     const t = time || Date.now();
+    if(gps.away!=null){
+      // The first fix after carrying on: further than anyone could have got on foot (or by bike), they went
+      // some other way -- a drive home, say. That isn't part of it: not the way, and not the time.
+      const d = gps.lastPt ? haversineM(gps.lastPt, [lat, lng]) : 0, s = Math.max(1, (t - gps.lastGoodT)/1000);
+      if(d > 200 && d/s > (gps.activity==='ride' ? GPS_AWAY_RIDE_MS : GPS_AWAY_MS)){
+        gps.movingMs = Math.max(0, gps.movingMs - gps.away);
+        gps.newSeg = true; gps.lastPt = null; gps.lastGoodT = t;
+        document.getElementById('gpsNote').hidden = true;
+      }
+      gps.away = null;
+    }
     noteGpsGap(t);
     gps.lastGoodT = Math.max(gps.lastGoodT || 0, t);
     const p = [lat, lng, t];
@@ -20289,9 +20325,11 @@ function openGpsTracker(target, startAs){
   if(askLocationBefore(()=> openGpsTracker(target, startAs))) return;
   const L = STR[state.lang];
   const saved = loadGpsRun();
+  let backMs = 0; // (carrying on by itself: how long the app was closed)
   if(saved && saved.status!=='idle' && (saved.distM>0 || saved.movingMs>0)){
     gps = saved;                                   // a run that was under way when the app closed
-    showToast(L.gpsResumedToast);
+    backMs = carryOnGpsRun(gps);
+    if(!backMs) showToast(L.gpsResumedToast);
   } else {
     // (Tracking a planned walk, hike or ride starts as that; anything else, as a run -- changeable before Start.)
     const r = target && resolveLogTarget(target), t = r && r.session && r.session.t;
@@ -20319,6 +20357,12 @@ function openGpsTracker(target, startAs){
   if(more) more.addEventListener('click', ()=>{ note.innerHTML = escapeHtml(L.gpsWebNote) + xBtn; wireX(); });
   wireX();
   note.hidden = !web;
+  if(backMs > GPS_GAP_S*1000){
+    note.classList.remove('closable');
+    note.textContent = (gps.away!=null ? L.gpsKeptGoing : L.gpsKeptGoingTime).replace('{t}', fmtClock(Math.round(backMs/1000)));
+    note.hidden = false;
+  }
+  if(backMs){ saveGpsRun(true); if(!gps.indoor && !gps.timerOnly) gpsKeepAwake(true); }
   renderGps();
   if(!gps.indoor && !gps.timerOnly) startGpsWatch();
   clearInterval(gpsTick);
@@ -20809,7 +20853,8 @@ function routeTrackedMiles(logged){
 // watch's route, the stretches with no point of the phone's near them in the same order. In order, so the
 // way back of an out-and-back the phone missed (paused in a pocket, say) counts, though it lies on the way out.
 const ROUTE_NEAR_M = 75, ROUTE_STEP_M = 20;
-function routeMissedMiles(phoneRoute, watchRoute){
+function routeMissedMiles(phoneRoute, watchRoute, nearM){
+  const near0 = nearM || ROUTE_NEAR_M;
   const watch = routeSegments([watchRoute]), phone = routeSegments(phoneRoute);
   if(!watch.length || !phone.length) return 0;
   const lat0 = watch[0][0][0], lng0 = watch[0][0][1], kx = Math.cos(lat0*Math.PI/180)*111320, ky = 110540;
@@ -20829,7 +20874,7 @@ function routeMissedMiles(phoneRoute, watchRoute){
     return out;
   };
   const ph = along(phone, 10), wa = along(watch, ROUTE_STEP_M);
-  const cell = ROUTE_NEAR_M, grid = new Map(), keyOf = (cx, cy)=> cx + ',' + cy;
+  const cell = near0, grid = new Map(), keyOf = (cx, cy)=> cx + ',' + cy;
   ph.forEach((p, i)=>{ const k = keyOf(Math.floor(p[0]/cell), Math.floor(p[1]/cell)); (grid.get(k) || grid.set(k, []).get(k)).push(i); });
   // The longest run of the watch's points each matched to a phone point later than the one before:
   // the watch's points the phone followed, in order.
@@ -20837,7 +20882,7 @@ function routeMissedMiles(phoneRoute, watchRoute){
   wa.forEach(p=>{
     const cx = Math.floor(p[0]/cell), cy = Math.floor(p[1]/cell), near = [];
     for(let dx=-1; dx<=1; dx++) for(let dy=-1; dy<=1; dy++) (grid.get(keyOf(cx+dx, cy+dy)) || []).forEach(i=>{
-      if(Math.hypot(ph[i][0]-p[0], ph[i][1]-p[1]) <= ROUTE_NEAR_M) near.push(i);
+      if(Math.hypot(ph[i][0]-p[0], ph[i][1]-p[1]) <= near0) near.push(i);
     });
     // (Highest first, so this one point is counted at most once.)
     near.sort((a, b)=> b - a).forEach(i=>{
@@ -20847,6 +20892,22 @@ function routeMissedMiles(phoneRoute, watchRoute){
     });
   });
   return Math.max(0, wa.length - tails.length) * ROUTE_STEP_M / MI_M;
+}
+// The phone's route has a hole in it: it stopped part-way (paused, or closed by the phone) and picked up
+// somewhere else, with more run than its line shows -- or GPS dropped out, a straight line across it.
+// Then even a short stretch only the watch has is one the phone missed, not GPS wobble. (A stop with both
+// paused, walked across, isn't one: the watch's distance has nothing more.)
+const ROUTE_HOLE_M = 100, ROUTE_HOLE_NEAR_M = 30, ROUTE_HOLE_MI = 0.1;
+function routeHasHole(perf, wholeMi){
+  const gs = perf.gpsStats;
+  if(gs && gs.maxGapS >= 30) return true;
+  const segs = routeSegments(perf.route);
+  let across = 0, len = 0;
+  segs.forEach((sg, i)=>{
+    if(i){ const d = haversineM(segs[i-1][segs[i-1].length-1], sg[0]); if(d >= ROUTE_HOLE_M) across += d; }
+    for(let k=1; k<sg.length; k++) len += haversineM(sg[k-1], sg[k]);
+  });
+  return across > 0 && wholeMi*MI_M - len >= across/2;
 }
 function routePartialMiles(logged){
   // (Only when the watch's numbers replaced the phone's: a run just linked to its Strava copy keeps its own.)
@@ -22964,8 +23025,13 @@ function takeWatchRoute(target, route, miles, prof){
   if(perf.route && !(tracked>0 && whole > tracked*1.15 + 0.25)){
     // Close enough in length, but the phone may still have missed a stretch the watch has (a short
     // pause in a pocket): the routes themselves compared.
-    const missed = routeMissedMiles(perf.route, route);
-    if(!(missed >= Math.max(0.25, whole*0.1))) return false;
+    // With a hole in the phone's line, a short stretch is enough.
+    let missed = routeMissedMiles(perf.route, route);
+    if(!(missed >= Math.max(0.25, whole*0.1))){
+      if(!routeHasHole(perf, whole)) return false;
+      missed = routeMissedMiles(perf.route, route, ROUTE_HOLE_NEAR_M);
+      if(!(missed >= ROUTE_HOLE_MI)) return false;
+    }
     phoneMi = Math.max(0, Math.min(tracked || whole, whole - missed));
   }
   const next = {...perf, route: [route], routeFrom: 'strava'};

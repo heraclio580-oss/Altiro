@@ -76,6 +76,11 @@ Live now: Android 1.0.21, iPhone 1.0.18.
 ## For the builds after 1.0.23 and 1.0.20 (done, on the website)
 - **GPS walkthrough, first part:** "Select your activity" ("Elige tu actividad") in place of "What are you doing?", which
   could sound as if they'd made a mistake.
+- **A run keeps going when the phone closes Altiro** (opening the camera can do that): opened again within 15 minutes, it
+  carries on by itself, with the time away counted and a message saying so. Before, it waited, paused, for Resume. A run
+  they paused themselves stays paused, and so does one left for longer.
+- **Strava's route fills a gap in the phone's:** a tenth of a mile missed is enough when the phone's line has a hole in it
+  (it took a quarter mile, or a tenth of the run).
 
 ## Ideas for later (nothing built)
 - **Beat the Clock (AMRAP, For time, EMOM):** mockups, name ideas and questions for friends are saved at

@@ -106,7 +106,7 @@ Live now: Android 1.0.21, iPhone 1.0.18.
 - **Fixed: past workouts in Spanish** came back from the account with their English names; now in Spanish.
 - **Fixed: Getting started** could untick "Do your first workout" on a Monday.
 
-## Added after that (done, on audit-fixes; not on the website yet)
+## Added after that (done, on the website since Dec 24)
 - **Armwrestling is in the class list** ("Pulseo" in Spanish), after Wrestling. Like rock climbing, the plan keeps
   upper-body lifting days off it where it can; runs and leg days don't move for it.
 - **Fixed: full body days with armwrestling or rock climbing.** Today said "Planned around your class" while the workout

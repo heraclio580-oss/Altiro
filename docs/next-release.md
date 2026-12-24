@@ -73,7 +73,10 @@ Live now: Android 1.0.21, iPhone 1.0.18.
   green and lilac open at the bottom to try, then "Set color", with "You can always change it in Settings." Once set, never
   again. It replaces the "Prefer a lighter look?" card.
 
-## For the builds after 1.0.23 and 1.0.20 (done, on the website)
+# Android 1.0.24 and iPhone 1.0.21 (builds started Dec 24)
+Everything from here to "Classes and sports in one spot" is in these two builds.
+
+## GPS, saving and deleted exercises (done, on the website)
 - **GPS walkthrough, first part:** "Select your activity" ("Elige tu actividad") in place of "What are you doing?", which
   could sound as if they'd made a mistake.
 - **A run keeps going when the phone closes Altiro** (opening the camera can do that): opened again within 15 minutes, it
@@ -114,17 +117,6 @@ Live now: Android 1.0.21, iPhone 1.0.18.
   press or deadlift, the pull is a set shorter and triceps take the place of biceps. The day says so: "Less pulling and
   grip work today, to save your arms for class." Nobody without one of the two sports sees a change.
 
-## Ideas for later (nothing built)
-- **Beat the Clock (AMRAP, For time, EMOM):** mockups, name ideas and questions for friends are saved at
-  https://claude.ai/artifact/8s6rLYytjmgi2xrBipBsPG (private). Waiting on what the friends say.
-
-## Looked at, left as it is
-- **Pyramid weights at light loads:** a light pyramid can repeat a weight ("30 · 30 · 35"). Weights are rounded to
-  5 lb (2.5 kg) so they can be loaded with real plates; it isn't a mistake.
-
-## To check
-- A run with only the watch (no Altiro): its map should come in from Strava on the next sync.
-
 ## Classes and sports in one spot (done, on the website since Dec 24)
 - **Classes and sports box:** while building the plan (under the training days, optional), in Adjust plan and in
   Settings (it takes the place of My classes). Pick one or type your own, tap the days, and add a time if there is one.
@@ -142,3 +134,14 @@ Live now: Android 1.0.21, iPhone 1.0.18.
 - **Kept:** adding or removing a hard class no longer changes what a day already done this week shows.
 - The seven training days fit on one line. The store badges in Settings no longer overlap.
 - No SQL to run (it's in the same `classes` column).
+
+## Ideas for later (nothing built)
+- **Beat the Clock (AMRAP, For time, EMOM):** mockups, name ideas and questions for friends are saved at
+  https://claude.ai/artifact/8s6rLYytjmgi2xrBipBsPG (private). Waiting on what the friends say.
+
+## Looked at, left as it is
+- **Pyramid weights at light loads:** a light pyramid can repeat a weight ("30 · 30 · 35"). Weights are rounded to
+  5 lb (2.5 kg) so they can be loaded with real plates; it isn't a mistake.
+
+## To check
+- A run with only the watch (no Altiro): its map should come in from Strava on the next sync.

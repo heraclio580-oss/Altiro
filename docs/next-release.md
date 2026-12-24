@@ -91,7 +91,7 @@ Live now: Android 1.0.21, iPhone 1.0.18.
   once every device has the new version.
 - **Swapping keeps the sets already done:** they stay in the workout, above the new exercise, and in the history.
 
-## Also for those builds (done, on audit-fixes; not on the website yet)
+## Also for those builds (done, on the website since Dec 24)
 - **Bigger buttons in the workout:** set circles, + and −, the ⋯ menu and the weight and reps boxes are bigger, and the
   rest timer is large enough to read from the floor, with bigger −15, +15 and Skip.
 - **Undo after changing an exercise:** the message names the new exercise and has Undo, for today only or for every
@@ -105,6 +105,14 @@ Live now: Android 1.0.21, iPhone 1.0.18.
   connection (Try again), a short password, a mistyped email, too many tries.
 - **Fixed: past workouts in Spanish** came back from the account with their English names; now in Spanish.
 - **Fixed: Getting started** could untick "Do your first workout" on a Monday.
+
+## Added after that (done, on audit-fixes; not on the website yet)
+- **Armwrestling is in the class list** ("Pulseo" in Spanish), after Wrestling. Like rock climbing, the plan keeps
+  upper-body lifting days off it where it can; runs and leg days don't move for it.
+- **Fixed: full body days with armwrestling or rock climbing.** Today said "Planned around your class" while the workout
+  stayed the same. Now the legs lead that day where they can (the back and shoulders never do), there's no heavy bench,
+  press or deadlift, the pull is a set shorter and triceps take the place of biceps. The day says so: "Less pulling and
+  grip work today, to save your arms for class." Nobody without one of the two sports sees a change.
 
 ## Ideas for later (nothing built)
 - **Beat the Clock (AMRAP, For time, EMOM):** mockups, name ideas and questions for friends are saved at

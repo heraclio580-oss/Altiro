@@ -7179,10 +7179,11 @@ const WAVE_COACH = {
   recovery: {en:"Recovery day: keep the weights light. The mobility and stretching are the main part of today.", es:"Día de recuperación: pesos ligeros. La movilidad y los estiramientos son lo principal de hoy."},
   deload: {en:"Deload week: everything comes down a notch so you recover and come back stronger.", es:"Semana de descarga: todo baja un punto para que te recuperes y vuelvas más fuerte."},
   classDay: {en:"Light today, since you have class too: smooth, clean reps.", es:"Hoy ligero, porque también tienes clase: repeticiones fluidas y limpias."},
+  armsClass: {en:"Less pulling and grip work today, to save your arms for class.", es:"Hoy menos tirón y agarre, para guardar tus brazos para la clase."},
 };
 function waveCoach(wave){
   if(!wave) return '';
-  const k = wave.deload ? 'deload' : wave.planFirst ? 'planFirst' : wave.classDay ? 'classDay' : wave.pos==='light' && wave.first ? 'first' : wave.pos;
+  const k = wave.deload ? 'deload' : wave.planFirst ? 'planFirst' : wave.classDay ? 'classDay' : wave.armsClass && wave.pos!=='peak' ? 'armsClass' : wave.pos==='light' && wave.first ? 'first' : wave.pos;
   return (WAVE_COACH[k] || WAVE_COACH.light)[state.lang];
 }
 // Before and during every lifting workout.
@@ -7375,12 +7376,13 @@ function planConfig(overrides){
 }
 // How hard a class is on the body, for planning around it: hard (a session in its own right -- no
 // long run or fast run that day), legs (no heavy leg day with it), upper (no heavy upper-body lifting
-// with it). Yoga, Pilates, barre, swimming, dance, padel, pickleball and anything else don't change the plan.
+// with it; a full body day leads with the legs where it can, with less pulling and no biceps or grip
+// work -- see armsClass). Yoga, Pilates, barre, swimming, dance, padel, pickleball and anything else don't change the plan.
 const CLASS_LOAD = {
   jiujitsu:{hard:true, legs:true}, wrestling:{hard:true, legs:true}, mma:{hard:true, legs:true},
   muaythai:{hard:true, legs:true}, kickboxing:{hard:true, legs:true}, boxing:{hard:true},
   crossfit:{hard:true, legs:true}, hiit:{hard:true, legs:true}, spin:{hard:true, legs:true},
-  climbing:{upper:true},
+  climbing:{upper:true}, armwrestling:{upper:true},
   // Court sports: basketball and handball are sprints and jumps for an hour; racquetball's quick
   // court work is hard on the legs, in shorter bursts.
   basketball:{hard:true, legs:true}, handball:{hard:true, legs:true}, racquetball:{legs:true},
@@ -7810,7 +7812,7 @@ function placeSessions(days, items, load, hardRunDay, longRunDay, runOnly){
       // A run + lift day always has its run.
       if(it.kind==='lift' && runOnly.includes(d)) c += 100;
       // Around a hard class (jiu-jitsu, wrestling, spin...): not the long run or a fast run that day,
-      // or heavy legs with a leg-heavy class, or heavy upper body with climbing -- and nothing hard the
+      // or heavy legs with a leg-heavy class, or heavy upper body with climbing or armwrestling -- and nothing hard the
       // day after, nor the long run the day before.
       const cl = load[d], before = load[d===0 ? 6 : d-1], after = load[d===6 ? 0 : d+1];
       if(cl){
@@ -7818,7 +7820,7 @@ function placeSessions(days, items, load, hardRunDay, longRunDay, runOnly){
         else if(cl.hard && it.hard && !(it.role==='long' && !cl.longBlock) && !(it.role==='quality' && !cl.fastBlock)) c += 10;
         if(cl.legs && it.kind==='lift' && it.legs) c += 5;
         if((cl.hard || cl.legs) && it.peak) c += 2; // the week's heaviest lifting day goes elsewhere
-        if(cl.upper && it.kind==='lift' && !it.legs) c += 3;
+        if(cl.upper && it.kind==='lift') c += it.armLoad;
       }
       if(before && before.hard && (it.role==='long' || it.hard)) c += 3;
       if(before && before.legs && it.kind==='lift' && it.legs) c += 2;
@@ -7873,7 +7875,7 @@ function placeLifts(slots, items, runByDay, load){
       if(cl){
         if(cl.legs && it.legs) c += 5;
         if((cl.hard || cl.legs) && it.peak) c += 2;
-        if(cl.upper && !it.legs) c += 3;
+        if(cl.upper) c += it.armLoad;
       }
       if(before && before.legs && it.legs) c += 2;
     });
@@ -7953,8 +7955,12 @@ function generatePlanWeek(cfg, n){
   const peakSplit = splits.map((_,k)=>k).filter(k=>trainsFocus(splits[k]))
     .sort((a,b)=> Math.abs(a-splitMid)-Math.abs(b-splitMid) || b-a)[0] ?? -1;
   splits.forEach((split, k)=>{
-    const L = LIFT_SESSIONS[split];
-    items.push({kind:'lift', split, group:L.group, legs:L.legs, hard:false, peak:k===peakSplit, sig:'lift:'+split+(k===peakSplit ? ':peak' : '')});
+    const L = LIFT_SESSIONS[split], peak = k===peakSplit;
+    // armLoad: how badly it goes with a class that's hard on the arms (climbing, armwrestling). An upper body
+    // day, or pull & legs, goes elsewhere if it can; so does a full body day's heavy bench, press or deadlift.
+    const heavyArms = peak && /^full/.test(split) && focus && focus.movement!=='squat';
+    const armLoad = !L.legs || split==='pullLegs' ? 3 : split==='pushLegs' ? 1 : heavyArms ? 4 : 0;
+    items.push({kind:'lift', split, group:L.group, legs:L.legs, hard:false, peak, armLoad, sig:'lift:'+split+(peak ? ':peak' : '')+(heavyArms ? ':arms' : '')});
   });
 
   const classLoad = classLoadFor(cfg, n);
@@ -7967,7 +7973,7 @@ function generatePlanWeek(cfg, n){
   // With run + lift days, the runs (and which other days are lifting days) are placed first, then the
   // lifting workouts over every lifting day.
   const liftItems = items.filter(it=>it.kind==='lift');
-  const holders = both.length ? Array.from({length: days.length - runs}, ()=>({kind:'lift', legs:false, hard:false, group:'any', sig:'lift:any'})) : [];
+  const holders = both.length ? Array.from({length: days.length - runs}, ()=>({kind:'lift', legs:false, hard:false, group:'any', armLoad:3, sig:'lift:any'})) : [];
   const placed = (both.length ? placeSessions(days, items.filter(it=>it.kind==='run').concat(holders), classLoad, hardRunDay, longRunDay, both)
     : placeSessions(days, items, classLoad, hardRunDay, longRunDay)).slice();
   // A fast run with nowhere to go but a hard class's day (too few run days) is an easy run instead.
@@ -8028,6 +8034,12 @@ function generatePlanWeek(cfg, n){
     // (Even the week's peak, when there's no other day for it -- then there's no top single that week.)
     const cl = classLoad[allLiftDays[i]];
     week[allLiftDays[i]][extraLift[allLiftDays[i]] ? 'xWave' : 'wave'] = cl && (cl.hard || cl.legs) ? {...w, pos:'light', focus:null, classDay:true} : w;
+    // A full body day with a class that's hard on the arms: less pulling, no biceps or grip work (see
+    // plannedExercises) -- and no heavy bench, press or deadlift, when there's no other day for the week's peak.
+    if(cl && cl.upper && /^Full Body Strength/.test(liftAt(allLiftDays[i]).get().en.title)){
+      const k = extraLift[allLiftDays[i]] ? 'xWave' : 'wave', wv = week[allLiftDays[i]][k];
+      week[allLiftDays[i]][k] = {...wv, armsClass:true, ...(wv.pos==='peak' && wv.focus && wv.focus.movement!=='squat' ? {pos:'light', focus:null} : {})};
+    }
   });
   // The plan's first week (see the gentle start): no peak in it -- every lifting day from the
   // start on is a light one, and the very first workout is lighter and shorter still (planFirst), to learn
@@ -8058,6 +8070,19 @@ function generatePlanWeek(cfg, n){
       if(j>=0) parts[j] = parts[peakAt];
       parts[peakAt] = peakPart;
     }
+    // On the day of a class that's hard on the arms, the legs lead (the chest, if the class is hard on the
+    // legs too), trading with another day so the week still trains everything. Back and shoulders never do.
+    fullDays.forEach((d, i)=>{
+      const cl = classLoad[d];
+      if(!(cl && cl.upper) || i===peakAt) return;
+      const wants = cl.legs ? ['chest','legs'] : ['legs','chest'];
+      for(const part of wants){
+        if(parts[i]===part) return;
+        const j = parts.findIndex((x, k)=> x===part && k!==peakAt && !(classLoad[fullDays[k]] && classLoad[fullDays[k]].upper));
+        if(j>=0){ parts[j] = parts[i]; parts[i] = part; return; }
+      }
+      parts[i] = wants[0]; // (nothing to trade with)
+    });
     fullDays.forEach((d, i)=>{
       const p = liftAt(d).get();
       liftAt(d).set(ses('strength', p.en.title, `${p.en.detail} · ${FULL_FOCUS_LABEL.en[parts[i]]}`, p.es.title, `${p.es.detail} · ${FULL_FOCUS_LABEL.es[parts[i]]}`));
@@ -8443,6 +8468,9 @@ const FULL_FOCUS_TEMPLATES = {
   shoulders: [{m:'vpush', sets:4, reps:8}, {m:'hpull'}, {m:'hinge'}, {m:'chest2', lvl:1}, {m:'reardelt', lvl:2}, {m:'biceps'}],
 };
 const FULL_FOCUS_ROTATION = ['chest','back','legs'];
+// A full body day with a class that's hard on the arms (climbing, armwrestling): its pull is a set shorter,
+// and a longer workout isn't filled up with more of these.
+const ARMS_CLASS_LIGHTER = new Set(['hpull','vpull']), ARMS_CLASS_SKIPS = ['hpull','vpull','arms','biceps','armstrength','grip'];
 // The week's peak lift belongs to one of the focuses: the peak day takes that focus.
 const FOCUS_PART = {hpush:'chest', squat:'legs', deadlift:'back', vpush:'shoulders'};
 const FULL_FOCUS_LABEL = {
@@ -8644,8 +8672,15 @@ function plannedExercises(session, date){
   const program = !!(liftTemplateFor(title) || {}).program;
   const wanted = program ? null : exercisesWanted(planConfig(), wave, planWeekIndex(d));
   if(wanted) slots = fewerSlots(slots, wanted);
-  const addonDrops = !program && typeof addonDropsOn==='function' && addonDropsOn(d); // (the plan builder also runs on its own, without the add-on)
-  if(addonDrops) slots = slots.filter((sl, i)=> i===0 || sl.core || !addonDrops.has(sl.m));
+  let addonDrops = !program && typeof addonDropsOn==='function' && addonDropsOn(d); // (the plan builder also runs on its own, without the add-on)
+  // With a class that's hard on the arms that day: triceps in place of biceps, and nothing more for the pull
+  // or the grip when the workout is a longer one. (The pull it does have is a set shorter -- below.)
+  const armsClass = !program && !!(wave && wave.armsClass);
+  if(armsClass){
+    slots = slots.map(sl=> sl.m==='arms' || sl.m==='biceps' ? {...sl, m:'triceps'} : sl);
+    addonDrops = new Set([...(addonDrops || []), ...ARMS_CLASS_SKIPS]);
+  }
+  if(addonDrops) slots = slots.filter((sl, i)=> i===0 || sl.core || armsClass && ARMS_CLASS_LIGHTER.has(sl.m) || !addonDrops.has(sl.m));
   // A recovery day (the last of 5 or more lifting days) is short -- the main lift, the next one and the
   // last (arms stay last), then the core -- since the mobility work is the main part of it.
   if(wave && wave.pos==='recovery' && !(liftTemplateFor(title) || {}).program){
@@ -8707,7 +8742,7 @@ function plannedExercises(session, date){
       || options[rotation % options.length];
     used.add(key);
     const base = EXERCISES[key];
-    const sets = i>0 ? otherSets(slot.sets || base.sets, i, level, liftIntensity(), recovery || wave && wave.pos==='recovery', wanted)
+    const sets = i>0 ? otherSets(slot.sets || base.sets, i, level, liftIntensity(), recovery || wave && wave.pos==='recovery' || armsClass && ARMS_CLASS_LIGHTER.has(slot.m), wanted)
       : Math.max(2, (slot.sets || base.sets) + (level==='beginner' ? -1 : level==='advanced' ? 1 : 0) - (recovery ? 1 : 0));
     const ex = {...base, key, sets, fromPlan:true, movement: slot.m};
     if(i===0) ex.mainLift = true;
@@ -9568,6 +9603,7 @@ const CLASS_OPTIONS = [
   {key:'crossfit', en:'CrossFit', es:'CrossFit'},
   {key:'jiujitsu', en:'Jiu-Jitsu', es:'Jiu-Jitsu'},
   {key:'wrestling', en:'Wrestling', es:'Lucha'},
+  {key:'armwrestling', en:'Armwrestling', es:'Pulseo'},
   {key:'boxing', en:'Boxing', es:'Boxeo'},
   {key:'kickboxing', en:'Kickboxing', es:'Kickboxing'},
   {key:'muaythai', en:'Muay Thai', es:'Muay Thai'},

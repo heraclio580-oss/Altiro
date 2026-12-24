@@ -26,7 +26,7 @@ function check(label, ok, detail){
 }
 function setup(o){
   E.setState({trainingDays:o.days, focusRatio:o.focus ?? 0, goal:o.goal ?? null, level:o.level ?? 'intermediate', intensityIdx:o.int ?? 1,
-    weeklyMiles:o.miles ?? null, equipment:o.eq ?? 'gym', jogBaseline:o.jog ?? null, planStart:o.planStart ?? '2026-09-28', lang:'en', progression:{}, classes:o.classes ?? [], hardRunDay:o.hardRunDay ?? null, longRunDay:o.longRunDay ?? null});
+    weeklyMiles:o.miles ?? null, equipment:o.eq ?? 'gym', jogBaseline:o.jog ?? null, planStart:o.planStart ?? '2026-09-28', lang:'en', progression:{}, classes:o.classes ?? [], hardRunDay:o.hardRunDay ?? null, longRunDay:o.longRunDay ?? null, liftSplit:o.split ?? 'auto', exerciseCount:o.exercises ?? null});
   return n => E.generatePlanWeek(E.planConfig(), n);
 }
 const miles = d => d.p.t==='run' ? parseFloat(d.p.en.detail) : 0;
@@ -299,6 +299,54 @@ check('Standing swaps and skips apply to every generated workout', swapsApplied)
   // Easy classes, and classes not started yet, change nothing.
   const same = (a, b) => a.map(title).join()===b.map(title).join() && a.map(d=>d.wave ? d.wave.pos : '').join()===b.map(d=>d.wave ? d.wave.pos : '').join();
   check('Yoga and Pilates don\'t change the plan', same(base, setup({days:[0,2,4,5], focus:2, miles:25, classes:[...cls('yoga',[4]), ...cls('pilates',[0,2])]})(1)));
+  // Armwrestling is hard on the arms only: upper-body lifting goes to another day where it can, runs don't move for it.
+  {
+    const UPPER = /Upper|Push|Pull|Chest|Back|Shoulder|Arm/, LEGS = /Leg|Lower|Full/, isUpper = d => d.wave && UPPER.test(title(d)) && !LEGS.test(title(d));
+    let before = 0, after = 0, added = [], runsMoved = [];
+    for(const days of DAY_SETS.filter(d=>d.length>=3)) for(const cd of days) for(const n of [1,2,5]){
+      const o = {days, focus:4, miles:0}, a = setup(o)(n), b = setup({...o, classes:cls('armwrestling', [cd])})(n);
+      if(isUpper(a[cd])) before++;
+      if(isUpper(b[cd])){ after++; if(!isUpper(a[cd])) added.push(`${days.join('')}@${cd} n${n}`); }
+    }
+    for(const cd of [0,1,2,3,4,5]) { const o = {days:[0,1,2,3,5], miles:25, int:2}, a = setup(o)(1), b = setup({...o, classes:cls('armwrestling', [cd])})(1);
+      if(a.findIndex(d=>/Long Run/.test(title(d)))!==b.findIndex(d=>/Long Run/.test(title(d)))) runsMoved.push(cd); }
+    check(`Armwrestling: fewer upper-body days land on it (${before} -> ${after})`, before>0 && after<before && !added.length, added.join('; '));
+    check('...and the long run stays where it was', !runsMoved.length, runsMoved.join());
+  }
+  // Full body days with climbing or armwrestling: the legs lead where they can, no heavy bench, press or deadlift,
+  // a shorter pull, and triceps in place of biceps.
+  {
+    const PULL = /Row|Pulldown|Pull-Up|Chin-Up|High Pull|Pullover|Superman/, ARMS = /Curl|Dead Hang/, part = d => (d.p.en.detail.match(/(\w+) focus/)||[])[1];
+    let count = 0, badLead = [], badPeak = [], badPull = [], badArms = [], badCount = [], lost = [], notLegs = [], legs = 0, kinds = new Set();
+    for(const kind of ['armwrestling','climbing']) for(const level of ['beginner','intermediate','advanced']) for(const eq of ['gym','dumbbells','kettlebells','bodyweight'])
+    for(const days of [[0,2,4],[0,1,3,4],[1,4],[2]]) for(const cd of [days[0], days[days.length-1]]) for(const split of ['full','auto']) for(const exercises of [null, 8]) for(const n of [0,1,2,3,4,5]){
+      const o = {days, focus:4, miles:0, level, eq, split, exercises}, plain = setup(o)(n), plainEx = E.exercisesForSession(plain[cd].p, new Date(2026,8,28+7*n+cd));
+      const w = setup({...o, classes:cls(kind, [cd])})(n), d = w[cd];
+      if(!/^Full Body Strength/.test(title(d))) continue;
+      const at = `${kind} ${level} ${eq} ${days.join('')}@${cd} ${split} n${n}`, list = E.exercisesForSession(d.p, new Date(2026,8,28+7*n+cd));
+      count++; kinds.add(kind);
+      if(!['Legs','Chest'].includes(part(d))) badLead.push(at+' '+part(d)); else if(part(d)==='Legs') legs++;
+      else if(split==='full' && days.length===3 && !w.some(x=> x!==d && x.wave && x.wave.focus && x.wave.focus.movement==='squat')) notLegs.push(at);
+      if(d.wave.pos==='peak' && d.wave.focus && d.wave.focus.movement!=='squat') badPeak.push(at+' '+d.wave.focus.movement);
+      const pulls = list.filter(ex=> PULL.test(ex.key));
+      if(pulls.length>1 || pulls.some(ex=> ex.sets>(level==='advanced' ? 3 : 2))) badPull.push(at+' '+pulls.map(ex=> ex.key+' x'+ex.sets).join(', '));
+      if(list.some(ex=> ARMS.test(ex.key))) badArms.push(at+' '+list.map(ex=>ex.key).join(', '));
+      if(exercises && list.length<Math.min(exercises, plainEx.length)) badCount.push(at+' '+list.length+' of '+plainEx.length);
+      if(!d.wave.armsClass) lost.push(at);
+      // The other full body days are trained as before: with three, each part still leads once.
+      if(split==='full' && days.length===3 && new Set(w.filter(x=>x.wave).map(part)).size!==3) lost.push(at+' parts '+w.filter(x=>x.wave).map(part));
+    }
+    check(`Climbing or armwrestling on a full body day (${count} setups): legs or chest lead, never back or shoulders`, count>200 && kinds.size===2 && !badLead.length, badLead.slice(0,3).join('; '));
+    check(`...with three full body days, always the legs, unless another day has the week's heavy squat (legs lead ${legs} of ${count})`, !notLegs.length, notLegs.slice(0,3).join('; '));
+    check('...no heavy bench, press or deadlift day on it', !badPeak.length, badPeak.slice(0,3).join('; '));
+    check('...one pull at most, a set shorter', !badPull.length, badPull.slice(0,3).join('; '));
+    check('...no biceps or grip work', !badArms.length, badArms.slice(0,3).join('; '));
+    check('...as many exercises as asked for', !badCount.length, badCount.slice(0,3).join('; '));
+    check('...and with three days the week still has a chest, a back and a legs day', !lost.length, lost.slice(0,3).join('; '));
+    // With jiu-jitsu the same day too, the legs are spared as well: the chest leads.
+    const both = setup({days:[0,2,4], focus:4, miles:0, split:'full', classes:[...cls('armwrestling',[4]), ...cls('jiujitsu',[4])]})(1);
+    check('Armwrestling and jiu-jitsu the same day: a light day, led by the chest', both[4].wave.classDay && part(both[4])==='Chest', both.map(d=>d.p.en.detail).join(' | '));
+  }
   // The user's own day for the week's faster run.
   const FAST = /Tempo Run|Interval Run|Fartlek Run|Hill Repeats/;
   const fastDay = w => w.findIndex(d=> FAST.test(d.p.en.title));

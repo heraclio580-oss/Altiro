@@ -45,6 +45,10 @@ async function withClassToday(kind){
   check("Pickleball doesn't change the plan: today's long run stays", p.after===p.before && /Pickleball/.test(p.classes[0]||''), `${p.before} -> ${p.after}`);
   const pd = await withClassToday('padel');
   check('...nor does padel', pd.after===pd.before, pd.after);
+  const aw = await withClassToday('armwrestling');
+  check('Armwrestling is in the list, right after Wrestling', aw.opts[aw.opts.indexOf('Wrestling')+1]==='Armwrestling', aw.opts.join(', '));
+  check('...picking it names it and shows it today', aw.name==='Armwrestling' && /Armwrestling/.test(aw.classes[0]||''), `${aw.name} / ${aw.classes.join(' | ')}`);
+  check("...and it's hard on the arms, not the legs: today's long run stays", aw.after===aw.before, `${aw.before} -> ${aw.after}`);
   console.log(failures ? `${failures} FAILED` : 'ALL DONE');
   process.exit(failures ? 1 : 0);
 })().catch(e => { console.log('TEST THREW:', e.stack || e); process.exit(1); });

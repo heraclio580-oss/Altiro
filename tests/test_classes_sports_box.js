@@ -44,7 +44,7 @@ const helpers = (w, doc)=>{
     check('Tapping one can remove it', h.rows('onbClasses').length===2, h.rows('onbClasses').join('|'));
     // A trademarked name isn't offered; one they already had (or type) stays theirs, and the plan still knows it.
     await h.tap('#onbClasses [data-class-add]'); await h.tap('[data-cs-more]');
-    check('No trademarked CrossFit in the list', !/cross ?fit/i.test(h.text('#csKinds')) && /HIIT/.test(h.text('#csKinds')), h.text('#csKinds'));
+    check('No trademarked names in the list', !/cross ?fit|zumba|spin/i.test(h.text('#csKinds')) && /HIIT/.test(h.text('#csKinds')), h.text('#csKinds'));
     await h.tap('#closeClassSheet');
     await nav('onb-intensity');
     await nav('week');
@@ -127,6 +127,18 @@ const helpers = (w, doc)=>{
     const name = s=> (s.match(/(Tempo|Interval|Hill|Fartlek|Easy|Long|Recovery)[A-Za-z ]*/)||[''])[0];
     check('A day already done keeps its workout when a hard sport is added', !!name(was) && name(titleOf(again))===name(was), `${was} -> ${titleOf(again)}`);
     again.close();
+  }
+  // Added and done under the old names: shown by the new one, once, in both languages.
+  for(const lang of ['en', 'es']){
+    const acc4 = makeAccount({goal:'mix', focus_ratio: 2, training_days: [0,2,4], classes: [{id:'sp', kind:'spin', name:'Clase de spinning', days:[0], time:'18:00', minutes:60, from:'2026-11-30', skips:[]}, {id:'zu', kind:'dance', name:'Dance / Zumba', days:[2], time:'18:00', minutes:60, from:'2026-11-30', skips:[]}]});
+    acc4.t.planned_workouts.push({id:'pw1', user_id:'u1', scheduled_date:'2026-12-28', session_type:'class', title_en:'Spin Class', title_es:'Clase de spinning', detail_en:'6:00 PM · 1h', detail_es:'18:00 · 1h', completed:true, performance:{time:60, rating:4}, workout_date:'2026-12-28', log_date:'2026-12-28', type:'class', title:'Spin Class', detail:'6:00 PM · 1h'});
+    const x = await openDevice(acc4, {day:'2026-12-28', lang}), y = helpers(x.w, x.doc);
+    const rows = [...x.doc.querySelectorAll('#homeClassesWrap .class-entry')].map(r=> y.text(r));
+    check(`Done under its old name: on Today once, done (${lang})`, rows.length===1 && /Done|Hecha/.test(rows[0]), rows.join(' | '));
+    [...x.doc.querySelectorAll('.proto-pill')].find(p=> p.dataset.navId==='settings').click(); await wait(30);
+    check(`...and the list has the new names (${lang})`, lang==='en' ? /^Indoor Cycling ?Mon.*Dance ?Wed/.test(y.rows('myClassesList').join(' ')) : /^Ciclismo indoor ?Lun.*Baile ?Mié/.test(y.rows('myClassesList').join(' ')), y.rows('myClassesList').join(' | '));
+    if(lang==='en'){ await y.tap('#myClassesList [data-class-add]'); y.set('#csName', 'Zumba'); await y.days(4); await y.tap('#csSave'); check('One they type themselves keeps their word for it', /^Zumba ?Fri$/.test(y.rows('myClassesList')[2]||''), y.rows('myClassesList').join(' | ')); }
+    x.close();
   }
   // ---- Afterwards: how was it? ----
   await nav('home');

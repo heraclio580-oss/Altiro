@@ -37,7 +37,7 @@ A PLAN THAT FITS YOUR WEEK
 • Your equipment: full gym, dumbbells at home, kettlebells or bodyweight only
 
 AROUND YOUR LIFE
-• Add your classes (jiu-jitsu, wrestling, spin, yoga, Pilates, climbing and more) and the plan keeps hard sessions off those days
+• Add your classes (jiu-jitsu, wrestling, indoor cycling, yoga, Pilates, climbing and more) and the plan keeps hard sessions off those days
 • Missed a workout? Mark it sick, injured or on vacation and your streak pauses instead of breaking
 • Move a workout to another day, reorder or swap exercises, or skip one
 • Repeat this week's workouts into the weeks ahead, or clear the weeks ahead and start fresh
@@ -103,7 +103,7 @@ UN PLAN QUE ENCAJA EN TU SEMANA
 • Tu equipo: gimnasio completo, mancuernas en casa, pesas rusas o solo peso corporal
 
 ALREDEDOR DE TU VIDA
-• Añade tus clases (jiu-jitsu, lucha, spinning, yoga, pilates, escalada y más) y el plan aparta las sesiones duras de esos días
+• Añade tus clases (jiu-jitsu, lucha, ciclismo indoor, yoga, pilates, escalada y más) y el plan aparta las sesiones duras de esos días
 • ¿Te perdiste un entrenamiento? Márcalo como enfermedad, lesión o vacaciones y tu racha se pausa en vez de romperse
 • Mueve un entrenamiento a otro día, reordena o cambia ejercicios, u omítelo
 • Repite los entrenamientos de esta semana en las siguientes, o borra las semanas siguientes y empieza de nuevo
@@ -158,7 +158,7 @@ Altiro: Run + Strength Plans
 Running and lifting, one plan
 
 **Promotional text (App Store)** [170]
-New: plan around your classes. Add jiu-jitsu, spin or yoga to your week and Altiro moves your long run and heavy lifting to other days.
+New: plan around your classes. Add jiu-jitsu, indoor cycling or yoga to your week and Altiro moves your long run and heavy lifting to other days.
 
 **Keywords (App Store)** [100]
 running plan,strength training,workout planner,5k,10k,gym log,lifting,strava,hybrid,training,fitness
@@ -176,7 +176,7 @@ A PLAN THAT FITS YOUR WEEK
 • Your equipment: full gym, dumbbells at home, kettlebells or bodyweight only
 
 AROUND YOUR LIFE
-• Add your classes (jiu-jitsu, wrestling, spin, yoga, Pilates, climbing and more) and the plan keeps hard sessions off those days
+• Add your classes (jiu-jitsu, wrestling, indoor cycling, yoga, Pilates, climbing and more) and the plan keeps hard sessions off those days
 • Missed a workout? Mark it sick, injured or on vacation and your streak pauses instead of breaking
 • Move a workout to another day, swap an exercise, or skip one
 • Rather build your own? Turn off the generated plan and create every workout yourself
@@ -231,7 +231,7 @@ Altiro: Correr + Fuerza
 Correr y pesas, un solo plan
 
 **Texto promocional (App Store)** [170]
-Novedad: planea alrededor de tus clases. Añade jiu-jitsu, spinning o yoga y Altiro mueve tu carrera larga y las pesas pesadas a otros días.
+Novedad: planea alrededor de tus clases. Añade jiu-jitsu, ciclismo indoor o yoga y Altiro mueve tu carrera larga y las pesas pesadas a otros días.
 
 **Palabras clave (App Store)** [100]
 plan de correr,entrenamiento de fuerza,gimnasio,pesas,5k,10k,strava,running,rutina,fitness,híbrido
@@ -249,7 +249,7 @@ UN PLAN QUE ENCAJA EN TU SEMANA
 • Tu equipo: gimnasio completo, mancuernas en casa, pesas rusas o solo peso corporal
 
 ALREDEDOR DE TU VIDA
-• Añade tus clases (jiu-jitsu, lucha, spinning, yoga, pilates, escalada y más) y el plan aparta las sesiones duras de esos días
+• Añade tus clases (jiu-jitsu, lucha, ciclismo indoor, yoga, pilates, escalada y más) y el plan aparta las sesiones duras de esos días
 • ¿Te perdiste un entrenamiento? Márcalo como enfermedad, lesión o vacaciones y tu racha se pausa en vez de romperse
 • Mueve un entrenamiento a otro día, cambia un ejercicio u omítelo
 • ¿Prefieres crear los tuyos? Desactiva el plan generado y crea cada entrenamiento tú mismo

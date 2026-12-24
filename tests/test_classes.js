@@ -45,7 +45,7 @@ function check(label, ok, detail){
   const tapDays = re => [...doc.querySelectorAll('#csDays .chip')].filter(c=>re.test(c.textContent)).forEach(c=>doc.querySelector(`#csDays [data-cs-day="${c.getAttribute('data-cs-day')}"]`).click());
   const few = opts().length;
   await click('#csKinds [data-cs-more]');
-  check('...a list to pick from, the rest under More', few===8 && opts().length>few && ['Spin Class','Pilates','Yoga','Jiu-Jitsu','Wrestling','Rock Climbing'].every(o=>opts().includes(o)), opts().join(', '));
+  check('...a list to pick from, the rest under More', few===8 && opts().length>few && ['Indoor Cycling','Pilates','Yoga','Jiu-Jitsu','Wrestling','Rock Climbing'].every(o=>opts().includes(o)), opts().join(', '));
   pick('jiujitsu');
   const selDays = [...doc.querySelectorAll('#csDays .chip.sel')].map(c=>c.textContent).join();
   check('...on the day it was opened for (Friday)', /^fri$/i.test(selDays), selDays);

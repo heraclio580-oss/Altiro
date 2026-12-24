@@ -87,7 +87,7 @@ const www = path.join(__dirname, '..', 'www');
     check('...and no keep-the-screen-on note (that\'s about GPS)', !(await shown(page, '#gpsNote')));
     // Bike ride: the spin bike; a hike can't be indoors.
     await page.evaluate(()=> document.querySelector('[data-gps-act="ride"]').click());
-    check('A bike ride: "Indoor (spin bike)", "Indoor ride"', (await txt(page, '#gpsIndoorLabel'))==='Indoor (spin bike)' && (await txt(page, '#gpsTitleEl'))==='Indoor ride' && /bike's screen/.test(await txt(page, '#gpsIndoorNote')));
+    check('A bike ride: "Indoor (stationary bike)", "Indoor ride"', (await txt(page, '#gpsIndoorLabel'))==='Indoor (stationary bike)' && (await txt(page, '#gpsTitleEl'))==='Indoor ride' && /bike's screen/.test(await txt(page, '#gpsIndoorNote')));
     await page.evaluate(()=> document.querySelector('[data-gps-act="hike"]').click());
     const hk = {row: await shown(page, '#gpsIndoorRow'), map: await shown(page, '#gpsMap'), gps: await page.evaluate(()=> !!window.__geo.cb)};
     check('A hike: no Indoor switch, and back to GPS', !hk.row && hk.map && hk.gps, JSON.stringify(hk));

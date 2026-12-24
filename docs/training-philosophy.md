@@ -563,7 +563,7 @@ Answers from the 38-question workout questionnaire. **Round 1** is how the plan 
 - **The light week:** every 4th week by default. On a light week's Monday: "Keep it" or "Move it to
   next week"; also in Adjust any time. Users can turn it off.
 - **Cardio:** in Adjust, cardio on the same days as lifting or on separate days. On lifting days with
-  cardio, a collapsible cardio card: treadmill run or walk, bike or spin, stair stepper, elliptical,
+  cardio, a collapsible cardio card: treadmill run or walk, bike (road or stationary), stair stepper, elliptical,
   rowing machine, outdoor run or walk, jump rope, or their own. The easy jog after lifting becomes one of
   these, added with a tap.
 - **Supersets:** suggested, never built in; the user decides.

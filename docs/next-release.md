@@ -132,11 +132,13 @@ Live now: Android 1.0.21, iPhone 1.0.18.
   + Add Workout -> Class opens the same form, with "just once" for a drop-in.
 - **Built around from day one:** what's added in setup is part of the first plan, also when the email is confirmed later.
   The box says what a training day with a class gets ("Jiu-Jitsu plus a lighter workout").
-- **"How was your class?"** after a class (Pilates, yoga, spin...), **"How was your training?"** after a sport (jiu-jitsu,
+- **"How was your class?"** after a class (Pilates, yoga, indoor cycling...), **"How was your training?"** after a sport (jiu-jitsu,
   armwrestling, handball, one they typed), "How was your workout?" for the rest: Rough / Tough / OK / Good / Great.
   Asked on Today too when it was marked done with the switch. Nothing asks how hard a class is, and the plan doesn't
   change by the answer. One they typed themselves shows on its days, and the plan doesn't adjust for it.
-- **CrossFit is out of the class list** (a trademark). Whoever already added it keeps it as they named it.
+- **No trademarks in the class list:** CrossFit is out (whoever already added it keeps it as they named it), Dance / Zumba
+  is Dance, and Spin Class is Indoor Cycling ("Ciclismo indoor"), in the app, the website and docs/store/listing.md. The live
+  store listings need the new text pasted in. A bike tracked indoors says "stationary bike".
 - **Kept:** adding or removing a hard class no longer changes what a day already done this week shows.
 - The seven training days fit on one line. The store badges in Settings no longer overlap.
 - No SQL to run (it's in the same `classes` column).

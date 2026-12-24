@@ -4157,7 +4157,7 @@ a.install-nudge-add{text-decoration:none;}
       <span class="gps-signal finding" id="gpsSignal"></span>
     </div>
     <div class="gps-map route-map" id="gpsMap"></div>
-    <!-- Indoors (treadmill, spin bike): no GPS, no map -- just the timer; the distance comes from the machine at the end. -->
+    <!-- Indoors (treadmill, stationary bike): no GPS, no map -- just the timer; the distance comes from the machine at the end. -->
     <div class="gps-indoor-box" id="gpsIndoorBox" hidden><svg class="ib-timer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M10 2.5h4M12 2.5v3.5M18.5 6.5l1.5-1.5"/></svg><svg class="ib-tread" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18h13l4-9"/><path d="M5 18l-1 3M15 18l1 3"/><circle cx="13" cy="5" r="1.6"/><path d="M11 13l1.5-4 2.5 2 2 .5M12.5 9l-2 1-1 2"/></svg><p id="gpsIndoorNote"></p></div>
     <button class="gps-recenter" id="gpsRecenter" type="button" hidden><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 18s5.5-5.2 5.5-9.5a5.5 5.5 0 0 0-11 0C4.5 12.8 10 18 10 18z"/><circle cx="10" cy="8.5" r="2"/></svg><span data-i18n="gpsRecenter"></span></button>
     <div class="gps-panel">
@@ -5156,7 +5156,7 @@ const STR = {
     tour_progress_t: "Progress",
     tour_progress_b: "Workouts and miles week by week, plus your time, sets and reps, and personal records below.",
     tour_classes_t: "Classes",
-    tour_classes_b: "Go to spin, yoga or jiu-jitsu? Add it under Classes and sports, in Adjust Plan or Settings, and it shows up on those days every week.",
+    tour_classes_b: "Go to yoga, indoor cycling or jiu-jitsu? Add it under Classes and sports, in Adjust Plan or Settings, and it shows up on those days every week.",
     tour_reminders_t: "Reminders",
     tour_reminders_b: "Get a daily reminder for your workout, at the time you choose.",
     tour_strava_t: "Strava",
@@ -5572,7 +5572,7 @@ const STR = {
     gpsDenied: "Altiro can't use your location. Allow it in your phone's settings to track runs.", gpsUnsupported: "This device can't share its location.",
     gpsOpenSettings: "Open settings", gpsDiscardQ: "Discard this workout?", gpsDiscardYes: "Discard", gpsDiscardKeep: "Keep it",
     gpsResumedToast: "Your run was paused. Tap Resume to carry on.", gpsTooShort: "Nothing to save yet. Keep going for a minute, or tap ✕ to discard it.",
-    gpsIndoorRun: "Indoor (treadmill)", gpsIndoorRide: "Indoor (spin bike)", gpsIndoorSignal: "Indoor",
+    gpsIndoorRun: "Indoor (treadmill)", gpsIndoorRide: "Indoor (stationary bike)", gpsIndoorSignal: "Indoor",
     gpsIndoorNoteRun: "No GPS needed indoors: just the timer. When you finish, add the distance from the treadmill's screen.",
     gpsIndoorNoteRide: "No GPS needed indoors: just the timer. When you finish, add the distance from the bike's screen.",
     gpsIndoorTooShort: "Nothing to save yet. Keep going for a minute, or tap ✕ to discard it.",
@@ -6199,7 +6199,7 @@ const STR = {
     tour_progress_t: "Progreso",
     tour_progress_b: "Entrenamientos y millas semana a semana, más tu tiempo, series y repeticiones, y récords personales abajo.",
     tour_classes_t: "Clases",
-    tour_classes_b: "¿Vas a spinning, yoga o jiu-jitsu? Añádelo en Clases y deportes, en Ajustar plan o Ajustes, y aparecerá esos días cada semana.",
+    tour_classes_b: "¿Vas a yoga, ciclismo indoor o jiu-jitsu? Añádelo en Clases y deportes, en Ajustar plan o Ajustes, y aparecerá esos días cada semana.",
     tour_reminders_t: "Recordatorios",
     tour_reminders_b: "Recibe un recordatorio diario para tu entrenamiento, a la hora que elijas.",
     tour_strava_t: "Strava",
@@ -7882,7 +7882,7 @@ function placeSessions(days, items, load, hardRunDay, longRunDay, runOnly){
       if(it.role==='easyLong') c += 0.2*Math.abs(d-3);
       // A run + lift day always has its run.
       if(it.kind==='lift' && runOnly.includes(d)) c += 100;
-      // Around a hard class (jiu-jitsu, wrestling, spin...): not the long run or a fast run that day,
+      // Around a hard class (jiu-jitsu, wrestling, indoor cycling...): not the long run or a fast run that day,
       // or heavy legs with a leg-heavy class, or heavy upper body with climbing or armwrestling -- and nothing hard the
       // day after, nor the long run the day before.
       const cl = load[d], before = load[d===0 ? 6 : d-1], after = load[d===6 ? 0 : d+1];
@@ -9661,12 +9661,13 @@ function skipPlanLift(key, on){
 }
 
 /* ---------------- classes ---------------- */
-// Classes the user goes to -- jiu-jitsu Fridays at 3, spin on Tuesdays -- set up once from Create Workout
+// Classes the user goes to -- jiu-jitsu Fridays at 3, indoor cycling on Tuesdays -- set up once from Create Workout
 // and shown on those days every week next to the plan's workout (state.classes). Doing one is recorded
 // like any Additional Workout: starting it makes a real extraWorkouts entry of type 'class' for that day,
 // timed by the workout clock, which then counts toward activity time, the streak and the week's workouts.
+// (Everyday names only, no trademarks. was: what one was called before -- on classes added and done back then.)
 const CLASS_OPTIONS = [
-  {key:'spin', en:'Spin Class', es:'Clase de spinning'},
+  {key:'spin', en:'Indoor Cycling', es:'Ciclismo indoor', was:['Spin Class','Clase de spinning']},
   {key:'pilates', en:'Pilates', es:'Pilates'},
   {key:'yoga', en:'Yoga', es:'Yoga'},
   {key:'barre', en:'Barre', es:'Barre'},
@@ -9679,7 +9680,7 @@ const CLASS_OPTIONS = [
   {key:'muaythai', en:'Muay Thai', es:'Muay Thai'},
   {key:'mma', en:'MMA', es:'MMA'},
   {key:'climbing', en:'Rock Climbing', es:'Escalada'},
-  {key:'dance', en:'Dance / Zumba', es:'Baile / Zumba'},
+  {key:'dance', en:'Dance', es:'Baile', was:['Dance / Zumba','Baile / Zumba']},
   {key:'swim', en:'Swim Class', es:'Clase de natación'},
   {key:'basketball', en:'Basketball', es:'Baloncesto'},
   {key:'handball', en:'Handball', es:'Frontón a mano'},
@@ -9689,9 +9690,10 @@ const CLASS_OPTIONS = [
   {key:'other', en:'Other', es:'Otra'},
 ];
 // A class's name: its own (for "Other", or one the user renamed), else the option's in that language.
+function optionNames(opt){ return opt ? [opt.en, opt.es, ...(opt.was||[])] : []; }
 function classLabel(c, lang){
   const opt = CLASS_OPTIONS.find(o=>o.key===c.kind);
-  return opt && opt.key!=='other' && (!c.name || c.name===opt.en || c.name===opt.es) ? opt[lang] : (c.name || (opt ? opt[lang] : ''));
+  return opt && opt.key!=='other' && (!c.name || optionNames(opt).includes(c.name)) ? opt[lang] : (c.name || (opt ? opt[lang] : ''));
 }
 // "15:00" -> "3:00 PM" (English) / "15:00" (Spanish); 90 -> "1h 30m".
 function fmtClassTime(t, lang){
@@ -9716,7 +9718,10 @@ function classSessionFor(c, day){
 }
 // A recorded class (an extraWorkouts entry) is that class when it has its name, in either language.
 function isThatClass(w, c){
-  return !!w && !!w.session && w.session.t==='class' && [classLabel(c,'en'), classLabel(c,'es'), c.name].includes(w.session.en.title);
+  if(!w || !w.session || w.session.t!=='class') return false;
+  const opt = CLASS_OPTIONS.find(o=>o.key===c.kind), names = [classLabel(c,'en'), classLabel(c,'es'), c.name];
+  // (...or a name it had before.)
+  return names.concat(opt && names.includes(opt.en) ? optionNames(opt) : []).includes(w.session.en.title);
 }
 // The classes on a day, in time order: each weekly class on that weekday (from the week it was added,
 // minus any the user skipped) with its recording if there is one, then any one-off class added to that
@@ -9792,7 +9797,7 @@ function howWasIt(session){
   if(!session || session.t!=='class') return L.howWasWorkout;
   const title = session.en.title;
   const own = (state.classes||[]).find(c=> isThatClass({session}, c));
-  const opt = CLASS_OPTIONS.find(o=> o.en===title || o.es===title);
+  const opt = CLASS_OPTIONS.find(o=> optionNames(o).includes(title));
   return STUDIO_CLASSES.includes(own ? own.kind : opt && opt.key) || /\b(class|clase)\b/i.test(title) ? L.howWasClass : L.howWasTraining;
 }
 // (Asked under a class done today; on a past day, only when it was just marked done there.)
@@ -10084,11 +10089,14 @@ function classesChanged(){
   if(state.adjustDraft && !document.getElementById('adjustOverlay').hidden) renderAdjDaysChips(); else renderClassBoxes();
 }
 // One they typed that is on the list ("jiu jitsu", "BJJ") is that one, so the plan knows it.
+// (Names we don't offer ourselves, typed by them: kept as they typed it, and the plan knows what it is.)
+const TYPED_KINDS = {crossfit:'crossfit', spin:'spin', spinning:'spin', zumba:'dance'};
+const flatName = t=> t.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '');
 function classKindFromName(name){
-  const flat = t=> t.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, ''), n = flat(name);
+  const n = flatName(name);
   if(['bjj','brazilianjiujitsu','jiujitsubrasileno'].includes(n)) return 'jiujitsu';
-  if(n==='crossfit') return 'crossfit';
-  const o = CLASS_OPTIONS.find(x=> x.key!=='other' && (flat(x.en)===n || flat(x.es)===n || x.key===n));
+  if(TYPED_KINDS[n]) return TYPED_KINDS[n];
+  const o = CLASS_OPTIONS.find(x=> x.key!=='other' && (optionNames(x).some(t=> flatName(t)===n) || x.key===n));
   return o ? o.key : 'other';
 }
 document.getElementById('csSave').addEventListener('click', ()=>{
@@ -10101,7 +10109,7 @@ document.getElementById('csSave').addEventListener('click', ()=>{
   const opt = CLASS_OPTIONS.find(o=> o.key===kind);
   const days = cs.days.slice(), each = days.length>1 && !cs.same;
   const main = each ? cs.at[days[0]] : cs.all;
-  const c = {...(old || {id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,5), kind, name: opt && kind!=='other' ? opt[state.lang] : typed, from: cs.key, skips: []}),
+  const c = {...(old || {id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,5), kind, name: opt && kind!=='other' && !(typed && TYPED_KINDS[flatName(typed)]) ? opt[state.lang] : typed, from: cs.key, skips: []}),
     days, time: main.time, minutes: main.minutes};
   delete c.at;
   if(each) c.at = Object.fromEntries(days.map(d=> [d, {...cs.at[d]}]));
@@ -19318,7 +19326,7 @@ function renderSummary(){
   // Looking back at a done workout (see openWorkoutSummary): its name and day, Edit, and Back to wherever
   // it was opened from -- no review to fill in again.
   const viewing = !!summaryView;
-  // (Indoors -- a treadmill, a spin bike -- it says so, unless its name already does.)
+  // (Indoors -- a treadmill, a stationary bike -- it says so, unless its name already does.)
   const lg = state._lastLogged, tag = lg && lg.indoor && isCardio(session.t) && !INDOOR_NAME_RE.test(sessL.title || '') ? ` · ${indoorTag(lg.activity || session.t)}` : '';
   document.getElementById('summarySessTitle').textContent = viewing
     ? `${sessL.title}${tag} · ${fmtDayDate(summaryView.target.dayKey, state.lang)}`
@@ -20731,7 +20739,7 @@ let gpsOpenedAt = 0, gpsLocErr = null; // (for "Use the timer only": how long it
 let gpsMap = null, gpsMapReady = false, gpsMapFollow = true, gpsTick = null, gpsWakeLock = null, gpsLastFix = null, gpsSaveAt = 0;
 // What's being tracked: a run, walk, hike or bike ride (activity). A ride's splits are every 5 miles (or km).
 const gpsSplitEvery = act => act==='ride' ? 5 : 1;
-// Indoors -- a treadmill run or walk, a spin bike: no GPS, just the timer, and the distance from the machine
+// Indoors -- a treadmill run or walk, a stationary bike: no GPS, just the timer, and the distance from the machine
 // typed in at the end. (A hike is always outside.)
 const indoorOk = act => act==='run' || act==='walk' || act==='ride';
 function indoorName(act, lang){ const L = STR[lang || state.lang]; return act==='ride' ? L.indoorNameRide : act==='walk' ? L.indoorNameWalk : L.indoorNameRun; }

@@ -73,8 +73,8 @@ Live now: Android 1.0.21, iPhone 1.0.18.
   green and lilac open at the bottom to try, then "Set color", with "You can always change it in Settings." Once set, never
   again. It replaces the "Prefer a lighter look?" card.
 
-# Android 1.0.24 and iPhone 1.0.21 (builds started Dec 24)
-Everything from here to "Classes and sports in one spot" is in these two builds.
+# Android 1.0.24 and iPhone 1.0.21 (not built yet)
+Everything from here to "Classes and sports in one spot" goes in these two builds.
 
 ## GPS, saving and deleted exercises (done, on the website)
 - **GPS walkthrough, first part:** "Select your activity" ("Elige tu actividad") in place of "What are you doing?", which

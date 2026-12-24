@@ -5,7 +5,7 @@ const http = require('http');
 // Layout polish, checked with real layout (skipped without Playwright):
 // - Spanish at the largest text size: the Plan page's week headers and Progress's activity tiles stay on
 //   screen (the delete-week button was pushed 25px off, the Reps tile 8px).
-// - Light mode: the workout summary's "Rate this workout" title is readable (it was white on white).
+// - Light mode: the workout summary's "How was your workout?" title is readable (it was white on white).
 // - The summary's stats: an odd number of them leaves none alone on a row (the first takes the row).
 // - Today's card has no faint icon peeking out past Start Workout.
 let chromium;
@@ -75,7 +75,7 @@ const www = path.join(__dirname, '..', 'www');
       const rgb = c=> c.match(/[\d.]+/g).slice(0, 3).map(Number), lum = ([r,g,b])=> (0.2126*r + 0.7152*g + 0.0722*b)/255;
       return {text: el.textContent, fg: lum(rgb(getComputedStyle(el).color)), bg: lum(rgb(getComputedStyle(card).backgroundColor))};
     });
-    check('Light mode: "Rate this workout" is readable on its card', rate.text==='Rate this workout' && Math.abs(rate.fg - rate.bg) > 0.5, JSON.stringify(rate));
+    check('Light mode: "How was your workout?" is readable on its card', rate.text==='How was your workout?' && Math.abs(rate.fg - rate.bg) > 0.5, JSON.stringify(rate));
     const grid = await page.evaluate(()=>{
       const cells = [...document.querySelectorAll('#summaryStats .cell')].map(c=> c.getBoundingClientRect());
       const rows = {}; cells.forEach(r=>{ const k = Math.round(r.top); rows[k] = (rows[k]||0) + 1; });

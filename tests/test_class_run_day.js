@@ -54,12 +54,11 @@ function check(label, ok, detail){ if(!ok) failures++; console.log(label+':', ok
     go('home'); await wait(20);
     await click('#addTodayWorkoutBtn');
     await click('#manualTypeRow [data-type="class"]');
-    const sel = doc.getElementById('classKindSelect');
-    sel.value = 'basketball'; sel.dispatchEvent(new w.Event('change', {bubbles:true}));
-    const days = [...doc.querySelectorAll('#classDaysRow .chip.sel')].map(c=> c.textContent.trim()).join();
-    if(!/sun/i.test(days)) [...doc.querySelectorAll('#classDaysRow .chip')].find(c=> /sun/i.test(c.textContent)).click();
-    doc.getElementById('classTimeInput').value = '10:00';
-    await click('#saveManualEntry');
+    doc.querySelector('#csKinds [data-cs-kind="basketball"]').click();
+    const days = [...doc.querySelectorAll('#csDays .chip.sel')].map(c=> c.textContent.trim()).join();
+    if(!/sun/i.test(days)) [...doc.querySelectorAll('#csDays .chip')].find(c=> /sun/i.test(c.textContent)).click();
+    const time = doc.querySelector('#csTimes [data-cs-time]'); time.value = '10:00'; time.dispatchEvent(new w.Event('change', {bubbles:true}));
+    await click('#csSave');
   };
   await addBasketball();
   check('Adding Basketball on Sundays says it moved the long run, and where', /^Basketball on Sundays: your long run moved to \w+day( and your faster run moved to \w+day)?\.$/.test(toast()), toast());

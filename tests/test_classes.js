@@ -36,19 +36,22 @@ function check(label, ok, detail){
   // ---- set one up: Jiu-Jitsu, Fridays at 3 PM, 1h 30m ----
   await click('#addTodayWorkoutBtn');
   await click('#manualTypeRow [data-type="class"]');
-  check('Create Workout has a Class type with its own form', !doc.getElementById('createClassSection').hidden && doc.getElementById('manualVolumeSection').hidden && doc.getElementById('createCompletedSection').hidden);
-  const opts = [...doc.querySelectorAll('#classKindSelect option')].map(o=>o.textContent);
-  check('...a list of classes to pick from', ['Spin Class','Pilates','Yoga','Jiu-Jitsu','Wrestling','Rock Climbing','Other'].every(o=>opts.includes(o)), opts.join(', '));
-  const sel = doc.getElementById('classKindSelect');
-  sel.value = 'jiujitsu'; sel.dispatchEvent(new w.Event('change', {bubbles:true}));
-  check('...picking one names it', doc.getElementById('manualNameInput').value==='Jiu-Jitsu');
-  const selDays = [...doc.querySelectorAll('#classDaysRow .chip.sel')].map(c=>c.textContent).join();
+  check('Create Workout -> Class opens the Classes and sports form', !doc.getElementById('classSheetOverlay').hidden && doc.getElementById('manualEntryOverlay').hidden && !doc.getElementById('csRepeatSection').hidden);
+  const opts = () => [...doc.querySelectorAll('#csKinds [data-cs-kind]')].map(o=>o.textContent);
+  // The one Classes and sports form: a kind (opening More when it's not among the first), time and length.
+  const pick = kind => { if(!doc.querySelector(`#csKinds [data-cs-kind="${kind}"]`)) doc.querySelector('#csKinds [data-cs-more]').click(); doc.querySelector(`#csKinds [data-cs-kind="${kind}"]`).click(); };
+  const setTime = (v, i) => { const e = doc.querySelectorAll('#csTimes [data-cs-time]')[i||0]; e.value = v; e.dispatchEvent(new w.Event('change', {bubbles:true})); };
+  const setLen = (v, i) => { const e = doc.querySelectorAll('#csTimes [data-cs-len]')[i||0]; e.value = String(v); e.dispatchEvent(new w.Event('change', {bubbles:true})); };
+  const tapDays = re => [...doc.querySelectorAll('#csDays .chip')].filter(c=>re.test(c.textContent)).forEach(c=>doc.querySelector(`#csDays [data-cs-day="${c.getAttribute('data-cs-day')}"]`).click());
+  const few = opts().length;
+  await click('#csKinds [data-cs-more]');
+  check('...a list to pick from, the rest under More', few===8 && opts().length>few && ['Spin Class','Pilates','Yoga','Jiu-Jitsu','Wrestling','Rock Climbing'].every(o=>opts().includes(o)), opts().join(', '));
+  pick('jiujitsu');
+  const selDays = [...doc.querySelectorAll('#csDays .chip.sel')].map(c=>c.textContent).join();
   check('...on the day it was opened for (Friday)', /^fri$/i.test(selDays), selDays);
-  doc.getElementById('classTimeInput').value = '15:00';
-  doc.getElementById('classLenHInput').value = '1';
-  doc.getElementById('classLenMInput').value = '30';
-  check('...repeating every week', doc.getElementById('classRepeatToggle').classList.contains('on'));
-  await click('#saveManualEntry');
+  setTime('15:00'); setLen(90);
+  check('...repeating every week', doc.getElementById('csRepeat').classList.contains('on'));
+  await click('#csSave');
 
   check('Today: the class shows under Classes, with its time and a Start button', classRows('#homeClassesWrap').length===1 && /Jiu-Jitsu\s*3:00 PM · 1h 30m\s*Start class/.test(classRows('#homeClassesWrap')[0]), classRows('#homeClassesWrap').join(' | '));
   // Jiu-jitsu is a hard class: today's plan works around it (no long run or fast run alongside it).
@@ -122,10 +125,10 @@ function check(label, ok, detail){
   await openCalDay('2026-09-16');
   await click('#addWorkoutBtn');
   await click('#manualTypeRow [data-type="class"]');
-  sel.value = 'yoga'; sel.dispatchEvent(new w.Event('change', {bubbles:true}));
-  doc.getElementById('classTimeInput').value = '07:00';
-  await click('#classRepeatToggle');
-  await click('#saveManualEntry');
+  pick('yoga');
+  setTime('07:00');
+  await click('#csRepeat');
+  await click('#csSave');
   check('...with its switch on', doc.querySelector('#dayDetailClasses .class-entry [data-class-toggle]')?.classList.contains('on'));
   doc.querySelector('#dayDetailClasses [data-class-toggle]').click(); await wait(20);
   check('...which a past day can switch off', !/Done/.test(classRows('#dayDetailClasses')[0]||'') && !doc.querySelector('#dayDetailClasses [data-class-toggle]').classList.contains('on'), classRows('#dayDetailClasses').join(' | '));
@@ -140,14 +143,12 @@ function check(label, ok, detail){
   await openCalDay('2026-09-21');
   await click('#addWorkoutBtn');
   await click('#manualTypeRow [data-type="class"]');
-  sel.value = 'pilates'; sel.dispatchEvent(new w.Event('change', {bubbles:true}));
-  [...doc.querySelectorAll('#classDaysRow .chip')].filter(c=>/^(wed|fri)$/i.test(c.textContent)).forEach(c=>c.click());
-  doc.getElementById('classTimeInput').value = '18:00';
-  doc.getElementById('classLenHInput').value = '1';
-  doc.getElementById('classLenMInput').value = '30';
-  await click('#classRepeatToggle');
-  check('Turning repeat off says it\'s just once', /just once/i.test(doc.getElementById('classRepeatSub').textContent));
-  await click('#saveManualEntry');
+  pick('pilates');
+  tapDays(/^(wed|fri)$/i);
+  setTime('18:00'); setLen(90);
+  await click('#csRepeat');
+  check('Turning repeat off says it\'s just once', /just once/i.test(doc.getElementById('csRepeatSub').textContent));
+  await click('#csSave');
   await click('#closeDayDetail');
   const onDays = [];
   for(const k of ['2026-09-21','2026-09-22','2026-09-23','2026-09-25','2026-09-28','2026-09-30','2026-10-02']){
@@ -159,10 +160,11 @@ function check(label, ok, detail){
 
   // ---- My classes ----
   go('settings'); await wait(20);
-  const mine = [...doc.querySelectorAll('#myClassesList .manual-entry')].map(text);
-  check('Settings lists the weekly class', mine.length===1 && /Jiu-Jitsu\s*Every Fri · 3:00 PM · 1h 30m/.test(mine[0]), mine.join(' | '));
-  await click('#myClassesList [data-remove-class]');
-  check('...and removing it there takes it off the schedule', /No classes yet/.test(text(doc.getElementById('myClassesList'))));
+  const mine = [...doc.querySelectorAll('#myClassesList .cs-row')].map(text);
+  check('Settings lists the weekly class', mine.length===1 && /Jiu-Jitsu\s*Fri 3:00 PM/.test(mine[0]), mine.join(' | '));
+  await click('#myClassesList [data-class-edit]');
+  await click('#csRemove');
+  check('...and removing it there takes it off the schedule', !doc.querySelector('#myClassesList .cs-row') && /Add a class or sport/.test(text(doc.getElementById('myClassesList'))));
   go('calendar'); await wait(20);
   await openCalDay('2026-10-02');
   check('...every Friday', doc.getElementById('dayDetailClassSection').hidden);
@@ -172,9 +174,9 @@ function check(label, ok, detail){
   go('home'); await wait(20);
   await click('#addTodayWorkoutBtn');
   await click('#manualTypeRow [data-type="class"]');
-  sel.value = 'pilates'; sel.dispatchEvent(new w.Event('change', {bubbles:true}));
-  [...doc.querySelectorAll('#classDaysRow .chip')].filter(c=>/^(mon|wed)$/i.test(c.textContent)).forEach(c=>c.click());
-  await click('#saveManualEntry');
+  pick('pilates');
+  tapDays(/^(mon|wed)$/i);
+  await click('#csSave');
   go('calendar'); await wait(20);
   await openCalDay('2026-09-28');
   check('(set-up) Pilates is on Mondays', /Pilates/.test(classRows('#dayDetailClasses')[0]||''));
@@ -194,9 +196,10 @@ function check(label, ok, detail){
   go('home'); await wait(20);
   await click('#addTodayWorkoutBtn');
   await click('#manualTypeRow [data-type="class"]');
-  sel.value = 'wrestling'; sel.dispatchEvent(new w.Event('change', {bubbles:true}));
-  check('In Spanish, the classes are named in Spanish', doc.getElementById('manualNameInput').value==='Lucha' && [...doc.querySelectorAll('#classKindSelect option')].some(o=>o.textContent==='Escalada'));
-  await click('#saveManualEntry');
+  pick('wrestling');
+  check('In Spanish, the classes are named in Spanish', /Lucha/.test(text(doc.querySelector('#csKinds .sel'))) && opts().includes('Escalada'));
+  setTime('18:00');
+  await click('#csSave');
   check('...and so is the class on Home (after today\'s 3 PM one, by time)', /Lucha\s*18:00 · 1h\s*Empezar clase/.test(classRows('#homeClassesWrap')[1]||''), classRows('#homeClassesWrap').join(' | '));
 
   // ---- a class already done today can be deleted, like any other workout ----

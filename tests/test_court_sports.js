@@ -19,13 +19,11 @@ async function withClassToday(kind){
   const before = text(doc.querySelector('#sessionCard .title'));
   doc.getElementById('addTodayWorkoutBtn').click(); await wait(20);
   doc.querySelector('#manualTypeRow [data-type="class"]').click(); await wait(20);
-  const opts = [...doc.querySelectorAll('#classKindSelect option')].map(o=> o.textContent);
-  const sel = doc.getElementById('classKindSelect');
-  sel.value = kind; sel.dispatchEvent(new w.Event('change', {bubbles:true}));
-  const name = doc.getElementById('manualNameInput').value;
-  doc.getElementById('classTimeInput').value = '18:00';
-  doc.getElementById('classLenHInput').value = '1';
-  doc.getElementById('saveManualEntry').click(); await wait(30);
+  doc.querySelector('#csKinds [data-cs-more]').click();
+  const opts = [...doc.querySelectorAll('#csKinds [data-cs-kind]')].map(o=> o.textContent);
+  doc.querySelector(`#csKinds [data-cs-kind="${kind}"]`).click();
+  const name = text(doc.querySelector('#csKinds .sel'));
+  doc.getElementById('csSave').click(); await wait(30);
   const after = text(doc.querySelector('#sessionCard .title'));
   const classes = [...doc.querySelectorAll('#homeClassesWrap .class-entry')].map(text);
   dom.window.close();
@@ -35,7 +33,7 @@ async function withClassToday(kind){
 (async () => {
   const b = await withClassToday('basketball');
   check('The class list has the court sports', ['Basketball','Handball','Racquetball','Padel','Pickleball'].every(o=> b.opts.includes(o)), b.opts.join(', '));
-  check('...before "Other", which stays last', b.opts[b.opts.length-1]==='Other');
+  check('...each once, and no "Other" (they can type their own)', new Set(b.opts).size===b.opts.length && !b.opts.includes('Other'));
   check('Picking Basketball names it and shows it today', b.name==='Basketball' && /Basketball/.test(b.classes[0]||''), `${b.name} / ${b.classes.join(' | ')}`);
   check('(set-up) today was a long run', /Long Run/.test(b.before), b.before);
   check('Basketball is a hard class: no long run alongside it', !/Long Run|Tempo|Interval/.test(b.after) && b.after!=='Rest Day', `${b.before} -> ${b.after}`);
@@ -46,7 +44,7 @@ async function withClassToday(kind){
   const pd = await withClassToday('padel');
   check('...nor does padel', pd.after===pd.before, pd.after);
   const aw = await withClassToday('armwrestling');
-  check('Armwrestling is in the list, right after Wrestling', aw.opts[aw.opts.indexOf('Wrestling')+1]==='Armwrestling', aw.opts.join(', '));
+  check('Armwrestling is one of the first in the list', aw.opts.slice(0,8).includes('Armwrestling'), aw.opts.join(', '));
   check('...picking it names it and shows it today', aw.name==='Armwrestling' && /Armwrestling/.test(aw.classes[0]||''), `${aw.name} / ${aw.classes.join(' | ')}`);
   check("...and it's hard on the arms, not the legs: today's long run stays", aw.after===aw.before, `${aw.before} -> ${aw.after}`);
   console.log(failures ? `${failures} FAILED` : 'ALL DONE');

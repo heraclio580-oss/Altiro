@@ -1053,9 +1053,44 @@ button.sw-row{border:none;background:none;cursor:pointer;}
 .prow-class svg{width:13px;height:13px;flex-shrink:0;}
 .prow-class-t{font-family:var(--font-mono);font-size:calc(11.5px * var(--fs, 1));color:var(--text-3);}
 .prow-class.done{color:var(--ok-icon);}
-.class-when{display:flex;gap:14px;margin-top:14px;flex-wrap:wrap;}
-.class-when > div{flex:1;min-width:130px;}
-#classKindSelect{appearance:auto;}
+/* Classes and sports: one box (setup, Adjust plan, Settings) and one form. */
+.week-chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(calc(37px * var(--fs, 1)),1fr));gap:6px;}
+.week-chips .chip{padding:10px 0;text-align:center;font-size:calc(12px * var(--fs, 1));min-width:0;}
+.cs-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:22px;}
+.cs-opt{font-size:calc(12px * var(--fs, 1));color:var(--text-2);}
+.cs-sub{font-size:calc(13px * var(--fs, 1));line-height:1.4;color:var(--text-2);margin:4px 0 0;}
+.cs-row{width:100%;text-align:left;cursor:pointer;font-family:var(--font-body);padding:12px;flex-wrap:nowrap;}
+.cs-row .body .n{font-size:calc(14.5px * var(--fs, 1));}
+.cs-row .body .v{font-size:calc(12px * var(--fs, 1));color:var(--text-2);margin-top:3px;line-height:1.4;}
+.cs-row .go{width:16px;height:16px;flex-shrink:0;color:var(--text-3);}
+.cs-row:hover{border-color:var(--hover-border);}
+.cs-add{width:100%;min-height:48px;margin-top:10px;border:1.5px dashed var(--hover-border);border-radius:var(--r-md);background:none;color:var(--text);font-family:var(--font-body);font-size:calc(14px * var(--fs, 1));font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;}
+.cs-add svg{width:16px;height:16px;color:var(--accent);}
+.cs-note{font-size:calc(12.5px * var(--fs, 1));line-height:1.45;color:var(--text-2);margin-top:10px;padding:10px 12px;border-radius:var(--r-md);background:var(--well);}
+.cs-note b{color:var(--text);}
+.cs-when{display:flex;align-items:center;gap:8px;margin-top:8px;}
+.cs-when > .d{flex:0 0 calc(38px * var(--fs, 1));font-family:var(--font-mono);font-size:calc(12px * var(--fs, 1));font-weight:600;color:var(--text);}
+.cs-time{position:relative;flex:1.5;min-width:0;}
+.cs-time input{width:100%;-webkit-appearance:none;appearance:none;text-align:left;}
+.cs-time input::-webkit-date-and-time-value{text-align:left;}
+.cs-time span{position:absolute;left:13px;top:0;bottom:0;display:none;align-items:center;font-size:calc(14px * var(--fs, 1));color:var(--text-2);pointer-events:none;}
+/* (A tap anywhere on it opens the clock, not just on the browser's little icon.) */
+.cs-time input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:auto;height:auto;margin:0;opacity:0;cursor:pointer;}
+.cs-time.empty input:not(:focus){color:transparent;}
+.cs-time.empty input:not(:focus) + span{display:flex;}
+.cs-when select{flex:1;min-width:0;padding-right:8px;}
+.cs-err{font-size:calc(13px * var(--fs, 1));color:var(--accent-hover);margin:14px 0 0;text-align:center;}
+.cs-err[hidden]{display:none;}
+.cs-remove{display:block;width:100%;margin-top:12px;text-align:center;}
+.cs-remove[hidden]{display:none;}
+#classSheetOverlay{z-index:84;}
+/* "How was your class?" under a class done today. */
+.class-how{flex:0 0 100%;border-top:1px solid var(--divider-soft);margin-top:2px;padding-top:10px;}
+.class-how .q{font-size:calc(13px * var(--fs, 1));font-weight:600;color:var(--text);}
+.class-how .a{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:8px;}
+.class-how button{min-width:0;padding:7px 0;border:1px solid var(--border);border-radius:var(--r-md);background:var(--card);color:var(--text-2);font-family:var(--font-body);font-size:min(calc(11px * var(--fs, 1)), 2.75vw);cursor:pointer;}
+.class-how button i{display:block;font-style:normal;font-size:20px;line-height:1.25;}
+.class-how button:hover{border-color:var(--accent);}
 .manual-entry{display:flex;align-items:center;gap:10px;background:var(--well);border:1px solid var(--border);border-radius:var(--r-md);padding:9px 10px;margin-top:8px;}
 .manual-entry.editable{cursor:pointer;}
 /* A workout's exercises: a full-width line of their own under its name and buttons. */
@@ -1324,7 +1359,6 @@ html{touch-action:manipulation;}
 .play-get-t{font-size:calc(13px * var(--fs, 1));color:var(--text-2);margin-bottom:2px;}
 .play-badge{display:inline-block;line-height:0;}
 .play-badge img{height:70px;width:auto;display:block;}
-#settingsPlay{margin:-6px 0 6px -10px;}
 .store-badges{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 14px;}
 .store-badges.play-first .play-badge{order:-1;}
 .paywall-stores{margin:4px 0 6px;}
@@ -1334,12 +1368,14 @@ html{touch-action:manipulation;}
 .app-store-badge{display:inline-block;line-height:0;}
 .app-store-badge img{height:50px;width:auto;display:block;}
 .app-store-badge[hidden],.play-badge[hidden]{display:none;}
+.settings-badges{justify-content:flex-start;margin-bottom:8px;}
+.settings-badges .play-badge:not(.badge-failed){margin:-6px 0 -6px -10px;} /* (Google's picture has its own empty border) */
+.settings-badges .play-badge.badge-failed{margin:0;}
 /* A badge picture that doesn't load: a plain button in its place, not the browser's broken-image text. */
 .store-fallback{display:none;}
 a.badge-failed img{display:none;}
 a.badge-failed .store-fallback{display:inline-flex;align-items:center;justify-content:center;height:48px;padding:0 18px;border:1px solid #A6A6A6;border-radius:10px;background:#000;color:#fff;font:600 15px/1 var(--font-body, system-ui, sans-serif);white-space:nowrap;}
 .play-badge.badge-failed{margin:11px 0;}
-#settingsAppStore{margin:0 0 8px 0;}
 a.install-nudge-add{text-decoration:none;}
 .install-nudge{display:flex;align-items:center;gap:10px;margin:4px 20px 6px;padding:10px 8px 10px 10px;background:var(--well);border:1px solid var(--border);border-radius:var(--r-lg);}
 .install-nudge[hidden]{display:none;}
@@ -2495,8 +2531,10 @@ a.install-nudge-add{text-decoration:none;}
       <span class="eyebrow" data-i18n="eyebrowDays"></span>
       <h2 class="hl" data-i18n="daysHeadline"></h2>
       <p class="sub" data-i18n="daysSub"></p>
-      <div class="chip-row" id="weekdayChips"></div>
+      <div class="chip-row week-chips" id="weekdayChips"></div>
       <div class="days-summary" id="daysSummary"></div>
+      <!-- (Optional: what they already do, so the plan is built around it from day one.) -->
+      <div id="onbClasses"></div>
       <div class="label" style="margin-top:22px;" data-i18n="startLabel"></div>
       <div class="chip-row" id="onbStartChips"></div>
       <div class="start-cal" id="onbStartCal" hidden></div>
@@ -2977,14 +3015,16 @@ a.install-nudge-add{text-decoration:none;}
       </div>
 
       <div class="sheet-section">
-        <div class="st-label" data-i18n="myClassesLabel"></div>
+        <div class="st-label" data-i18n="classesSportsLabel"></div>
         <div id="myClassesList"></div>
       </div>
 
       <div class="sheet-section" id="installSection" hidden>
         <div class="st-label" data-i18n="installLabel"></div>
+        <div class="store-badges settings-badges">
         <a class="app-store-badge" id="settingsAppStore" data-appstore-link href="https://apps.apple.com/app/altiro-run-strength-plans/id6840811282" target="_blank" rel="noopener" hidden><img data-appstore-badge alt="Download on the App Store" width="150" height="50"></a>
         <a class="play-badge" id="settingsPlay" data-play-link href="https://play.google.com/store/apps/details?id=com.altiro.app" target="_blank" rel="noopener" hidden><img data-play-badge alt="Get it on Google Play" width="180" height="70"></a>
+        </div>
         <button class="how-it-works-btn" id="installBtn" type="button">
           <span class="how-it-works-ic"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="10" height="16" rx="2"/><path d="M10 6v6M7.5 9.5L10 12l2.5-2.5"/></svg></span>
           <span data-i18n="installBtn"></span>
@@ -3121,7 +3161,7 @@ a.install-nudge-add{text-decoration:none;}
       <div class="sw-part sw-row" id="summaryStreak"><span class="sw-ic" id="summaryStreakIcon" aria-hidden="true"></span><div class="a"><div class="n" id="summaryStreakVal"></div><div class="l" id="summaryStreakSub"></div><div class="bar-track" id="summaryBadgeBar" hidden><div class="bar-fill"></div></div></div></div>
     </div>
     <div class="summary-note" id="summaryReviewCard" hidden>
-      <div class="st-label" data-i18n="rateWorkoutLabel"></div>
+      <div class="st-label" id="reviewHowLabel"></div>
       <input type="range" class="rating-slider" id="reviewRatingSlider" min="1" max="5" value="3">
       <div class="rating-label" id="reviewRatingLabel"></div>
       <textarea class="text-input" id="reviewNotesInput" rows="2" style="margin-top:12px;"></textarea>
@@ -3615,10 +3655,15 @@ a.install-nudge-add{text-decoration:none;}
         <div class="slider-value" id="adjSliderLabel"></div>
       </div>
 
-      <div class="sheet-section">
+      <div class="sheet-section" id="adjDaysSection">
         <div class="st-label" data-i18n="trainingDaysLabel"></div>
-        <div class="chip-row" id="adjWeekdayChips"></div>
+        <div class="chip-row week-chips" id="adjWeekdayChips"></div>
         <div class="days-summary" id="adjDaysSummary"></div>
+      </div>
+
+      <div class="sheet-section" id="adjClassesSection">
+        <div class="st-label" data-i18n="classesSportsLabel"></div>
+        <div id="adjClasses"></div>
       </div>
 
       <div class="sheet-section">
@@ -3832,6 +3877,43 @@ a.install-nudge-add{text-decoration:none;}
   </div>
 
   <!-- MANUAL WORKOUT ENTRY SHEET (overlay) -->
+  <!-- CLASSES AND SPORTS: the one form, to add or change one (see openClassSheet) -->
+  <div class="sheet-overlay" id="classSheetOverlay" hidden>
+    <div class="sheet-panel" role="dialog" aria-labelledby="classSheetTitle">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <span class="label" id="classSheetTitle"></span>
+        <button class="iconbtn" id="closeClassSheet" type="button"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M5 5l10 10M15 5L5 15"/></svg></button>
+      </div>
+      <div class="sheet-section" id="csKindSection">
+        <div class="st-label" data-i18n="csWhich"></div>
+        <div class="chip-row" id="csKinds"></div>
+        <input type="text" class="text-input" id="csName" maxlength="40" autocomplete="off" style="margin-top:10px;">
+      </div>
+      <div class="sheet-section">
+        <div class="st-label" data-i18n="csDays"></div>
+        <div class="chip-row week-chips" id="csDays"></div>
+      </div>
+      <div class="sheet-section">
+        <div class="st-label" data-i18n="csTime"></div>
+        <div class="toggle-row" id="csSameRow">
+          <div class="tt" data-i18n="csSame"></div>
+          <div class="toggle" id="csSame" role="switch" tabindex="0"><div class="knob"></div></div>
+        </div>
+        <div id="csTimes"></div>
+      </div>
+      <div class="sheet-section" id="csRepeatSection">
+        <div class="toggle-row">
+          <div><div class="tt" data-i18n="classRepeatTitle"></div><div class="ts" id="csRepeatSub"></div></div>
+          <div class="toggle" id="csRepeat" role="switch" tabindex="0"><div class="knob"></div></div>
+        </div>
+      </div>
+      <p class="cs-err" id="csErr" role="alert" hidden></p>
+      <button class="btn btn-primary sheet-apply" id="csSave" type="button"></button>
+      <button class="btn-text cs-remove" id="csRemove" type="button" data-i18n="csRemove"></button>
+    </div>
+  </div>
+
   <div class="sheet-overlay" id="manualEntryOverlay" hidden>
     <div class="sheet-panel">
       <div class="sheet-handle"></div>
@@ -3855,23 +3937,6 @@ a.install-nudge-add{text-decoration:none;}
       <div class="sheet-section" id="manualTypeSection">
         <div class="st-label" data-i18n="manualTypeLabel"></div>
         <div class="type-select-row" id="manualTypeRow"></div>
-      </div>
-
-      <div class="sheet-section" id="createClassSection" hidden>
-        <div class="st-label" data-i18n="classPickLabel"></div>
-        <select class="text-input" id="classKindSelect"></select>
-        <div class="st-label" style="margin-top:14px;" data-i18n="classDaysLabel"></div>
-        <div class="chip-row" id="classDaysRow"></div>
-        <div class="class-when">
-          <div><div class="st-label" data-i18n="classTimeLabel"></div><input type="time" class="text-input" id="classTimeInput" value="18:00"></div>
-          <div><div class="st-label" data-i18n="classLengthLabel"></div>
-            <div class="hms-row"><input autocomplete="off" type="number" inputmode="numeric" min="0" max="9" class="text-input hms-box" id="classLenHInput" value="1"><span class="hms-sep">h</span><input autocomplete="off" type="number" inputmode="numeric" min="0" max="59" step="5" class="text-input hms-box" id="classLenMInput" value="0"><span class="hms-sep">m</span></div>
-          </div>
-        </div>
-        <div class="toggle-row" style="margin-top:14px;">
-          <div><div class="tt" data-i18n="classRepeatTitle"></div><div class="ts" id="classRepeatSub"></div></div>
-          <div class="toggle on" id="classRepeatToggle"><div class="knob"></div></div>
-        </div>
       </div>
 
       <div class="sheet-section" id="manualVolumeSection">
@@ -5091,7 +5156,7 @@ const STR = {
     tour_progress_t: "Progress",
     tour_progress_b: "Workouts and miles week by week, plus your time, sets and reps, and personal records below.",
     tour_classes_t: "Classes",
-    tour_classes_b: "Go to spin, yoga or jiu-jitsu? Add it with + Add Workout, then Class, and it shows up on those days every week.",
+    tour_classes_b: "Go to spin, yoga or jiu-jitsu? Add it under Classes and sports, in Adjust Plan or Settings, and it shows up on those days every week.",
     tour_reminders_t: "Reminders",
     tour_reminders_b: "Get a daily reminder for your workout, at the time you choose.",
     tour_strava_t: "Strava",
@@ -5139,18 +5204,13 @@ const STR = {
     missedReason_rest: "Needed rest",
     missedReason_other: "Other",
     missedReason_skipped: "Skipped",
-    classPickLabel: "Class",
-    classChoose: "Choose a class",
-    classDaysLabel: "Days",
-    classTimeLabel: "Starts at",
-    classLengthLabel: "Length",
     classRepeatTitle: "Repeats every week",
     classRepeatSub: "Shows on these days every week, next to your plan.",
     classOnceSub: "Off: just once, on the next of each day picked.",
-    classesLabel: "Classes",
+    classesLabel: "Classes and sports",
     classStartBtn: "Start class",
-    classAddedToast: "Class added to your schedule",
-    classPlanAroundToast: "Class added. Your plan now works around it.",
+    classAddedToast: "Added to your week",
+    classPlanAroundToast: "Added. Your plan now works around it.",
     plannedAroundClass: "Planned around your {name} class",
     classSkippedToast: "Skipped this one",
     classDeletedToast: "Class deleted",
@@ -5158,13 +5218,20 @@ const STR = {
     classRemoveWhich: "Remove {name}:",
     classRemoveDay: "Just this day",
     classRemoveAll: "Every week",
-    myClassesLabel: "My classes",
+    classesSportsLabel: "Classes and sports",
+    csOptional: "Optional", csSub: "Already do one? Add it, and your plan works around it.",
+    csAdd: "Add a class or sport", csAnother: "Add another", csAddTitle: "Add a class or sport",
+    csWhich: "Which one?", csMore: "More", csLess: "Less", csOwn: "Or type your own: volleyball, soccer…",
+    csDays: "Which days?", csTime: "Time and length", csSame: "Same time every day", csAnyTime: "Any time",
+    csTimeAria: "Start time", csLenAria: "Length",
+    csSave: "Add to my week", csSaveOnce: "Add it", csSaveEdit: "Save changes", csRemove: "Remove from my plan",
+    csNeedKind: "Pick one, or type your own.", csNeedDay: "Pick at least one day.", csSavedToast: "Changes saved",
+    csNoteLighter: "{class} plus a lighter workout.", csNoteAround: "{class} plus a workout planned around it.", csNoteBoth: "{class} plus your workout.",
+    csNoteOff: "Only want the class or sport? Tap that day off above.",
     addonLabel: "Add a program to your training", addonNone: "None", addonDaysLabel: "On these days",
     addonNote: "{program} on {days}, next to your own plan. On those days your lifting leaves out the arm and grip extras.",
     addonNoteNoSkips: "{program} on {days}, next to your own plan.", addonPickDays: "Pick the days for it.",
     addonTag: "Add-on · {program}", addonHeading: "Add-on program", addonClassesLabel: "Add-on and classes", addonStart: "Start", addonSkippedToast: "Skipped for today",
-    myClassesEmpty: "No classes yet — add one with + Add a workout → Class.",
-    classEvery: "Every {days}",
     classDoneMin: "Done · {min}",
     classDoneToggle: "Class done",
     mdCuesLabel: "Form cues",
@@ -5689,7 +5756,7 @@ const STR = {
     progressionHoldMsg: "Solid effort — we'll suggest the same {target} next time.",
     progressionUpMsgExercises: "Nice work — {count} of {total} exercises get heavier next time.",
     progressionHoldMsgExercises: "Solid effort — we'll suggest the same weights next time.",
-    rateWorkoutLabel: "Rate this workout",
+    howWasWorkout: "How was your workout?", howWasClass: "How was your class?", howWasTraining: "How was your training?",
     reviewNotesPlaceholder: "Anything you want to remember about today? (optional)",
     submitReviewBtn: "Submit Review",
     last4WeeksLabel: "Last 4 Weeks",
@@ -6132,7 +6199,7 @@ const STR = {
     tour_progress_t: "Progreso",
     tour_progress_b: "Entrenamientos y millas semana a semana, más tu tiempo, series y repeticiones, y récords personales abajo.",
     tour_classes_t: "Clases",
-    tour_classes_b: "¿Vas a spinning, yoga o jiu-jitsu? Añádela con + Añadir entrenamiento y luego Clase, y aparecerá esos días cada semana.",
+    tour_classes_b: "¿Vas a spinning, yoga o jiu-jitsu? Añádelo en Clases y deportes, en Ajustar plan o Ajustes, y aparecerá esos días cada semana.",
     tour_reminders_t: "Recordatorios",
     tour_reminders_b: "Recibe un recordatorio diario para tu entrenamiento, a la hora que elijas.",
     tour_strava_t: "Strava",
@@ -6180,18 +6247,13 @@ const STR = {
     missedReason_rest: "Descanso",
     missedReason_other: "Otro motivo",
     missedReason_skipped: "Omitido",
-    classPickLabel: "Clase",
-    classChoose: "Elige una clase",
-    classDaysLabel: "Días",
-    classTimeLabel: "Empieza a las",
-    classLengthLabel: "Duración",
     classRepeatTitle: "Se repite cada semana",
     classRepeatSub: "Aparece estos días cada semana, junto a tu plan.",
     classOnceSub: "Desactivado: solo una vez, el próximo de cada día elegido.",
-    classesLabel: "Clases",
+    classesLabel: "Clases y deportes",
     classStartBtn: "Empezar clase",
-    classAddedToast: "Clase añadida a tu horario",
-    classPlanAroundToast: "Clase añadida. Tu plan ahora se organiza alrededor de ella.",
+    classAddedToast: "Añadido a tu semana",
+    classPlanAroundToast: "Añadido. Tu plan ahora se organiza alrededor.",
     plannedAroundClass: "Planeado alrededor de tu clase de {name}",
     classSkippedToast: "Omitida esta vez",
     classDeletedToast: "Clase eliminada",
@@ -6199,13 +6261,20 @@ const STR = {
     classRemoveWhich: "Quitar {name}:",
     classRemoveDay: "Solo este día",
     classRemoveAll: "Todas las semanas",
-    myClassesLabel: "Mis clases",
+    classesSportsLabel: "Clases y deportes",
+    csOptional: "Opcional", csSub: "¿Ya practicas alguno? Añádelo y tu plan se organiza alrededor.",
+    csAdd: "Añadir clase o deporte", csAnother: "Añadir otro", csAddTitle: "Añadir clase o deporte",
+    csWhich: "¿Cuál?", csMore: "Más", csLess: "Menos", csOwn: "O escribe el tuyo: voleibol, fútbol…",
+    csDays: "¿Qué días?", csTime: "Hora y duración", csSame: "Misma hora todos los días", csAnyTime: "Sin hora fija",
+    csTimeAria: "Hora de inicio", csLenAria: "Duración",
+    csSave: "Añadir a mi semana", csSaveOnce: "Añadir", csSaveEdit: "Guardar cambios", csRemove: "Quitar de mi plan",
+    csNeedKind: "Elige uno o escribe el tuyo.", csNeedDay: "Elige al menos un día.", csSavedToast: "Cambios guardados",
+    csNoteLighter: "{class} y un entrenamiento más ligero.", csNoteAround: "{class} y un entrenamiento planeado alrededor.", csNoteBoth: "{class} y tu entrenamiento.",
+    csNoteOff: "¿Solo quieres la clase o el deporte? Quita ese día arriba.",
     addonLabel: "Añade un programa a tu entrenamiento", addonNone: "Ninguno", addonDaysLabel: "En estos días",
     addonNote: "{program} los {days}, junto a tu propio plan. Esos días tus pesas dejan fuera los extras de brazo y agarre.",
     addonNoteNoSkips: "{program} los {days}, junto a tu propio plan.", addonPickDays: "Elige los días.",
     addonTag: "Complemento · {program}", addonHeading: "Programa complementario", addonClassesLabel: "Complemento y clases", addonStart: "Empezar", addonSkippedToast: "Omitido por hoy",
-    myClassesEmpty: "Aún no hay clases: añade una con + Añadir entrenamiento → Clase.",
-    classEvery: "Cada {days}",
     classDoneMin: "Hecha · {min}",
     classDoneToggle: "Clase hecha",
     mdCuesLabel: "Claves de técnica",
@@ -6730,7 +6799,7 @@ const STR = {
     progressionHoldMsg: "Buen esfuerzo — sugeriremos el mismo {target} la próxima vez.",
     progressionUpMsgExercises: "Buen trabajo — {count} de {total} ejercicios subirán de peso la próxima vez.",
     progressionHoldMsgExercises: "Buen esfuerzo — sugeriremos los mismos pesos la próxima vez.",
-    rateWorkoutLabel: "Califica este entrenamiento",
+    howWasWorkout: "¿Qué tal tu entrenamiento?", howWasClass: "¿Qué tal tu clase?", howWasTraining: "¿Qué tal tu entrenamiento?",
     reviewNotesPlaceholder: "¿Algo que quieras recordar sobre hoy? (opcional)",
     submitReviewBtn: "Enviar reseña",
     last4WeeksLabel: "Últimas 4 semanas",
@@ -7381,8 +7450,9 @@ function planConfig(overrides){
 const CLASS_LOAD = {
   jiujitsu:{hard:true, legs:true}, wrestling:{hard:true, legs:true}, mma:{hard:true, legs:true},
   muaythai:{hard:true, legs:true}, kickboxing:{hard:true, legs:true}, boxing:{hard:true},
-  crossfit:{hard:true, legs:true}, hiit:{hard:true, legs:true}, spin:{hard:true, legs:true},
+  hiit:{hard:true, legs:true}, spin:{hard:true, legs:true},
   climbing:{upper:true}, armwrestling:{upper:true},
+  crossfit:{hard:true, legs:true}, // (a trademark: not offered in the list -- only for someone who added or typed it themselves)
   // Court sports: basketball and handball are sprints and jumps for an hour; racquetball's quick
   // court work is hard on the legs, in shorter bursts.
   basketball:{hard:true, legs:true}, handball:{hard:true, legs:true}, racquetball:{legs:true},
@@ -7417,7 +7487,7 @@ function planClassLoad(ok){
   const classes = (state.classes||[]).filter(c=> CLASS_LOAD[c.kind]).map(c=>{
     const days = (c.days||[]).slice().sort((a,b)=>a-b);
     const longOk = ok ? ok.long : c.longRunOkDay, fastOk = ok ? ok.hard : c.fastRunOkDay;
-    return {days, from:c.from||'', ...CLASS_LOAD[c.kind],
+    return {days, from:c.from||'', ...(c.since ? {since: c.since} : {}), ...CLASS_LOAD[c.kind],
       ...(Number.isInteger(longOk) && days.includes(longOk) ? {longRunOkDay: longOk} : {}),
       ...(Number.isInteger(fastOk) && days.includes(fastOk) ? {fastRunOkDay: fastOk} : {})};
   });
@@ -7432,6 +7502,7 @@ function classLoadFor(cfg, n){
   cfg.classes.forEach(c=>{
     if(c.from > last) return;
     c.days.forEach(d=>{
+      if(c.since && c.since[d] > last) return; // (a day added to it later)
       const l = load[d] || (load[d] = {hard:false, legs:false, upper:false, longBlock:false, fastBlock:false});
       l.hard = l.hard || !!c.hard; l.legs = l.legs || !!c.legs; l.upper = l.upper || !!c.upper;
       // (A hard class keeps the long run / the fast run off its day -- unless the user said to put it there anyway.)
@@ -9156,7 +9227,7 @@ const defaultState = () => ({
   mileTime:null, // seconds -- a recent mile time the run paces are based on (see mileTimePaces)
   jogBaseline:null, // a new runner's latest longest steady jog {min, week, held} -- see recordJogBaseline()
   addon:null, // a program added on top of the plan: {key, days (0 = Mon), from, skips} -- see addonItemFor()
-  classes:[], // recurring classes {id, kind, name, days (0 = Mon), time 'HH:MM', minutes, from, skips} -- see classItemsFor()
+  classes:[], // recurring classes {id, kind, name, days (0 = Mon), time 'HH:MM', minutes, from, skips, at: {day: {time, minutes}} (days with their own time), since: {day: date} (days added later)} -- see classItemsFor()
   badges:null, // earned badges {id: dateKey} and the best efforts' top three; null until worked out (see checkBadges)
   hiddenLifts:[], // lift keys taken off Progress -> Your lifts; their logged workouts stay
   hardRunDay: null, // the weekday (0 = Monday) for the week's faster run, or null: the plan picks
@@ -9600,7 +9671,6 @@ const CLASS_OPTIONS = [
   {key:'yoga', en:'Yoga', es:'Yoga'},
   {key:'barre', en:'Barre', es:'Barre'},
   {key:'hiit', en:'HIIT / Bootcamp', es:'HIIT / Bootcamp'},
-  {key:'crossfit', en:'CrossFit', es:'CrossFit'},
   {key:'jiujitsu', en:'Jiu-Jitsu', es:'Jiu-Jitsu'},
   {key:'wrestling', en:'Wrestling', es:'Lucha'},
   {key:'armwrestling', en:'Armwrestling', es:'Pulseo'},
@@ -9634,8 +9704,14 @@ function fmtClassLength(min){
   const h = Math.floor(min/60), m = Math.round(min%60);
   return h && m ? `${h}h ${m}m` : h ? `${h}h` : `${m}m`;
 }
-function classSessionFor(c){
-  const detail = lang => [fmtClassTime(c.time, lang), c.minutes ? fmtClassLength(c.minutes) : ''].filter(Boolean).join(' · ');
+// Its start time ('' -- none set) and length on a weekday: that day's own, or the class's.
+function classWhen(c, day){
+  const own = c.at && c.at[day];
+  return own ? {time: own.time || '', minutes: own.minutes || null} : {time: c.time || '', minutes: c.minutes || null};
+}
+function classSessionFor(c, day){
+  const at = classWhen(c, day);
+  const detail = lang => [fmtClassTime(at.time, lang), at.minutes ? fmtClassLength(at.minutes) : ''].filter(Boolean).join(' · ');
   return ses('class', classLabel(c,'en'), detail('en'), classLabel(c,'es'), detail('es'));
 }
 // A recorded class (an extraWorkouts entry) is that class when it has its name, in either language.
@@ -9649,15 +9725,16 @@ function classItemsFor(key){
   const date = parseDateKey(key), dow = (date.getDay()+6)%7;
   const extras = ((state.dayLog[key]||{}).extraWorkouts||[]).filter(w=>w.session && w.session.t==='class');
   const used = new Set();
-  const items = (state.classes||[]).filter(c=> (c.days||[]).includes(dow) && key >= (c.from||'') && !(c.skips||[]).includes(key)).map(c=>{
+  const items = (state.classes||[]).filter(c=> (c.days||[]).includes(dow) && key >= (c.from||'') && key >= ((c.since && c.since[dow]) || '') && !(c.skips||[]).includes(key)).map(c=>{
     const w = extras.find(x=> !used.has(x) && isThatClass(x, c));
     if(w) used.add(w);
-    return {id:'c:'+c.id, cls:c, extra:w||null, session: w ? w.session : classSessionFor(c), time:c.time||'', minutes:c.minutes, done: !!(w && w.completed)};
+    const at = classWhen(c, dow);
+    return {id:'c:'+c.id, cls:c, extra:w||null, session: w ? w.session : classSessionFor(c, dow), time:at.time, minutes:at.minutes, done: !!(w && w.completed)};
   });
   // (A one-off class's start time is read back from its "3:00 PM · 1h" description.)
   const timeOf = w => { const m = String(w.session.en.detail||'').match(/^(\d{1,2}):(\d{2}) (AM|PM)/); return m ? String((+m[1])%12 + (m[3]==='PM' ? 12 : 0)).padStart(2,'0')+':'+m[2] : ''; };
   // (...and its length from the "1h 30m" after it.)
-  const minutesOf = w => { const m = String(w.session.en.detail||'').match(/·\s*(?:(\d+)h)?\s*(?:(\d+)m)?\s*$/); return m && (m[1]||m[2]) ? (+m[1]||0)*60 + (+m[2]||0) : null; };
+  const minutesOf = w => { const m = String(w.session.en.detail||'').match(/(?:^|·)\s*(?:(\d+)h)?\s*(?:(\d+)m)?\s*$/); return m && (m[1]||m[2]) ? (+m[1]||0)*60 + (+m[2]||0) : null; };
   extras.filter(w=>!used.has(w)).forEach(w=> items.push({id:'w:'+w.id, cls:null, extra:w, session:w.session, time:timeOf(w), minutes:minutesOf(w), done:!!w.completed}));
   return items.sort((a,b)=> (a.time||'99').localeCompare(b.time||'99'));
 }
@@ -9707,13 +9784,34 @@ function addonRowHtml(key){
 }
 // A day's class rows (Home, Day Detail): Start (today), a done switch (today or a past day -- for a
 // class whose timer never got started, or one marked done by mistake), and delete / skip.
+// "How was your class?" -- or "your training?" for a sport (jiu-jitsu, armwrestling, handball, one they
+// typed themselves), "your workout?" for the rest. It's only asked: nothing is assumed about how hard it was.
+const STUDIO_CLASSES = ['spin','pilates','yoga','barre','hiit','crossfit','dance','swim'];
+function howWasIt(session){
+  const L = STR[state.lang];
+  if(!session || session.t!=='class') return L.howWasWorkout;
+  const title = session.en.title;
+  const own = (state.classes||[]).find(c=> isThatClass({session}, c));
+  const opt = CLASS_OPTIONS.find(o=> o.en===title || o.es===title);
+  return STUDIO_CLASSES.includes(own ? own.kind : opt && opt.key) || /\b(class|clase)\b/i.test(title) ? L.howWasClass : L.howWasTraining;
+}
+// (Asked under a class done today; on a past day, only when it was just marked done there.)
+const justDoneClasses = new Set();
+function classHowHtml(it, key){
+  const perf = it.extra && it.extra.performance;
+  if(!it.done || !it.extra || (perf && perf.rating) || !(key===dateKey(TODAY_DATE) || justDoneClasses.has(it.extra.id))) return '';
+  return `<div class="class-how"><div class="q">${escapeHtml(howWasIt(it.session))}</div><div class="a">${REVIEW_RATING_LABELS[state.lang].map((t, i)=>{
+    const [face, ...word] = t.split(' ');
+    return `<button type="button" data-class-rate="${i+1}" data-class-rate-id="${it.id}"><i aria-hidden="true">${face}</i>${escapeHtml(word.join(' '))}</button>`; }).join('')}</div></div>`;
+}
 function classRowsHtml(key){
   const L = STR[state.lang];
   const today = dateKey(TODAY_DATE);
   return addonRowHtml(key) + classItemsFor(key).map(it=>{
     const sL = ST(it.session);
     const time = it.extra && it.extra.performance && it.extra.performance.time ? Math.round(it.extra.performance.time) : null;
-    const status = it.done ? `<div class="class-done">${ICONS.checkSm}${time ? L.classDoneMin.replace('{min}', fmtClassLength(time)) : L.recordDoneLabel}</div>` : '';
+    const rating = it.extra && it.extra.performance && REVIEW_RATING_LABELS.en[it.extra.performance.rating-1] ? it.extra.performance.rating : 0;
+    const status = it.done ? `<div class="class-done">${ICONS.checkSm}${time ? L.classDoneMin.replace('{min}', fmtClassLength(time)) : L.recordDoneLabel}${rating ? ` · ${REVIEW_RATING_LABELS[state.lang][rating-1]}` : ''}</div>` : '';
     // (Under its time, so the time and length have room: "6:00 PM · 1h 30m".)
     const start = !it.done && key===today ? `<button class="btn-text class-start" data-class-start="${it.id}" type="button">${L.classStartBtn}</button>` : '';
     const toggle = key<=today ? `<div class="toggle ${it.done?'on':''}" data-class-toggle="${it.id}" role="switch" aria-checked="${it.done}" aria-label="${escapeHtml(L.classDoneToggle)}"><div class="knob"></div></div>` : '';
@@ -9722,6 +9820,7 @@ function classRowsHtml(key){
       <div class="body"><div class="n">${escapeHtml(sL.title)}</div><div class="v">${escapeHtml(sL.detail||'')}</div>${status}${start}</div>
       ${toggle}
       <button class="del" data-class-skip="${it.id}" type="button" aria-label="${it.done ? 'Delete' : 'Skip'}">${ICONS.trash}</button>
+      ${classHowHtml(it, key)}
     </div>`;
   }).join('');
 }
@@ -9753,6 +9852,14 @@ function bindClassRows(container, key, after){
     if(!document.getElementById('dayDetailOverlay').hidden) closeDayDetail();
     openLogPerformance(w.id);
   }));
+  container.querySelectorAll('[data-class-rate]').forEach(b=> b.addEventListener('click', ()=>{
+    const it = item(b.getAttribute('data-class-rate-id'));
+    if(!it || !it.extra) return;
+    const w = it.extra, rating = +b.getAttribute('data-class-rate');
+    w.performance = {...(w.performance||{}), rating, feel: ratingToFeel(rating)};
+    Promise.resolve(w.saved).then(()=>{ if(w.supabaseId) cloudSetExtraWorkoutPerformance(w.supabaseId, w.performance); });
+    after();
+  }));
   container.querySelectorAll('[data-class-toggle]').forEach(tg=> tg.addEventListener('click', ()=>{
     const it = item(tg.getAttribute('data-class-toggle'));
     if(!it) return;
@@ -9764,6 +9871,7 @@ function bindClassRows(container, key, after){
     } else {
       // Done without the timer: it counts its scheduled length.
       w.completed = true;
+      justDoneClasses.add(w.id);
       if(it.minutes && !(w.performance && w.performance.time)) w.performance = {...(w.performance||{}), time: it.minutes};
     }
     Promise.resolve(w.saved).then(()=>{ if(!w.supabaseId) return; cloudSetExtraWorkoutCompleted(w.supabaseId, w.completed); cloudSetExtraWorkoutPerformance(w.supabaseId, w.performance); });
@@ -9813,7 +9921,7 @@ function removeClass(id){
   const n = nextPlanWeek(), before = weekRunDays(planConfig(), n);
   state.classes = state.classes.filter(x=>x.id!==id);
   // A hard class gone: the rest of this week goes back to the plan without it.
-  if(CLASS_LOAD[c.kind]) state.week = regenerateUpcomingWeek();
+  if(CLASS_LOAD[c.kind]){ state.week = regenerateUpcomingWeek(); keepDoneDays(); }
   saveProfileToCloud();
   const moved = runMovesText(before, weekRunDays(planConfig(), n));
   if(!moved){ showToast(STR[state.lang].classRemovedToast); return; }
@@ -9822,28 +9930,220 @@ function removeClass(id){
     state.week = regenerateUpcomingWeek();
     saveProfileToCloud();
     refreshViews();
-    if(typeof renderMyClasses==='function') renderMyClasses();
+    renderClassBoxes();
     showToast(STR[state.lang].classUndoneToast);
   });
 }
-// Settings -> My classes: each weekly class, removable.
-function renderMyClasses(){
-  const el = document.getElementById('myClassesList');
-  if(!el) return;
-  const L = STR[state.lang];
-  const list = state.classes||[];
-  el.innerHTML = list.length ? list.map(c=>{
-    const days = (c.days||[]).slice().sort((a,b)=>a-b).map(d=>{ const n = DAY_NAMES_SHORT[state.lang][d]; return n.charAt(0)+n.slice(1).toLowerCase(); }).join(', ');
-    return `<div class="manual-entry"><span class="ic">${ICONS.class}</span>
-      <div class="body"><div class="n">${escapeHtml(classLabel(c, state.lang))}</div><div class="v">${escapeHtml(L.classEvery.replace('{days}', days))} · ${escapeHtml(ST(classSessionFor(c)).detail)}</div></div>
-      <button class="del" data-remove-class="${escapeHtml(c.id)}" type="button" aria-label="Remove">${ICONS.trash}</button></div>`;
-  }).join('') : `<div class="footer-note" style="text-align:left;padding:2px 0;">${escapeHtml(L.myClassesEmpty)}</div>`;
-  el.querySelectorAll('[data-remove-class]').forEach(btn=> btn.addEventListener('click', ()=>{
-    removeClass(btn.getAttribute('data-remove-class'));
-    refreshViews();
-    renderMyClasses();
-  }));
+// "Classes and sports": the one box -- setup (under the training days), Adjust plan and Settings -- with
+// each weekly one (tap it to change it) and a button to add another.
+function classDayShort(d){ const n = DAY_NAMES_SHORT[state.lang][d]; return n.charAt(0)+n.slice(1).toLowerCase(); }
+// "Mon, Wed 6:00 PM · Sat 10:00 AM"
+function classWeekText(c){
+  const groups = [];
+  (c.days||[]).slice().sort((a,b)=>a-b).forEach(d=>{
+    const t = fmtClassTime(classWhen(c, d).time, state.lang), g = groups.find(x=> x.t===t);
+    if(g) g.days.push(classDayShort(d)); else groups.push({t, days: [classDayShort(d)]});
+  });
+  return groups.map(g=> [g.days.join(', '), g.t].filter(Boolean).join(' ')).join(' · ');
 }
+// The training days that have a class or sport too: what each gets.
+function classNoteHtml(trainingDays, canDrop, draft){
+  const L = STR[state.lang], full = d=> DAY_NAMES_FULL[state.lang][d];
+  // (A hard one keeps the long run and the faster run off its day -- unless there's no other day for them, or
+  // the user put one there anyway: then it isn't called lighter.)
+  const run = !(state.classes||[]).length || !trainingDays.length ? {} : draft ? draftRunDays(draft) : weekRunDays(planConfig(), nextPlanWeek());
+  const big = d=> d===run.long || d===run.hard;
+  const lines = (state.classes||[]).map(c=>{
+    const days = (c.days||[]).filter(d=> trainingDays.includes(d)).sort((a,b)=>a-b);
+    if(!days.length) return '';
+    const names = days.map((d, i)=> i && state.lang==='es' ? full(d).toLowerCase() : full(d));
+    const list = names.length>1 ? `${names.slice(0,-1).join(', ')} ${state.lang==='es' ? 'y' : 'and'} ${names[names.length-1]}` : names[0];
+    const load = CLASS_LOAD[c.kind], text = load ? (load.hard && !days.some(big) ? L.csNoteLighter : L.csNoteAround) : L.csNoteBoth;
+    return `<div><b>${escapeHtml(list)}:</b> ${escapeHtml(text.replace('{class}', ()=> classLabel(c, state.lang)))}</div>`;
+  }).filter(Boolean);
+  return lines.length ? `<div class="cs-note">${lines.join('')}${canDrop ? `<div style="margin-top:4px;">${escapeHtml(L.csNoteOff)}</div>` : ''}</div>` : '';
+}
+function renderClassBox(id, o){
+  const el = document.getElementById(id), L = STR[state.lang], list = state.classes||[];
+  el.innerHTML = (o.head ? `<div class="cs-head"><div class="label">${escapeHtml(L.classesSportsLabel)}</div><span class="cs-opt">${escapeHtml(L.csOptional)}</span></div>` : '')
+    + (list.length ? '' : `<p class="cs-sub">${escapeHtml(L.csSub)}</p>`)
+    + list.map(c=>`<button type="button" class="manual-entry cs-row" data-class-edit="${escapeHtml(c.id)}"><span class="ic">${ICONS.class}</span>
+      <span class="body"><span class="n" style="display:block;">${escapeHtml(classLabel(c, state.lang))}</span><span class="v" style="display:block;">${escapeHtml(classWeekText(c))}</span></span>
+      <svg class="go" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 4.5L13 10l-5.5 5.5"/></svg></button>`).join('')
+    + `<button type="button" class="cs-add" data-class-add>${ICONS.plus}<span>${escapeHtml(list.length ? L.csAnother : L.csAdd)}</span></button>`
+    + (o.days ? classNoteHtml(o.days, o.days.length > (o.minDays||0), o.draft) : '');
+  el.querySelector('[data-class-add]').addEventListener('click', ()=> openClassSheet({}));
+  el.querySelectorAll('[data-class-edit]').forEach(b=> b.addEventListener('click', ()=> openClassSheet({id: b.getAttribute('data-class-edit')})));
+}
+function renderClassBoxes(){
+  const d = state.adjustDraft;
+  renderClassBox('onbClasses', {head: true, days: state.trainingDays||[], minDays: 1});
+  renderClassBox('adjClasses', {days: d && !d.own ? d.trainingDays : null, draft: d});
+  renderClassBox('myClassesList', {});
+}
+// The form. Opened from the box (weekly), from a day's + Add Workout (key: that day -- weekly, or just
+// once), or for one there already (id).
+const CLASS_FIRST = ['jiujitsu','armwrestling','climbing','yoga','spin','hiit','boxing','basketball'];
+const CLASS_LENGTHS = [30, 45, 50, 60, 75, 90, 105, 120, 150, 180, 240];
+let cs = null;
+function openClassSheet(o){
+  const c = o.id ? (state.classes||[]).find(x=> x.id===o.id) : null;
+  const key = o.key || dateKey(TODAY_DATE);
+  const days = c ? (c.days||[]).slice() : o.key ? [(parseDateKey(o.key).getDay()+6)%7] : [];
+  cs = {id: c ? c.id : null, key, fromDay: !!o.key && !c, kind: c ? c.kind : '', name: '', days, repeat: true, more: false,
+    all: c ? {time: c.time||'', minutes: c.minutes||60} : {time:'', minutes:60}, at: {}, same: true};
+  if(c){
+    days.forEach(d=>{ const w = classWhen(c, d); cs.at[d] = {time: w.time, minutes: w.minutes||60}; });
+    const all = days.map(d=> JSON.stringify(cs.at[d]));
+    cs.same = new Set(all).size<=1;
+    if(cs.same && days.length) cs.all = {...cs.at[days[0]]};
+  }
+  const L = STR[state.lang];
+  document.getElementById('classSheetTitle').textContent = c ? classLabel(c, state.lang) : L.csAddTitle;
+  document.getElementById('csKindSection').hidden = !!c;
+  document.getElementById('csName').value = '';
+  document.getElementById('csName').placeholder = L.csOwn;
+  document.getElementById('csName').setAttribute('aria-label', L.csOwn);
+  document.getElementById('csRemove').hidden = !c;
+  document.getElementById('csRepeatSection').hidden = !cs.fromDay;
+  renderClassSheet();
+  document.getElementById('classSheetOverlay').hidden = false;
+  document.querySelector('#classSheetOverlay .sheet-panel').scrollTop = 0;
+}
+function closeClassSheet(){ document.getElementById('classSheetOverlay').hidden = true; cs = null; }
+function classSheetError(msg){ const e = document.getElementById('csErr'); e.textContent = msg||''; e.hidden = !msg; }
+function renderClassSheet(){
+  const L = STR[state.lang], $ = id=> document.getElementById(id);
+  classSheetError('');
+  // Which: the most common first, the rest under More.
+  const opts = CLASS_OPTIONS.filter(o=> o.key!=='other');
+  const first = CLASS_FIRST.map(k=> opts.find(o=> o.key===k));
+  const shown = cs.more ? first.concat(opts.filter(o=> !CLASS_FIRST.includes(o.key))) : first;
+  $('csKinds').innerHTML = shown.map(o=>`<div class="chip ${o.key===cs.kind ? 'sel' : ''}" data-cs-kind="${o.key}" role="button" aria-pressed="${o.key===cs.kind}">${escapeHtml(o[state.lang])}</div>`).join('')
+    + `<div class="chip" data-cs-more role="button" aria-expanded="${cs.more}">${escapeHtml(cs.more ? L.csLess : L.csMore)} <span aria-hidden="true">${cs.more ? '▴' : '▾'}</span></div>`;
+  $('csKinds').querySelectorAll('[data-cs-kind]').forEach(b=> b.addEventListener('click', ()=>{ cs.kind = b.getAttribute('data-cs-kind'); $('csName').value = ''; renderClassSheet(); }));
+  $('csKinds').querySelector('[data-cs-more]').addEventListener('click', ()=>{
+    cs.more = !cs.more;
+    if(!cs.more && cs.kind && !CLASS_FIRST.includes(cs.kind)) cs.more = true; // (the picked one stays in sight)
+    renderClassSheet();
+  });
+  $('csDays').innerHTML = DAY_NAMES_SHORT[state.lang].map((d,i)=>`<div class="chip ${cs.days.includes(i)?'sel':''}" data-cs-day="${i}" role="button" aria-pressed="${cs.days.includes(i)}">${d}</div>`).join('');
+  $('csDays').querySelectorAll('[data-cs-day]').forEach(b=> b.addEventListener('click', ()=>{
+    const d = +b.getAttribute('data-cs-day');
+    cs.days = cs.days.includes(d) ? cs.days.filter(x=> x!==d) : [...cs.days, d].sort((a,b)=>a-b);
+    renderClassSheet();
+  }));
+  // When: one row for every day, or one each.
+  const many = cs.days.length>1, each = many && !cs.same;
+  $('csSameRow').hidden = !many;
+  $('csSame').classList.toggle('on', cs.same); $('csSame').setAttribute('aria-checked', cs.same);
+  const row = (d)=>{
+    const v = d==null ? cs.all : (cs.at[d] || (cs.at[d] = {...cs.all})), id = d==null ? 'all' : d, name = d==null ? '' : DAY_NAMES_FULL[state.lang][d] + ' · ';
+    const lens = CLASS_LENGTHS.includes(v.minutes) ? CLASS_LENGTHS : CLASS_LENGTHS.concat(v.minutes).sort((a,b)=>a-b);
+    return `<div class="cs-when">${d==null ? '' : `<span class="d">${DAY_NAMES_SHORT[state.lang][d]}</span>`}
+      <div class="cs-time${v.time ? '' : ' empty'}"><input type="time" class="text-input" data-cs-time="${id}" value="${escapeHtml(v.time)}" aria-label="${escapeHtml(name + L.csTimeAria)}"><span>${escapeHtml(L.csAnyTime)}</span></div>
+      <select class="text-input" data-cs-len="${id}" aria-label="${escapeHtml(name + L.csLenAria)}">${lens.map(m=>`<option value="${m}"${m===v.minutes ? ' selected' : ''}>${fmtClassLength(m)}</option>`).join('')}</select></div>`;
+  };
+  $('csTimes').innerHTML = each ? cs.days.map(row).join('') : row(null);
+  const at = id=> id==='all' ? cs.all : cs.at[id];
+  $('csTimes').querySelectorAll('[data-cs-time]').forEach(i=> ['input','change'].forEach(ev=> i.addEventListener(ev, ()=>{ at(i.getAttribute('data-cs-time')).time = i.value; i.parentElement.classList.toggle('empty', !i.value); })));
+  $('csTimes').querySelectorAll('[data-cs-len]').forEach(i=> i.addEventListener('change', ()=>{ at(i.getAttribute('data-cs-len')).minutes = +i.value; }));
+  $('csRepeat').classList.toggle('on', cs.repeat); $('csRepeat').setAttribute('aria-checked', cs.repeat);
+  $('csRepeatSub').textContent = cs.repeat ? L.classRepeatSub : L.classOnceSub;
+  $('csSave').textContent = cs.id ? L.csSaveEdit : cs.repeat ? L.csSave : L.csSaveOnce;
+}
+document.getElementById('csName').addEventListener('input', e=>{
+  if(!cs || !e.target.value.trim()) return;
+  cs.kind = '';
+  document.querySelectorAll('#csKinds .chip.sel').forEach(c=>{ c.classList.remove('sel'); c.setAttribute('aria-pressed', 'false'); });
+  classSheetError('');
+});
+document.getElementById('csSame').addEventListener('click', ()=>{
+  if(!cs) return;
+  cs.same = !cs.same;
+  // (Each day starts from the shared time; back to one, it's the first day's.)
+  if(cs.same){ if(cs.days.length) cs.all = {...cs.at[cs.days[0]]}; } else cs.days.forEach(d=>{ cs.at[d] = {...cs.all}; });
+  renderClassSheet();
+});
+document.getElementById('csRepeat').addEventListener('click', ()=>{ if(cs){ cs.repeat = !cs.repeat; renderClassSheet(); } });
+document.getElementById('closeClassSheet').addEventListener('click', closeClassSheet);
+document.getElementById('csRemove').addEventListener('click', ()=>{
+  const id = cs && cs.id;
+  closeClassSheet();
+  if(!id) return;
+  if(settingUp()){ state.classes = state.classes.filter(c=> c.id!==id); classesChangedInSetup(); return; }
+  removeClass(id);
+  classesChanged();
+});
+// (Before there's an account or a plan: nothing to save or move yet, it goes with the other answers.)
+function settingUp(){ return currentScreenId().startsWith('onb-'); }
+function classesChangedInSetup(){ state.week = null; renderDaysScreen(); }
+function classesChanged(){
+  refreshViews();
+  // (Adjust open: its notes about the long run and faster run go by the classes too.)
+  if(state.adjustDraft && !document.getElementById('adjustOverlay').hidden) renderAdjDaysChips(); else renderClassBoxes();
+}
+// One they typed that is on the list ("jiu jitsu", "BJJ") is that one, so the plan knows it.
+function classKindFromName(name){
+  const flat = t=> t.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, ''), n = flat(name);
+  if(['bjj','brazilianjiujitsu','jiujitsubrasileno'].includes(n)) return 'jiujitsu';
+  if(n==='crossfit') return 'crossfit';
+  const o = CLASS_OPTIONS.find(x=> x.key!=='other' && (flat(x.en)===n || flat(x.es)===n || x.key===n));
+  return o ? o.key : 'other';
+}
+document.getElementById('csSave').addEventListener('click', ()=>{
+  if(!cs) return;
+  const L = STR[state.lang], old = cs.id ? (state.classes||[]).find(c=> c.id===cs.id) : null;
+  const typed = document.getElementById('csName').value.trim();
+  if(!old && !cs.kind && !typed){ classSheetError(L.csNeedKind); return; }
+  if(!cs.days.length){ classSheetError(L.csNeedDay); return; }
+  const kind = old ? old.kind : cs.kind || classKindFromName(typed);
+  const opt = CLASS_OPTIONS.find(o=> o.key===kind);
+  const days = cs.days.slice(), each = days.length>1 && !cs.same;
+  const main = each ? cs.at[days[0]] : cs.all;
+  const c = {...(old || {id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,5), kind, name: opt && kind!=='other' ? opt[state.lang] : typed, from: cs.key, skips: []}),
+    days, time: main.time, minutes: main.minutes};
+  delete c.at;
+  if(each) c.at = Object.fromEntries(days.map(d=> [d, {...cs.at[d]}]));
+  if(old){
+    // A day added to it starts today: the weeks before don't get one that was never there.
+    const since = Object.fromEntries(Object.entries(old.since||{}).filter(([d])=> days.includes(+d)));
+    days.filter(d=> !old.days.includes(d)).forEach(d=>{ since[d] = dateKey(TODAY_DATE); });
+    if(Object.keys(since).length) c.since = since; else delete c.since;
+  }
+  const once = cs.fromDay && !cs.repeat, startKey = cs.key;
+  closeClassSheet();
+  if(once){
+    // Just this once: one on each day picked -- the next of each weekday, starting from the day this was
+    // opened for (Mon / Wed / Fri from a Monday is that Monday, Wednesday and Friday). A day already past
+    // is filed as done, with its length.
+    const start = parseDateKey(startKey), startDow = (start.getDay()+6)%7;
+    days.forEach(d=>{
+      const day = new Date(start); day.setDate(start.getDate() + (d - startDow + 7) % 7);
+      const w = addExtraWorkout(dateKey(day), classSessionFor(c, d));
+      if(w.completed){ w.performance = {time: classWhen(c, d).minutes}; justDoneClasses.add(w.id); Promise.resolve(w.saved).then(()=>{ if(w.supabaseId) cloudSetExtraWorkoutPerformance(w.supabaseId, w.performance); }); }
+    });
+    classesChanged();
+    showToast(L.classAddedToast);
+    return;
+  }
+  const before = state.classes||[], next = old ? before.map(x=> x.id===c.id ? c : x) : [...before, c];
+  if(settingUp()){ state.classes = next; classesChangedInSetup(); return; }
+  const n = nextPlanWeek(), was = weekRunDays(planConfig(), n);
+  const reshapes = CLASS_LOAD[kind] && (!old || String(old.days)!==String(days));
+  const put = list=>{
+    state.classes = list;
+    // A hard one reshapes the plan around it -- from the rest of this week on.
+    if(reshapes){ state.week = regenerateUpcomingWeek(); keepDoneDays(); }
+    saveProfileToCloud();
+    classesChanged();
+  };
+  put(next);
+  const moved = reshapes ? runMovesText(was, weekRunDays(planConfig(), n)) : '';
+  // It moved the plan's long run or faster run: say so, with Undo (one saved by mistake shows at once).
+  if(moved) showToastWithUndo(`${L.classMovesAdded.replace('{class}', ()=> classLabel(c, state.lang)).replace('{days}', days.map(dayPlural).join(', '))}: ${moved}.`, ()=>{ put(before); showToast(STR[state.lang].classUndoneToast); });
+  else showToast(old ? L.csSavedToast : reshapes ? L.classPlanAroundToast : L.classAddedToast);
+});
 
 // The "Mark Done" button a past day's incomplete extra workout gets instead of today's live
 // Start-Workout/Log-Performance flow -- there's no timer or set-checkoff to run for a day that's
@@ -10897,6 +11197,7 @@ function closeAllOverlays(){
   if(!document.getElementById('intervalTimerOverlay').hidden) closeIntervalTimer();
   if(!document.getElementById('workoutPreviewOverlay').hidden) closeWorkoutPreview();
   if(!document.getElementById('dayDetailOverlay').hidden) closeDayDetail();
+  if(!document.getElementById('classSheetOverlay').hidden) closeClassSheet();
   if(!document.getElementById('manualEntryOverlay').hidden) closeManualEntry();
   if(!document.getElementById('editNameOverlay').hidden) closeEditName();
   if(!document.getElementById('deleteAccountOverlay').hidden) closeDeleteAccount();
@@ -11149,6 +11450,7 @@ function renderDaysScreen(){
   renderOnbStart();
   renderDayChips('weekdayChips', state, 1, ()=>{ state.week = null; renderDaysScreen(); });
   document.getElementById('daysSummary').textContent = `${state.trainingDays.length} ${STR[state.lang].daysSelectedSuffix}`;
+  renderClassBoxes();
 }
 
 // "Miles you run a week now" and "Equipment" -- asked on the Intensity step and editable in Adjust
@@ -11287,7 +11589,11 @@ function renderOnbRunDays(){
       state.week = null;
       renderOnbRunDays();
     }));
-    document.getElementById(noteId).textContent = state[own]==null ? autoNote : dayNote.replace('{day}', dayName(state[own]));
+    // (A hard class that day: the plan puts the run on another one, so it says so.)
+    const cls = state[own]!=null ? hardClassesOn(state[own]) : [];
+    document.getElementById(noteId).textContent = state[own]==null ? autoNote
+      : cls.length ? L[kind==='long' ? 'longRunClassNoteSome' : 'hardRunClassNoteSome'].replace('{class}', cls.map(c=> classLabel(c, state.lang)).join(', ')).replace('{days}', dayPlural(state[own]))
+      : dayNote.replace('{day}', dayName(state[own]));
   });
 }
 function renderIntensityTabs(id, levels, selected, onPick){
@@ -14197,6 +14503,9 @@ document.getElementById('submitReviewBtn').addEventListener('click', function(){
   const session = state._lastSession;
   const logged = {...state._lastLogged, rating: parseInt(document.getElementById('reviewRatingSlider').value,10), notes: document.getElementById('reviewNotesInput').value.trim(), feel: ratingToFeel(parseInt(document.getElementById('reviewRatingSlider').value,10))};
   state._lastLogged = logged;
+  // (A class keeps the answer with it, so it isn't asked again on Today.)
+  const cls = session.t==='class' && state._activeExtraId ? findExtraWorkout(dateKey(TODAY_DATE), state._activeExtraId) : null;
+  if(cls){ cls.performance = {...(cls.performance||{}), ...logged}; if(cls.supabaseId) cloudSetExtraWorkoutPerformance(cls.supabaseId, cls.performance); }
   applyProgressionResult(session, logged);
   cloudInsertRecordedSession(dateKey(TODAY_DATE), session, logged);
   if(session.t==='strength' || session.t==='run'){
@@ -16278,6 +16587,8 @@ function renderManualTypeRow(){
   row.querySelectorAll('.type-btn').forEach(b=>{
     b.addEventListener('click', ()=>{
       const t = b.getAttribute('data-type');
+      // A class or sport has its own form, the same one everywhere.
+      if(t==='class'){ const key = state.openDayKey; closeManualEntry(); openClassSheet({key}); return; }
       if(CARDIO_MENU.includes(t)){ cardioMenuOpen = CARDIO_MENU.includes(manualEntryType) ? !cardioMenuOpen : true; manualEntryType = t; }
       else { cardioMenuOpen = false; manualEntryType = t; }
       renderManualTypeRow(); updateCreateTargetSections();
@@ -16297,52 +16608,15 @@ document.addEventListener('click', e=>{
 function updateCreateNameLabel(){
   document.getElementById('createNameLabel').textContent = createMarkCompleted ? STR[state.lang].manualNameLabel : STR[state.lang].planNameLabel;
 }
-// The Class form: which class, which days, when, how long, every week or just this once.
-let classDays = [], classRepeat = true, classAutoName = '';
-function renderClassForm(){
-  const L = STR[state.lang];
-  const sel = document.getElementById('classKindSelect');
-  const cur = sel.value;
-  sel.innerHTML = `<option value="">${escapeHtml(L.classChoose)}</option>` + CLASS_OPTIONS.map(o=>`<option value="${o.key}">${escapeHtml(o[state.lang])}</option>`).join('');
-  sel.value = cur;
-  const row = document.getElementById('classDaysRow');
-  row.innerHTML = DAY_NAMES_SHORT[state.lang].map((d,i)=>`<div class="chip ${classDays.includes(i)?'sel':''}" data-class-day="${i}">${d}</div>`).join('');
-  row.querySelectorAll('[data-class-day]').forEach(ch=> ch.addEventListener('click', ()=>{
-    const i = +ch.getAttribute('data-class-day');
-    classDays = classDays.includes(i) ? classDays.filter(x=>x!==i) : [...classDays, i];
-    renderClassForm();
-  }));
-  document.getElementById('classRepeatToggle').classList.toggle('on', classRepeat);
-  document.getElementById('classRepeatSub').textContent = classRepeat ? L.classRepeatSub : L.classOnceSub;
-}
-document.getElementById('classKindSelect').addEventListener('change', e=>{
-  // Picking a class names the workout (unless the user already typed their own name).
-  const opt = CLASS_OPTIONS.find(o=>o.key===e.target.value);
-  const nameInput = document.getElementById('manualNameInput');
-  if(opt && opt.key!=='other' && (!nameInput.value.trim() || nameInput.value===classAutoName)){
-    nameInput.value = classAutoName = opt[state.lang];
-    nameInput.style.borderColor = '';
-  }
-  if(opt && opt.key==='other' && nameInput.value===classAutoName){ nameInput.value = classAutoName = ''; nameInput.focus(); }
-});
-document.getElementById('classRepeatToggle').addEventListener('click', ()=>{ classRepeat = !classRepeat; renderClassForm(); });
 function updateCreateTargetSections(){
   renderCreateLive();
   // "Log as you go": just a name -- everything else is filled in while the workout is being done.
   if(createLive){
-    ['manualTypeSection','createClassSection','manualNotesSection','manualVolumeSection','cardioLogSection','createCompletedSection','createPaceSection','createIntervalSection','createExercisesSection'].forEach(id=>{ document.getElementById(id).hidden = true; });
+    ['manualTypeSection','manualNotesSection','manualVolumeSection','cardioLogSection','createCompletedSection','createPaceSection','createIntervalSection','createExercisesSection'].forEach(id=>{ document.getElementById(id).hidden = true; });
     return;
   }
   document.getElementById('manualTypeSection').hidden = false;
-  // A class has its own form; the rest (description, notes, done/planned, targets) doesn't apply to it.
-  const isClass = manualEntryType==='class';
-  document.getElementById('createClassSection').hidden = !isClass;
-  document.getElementById('manualNotesSection').hidden = isClass;
-  if(isClass){
-    ['manualVolumeSection','cardioLogSection','createCompletedSection','createPaceSection','createIntervalSection','createExercisesSection'].forEach(id=>{ document.getElementById(id).hidden = true; });
-    renderClassForm();
-    return;
-  }
+  document.getElementById('manualNotesSection').hidden = false;
   const showTargets = !createMarkCompleted && (manualEntryType==='strength' || manualEntryType==='run');
   // Once a real exercise breakdown is being built, the single session-level weight x reps target
   // is redundant (and its progression data would go unused, since a structured session progresses
@@ -16552,13 +16826,6 @@ function openManualEntry(){
   manualEntryAlongside = false;
   manualEntryType = 'strength';
   cardioMenuOpen = false;
-  // A class starts on the day it was opened for, at 6 PM, for an hour, every week.
-  classDays = state.openDayKey ? [(parseDateKey(state.openDayKey).getDay()+6)%7] : [];
-  classRepeat = true; classAutoName = '';
-  document.getElementById('classKindSelect').value = '';
-  document.getElementById('classTimeInput').value = '18:00';
-  document.getElementById('classLenHInput').value = '1';
-  document.getElementById('classLenMInput').value = '0';
   createMarkCompleted = true;
   // (A swim's fields start empty each time -- filled in when Swim is picked.)
   const swimEl = document.getElementById('manualSwimFields'); swimEl.innerHTML = ''; delete swimEl.dataset.pool;
@@ -16797,51 +17064,6 @@ document.getElementById('saveManualEntry').addEventListener('click', ()=>{
     // Derives the same free-text display shown everywhere else (bubbles, Home, Plan rows) from the
     // structured Distance/Duration fields, so nothing else in the app needs to change to show it.
     volume = [cardioDistance!=null ? `${cardioDistance} mi` : '', cardioDuration!=null ? fmtDurationClock(cardioDuration) : ''].filter(Boolean).join(' · ');
-  }
-
-  if(manualEntryType==='class'){
-    const kind = document.getElementById('classKindSelect').value || 'other';
-    const minutes = (parseInt(document.getElementById('classLenHInput').value,10)||0)*60 + (parseInt(document.getElementById('classLenMInput').value,10)||0);
-    const cls = {id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,5), kind, name,
-      days: classDays.length ? classDays.slice().sort((a,b)=>a-b) : [(parseDateKey(state.openDayKey).getDay()+6)%7],
-      time: document.getElementById('classTimeInput').value || '18:00', minutes: minutes || 60, from: state.openDayKey, skips: []};
-    let moved = '';
-    if(classRepeat){
-      const n = nextPlanWeek(), before = weekRunDays(planConfig(), n);
-      state.classes = [...(state.classes||[]), cls];
-      // A hard one reshapes the plan around it -- from the rest of this week on.
-      if(CLASS_LOAD[kind]) state.week = regenerateUpcomingWeek();
-      saveProfileToCloud();
-      moved = runMovesText(before, weekRunDays(planConfig(), n));
-    } else {
-      // Just this once: one class on each day picked -- the next of each weekday, starting from the
-      // day this was opened for (Mon / Wed / Fri from a Monday is that Monday, Wednesday and Friday).
-      // A day already past is filed as done, with its length.
-      const start = parseDateKey(state.openDayKey), startDow = (start.getDay()+6)%7;
-      cls.days.forEach(d=>{
-        const day = new Date(start); day.setDate(start.getDate() + (d - startDow + 7) % 7);
-        const w = addExtraWorkout(dateKey(day), classSessionFor(cls));
-        if(w.completed){ w.performance = {time: cls.minutes}; Promise.resolve(w.saved).then(()=>{ if(w.supabaseId) cloudSetExtraWorkoutPerformance(w.supabaseId, w.performance); }); }
-      });
-    }
-    closeManualEntry();
-    refreshViews();
-    if(!document.getElementById('dayDetailOverlay').hidden) renderDayDetail();
-    // It moved the plan's long run or faster run: say so, with Undo (a class saved by mistake shows at once).
-    if(moved){
-      const L = STR[state.lang];
-      showToastWithUndo(`${L.classMovesAdded.replace('{class}', classLabel(cls, state.lang)).replace('{days}', cls.days.map(dayPlural).join(', '))}: ${moved}.`, ()=>{
-        state.classes = (state.classes||[]).filter(x=> x.id!==cls.id);
-        state.week = regenerateUpcomingWeek();
-        saveProfileToCloud();
-        refreshViews();
-        if(!document.getElementById('dayDetailOverlay').hidden) renderDayDetail();
-        showToast(STR[state.lang].classUndoneToast);
-      });
-      return;
-    }
-    showToast(STR[state.lang][classRepeat && CLASS_LOAD[kind] ? 'classPlanAroundToast' : 'classAddedToast']);
-    return;
   }
 
   if(manualEntryType==='interval'){
@@ -18226,7 +18448,7 @@ function renderSettings(){
   document.getElementById('profileEmail').textContent = state.userEmail || STR[state.lang].profileNotSignedIn;
   renderReminderSettings();
   renderInstallUI();
-  renderMyClasses();
+  renderClassBoxes();
   renderAccentRow();
   renderStravaSettings();
   renderHealthSettings();
@@ -18412,6 +18634,10 @@ function renderAdjOwn(){
   t.setAttribute('aria-checked', own);
   // (Their own workouts: none of the plan's choices apply -- just the switch, and Apply.)
   document.getElementById('adjPlanOptions').hidden = own;
+  // (...and their classes and sports, which go with either.)
+  const classes = document.getElementById('adjClassesSection');
+  if(own) document.getElementById('adjPlanOptions').before(classes); else document.getElementById('adjDaysSection').after(classes);
+  renderClassBoxes();
   document.getElementById('adjMoreBtn').hidden = own;
   document.getElementById('adjMoreWrap').hidden = own;
 }
@@ -18515,6 +18741,7 @@ function renderAdjDaysChips(){
   document.getElementById('adjDaysSummary').textContent = draft.trainingDays.length===0
     ? L.noTrainingDaysNote
     : `${draft.trainingDays.length} ${L.daysSelectedSuffix}`;
+  renderClassBoxes();
 }
 
 // "Long run day" and "Faster run day": which of the run days the week's long run, and its tempo /
@@ -19142,6 +19369,7 @@ function renderSummary(){
   } else if(logged && !state._reviewSubmitted){
     // Right after finishing -- ask for the review before showing any progression result, since
     // the rating given here is what decides whether a met target actually counts as "advance".
+    document.getElementById('reviewHowLabel').textContent = howWasIt(session);
     document.getElementById('reviewRatingSlider').value = 3;
     // Pre-fill with whatever notes were jotted down live while the workout was being logged --
     // the reviewer can still edit/extend them before submitting.
@@ -22056,7 +22284,7 @@ function milesOptionsShown(){
 // instead of a default one. The link usually opens in the same browser (or one that shares it).
 const PENDING_SIGNUP_KEY = 'altiro_pending_signup';
 const SIGNUP_FIELDS = ['goal','level','trainingDays','focusRatio','intensityIdx','liftIntensityIdx','age','gender','weight','weightUnit','distUnit',
-  'weeklyMiles','equipment','liftSplit','mileTime','jogBaseline','startChoice','startPick','lang','ownWorkouts','ownSince','longRunDay','hardRunDay'];
+  'weeklyMiles','equipment','liftSplit','mileTime','jogBaseline','startChoice','startPick','lang','ownWorkouts','ownSince','longRunDay','hardRunDay','classes'];
 // The setup answers, to keep until the account is confirmed.
 function signupAnswers(){
   const fields = {};
@@ -22092,6 +22320,7 @@ function applyPendingSignup(user, profile){
   if(!fields) return false;
   if(profile && profile.goal) return false;
   Object.assign(state, fields);
+  state.classes = (Array.isArray(state.classes) ? state.classes : []).map(c=> ({...c, from: dateKey(TODAY_DATE)}));
   startPlanOn(startDateFor(state.startChoice || 'today', state.startPick) || dateKey(TODAY_DATE));
   state.week = buildWeek();
   saveProfileToCloud();

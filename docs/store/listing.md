@@ -103,7 +103,7 @@ UN PLAN QUE ENCAJA EN TU SEMANA
 • Tu equipo: gimnasio completo, mancuernas en casa, pesas rusas o solo peso corporal
 
 ALREDEDOR DE TU VIDA
-• Añade tus clases (jiu-jitsu, lucha, ciclismo indoor, yoga, pilates, escalada y más) y el plan aparta las sesiones duras de esos días
+• Añade tus clases (jiu-jitsu, lucha, ciclismo indoor, yoga, pilates, escalada y más) y el plan evita sesiones duras esos días
 • ¿Te perdiste un entrenamiento? Márcalo como enfermedad, lesión o vacaciones y tu racha se pausa en vez de romperse
 • Mueve un entrenamiento a otro día, reordena o cambia ejercicios, u omítelo
 • Repite los entrenamientos de esta semana en las siguientes, o borra las semanas siguientes y empieza de nuevo
@@ -249,7 +249,7 @@ UN PLAN QUE ENCAJA EN TU SEMANA
 • Tu equipo: gimnasio completo, mancuernas en casa, pesas rusas o solo peso corporal
 
 ALREDEDOR DE TU VIDA
-• Añade tus clases (jiu-jitsu, lucha, ciclismo indoor, yoga, pilates, escalada y más) y el plan aparta las sesiones duras de esos días
+• Añade tus clases (jiu-jitsu, lucha, ciclismo indoor, yoga, pilates, escalada y más) y el plan evita sesiones duras esos días
 • ¿Te perdiste un entrenamiento? Márcalo como enfermedad, lesión o vacaciones y tu racha se pausa en vez de romperse
 • Mueve un entrenamiento a otro día, cambia un ejercicio u omítelo
 • ¿Prefieres crear los tuyos? Desactiva el plan generado y crea cada entrenamiento tú mismo

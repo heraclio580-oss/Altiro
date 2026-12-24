@@ -125,7 +125,7 @@ Live now: Android 1.0.21, iPhone 1.0.18.
 ## To check
 - A run with only the watch (no Altiro): its map should come in from Strava on the next sync.
 
-## Classes and sports in one spot (on audit-fixes, not on the website yet)
+## Classes and sports in one spot (done, on the website since Dec 24)
 - **Classes and sports box:** while building the plan (under the training days, optional), in Adjust plan and in
   Settings (it takes the place of My classes). Pick one or type your own, tap the days, and add a time if there is one.
   Each day can have its own time and length. Tap one to change it or remove it (before, it had to be deleted and added again).

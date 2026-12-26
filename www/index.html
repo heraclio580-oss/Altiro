@@ -1033,9 +1033,9 @@ button.sw-row{border:none;background:none;cursor:pointer;}
 .type-btn span{font-size:calc(11.5px * var(--fs, 1));line-height:1.1;text-align:center;}
 .type-btn.sel{border-color:var(--accent);background:var(--accent-tint);color:var(--text);}
 /* The GPS tracker: what's being tracked -- a run, walk, hike or ride -- picked before starting. */
-.gps-act{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:4px 0 12px;}
+.gps-act{display:grid;grid-template-columns:repeat(4,minmax(min-content,1fr));gap:6px;margin:4px 0 12px;}
 .gps-act button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;border-radius:var(--r-md);border:1px solid var(--border);
-  background:var(--well);color:var(--text-2);font-family:var(--font-body);font-size:calc(11.5px * var(--fs, 1));cursor:pointer;min-width:0;}
+  background:var(--well);color:var(--text-2);font-family:var(--font-body);font-size:min(calc(11.5px * var(--fs, 1)), 3.9vw);cursor:pointer;}
 .gps-act button svg{width:17px;height:17px;}
 .gps-act button[aria-checked="true"]{border-color:var(--accent);background:var(--accent-tint);color:var(--text);}
 /* Cardio: one button, with the kind picked from a list under it (Run, Walk, Hike, Bike ride). */
@@ -1316,11 +1316,11 @@ html{touch-action:manipulation;}
 .paywall-perks{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-direction:column;gap:9px;}
 .paywall-perks li{position:relative;padding-left:24px;font-size:calc(13.5px * var(--fs, 1));color:var(--text);}
 .paywall-perks li::before{content:"";position:absolute;left:3px;top:4px;width:6px;height:11px;border:solid var(--ok-icon);border-width:0 2px 2px 0;transform:rotate(45deg);}
-.paywall-plans{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:20px 0 14px;}
+.paywall-plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(calc(118px * var(--fs, 1)),1fr));gap:10px;margin:20px 0 14px;}
 .paywall-plan{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:12px 13px;border-radius:var(--r-lg);background:var(--well);border:1.5px solid var(--divider);color:var(--text);cursor:pointer;font-family:var(--font-body);min-width:0;}
 .paywall-plan[aria-checked="true"]{border-color:var(--accent);background:var(--accent-tint);}
 .paywall-plan:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
-.pp-top{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;}
+.pp-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 6px;width:100%;}
 .pp-name{font-family:var(--font-mono);font-size:calc(10.5px * var(--fs, 1));letter-spacing:0.08em;text-transform:uppercase;color:var(--text-2);}
 .pp-save{font-family:var(--font-mono);font-size:calc(9.5px * var(--fs, 1));letter-spacing:0.04em;color:var(--on-accent, #fff);background:var(--accent);border-radius:999px;padding:2px 7px;white-space:nowrap;}
 .pp-save:empty{display:none;}
@@ -1972,10 +1972,11 @@ a.install-nudge-add{text-decoration:none;}
 .gps-note-x svg{width:14px;height:14px;}
 .gps-note .link-btn{background:none;border:none;color:var(--accent-hover);font-weight:600;padding:0;cursor:pointer;}
 .gps-panel .btn{width:100%;}
-.gps-confirm{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:calc(13px * var(--fs, 1));color:var(--text);}
+/* The question on its own line, the two answers under it, half each: longer words (Spanish) and large text fit. */
+.gps-confirm{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;font-size:calc(14px * var(--fs, 1));font-weight:600;color:var(--text);}
 .gps-confirm[hidden]{display:none;}
-.gps-confirm span{flex:1;text-align:left;}
-.gps-confirm .btn{width:auto;flex:0 0 auto;padding:0 16px;height:38px;}
+.gps-confirm span{flex:1 0 100%;text-align:center;}
+.gps-confirm .btn{width:auto;flex:1 1 0;min-width:0;padding:0 8px;font-size:min(calc(13px * var(--fs, 1)), 4.2vw);}
 .gps-track-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:6px 0 4px;padding:13px;border-radius:16px;border:1px solid var(--accent);background:var(--accent-tint);color:var(--text);font-family:var(--font-display);font-weight:700;font-size:calc(13px * var(--fs, 1));letter-spacing:0.04em;text-transform:uppercase;cursor:pointer;}
 .gps-track-btn[hidden]{display:none;}
 .gps-track-btn svg{width:18px;height:18px;color:var(--accent-hover);}
@@ -2033,9 +2034,10 @@ a.install-nudge-add{text-decoration:none;}
 .bw-now .bw-change{font-size:calc(13px * var(--fs, 1));color:var(--text-2);}
 .bw-chart{margin-top:12px;padding:0;}
 .bw-chart svg{width:100%;height:80px;display:block;}
-.bw-log-row{display:flex;gap:8px;margin-top:12px;}
-.bw-log-row .btn{width:auto;flex:0 0 auto;padding:0 18px;}
-.bw-log-row .text-input{flex:1 1 auto;min-width:0;}
+/* The button goes under the box when the box wouldn't have room for a weight beside it. */
+.bw-log-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+.bw-log-row .btn{width:auto;flex:1 0 auto;padding:0 18px;}
+.bw-log-row .text-input{flex:999 1 calc(92px * var(--fs, 1));width:0;min-width:0;}
 .bw-log-row .lang-toggle{align-self:center;}
 /* lb | kg on the workout: one small switch above the exercises */
 .wunit-row{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin:6px 0 10px;font-size:calc(12px * var(--fs, 1));color:var(--text-3);}
@@ -2918,8 +2920,8 @@ a.install-nudge-add{text-decoration:none;}
         <div class="elev-profile bw-chart" id="bwChart" hidden></div>
         <div class="bw-log-row">
           <input autocomplete="off" type="number" inputmode="decimal" step="0.1" min="0" class="text-input" id="bwInput" aria-label="Weight">
-          <button class="btn btn-ghost" id="bwLogBtn" type="button" data-i18n="bwLogBtn"></button>
           <div class="lang-toggle" id="bwUnitToggle"><button class="lang-btn" data-wunit="lb" type="button">LB</button><button class="lang-btn" data-wunit="kg" type="button">KG</button></div>
+          <button class="btn btn-ghost" id="bwLogBtn" type="button" data-i18n="bwLogBtn"></button>
         </div>
         <div id="bwList"></div>
       </div>
@@ -6613,7 +6615,7 @@ const STR = {
     gpsWebNote: "Deja Altiro abierta con la pantalla encendida mientras corres: los navegadores pausan el GPS cuando se apaga la pantalla. ¿El teléfono va al bolsillo? Toca el candado de arriba en vez del botón de encendido: la pantalla se oscurece e ignora los toques, y el GPS sigue.",
     gpsLockLabel: "Bloqueo de bolsillo", gpsPocketMsg: "Bloqueo de bolsillo activado: el GPS sigue registrando. No presiones el botón de encendido, eso detiene el GPS en el navegador.", gpsPocketUnlock: "Mantén para desbloquear",
     gpsDenied: "Altiro no puede usar tu ubicación. Permítela en los ajustes del teléfono para registrar carreras.", gpsUnsupported: "Este dispositivo no puede compartir su ubicación.",
-    gpsOpenSettings: "Abrir ajustes", gpsDiscardQ: "¿Descartar este entrenamiento?", gpsDiscardYes: "Descartar", gpsDiscardKeep: "Conservarla",
+    gpsOpenSettings: "Abrir ajustes", gpsDiscardQ: "¿Descartar este entrenamiento?", gpsDiscardYes: "Descartar", gpsDiscardKeep: "Conservarlo",
     gpsResumedToast: "Tu carrera quedó en pausa. Toca Seguir para continuar.", gpsTooShort: "Aún no hay nada que guardar. Sigue un minuto más, o toca ✕ para descartarlo.",
     gpsIndoorRun: "Interior (caminadora)", gpsIndoorRide: "Interior (bici estática)", gpsIndoorSignal: "Interior",
     gpsIndoorNoteRun: "En interior no hace falta GPS: solo el cronómetro. Al terminar, añade la distancia que marca la caminadora.",
@@ -21219,7 +21221,7 @@ document.getElementById('gpsStartBtn').addEventListener('click', ()=>{
   renderGps();
 });
 document.getElementById('gpsClose').addEventListener('click', ()=>{
-  if(gps && (gps.distM>0 || gpsElapsedMs()>5000)){ document.getElementById('gpsDiscardConfirm').hidden = false; return; }
+  if(gps && (gps.distM>0 || gpsElapsedMs()>5000)){ const q = document.getElementById('gpsDiscardConfirm'); q.hidden = false; const o = document.getElementById('gpsOverlay'); o.scrollTop = o.scrollHeight; return; }
   clearGpsRun(); gps = null; closeGpsTracker();
 });
 document.getElementById('gpsDiscardKeep').addEventListener('click', ()=>{ document.getElementById('gpsDiscardConfirm').hidden = true; });

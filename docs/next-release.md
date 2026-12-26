@@ -74,7 +74,7 @@ Live now: Android 1.0.21, iPhone 1.0.18.
   again. It replaces the "Prefer a lighter look?" card.
 
 # Android 1.0.24 and iPhone 1.0.21 (not built yet)
-Everything from here to "Classes and sports in one spot" goes in these two builds.
+Everything from here to "Small phones, Spanish and large text" goes in these two builds.
 
 ## GPS, saving and deleted exercises (done, on the website)
 - **GPS walkthrough, first part:** "Select your activity" ("Elige tu actividad") in place of "What are you doing?", which
@@ -134,6 +134,13 @@ Everything from here to "Classes and sports in one spot" goes in these two build
 - **Kept:** adding or removing a hard class no longer changes what a day already done this week shows.
 - The seven training days fit on one line. The store badges in Settings no longer overlap.
 - No SQL to run (it's in the same `classes` column).
+
+## Small phones, Spanish and large text (done, on audit-fixes, Dec 26)
+- **"Discard this workout?" on the GPS screen:** on its own line, with the two answers under it, half each. In Spanish
+  "Descartar" was cut off at the edge on an iPhone mini. It scrolls into view on short phones. "Conservarlo", not "Conservarla".
+- Senderismo fits its box, the weight box in Progress has room for a weight (the button goes under it when it must), and
+  Altiro Pro's two plans go one above the other on the smallest phones with the largest text.
+- tests/test_small_phone_fit.js looks at every screen and sheet on small phones, in both languages.
 
 ## Ideas for later (nothing built)
 - **Beat the Clock (AMRAP, For time, EMOM):** mockups, name ideas and questions for friends are saved at

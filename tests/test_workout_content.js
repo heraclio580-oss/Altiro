@@ -184,7 +184,7 @@ async function app(o = {}){
     await a.today();
     a.doc.querySelector('[data-addon-start]').click(); await wait(120);
     const wp = text(a.doc.getElementById('wpExerciseList'));
-    check('Start: it opens as a workout with the coach\'s exercises (Cupping 4 x 8, Wrist Curl 3 x 15)', /Cupping 4 x 8/.test(wp) && /Wrist Curl 3 x 15/.test(wp), wp.slice(0, 200));
+    check('Start: it opens as a workout with the coach\'s exercises (Cupping 4 × 8, Wrist Curl 3 × 15)', /Cupping 4 × 8/.test(wp) && /Wrist Curl 3 × 15/.test(wp), wp.slice(0, 200));
     const after = await a.today();
     check('...and it\'s now today\'s added workout (the add-on row gone)', !a.doc.querySelector('[data-addon-start]') && /Arm Wrestling A/.test(after), after.slice(-200));
     check('No page errors', !a.errors.length, a.errors.join(' | '));

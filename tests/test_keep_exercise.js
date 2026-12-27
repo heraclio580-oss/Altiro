@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const { JSDOM } = require('jsdom');
+const {addCard} = require('./cards');
 
 // An exercise added to one of the user's own workouts can be kept in the upcoming ones of the same name,
 // in one tap -- without clearing and repeating weeks:
@@ -118,11 +119,11 @@ async function addLive(w, doc, name){
     await wait(20);
     doc.getElementById('changeExercisesBtn').click();
     await wait(30);
-    doc.getElementById('wpAddExerciseInput').value = 'Champagnes';
-    doc.getElementById('wpAddExerciseBtn').click();
-    await wait(30);
+    addCard(w, 'Champagnes', 3, 10, {w: 25});
+    doc.getElementById('saveManualEntry').click();
+    await wait(60);
     const box = doc.getElementById('wpKeepEx');
-    check('Change exercises: asked the same', !box.hidden && /next 3 “Back and chest” workouts/.test(box.textContent), box.hidden ? '(hidden)' : box.textContent.trim());
+    check('Change exercises, saved: asked the same', !doc.getElementById('workoutPreviewOverlay').hidden && !box.hidden && /next 3 “Back and chest” workouts/.test(box.textContent), box.hidden ? '(hidden)' : box.textContent.trim());
     box.querySelector('[data-keep-all]').click();
     await wait(60);
     check('...and added to them', ['2026-11-15', '2026-11-22', '2026-11-29'].every(d=> /Champagnes/.test(names(logs, d))) && /Champagnes/.test(names(logs, '2026-11-08')), names(logs, '2026-11-15'));

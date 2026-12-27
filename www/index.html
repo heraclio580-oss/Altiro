@@ -4030,6 +4030,7 @@ a.install-nudge-add{text-decoration:none;}
           <button type="button" class="btn btn-ghost" id="addExerciseBtn" data-i18n="liveAddBtn"></button>
         </div>
         <div class="name-suggest" id="createAddSuggest" role="listbox" hidden></div>
+        <div class="footer-note" id="createLinkNote" style="text-align:left;margin:10px 0 0;" data-i18n="supersetHelp" hidden></div>
         <div class="footer-note" id="createWeightNote" style="text-align:left;margin:10px 0 0;" data-i18n="planWeightNote"></div>
       </div>
 
@@ -6174,6 +6175,7 @@ const STR = {
     exSwapTypePh: "Or type any exercise", exSwapTypeOnly: "Type any exercise", exSwapGo: "Swap", exAlreadyIn: "{name} is already in this workout", exTakenOut: "{name} removed",
     whatYouDidLabel: "What you did", editProgressNote: "Your progress and records update when you save.", changesSavedToast: "Changes saved",
     wpSetN: "Set {n}",
+    supersetHelp: "To superset two exercises, tap the link icon above the second one.",
     exSwappedPlain: "Swapped for {name}",
     pastRecent: "Your recent workouts", pastEx1: "1 exercise", pastExN: "{n} exercises", pastPlanned: "planned {date}", fillFrom: "Filled in from {date}.", fillOther: "Or use another day:",
     fillAsk: "Replace the exercises below with {name}?", fillYes: "Replace", fillNo: "Keep mine",
@@ -7227,6 +7229,7 @@ const STR = {
     exSwapTypePh: "O escribe cualquier ejercicio", exSwapTypeOnly: "Escribe cualquier ejercicio", exSwapGo: "Cambiar", exAlreadyIn: "{name} ya está en este entrenamiento", exTakenOut: "{name}: quitado",
     whatYouDidLabel: "Lo que hiciste", editProgressNote: "Tu progreso y tus marcas se actualizan al guardar.", changesSavedToast: "Cambios guardados",
     wpSetN: "Serie {n}",
+    supersetHelp: "Para hacer una superserie, toca el ícono de enlace sobre el segundo ejercicio.",
     exSwappedPlain: "Cambiado por {name}",
     pastRecent: "Tus entrenamientos recientes", pastEx1: "1 ejercicio", pastExN: "{n} ejercicios", pastPlanned: "planeado el {date}", fillFrom: "Rellenado con lo del {date}.", fillOther: "O usa otro día:",
     fillAsk: "¿Reemplazar los ejercicios de abajo con {name}?", fillYes: "Reemplazar", fillNo: "Conservar los míos",
@@ -13538,7 +13541,8 @@ function repeatHasSameNamed(src, targets){
 }
 // After adding an exercise: the question, under the add box (boxId), when there are upcoming workouts
 // of the same name. Hidden otherwise.
-function askKeepExercise(boxId, t, ex, source){
+// (then: what comes after the answer -- the next one, when several were added.)
+function askKeepExercise(boxId, t, ex, source, then){
   const box = document.getElementById(boxId);
   const r = t && resolveLogTarget(t), title = r && r.session && r.session.t==='strength' && ST(r.session).title;
   // One of the plan's workouts: every one like it from now on, or just this one.
@@ -13574,8 +13578,9 @@ function askKeepExercise(boxId, t, ex, source){
     box.hidden = true; box.innerHTML = '';
     if(added) showToast(fill(added===1 ? L.keepExDoneOne : L.keepExDoneMany, added));
     refreshViews();
+    if(then) then();
   });
-  box.querySelector('[data-keep-just]').addEventListener('click', ()=>{ box.hidden = true; box.innerHTML = ''; });
+  box.querySelector('[data-keep-just]').addEventListener('click', ()=>{ box.hidden = true; box.innerHTML = ''; if(then) then(); });
 }
 // "Every Upper Body day": a plan workout's name in `text`, without its A/B letter.
 function keptAddWhere(session, text){
@@ -16251,7 +16256,7 @@ function exerciseRxText(ex){
 function wpTarget(){ return {dayKey: wp.dayKey, kind: wp.target.kind, id: wp.target.id || null}; }
 // One of the user's own lifts, every set of it (see setsLine).
 function ownRxText(ex){
-  if(ex.bodyweight && !ex.loggedSets) return exerciseRxText(ex);
+  if(ex.bodyweight && !ex.loggedSets) return exerciseRxText(ex).replace(' x ', ' × ');
   const t = ex.hold || ex.bodyweight || ex.loggedSets ? null : getExerciseTarget(ex, state.intensityIdx);
   return setsLine(ex.loggedSets || Array.from({length: Number(ex.sets) || 1}, ()=> ex.hold ? {sec: ex.durationSec} : {weight: t && t.weight, reps: ex.reps}), ex.hold);
 }
@@ -17339,6 +17344,7 @@ function refreshSupersetBuilder(){
   }
   items.forEach((it, i)=> it.classList.toggle('ss-in', on[i] || !!on[i+1]));
   list.classList.toggle('one', items.length<2);
+  document.getElementById('createLinkNote').hidden = items.length<2 || on.some(Boolean); // (until they've made one)
   const circuit = document.getElementById('createCircuitBtn');
   circuit.hidden = items.length<3;
   if(!circuit.hidden) circuit.innerHTML = `${ICONS.link}<span>${escapeHtml(STR[state.lang][on.slice(1).every(Boolean) ? 'circuitSplitBtn' : 'circuitAllBtn'])}</span>`;
@@ -17653,6 +17659,9 @@ function saveWorkoutEdit(){
   const t = planEdit.target, r = resolveLogTarget(t), key = t.dayKey;
   if(!r){ closeManualEntry(); return; }
   const list = r.session.t==='strength' ? readManualExercises() : null;
+  // (New ones: not there before, nor renamed or swapped from one that was. What was left in the add box counts.)
+  const wasKeys = ((r.session.exercises) || []).map(e=> e.key), replaced = planCards().map(c=> cardEx.get(c)).filter(d=> d.was).map(d=> d.ex.key);
+  const planCardsAdded = (list || []).map(e=> e.key).filter(k=> !wasKeys.includes(k) && !replaced.includes(k));
   const typed = document.getElementById('manualNameInput').value.trim().replace(/\s+/g, ' '), title = typed && typed!==ST(r.session).title ? typed : null;
   const detail = document.getElementById('manualVolumeInput').value.trim(), newDetail = detail!==(ST(r.session).detail || '') ? detail : null;
   // The numbers of what's renamed come along (see ownLiftKey), under the workout's own name -- its new one too.
@@ -17679,7 +17688,18 @@ function saveWorkoutEdit(){
   try{ const d = JSON.parse(localStorage.getItem(LOG_DRAFT_KEY) || 'null'); if(d && d.order && d.target===logTargetKey(t)){ delete d.order; localStorage.setItem(LOG_DRAFT_KEY, JSON.stringify(d)); } }catch(e){}
   closeManualEntry();
   refreshViews();
-  if(wp && !document.getElementById('workoutPreviewOverlay').hidden) renderWorkoutPreview();
+  // Exercises added, and more workouts by this name coming up: the workout, asking whether they go in those too.
+  // (Their sets and reps -- the weights are this day's.)
+  const now = resolveLogTarget(t);
+  const added = list ? planCardsAdded.filter(k=> list.some(e=> e.key===k)).map(k=>{ const e = {...list.find(x=> x.key===k)}; delete e.plan; delete e.planUnit; delete e.planSoft; return e; }) : [];
+  const open = wp && !document.getElementById('workoutPreviewOverlay').hidden;
+  if(added.length && now && upcomingSameWorkouts(now.session.en.title, key).length){
+    if(open) renderWorkoutPreview(); else openWorkoutPreview(key, t.kind==='extra' ? {kind:'extra', id: t.id} : {kind:'primary'});
+    const ask = i=>{ if(i < added.length) askKeepExercise('wpKeepEx', t, added[i], list, ()=> ask(i+1)); };
+    ask(0);
+    const box = document.getElementById('wpKeepEx');
+    if(!box.hidden && box.scrollIntoView) box.scrollIntoView({block:'center'});
+  } else if(open) renderWorkoutPreview();
   showToast(STR[state.lang].changesSavedToast);
 }
 // Each lift's numbers in a workout, kept under its (or the workout's) new name: renames is {oldKey: exercise}.

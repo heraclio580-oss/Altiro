@@ -27,6 +27,8 @@ async function app(o){
   const user = {id:'u1', email:'new@example.com', user_metadata:{}, created_at: profile.created_at};
   const client = { auth:{ onAuthStateChange(){ return {data:{subscription:{unsubscribe(){}}}}; }, async getSession(){ return {data:{session:{user}}}; }, async signOut(){ return {error:null}; } }, from };
   const dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true, url: 'https://example.com/', beforeParse(w){
+    // (The clock is that day's too: a free trial that's over by the real date isn't over yet.)
+    const now = w.Date.now.bind(w.Date), off = Date.parse(o.day+'T15:30:00Z') - now(); w.Date.now = ()=> now() + off;
     w.supabase = { createClient: () => client }; w.__ALTIRO_TEST_TODAY__ = o.day; w.HTMLElement.prototype.scrollIntoView = function(){};
     w.__geoAsked = 0;
     Object.defineProperty(w.navigator, 'geolocation', {configurable: true, value: {getCurrentPosition(ok){ w.__geoAsked++; setTimeout(()=> ok({coords:{latitude:40, longitude:-74, accuracy:20}}), 5); }, watchPosition(){ w.__geoAsked++; return 1; }, clearWatch(){}}});
@@ -117,7 +119,7 @@ const scenarios = {
     const tapped = Date.now();
     await a.tap('tourNext');
     const after = JSON.parse(w.localStorage.getItem('altiro_workout_start')).at;
-    check('Start my workout: still in the workout, its clock from now', el('tourOverlay').hidden && !el('logPerfOverlay').hidden && tapped - walking >= 1200 && after - before >= tapped - walking && after <= Date.now(), `${after-before} ${tapped-walking}`);
+    check('Start my workout: still in the workout, its clock from now', el('tourOverlay').hidden && !el('logPerfOverlay').hidden && tapped - walking >= 1200 && after - before >= tapped - walking && after <= w.Date.now(), `${after-before} ${tapped-walking}`);
     await a.tap('closeLogPerf');
     check('Closed part-way: Resume, not the welcome', !hero.classList.contains('welcome') && /Resume/.test(flat(el('recordBtn'))), flat(hero));
     await a.tap('recordBtn'); await a.opensPlain();

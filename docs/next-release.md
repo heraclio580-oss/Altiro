@@ -165,3 +165,12 @@ Everything from here to "Small phones, Spanish and large text" goes in these two
 - **Fixed:** weights set on a planned workout changed every workout by that name; correcting an older workout changed
   where the next one starts; editing a workout logged as already done could lose its exercises; notes typed while
   planning weren't kept (the box now shows only when it's marked completed); the calendar was a little too wide on the smallest phones.
+
+## Added Dec 27: naming and editing runs -- in Android 1.0.24 / iPhone 1.0.21
+- **Rename a finished workout, the plan's too:** a pencil by its name on Workout Complete, or Edit. A recovery run that
+  became a trail run reads "Trail Run, 5.07 mi" on Today, Plan, Calendar, the share card and every device. Underneath it's
+  still the plan's workout (the name is kept with what was logged: `performance.named`), so the plan doesn't change.
+  Left empty, the plan's name is back.
+- **Edit a run still to come:** its name, and its distance or time, for that day only -- with Undo, and "Reset to plan" on
+  the day. A new name alone keeps the run's steps, its add-on and the day's lifting.
+- **Map on Workout Complete:** the map's credits no longer cover the start of the route.

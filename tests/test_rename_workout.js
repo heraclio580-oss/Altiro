@@ -4,8 +4,8 @@ const { JSDOM } = require('jsdom');
 
 // Renaming a workout: Edit on a done workout the user made (added, logged, or built as they went) has
 // its name at the top -- change it, save, and the new name is what Today, the day, the Calendar and the
-// Summary show (and what's saved). Left empty, the old name stays. The plan's own workouts keep their
-// names: there's no box. Each exercise in it can be renamed too (a pencil by its name); and sets whose
+// Summary show (and what's saved). Left empty, the old name stays. (The plan's own workouts: see
+// test_rename_plan_run.) Each exercise in it can be renamed too (a pencil by its name); and sets whose
 // reps change read "13 sets" rather than "13 x 1". And on the Summary, a long list of sets wraps under the exercise's name instead
 // of running off the side of the card.
 const html = fs.readFileSync(path.join(__dirname, '..', 'www', 'index.html'), 'utf8');
@@ -222,7 +222,7 @@ const arm = [[41,20],[46,15],[51,10],[58,10],[63,5],[68,5],[73,5],[78,3],[83,3],
     await click(doc.querySelector('#weekStrip .day-cell.today'));
     await click('#dayDetailPlanRow');
     if(!doc.getElementById('screen-summary').hidden) await click('#summaryEditBtn');
-    check(`A plan workout (${planned}): Edit has no name box`, !doc.getElementById('logPerfOverlay').hidden && doc.getElementById('logPerfNameSection').hidden);
+    check(`A plan workout (${planned}), done: Edit has its name box too (see test_rename_plan_run)`, !doc.getElementById('logPerfOverlay').hidden && !doc.getElementById('logPerfNameSection').hidden);
     check('...and no pencils on its exercises', !doc.querySelector('#logPerfExercisesList [data-rename-ex]'));
   }
 

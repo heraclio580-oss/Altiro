@@ -1975,6 +1975,12 @@ a.install-nudge-add{text-decoration:none;}
 .summary-hero h2.hl{text-align:center;margin-top:16px;}
 .summary-hero .sess{font-family:var(--font-body);font-size:calc(13px * var(--fs, 1));color:var(--text-2);margin-top:4px;}
 
+.summary-hero .sess .ex-rename-btn{display:inline-flex;vertical-align:middle;margin-left:4px;}
+.summary-hero .sess .ex-rename-btn[hidden]{display:none;}
+.summary-rename{display:flex;gap:8px;margin-top:12px;}
+.summary-rename[hidden]{display:none;}
+.summary-rename .text-input{flex:1 1 auto;min-width:0;}
+.summary-rename .btn{width:auto;flex:none;padding-left:18px;padding-right:18px;}
 .stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:22px 20px 0;}
 .stats-grid > .cell:first-child:nth-last-child(odd){grid-column:1 / -1;} /* (an odd number: the first takes the whole row, none left alone) */
 .stats-grid .cell{background:var(--well);border:1px solid var(--divider);border-radius:var(--r-lg);padding:13px 12px;}
@@ -2060,7 +2066,7 @@ a.install-nudge-add{text-decoration:none;}
 .route-svg .rs-start{fill:#2ECC71;stroke:#fff;stroke-width:2;}
 .route-svg .rs-end{fill:#DA1419;stroke:#fff;stroke-width:2;}
 .route-mini{position:relative;height:150px;border-radius:14px;overflow:hidden;background:#121214;border:1px solid var(--border);}
-.route-card{flex-shrink:0;margin:6px 20px 14px;background:var(--card);border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden;}
+.route-card{flex-shrink:0;margin:10px 20px 14px;background:var(--card);border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden;}
 .route-card[hidden]{display:none;}
 .route-card .route-map{height:230px;}
 .route-card .splits{padding:10px 14px 12px;}
@@ -3210,7 +3216,8 @@ a.install-nudge-add{text-decoration:none;}
     <div class="summary-hero">
       <div class="ring"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"><path d="M4 10l4 4 8-9"/></svg></div>
       <h2 class="hl" data-i18n="workoutCompleteTitle"></h2>
-      <div class="sess" id="summarySessTitle"></div>
+      <div class="sess"><span id="summarySessTitle"></span><button class="ex-rename-btn" id="summaryRenameBtn" type="button" hidden></button></div>
+      <div class="summary-rename" id="summaryRename" hidden><input type="text" class="text-input" id="summaryRenameInput" maxlength="60" autocomplete="off" enterkeyhint="done" data-i18n-aria="logPerfNameLabel"><button class="btn btn-primary" id="summaryRenameSave" type="button" data-i18n="nameSaveBtn"></button></div>
     </div>
     <div class="stats-grid" id="summaryStats"></div>
     <div class="route-card" id="summaryRouteCard" hidden>
@@ -5856,7 +5863,7 @@ const STR = {
     logPerfTitle: "Log Your Performance",
     logPerfWeightLabel: "Top Set Weight ({u})",
     logPerfRepsLabel: "Reps Completed",
-    logPerfDistanceLabel: "Distance (mi)", logPerfNameLabel: "Workout name", renameExerciseTitle: "Rename this exercise", logSetsCount: "{n} sets",
+    logPerfDistanceLabel: "Distance (mi)", logPerfNameLabel: "Workout name", nameSaveBtn: "Save", renameWorkoutTitle: "Rename this workout", workoutRenamedToast: "Name saved", renameExerciseTitle: "Rename this exercise", logSetsCount: "{n} sets",
     logPerfTimeLabel: "Total Time (h:m:s)",
     logPerfWorkoutTimeLabel: "Workout time (h:m:s)",
     logPerfWorkoutTimeNote: "Counting from when you started. Change it if it's off.",
@@ -6910,7 +6917,7 @@ const STR = {
     logPerfTitle: "Registra tu rendimiento",
     logPerfWeightLabel: "Peso de la serie máxima ({u})",
     logPerfRepsLabel: "Repeticiones completadas",
-    logPerfDistanceLabel: "Distancia (mi)", logPerfNameLabel: "Nombre del entrenamiento", renameExerciseTitle: "Cambiar el nombre del ejercicio", logSetsCount: "{n} series",
+    logPerfDistanceLabel: "Distancia (mi)", logPerfNameLabel: "Nombre del entrenamiento", nameSaveBtn: "Guardar", renameWorkoutTitle: "Cambiar el nombre del entrenamiento", workoutRenamedToast: "Nombre guardado", renameExerciseTitle: "Cambiar el nombre del ejercicio", logSetsCount: "{n} series",
     logPerfTimeLabel: "Tiempo total (h:m:s)",
     logPerfWorkoutTimeLabel: "Tiempo del entrenamiento (h:m:s)",
     logPerfWorkoutTimeNote: "Cuenta desde que empezaste. Cámbialo si no es correcto.",
@@ -7279,7 +7286,19 @@ const STR = {
 
 /* ---------------- content data ---------------- */
 function ses(type, enT, enD, esT, esD){return {t:type, en:{title:enT, detail:enD}, es:{title:esT, detail:esD}};}
-function ST(s){return s[state.lang];}
+// (named: what the user called one of the plan's workouts once it was done -- see withOwnName. Underneath it's
+// still the plan's, by its own name: its paces, the week and the weeks ahead don't change.)
+function ST(s){ return s.named ? {...s[state.lang], title: s.named, ...(s.namedDetail ? {detail: s.namedDetail} : {})} : s[state.lang]; }
+const workoutBaseTitle = s=> s[state.lang].title;
+function withOwnName(p, perf, dist){
+  if(!p || p.t==='rest') return p;
+  const name = perf && perf.named;
+  if(!name && !p.named) return p;
+  const {named, namedDetail, ...own} = p;
+  if(!name) return own;
+  const mi = dist!=null ? dist : perf.distance;
+  return {...own, named: name, ...(isCardio(p.t) && mi > 0 ? {namedDetail: `${+(+mi).toFixed(2)} mi`} : {})}; // (what was run, not what was planned)
+}
 
 const GOALS = [
   {key:'cardio', en:{t:'Cardio'}, es:{t:'Cardio'}},
@@ -9487,7 +9506,8 @@ function keepDoneDays(){
 // (A workout already done today stays today's workout, whatever the plan has changed to since.)
 function todaySession(){
   const d = state.week[TODAY_IDX];
-  return keptWorkout(dateKey(TODAY_DATE), d.p, !!d.isCustom) || d.p;
+  const log = state.dayLog[dateKey(TODAY_DATE)];
+  return withOwnName(keptWorkout(dateKey(TODAY_DATE), d.p, !!d.isCustom) || d.p, log && log.completedOverride!==false ? log.performance : null, log && log.actualRunDistance);
 }
 // The workout logged on a day, when it isn't the one planned there now -- the plan changed under it
 // (restarted, other training days, a new weekly mileage): the day keeps showing it, on every page. Not
@@ -9644,12 +9664,18 @@ function getDayData(date){
   // day doesn't do that (50 push-ups at work don't finish the day's run) -- except when the day's
   // workout IS one of them (a rest day with one, above). active: anything at all was done that day.
   // (A recorded performance or run distance for it counts too.)
+  // (A run of the plan's that the user changed keeps the short add-on it was paired with.)
+  if(isCustom && !c && primarySource==='plan' && p.t==='run' && date.getTime() >= TODAY_DATE.getTime()){
+    const gen = sessionForDate(date);
+    if(gen && gen.p.t==='run' && gen.c) c = {...gen.c};
+  }
   let completed = primarySource==='plan' ? planCompleted || !!(log && (log.performance || log.actualRunDistance!=null)) || isLoggedWorkout({p, isCustom}, manualEntries)
     : primarySource==='entry' || !!(extraWorkouts.find(w=>w.id===primaryExtraId) || {}).completed;
   if(log && typeof log.completedOverride === 'boolean') completed = log.completedOverride;
   // A rest day with nothing on it has nothing to be done -- a done mark left from a workout that was
   // taken off it (saved before that was cleared) doesn't count.
   if(p.t==='rest' && !extraWorkouts.some(countsDone)) completed = false;
+  if(primarySource==='plan') p = withOwnName(p, completed && log ? log.performance : null, log && log.actualRunDistance);
   const active = !!completed || manualEntries.length>0 || extraWorkouts.some(countsDone);
   // The distance actually run, as reported in Log Performance -- null until a run is actually
   // logged for this day, in which case it should be used instead of the plan's prescribed
@@ -10346,7 +10372,7 @@ function getRawDaySlot(date){
     return {p: d.p, c: d.c, completed: d.completed, isCustom: !!d.isCustom};
   }
   const dd = getDayData(date);
-  return {p: dd.p, c: dd.c, completed: dd.completed, isCustom: !!dd.isCustom};
+  return {p: dd.primarySource==='plan' ? withOwnName(dd.p) : dd.p, c: dd.c, completed: dd.completed, isCustom: !!dd.isCustom};
 }
 function writeDaySlot(date, slot){
   const key = dateKey(date);
@@ -10547,6 +10573,7 @@ function withExercises(session, key){
 // The workout as it goes onto another day.
 function sessionToCopy(item, from){
   const c = cloneSession(withExercises(item.session, from)), perf = item.perf;
+  if(item.session.named) c.en.title = c.es.title = item.session.named;
   // (One of the user's own that's done: every set as it was done. One of the plan's follows the plan's numbers.)
   if(c.t==='strength' && perf && Array.isArray(perf.exercises) && perf.exercises.length && !(item.session.exercises || perf.exercises).some(e=> e.fromPlan || e.own===false)){
     const was = item.session.exercises || [];
@@ -12886,10 +12913,18 @@ function primaryLogTarget(dd){
   }
   return {dayKey: dd.key, kind:'primary', id: null};
 }
+function nameExtra(w){ if(w && w.session) w.session = withOwnName(w.session, w.performance, w.actualDistance); }
 function storeLoggedPerformance(t, resolved, logged){
   stampWeightUnit(logged);
+  // (The name the user gave it stays through every later change; '' takes it off.)
+  if(logged){
+    const had = t.kind==='primary' ? (state.dayLog[t.dayKey] || {}).performance : resolved.record && resolved.record.performance;
+    if(logged.named==null && had && had.named) logged.named = had.named;
+    if(!logged.named) delete logged.named;
+  }
   if(t.kind==='extra'){
     resolved.record.performance = logged;
+    nameExtra(resolved.record);
     if(resolved.record.supabaseId) cloudSetExtraWorkoutPerformance(resolved.record.supabaseId, logged);
   } else if(t.kind==='entry'){
     resolved.record.performance = logged;
@@ -12910,6 +12945,7 @@ function storeLoggedPerformance(t, resolved, logged){
 // A copy of a day's workout to keep with what was logged for it (just its own fields: type, titles,
 // exercises, interval...).
 function sessionSnapshot(p){
+  p = withOwnName(p);
   try{ return JSON.parse(JSON.stringify(p)); }catch(e){ return {t:p.t, en:{...p.en}, es:{...p.es}}; }
 }
 // The workout a day's logged performance was for: the one saved with it, or -- logged before that was
@@ -12975,7 +13011,7 @@ function applyLoggedPerformance(t, resolved, logged){
 // their names.
 function renamableWorkout(t, resolved){
   const s = resolved && resolved.session;
-  if(!s || s.t==='rest' || s.t==='class') return false;
+  if(!s || s.t==='rest' || s.t==='class' || isStretch({session: s})) return false;
   if(Array.isArray(s.exercises) && s.exercises.some(e=> e.fromPlan)) return false;
   if(t.kind==='entry') return true;
   if(t.kind==='extra') return t.id!==PLAN_LIFT_ID;
@@ -12997,6 +13033,20 @@ function updateOwnSlot(key, change){
   if(!slot || !slot.p) return;
   slot.p = change(slot.p);
   cloudSavePlannedSession(key, slot.p);
+}
+// One of the plan's (a recovery run that became a trail run): once it's done, it can have a name of its own too.
+function nameableWorkout(t, resolved){
+  const s = resolved && resolved.session;
+  return !!s && !!resolved.completed && t.kind!=='entry' && s.t!=='rest' && s.t!=='class' && !isStretch({session: s}) && !renamableWorkout(t, resolved);
+}
+// What to keep as its name: '' when it's the plan's own (typed back, or left empty).
+const nameToKeep = (session, name)=> name===session.en.title || name===session.es.title ? '' : name;
+// Names a workout, from its Summary: nothing else about it changes.
+function setWorkoutName(t, name){
+  const r = resolveLogTarget(t);
+  if(!r) return;
+  if(renamableWorkout(t, r)){ if(name && name!==ST(r.session).title) renameWorkout(t, r, name); }
+  else if(nameableWorkout(t, r)) storeLoggedPerformance(t, r, {...(r.performance || {}), named: nameToKeep(r.session, name)});
 }
 function renameWorkout(t, resolved, name){
   const old = resolved.session.en.title;
@@ -13080,8 +13130,10 @@ function openLogPerformanceFor(logTarget, mode){
   state._logTarget = logTarget;
   state._logMode = mode;
   const canRename = mode==='revisit' && renamableWorkout(logTarget, resolved);
-  document.getElementById('logPerfNameSection').hidden = !canRename;
-  document.getElementById('logPerfNameInput').value = canRename ? ST(resolved.session).title : '';
+  const canName = canRename || mode==='revisit' && nameableWorkout(logTarget, resolved);
+  document.getElementById('logPerfNameSection').hidden = !canName;
+  document.getElementById('logPerfNameInput').value = canName ? ST(resolved.session).title : '';
+  document.getElementById('logPerfNameInput').placeholder = canName ? workoutBaseTitle(resolved.session) : '';
   state._activeExtraId = (isToday && logTarget.kind==='extra') ? logTarget.id : null;
   // Correcting what was logged: exercises can be added, swapped and removed -- kept here until it's saved.
   if(mode!=='revisit' || !logEdit || !logEdit.keep || logEdit.target!==logTargetKey(logTarget)) logEdit = null;
@@ -13104,9 +13156,10 @@ function openLogPerformanceFor(logTarget, mode){
   else if(exercises && perf && Array.isArray(perf.exercises)) exercises = inExerciseOrder(exercises, perf.exercises.map(p=>p.key||p.name));
   logPerfBuilding = building;
   const fixing = mode==='revisit' && resolved.completed && !!perf && Array.isArray(exercises) && eff.t==='strength';
-  document.getElementById('logPerfTitleLabel').textContent = fixing ? STR[state.lang].editDayTitle.replace('{day}', dayTitle(logTarget.dayKey)) : STR[state.lang].logPerfTitle;
+  const correcting = mode==='revisit' && resolved.completed && !!perf;
+  document.getElementById('logPerfTitleLabel').textContent = correcting ? STR[state.lang].editDayTitle.replace('{day}', dayTitle(logTarget.dayKey)) : STR[state.lang].logPerfTitle;
   document.getElementById('logPerfDidLabel').hidden = document.getElementById('logPerfEditNote').hidden = !fixing;
-  document.getElementById('saveLogPerf').textContent = STR[state.lang][fixing ? 'saveChangesBtn' : 'saveWorkoutBtn'];
+  document.getElementById('saveLogPerf').textContent = STR[state.lang][correcting ? 'saveChangesBtn' : 'saveWorkoutBtn'];
   document.getElementById('logPerfChangeExercisesBtn').hidden = !(exercises && mode==='record' && logTarget.kind!=='entry' && !building);
   // Any lifting workout being done can take another exercise (waiting for a machine, or feeling good):
   // just for today -- see addLiveExercise.
@@ -14445,7 +14498,9 @@ document.getElementById('saveLogPerf').addEventListener('click', function(){
     if(logTarget.kind!=='entry') setLoggedExercises(logTarget, resolved, editedList);
   }
   const newName = !document.getElementById('logPerfNameSection').hidden ? document.getElementById('logPerfNameInput').value.trim().replace(/\s+/g, ' ') : '';
-  const renamedTo = newName && newName!==ST(resolved.session).title ? newName : '';
+  const nameOnly = !document.getElementById('logPerfNameSection').hidden && !renamableWorkout(logTarget, resolved);
+  if(nameOnly) logged.named = nameToKeep(resolved.session, newName);
+  const renamedTo = !nameOnly && newName && newName!==ST(resolved.session).title ? newName : '';
   const renamedExercises = Object.keys(exRenames).length>0;
   if(renamedExercises) renameExercises(logTarget, resolveLogTarget(logTarget) || resolved, exRenames);
   if(renamedTo) renameWorkout(logTarget, resolveLogTarget(logTarget) || resolved, renamedTo);
@@ -14464,7 +14519,7 @@ document.getElementById('saveLogPerf').addEventListener('click', function(){
   // Edited from its Summary: the Summary shows the new numbers.
   if(summaryView && sameLogTarget(summaryView.target, logTarget)){
     state._lastLogged = logged;
-    if(renamedTo || renamedExercises){ const r = resolveLogTarget(logTarget); if(r) state._lastSession = r.session; }
+    if(renamedTo || renamedExercises || nameOnly){ const r = resolveLogTarget(logTarget); if(r) state._lastSession = r.session; }
     renderSummary();
   }
   showToast(STR[state.lang].workoutLoggedToast);
@@ -14573,6 +14628,7 @@ function startWorkout(logged){
   } else {
     recordTodayPrimary(eff, logged);
   }
+  state._lastTarget = extraId ? {dayKey: dateKey(TODAY_DATE), kind:'extra', id: extraId} : {dayKey: dateKey(TODAY_DATE), kind:'primary', id: null};
   state._lastSession = eff;
   state._lastLogged = logged || null;
   // Progression isn't calculated yet -- it waits for the post-workout review (rating gates whether
@@ -15288,7 +15344,7 @@ function calendarDescHtml(dd){
     return `<span class="mo-desc"><span class="mo-desc-t">${escapeHtml(ST(classes[0].session).title)}</span>${classes.length>1 ? `<span class="mo-desc-a">+${classes.length-1}</span>` : ''}</span>`;
   }
   const baseTitle = dd.p.en.title.replace(/ B$/, '');
-  const short = CAL_SHORT_NAMES[baseTitle];
+  const short = dd.p.named ? null : CAL_SHORT_NAMES[baseTitle];
   const title = short ? short[state.lang] : ST(dd.p).title;
   const amount = (ST(dd.p).detail || '').split(' · ')[0];
   // Everything else that day, not counting whichever record the headline itself is (see primaryLogTarget).
@@ -16279,7 +16335,7 @@ function renderWorkoutPreview(){
   runSection.hidden = session.t!=='run';
   if(session.t!=='run') document.getElementById('wpBreakdownSection').hidden = true;
   if(session.t==='run'){
-    const how = RUN_HOW[session.en.title];
+    const how = RUN_HOW[runKindTitle(session)];
     document.getElementById('wpRunHow').textContent = how ? how[state.lang] : '';
     document.getElementById('wpRunHow').hidden = !how;
     const steps = runBreakdown(session);
@@ -17631,7 +17687,31 @@ function fillFromPast(w, i, sure){
 // The same form, filled in with the workout: its name, exercises, sets, reps and weights (that day's only). One
 // being done opens as it was left; one done, with what was logged (Log Performance, to correct it).
 let planEdit = null; // {target} while editing
-function planEditable(t, resolved){ return !!resolved && !!t && t.kind!=='entry' && !isStretch(resolved.record || {session: resolved.session}) && renamableWorkout(t, resolved); }
+function planEditable(t, resolved){ return !!resolved && !!t && t.kind!=='entry' && !isStretch(resolved.record || {session: resolved.session}) && (renamableWorkout(t, resolved) || planRunEditable(t, resolved)); }
+// One of the plan's own runs still to come (today's too): its name and its distance or time can be changed, for
+// that day only. It's the user's from then on -- "Reset to plan" on the day puts the plan's back.
+function planRunEditable(t, r){
+  return !!r && t.kind==='primary' && !r.completed && isCardio(r.session.t) && t.dayKey >= dateKey(TODAY_DATE)
+    && getDayData(parseDateKey(t.dayKey)).primarySource==='plan' && !renamableWorkout(t, r);
+}
+// Its name and distance as changed. Returns what puts it back, or null when nothing changed.
+function changePlanRun(key, title, detail){
+  const was = daySlotNow(key), gen = (sessionForDate(parseDateKey(key)) || {}).p, p = cloneSession(was.p, true);
+  const typedAs = (x, k, v)=> !!x && (v===x.en[k] || v===x.es[k]);
+  // (The plan's own name typed back is the plan's own name, in both languages.)
+  if(title!=null) [p.en.title, p.es.title] = typedAs(gen, 'title', title) ? [gen.en.title, gen.es.title] : [title, title];
+  if(detail!=null) [p.en.detail, p.es.detail] = typedAs(gen, 'detail', detail) ? [gen.en.detail, gen.es.detail] : [detail, detail];
+  if(sameSession(p, was.p)) return null;
+  if(gen && sameSession(p, gen)) resetDayToPlan(key);
+  else {
+    writeDaySlot(parseDateKey(key), {p, c: was.c, completed: false, isCustom: true});
+    ensureDayLog(key).completedOverride = was.override;
+    cloudSavePlannedSession(key, p);
+  }
+  return ()=>{ putSlotBack(key, was); refreshViews(); if(wp && !document.getElementById('workoutPreviewOverlay').hidden) renderWorkoutPreview(); };
+}
+// What the distance or time box shows for a run: in the units they use.
+const runAmountText = s=> isCardio(s.t) ? kmText(ST(s).detail || '') : ST(s).detail || '';
 const dayTitle = key=>{ const d = parseDateKey(key); return `${DAY_NAMES_FULL[state.lang][(d.getDay()+6)%7]}, ${MONTHS_SHORT[state.lang][d.getMonth()]} ${d.getDate()}`; };
 function openWorkoutEdit(t, focusKey){
   const r = resolveLogTarget(t);
@@ -17645,7 +17725,7 @@ function openWorkoutEdit(t, focusKey){
   manualEntryType = s.t;
   createMarkCompleted = false;
   document.getElementById('manualNameInput').value = ST(s).title;
-  document.getElementById('manualVolumeInput').value = isCardio(s.t) || isMachine(s.t) ? ST(s).detail || '' : ST(s).detail || '';
+  document.getElementById('manualVolumeInput').value = runAmountText(s);
   if(s.interval) setRoundSets(roundSetsOf(s.interval));
   if(s.t==='strength'){
     const raw = Array.isArray(s.exercises) ? s.exercises : [], shown = exercisesForSession(s, parseDateKey(t.dayKey)) || [];
@@ -17663,7 +17743,17 @@ function saveWorkoutEdit(){
   const wasKeys = ((r.session.exercises) || []).map(e=> e.key), replaced = planCards().map(c=> cardEx.get(c)).filter(d=> d.was).map(d=> d.ex.key);
   const planCardsAdded = (list || []).map(e=> e.key).filter(k=> !wasKeys.includes(k) && !replaced.includes(k));
   const typed = document.getElementById('manualNameInput').value.trim().replace(/\s+/g, ' '), title = typed && typed!==ST(r.session).title ? typed : null;
-  const detail = document.getElementById('manualVolumeInput').value.trim(), newDetail = detail!==(ST(r.session).detail || '') ? detail : null;
+  const detail = document.getElementById('manualVolumeInput').value.trim(), newDetail = detail!==runAmountText(r.session) ? detail : null;
+  // (Also one changed before, on a day the plan has a run: the plan's name typed back is the plan's run again.)
+  const planRun = t.kind==='primary' && isCardio(r.session.t) && key >= dateKey(TODAY_DATE) && isCardio(((sessionForDate(parseDateKey(key)) || {}).p || {}).t);
+  if(planRunEditable(t, r) || planRun){
+    const back = changePlanRun(key, title, newDetail || null);
+    closeManualEntry();
+    refreshViews();
+    if(wp && !document.getElementById('workoutPreviewOverlay').hidden) renderWorkoutPreview();
+    if(back) showToastWithUndo(STR[state.lang].changesSavedToast, back);
+    return;
+  }
   // The numbers of what's renamed come along (see ownLiftKey), under the workout's own name -- its new one too.
   if(list){
     const renames = {};
@@ -18079,10 +18169,18 @@ function isPaceFree(session){
 // null for a plain easy/long/recovery run (nothing to break down) or a workout the user wrote themselves.
 function quarterMile(x){ return Math.round(x*4)/4; }
 function fmtStepMiles(x){ return `${+x.toFixed(2)} mi`; }
+const RUN_KIND_BY_DETAIL = [[/^[\d.]+ mi · [\d.]+ mi at tempo pace$/, 'Tempo Run'], [/^[\d.]+ mi · \d+ x \d+m$/, 'Interval Run'], [/^[\d.]+ mi · \d+ x 1 min fast$/, 'Fartlek Run'],
+  [/^[\d.]+ mi · \d+ x 60s uphill$/, 'Hill Repeats'], [/^[\d.]+ mi · \d+ x 20s strides$/, 'Easy Run + Strides']];
+// Which of the plan's runs it is. (One the user renamed keeps its steps: its description says which kind it is.)
+function runKindTitle(session){
+  const kind = isPlanTitle(session.en.title) ? null : RUN_KIND_BY_DETAIL.find(([re])=> re.test(session.en.detail || ''));
+  return kind ? kind[1] : session.en.title;
+}
 function runBreakdown(session){
   if(!session || session.t!=='run') return null;
   const L = STR[state.lang];
-  const title = session.en.title, detail = session.en.detail || '';
+  const detail = session.en.detail || '';
+  const title = runKindTitle(session);
   const total = plannedMilesOf(session);
   const byFeel = isPaceFree(session);
   const easyPace = (getProgressionTarget(ses('run','Easy Run','','',''), state.intensityIdx) || {}).pace || INTENSITY[runIntensity()].pace;
@@ -18153,6 +18251,7 @@ function runBreakdown(session){
   return null;
 }
 function runBreakdownHtml(session, extraClass){
+  if(session && session.named) return ''; // (done, and called something else: not the plan's steps)
   const steps = runBreakdown(session);
   if(!steps) return '';
   return `<ul class="r-exercise-list run-breakdown ${extraClass||''}">${steps.map(st=>
@@ -20254,6 +20353,42 @@ document.getElementById('summaryRecoveryHead').addEventListener('click', functio
   this.setAttribute('aria-expanded', !list.hidden);
   revealOpened(document.getElementById('summaryRecovery'));
 });
+// The workout's name (and day, looking back at it), with a pencil to change it right there.
+const summaryTarget = ()=> summaryView ? summaryView.target : state._lastTarget;
+function renderSummaryName(){
+  const session = state._lastSession || todaySession(), sessL = ST(session), viewing = !!summaryView, L = STR[state.lang];
+  // (Indoors -- a treadmill, a stationary bike -- it says so, unless its name already does.)
+  const lg = state._lastLogged, tag = lg && lg.indoor && isCardio(session.t) && !INDOOR_NAME_RE.test(sessL.title || '') ? ` · ${indoorTag(lg.activity || session.t)}` : '';
+  document.getElementById('summarySessTitle').textContent = viewing
+    ? `${sessL.title}${tag} · ${fmtDayDate(summaryView.target.dayKey, state.lang)}`
+    : `${sessL.title}${tag}${sessL.detail?', '+sessL.detail:''}`;
+  const t = summaryTarget(), r = t && resolveLogTarget(t), btn = document.getElementById('summaryRenameBtn');
+  btn.hidden = !r || !(nameableWorkout(t, r) || r.completed && renamableWorkout(t, r));
+  btn.innerHTML = ICONS.pencil;
+  btn.title = L.renameWorkoutTitle; btn.setAttribute('aria-label', L.renameWorkoutTitle);
+  document.getElementById('summaryRename').hidden = true;
+}
+document.getElementById('summaryRenameBtn').addEventListener('click', ()=>{
+  const r = resolveLogTarget(summaryTarget()), box = document.getElementById('summaryRenameInput');
+  if(!r) return;
+  box.value = ST(r.session).title; box.placeholder = workoutBaseTitle(r.session);
+  document.getElementById('summaryRename').hidden = false;
+  document.getElementById('summaryRenameBtn').hidden = true;
+  box.focus(); box.select();
+});
+function saveSummaryName(){
+  const t = summaryTarget(), name = document.getElementById('summaryRenameInput').value.trim().replace(/\s+/g, ' '), was = t && resolveLogTarget(t);
+  if(!was || document.getElementById('summaryRename').hidden) return;
+  const before = ST(was.session).title;
+  setWorkoutName(t, name);
+  const r = resolveLogTarget(t);
+  state._lastSession = r.session; state._lastLogged = r.performance || state._lastLogged;
+  refreshViews();
+  renderSummaryName();
+  if(ST(r.session).title!==before) showToast(STR[state.lang].workoutRenamedToast);
+}
+document.getElementById('summaryRenameSave').addEventListener('click', saveSummaryName);
+document.getElementById('summaryRenameInput').addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); saveSummaryName(); } else if(e.key==='Escape') renderSummaryName(); });
 function renderSummary(){
   const L = STR[state.lang];
   const session = state._lastSession || todaySession();
@@ -20261,11 +20396,7 @@ function renderSummary(){
   // Looking back at a done workout (see openWorkoutSummary): its name and day, Edit, and Back to wherever
   // it was opened from -- no review to fill in again.
   const viewing = !!summaryView;
-  // (Indoors -- a treadmill, a stationary bike -- it says so, unless its name already does.)
-  const lg = state._lastLogged, tag = lg && lg.indoor && isCardio(session.t) && !INDOOR_NAME_RE.test(sessL.title || '') ? ` · ${indoorTag(lg.activity || session.t)}` : '';
-  document.getElementById('summarySessTitle').textContent = viewing
-    ? `${sessL.title}${tag} · ${fmtDayDate(summaryView.target.dayKey, state.lang)}`
-    : `${sessL.title}${tag}${sessL.detail?', '+sessL.detail:''}`;
+  renderSummaryName();
   document.getElementById('summaryEditBtn').hidden = !viewing;
   const backBtn = document.getElementById('summaryBackBtn');
   backBtn.setAttribute('data-go', viewing ? summaryView.from : 'home');
@@ -21642,7 +21773,7 @@ async function showRouteMap(el, segs, opts){
     map.on('load', ()=>{
       addRouteLayers(map);
       setRouteData(map, segs);
-      if(segs.length && !opts.live) map.fitBounds(routeBounds(segs), {padding: opts.padding || 36, duration:0, maxZoom:16});
+      if(segs.length && !opts.live) map.fitBounds(routeBounds(segs), {padding: opts.padding || {top:36, right:36, left:36, bottom:62}, /* (clear of the map's credits) */ duration:0, maxZoom:16});
       const svg = el.querySelector('svg.route-svg');
       if(svg) svg.remove();
     });
@@ -24187,7 +24318,7 @@ function savedSession(type, title, detail){
     planNamesEs.set('strength:'+STR.en.loggedLiftTitle, STR.es.loggedLiftTitle);
   }
   const d = detail || '', es = planNamesEs.get(type+':'+title);
-  return ses(type, title, d, es || title, es ? PLAN_DETAIL_ES.reduce((t, [from, to])=> t.replace(from, to), d) : d);
+  return ses(type, title, d, es || title, es || type==='run' ? PLAN_DETAIL_ES.reduce((t, [from, to])=> t.replace(from, to), d) : d); // (a plan run renamed keeps its description in both languages)
 }
 function takeWorkoutData(work){
   const [logsRes, extrasRes, targetsRes] = work;
@@ -24257,6 +24388,7 @@ function takeWorkoutData(work){
         }
         const log = ensureDayLog(key);
         log.extraWorkouts.push({ id:'w'+row.id, supabaseId: row.id, session, completed: !!row.completed, notes:'', actualDistance: row.actual_distance ?? null, performance: row.performance ?? null });
+        nameExtra(log.extraWorkouts[log.extraWorkouts.length-1]);
       });
     }
     const targets = targetsRes.data;

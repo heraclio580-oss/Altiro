@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const { JSDOM } = require('jsdom');
+const {cards, addCard, setRows, fillCards, put} = require('./cards');
 
 const html = fs.readFileSync(path.join(__dirname, '..', 'www', 'index.html'), 'utf8');
 const dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true, url: 'https://example.com/', beforeParse(window){ window.__ALTIRO_TEST_TODAY__ = '2026-09-18'; } });
@@ -32,15 +33,14 @@ function wait(ms){ return new Promise(r=>setTimeout(r,ms)); }
   await wait(20);
   console.log('Create Workout sheet opens:', doc.getElementById('manualEntryOverlay').hidden===false ? 'OK' : 'FAIL');
   console.log('"Mark as Completed" defaults OFF for a future date:', !doc.getElementById('createCompletedToggle').classList.contains('on') ? 'OK' : 'FAIL');
-  console.log('Strength is the default: a Description line, and three exercise rows ready to fill:', doc.getElementById('manualVolumeLabel').textContent==='Description' && doc.querySelectorAll('#createExercisesList .exercise-edit-row').length===3 ? 'OK' : 'FAIL');
+  console.log('Strength is the default: a Description line, and a box to add exercises:', doc.getElementById('manualVolumeLabel').textContent==='Description' && !doc.getElementById('createExercisesSection').hidden && !!doc.getElementById('createAddInput') ? 'OK' : 'FAIL');
   console.log('...with no separate top-set weight or target-reps boxes:', !doc.getElementById('createWeightInput') && !doc.getElementById('createRepsInput') ? 'OK' : 'FAIL');
-  console.log('Name label reads the planning phrasing, not the logging one:', doc.getElementById('createNameLabel').textContent === 'What are you planning?' ? 'OK' : `FAIL (${doc.getElementById('createNameLabel').textContent})`);
+  console.log('A day coming up: the title names the day, the name box just asks for the workout\'s name:', /^Plan · Saturday, /.test(doc.querySelector('#manualEntryOverlay .sheet-head .label').textContent) && doc.getElementById('createNameLabel').textContent === 'Workout name' ? 'OK' : `FAIL (${doc.getElementById('createNameLabel').textContent})`);
 
   doc.getElementById('manualNameInput').value = 'Saturday Leg Day';
   doc.getElementById('manualNameInput').dispatchEvent(new window.Event('input', {bubbles:true}));
   doc.getElementById('manualVolumeInput').value = 'Legs, high intensity';
-  const legRow = doc.querySelector('#createExercisesList .exercise-edit-row');
-  legRow.querySelector('.ex-name').value = 'Back Squat'; legRow.querySelector('.ex-sets').value = '4'; legRow.querySelector('.ex-reps').value = '8';
+  fillCards(window, [['Back Squat', 4, 8]]);
   doc.getElementById('saveManualEntry').click();
   await wait(20);
 
@@ -83,9 +83,7 @@ function wait(ms){ return new Promise(r=>setTimeout(r,ms)); }
   console.log('Planning mode (the default) shows the exercise rows and the planning name label:', !doc.getElementById('createExercisesSection').hidden && doc.getElementById('createNameLabel').textContent==='What are you planning?' ? 'OK' : 'FAIL');
   doc.getElementById('manualNameInput').value = 'Custom Push Day';
   doc.getElementById('manualNameInput').dispatchEvent(new window.Event('input', {bubbles:true}));
-  const pushRows = [...doc.querySelectorAll('#createExercisesList .exercise-edit-row')];
-  pushRows[0].querySelector('.ex-name').value = 'Push Press'; pushRows[0].querySelector('.ex-sets').value = '3'; pushRows[0].querySelector('.ex-reps').value = '10';
-  pushRows[1].querySelector('.ex-name').value = 'Dips'; pushRows[1].querySelector('.ex-reps').value = '12';
+  fillCards(window, [['Push Press', 3, 10], ['Dips', 3, 12]]);
   doc.getElementById('saveManualEntry').click();
   await wait(20);
   doc.getElementById('closeDayDetail').click();

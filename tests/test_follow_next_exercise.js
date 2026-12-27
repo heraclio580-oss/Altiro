@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const { JSDOM } = require('jsdom');
+const {cards, addCard, setRows, fillCards, put} = require('./cards');
 
 // While logging a workout, ticking a set that moves the highlight to another exercise -- the next one in a
 // superset, or the next exercise once this one is done -- scrolls the screen to centre it. Ticking the
@@ -21,14 +22,11 @@ function check(label, ok, detail){ if(!ok) failures++; console.log(label+':', ok
   await wait(50);
   const doc = window.document;
   const goPill = id => [...doc.querySelectorAll('.proto-pill')].find(p => p.dataset.navId === id).click();
-  const items = () => [...doc.querySelectorAll('#createExercisesList .exercise-edit-item')];
-  const fill = (item, name, sets, reps) => { item.querySelector('.ex-name').value = name; item.querySelector('.ex-sets').value = sets; item.querySelector('.ex-reps').value = reps; };
+  const items = () => cards(window);
   goPill('home'); await wait(20);
   doc.getElementById('addTodayWorkoutBtn').click(); await wait(20);
   doc.getElementById('manualNameInput').value = 'Upper';
-  fill(items()[0], 'Bench Press', 2, 8);
-  fill(items()[1], 'Seated Row', 2, 10);
-  fill(items()[2], 'Lateral Raise', 2, 15);
+  fillCards(window, [['Bench Press', 2, 8], ['Seated Row', 2, 10], ['Lateral Raise', 2, 15]]);
   items()[1].querySelector('.ss-link').click(); await wait(5);
   doc.getElementById('saveManualEntry').click(); await wait(30);
   doc.querySelector('#homeExtraWorkoutsWrap [data-start-extra]').click(); await wait(950);

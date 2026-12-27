@@ -104,7 +104,7 @@ const text = el => (el ? el.textContent : '').replace(/\s+/g,' ').trim();
   doc.querySelector('#weekStrip .day-cell.today').click(); await wait(20);
   doc.getElementById('dayDetailPlanRow').click(); await wait(20);
   if(!doc.getElementById('screen-summary').hidden){ doc.getElementById('summaryEditBtn').click(); await wait(30); }
-  check('...and reopening it shows what was done', !sheet.hidden && JSON.stringify(sets('Bench Press'))===JSON.stringify([['135','8'],['135','8']]) && doc.getElementById('logPerfAddExercise').hidden);
+  check('...and reopening it shows what was done', !sheet.hidden && JSON.stringify(sets('Bench Press'))===JSON.stringify([['135','8'],['135','8']]) && !doc.getElementById('logPerfAddExercise').hidden && doc.getElementById('saveLogPerf').textContent==='Save changes');
   await click('#closeLogPerf');
 
   // Not today: no switch (it's for doing a workout now).

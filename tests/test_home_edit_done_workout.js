@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const { JSDOM } = require('jsdom');
+const {cards, addCard, setRows, fillCards, put} = require('./cards');
 
 // A workout already done today, listed on Home under Additional Workouts: tapping it opens what was
 // logged, to look over and fix -- and the fix is kept (still done, still one workout).
@@ -23,10 +24,7 @@ function check(label, ok, detail){ if(!ok) failures++; console.log(label+':', ok
   doc.getElementById('manualNameInput').value = 'Back';
   doc.getElementById('manualNameInput').dispatchEvent(new window.Event('input', {bubbles:true}));
   [...doc.querySelectorAll('#manualTypeRow .type-btn')].find(b=>b.dataset.type==='strength').click();
-  const exRow = doc.querySelector('#createExercisesList .exercise-edit-row');
-  exRow.querySelector('.ex-name').value = 'Deadlift';
-  exRow.querySelector('.ex-sets').value = '2';
-  exRow.querySelector('.ex-reps').value = '5';
+  fillCards(window, [['Deadlift', 2, 5]]);
   doc.getElementById('saveManualEntry').click();
   await wait(30);
   if(!doc.getElementById('dayDetailOverlay').hidden) doc.getElementById('closeDayDetail')?.click();

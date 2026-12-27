@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const { JSDOM } = require('jsdom');
+const {cards} = require('./cards');
 
 // A workout's preview (today's, or one coming up) before it's started: its exercises can be dragged into
 // another order and more added, for that day only. Starting it opens in that order, with what was added.
@@ -136,18 +137,19 @@ function makeBackend(){
     await wait(250);
     const w2 = dom2.window, d2 = w2.document;
     const p2 = (el, type, y) => el.dispatchEvent(new w2.PointerEvent(type, {bubbles:true, cancelable:true, pointerId:1, clientX:100, clientY:y}));
-    const keys2 = () => [...d2.querySelectorAll('#wpExerciseList .wp-ex')].map(el=> el.getAttribute('data-key'));
+    const keys2 = () => cards(w2).map(c=> c.querySelector('.plan-ex-name').textContent);
     [...d2.querySelectorAll('.proto-pill')].find(p => p.dataset.navId === 'home').click();
     await wait(20);
     d2.getElementById('changeExercisesBtn').click();
     await wait(20);
-    check('Own workout: the superset is one block', d2.querySelectorAll('#wpExerciseList .ex-block').length===2, d2.querySelectorAll('#wpExerciseList .ex-block').length);
-    const lat = [...d2.querySelectorAll('#wpExerciseList .wp-ex')].find(el=> el.getAttribute('data-key')==='Lateral Raise').querySelector('.ex-drag');
+    check('Own workout: "Change exercises" opens Edit', !d2.getElementById('manualEntryOverlay').hidden && d2.getElementById('workoutPreviewOverlay').hidden);
+    check('Own workout: the superset is one block', d2.querySelectorAll('#createExercisesList .ex-block').length===2, d2.querySelectorAll('#createExercisesList .ex-block').length);
+    const lat = cards(w2).find(c=> /Lateral Raise/.test(c.querySelector('.plan-ex-name').textContent)).querySelector('.ex-drag');
     p2(lat, 'pointerdown', blockY(1)); p2(lat, 'pointermove', blockY(0) - 5); p2(lat, 'pointerup', blockY(0) - 5);
     await wait(20);
-    check('...moving the lone one above it', keys2().join()==='Lateral Raise,Bench Press,Seated Row', keys2().join());
-    check('...the superset still together', /A1/.test(d2.querySelectorAll('#wpExerciseList .wp-ex')[1].textContent) && /A2/.test(d2.querySelectorAll('#wpExerciseList .wp-ex')[2].textContent));
-    d2.getElementById('closeWorkoutPreview').click();
+    check('...moving the lone one above it', keys2().join()==='Lateral Raise,Barbell Bench Press,Seated Row', keys2().join());
+    check('...the superset still together', cards(w2)[1].classList.contains('ss-in') && cards(w2)[2].classList.contains('ss-in') && !cards(w2)[0].classList.contains('ss-in'));
+    d2.getElementById('saveManualEntry').click();
     await wait(20);
     d2.getElementById('recordBtn').click();
     await wait(950);

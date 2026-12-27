@@ -6,6 +6,7 @@ const { JSDOM } = require('jsdom');
 // armwrestler's Wrist wrench Left: 13 sets, 40.5 x 20 up to 99.5 x 1 and back down to 50.5 x 10. After
 // the exercise was renamed, the next workout started all 13 sets at the heaviest (99.5 x 1), and the
 // workout's card said "13 x 1 · 99.5 lb". Now all 13 come back as done, and the card shows the range.
+const {cards, setRows} = require('./cards');
 const html = fs.readFileSync(path.join(__dirname, '..', 'www', 'index.html'), 'utf8');
 function wait(ms){ return new Promise(r=>setTimeout(r,ms)); }
 let failures = 0;
@@ -104,19 +105,22 @@ const want = SETS.map(s=> s.weight+'x'+s.reps).join(' ');
     check('Without the sets column: the rest is still saved', saved && saved.weight===40 && !('sets' in saved), saved && JSON.stringify(saved));
   }
   {
-    // Numbers set by hand (the workout's lift numbers) are for every set.
-    const {doc, backend} = await open({target: {weight:99.5, reps:1, sets:SETS}});
+    // Tapping the lift opens Edit, at it, with every set as last time; numbers typed there are this day's.
+    const {doc, backend, dom} = await open({target: {weight:99.5, reps:1, sets:SETS}});
     const li = [...doc.querySelectorAll('#sessionCard .r-exercise-list li[data-lift-key]')].find(l=> /Wrist wrench Left/.test(l.textContent));
     if(li){
       li.click();
       await wait(30);
-      const tuner = doc.querySelector('[data-tuner]');
-      tuner.querySelector('[data-lift-field="weight"]').value = '60';
-      tuner.querySelector('[data-lift-field="reps"]').value = '8';
-      doc.querySelector('[data-tune-save]').click();
+      const card = cards(dom.window).find(c=> /Wrist wrench Left/.test(c.querySelector('.plan-ex-name').textContent));
+      check('Tapping a lift on Today opens Edit, at that lift', !doc.getElementById('manualEntryOverlay').hidden && !!card && card.classList.contains('lit') && doc.getElementById('workoutPreviewOverlay').hidden);
+      setRows(dom.window, card, 3, 8, {w: 60});
+      doc.getElementById('saveManualEntry').click();
       await wait(30);
-      const saved = backend.upserts.filter(u=> u.session_key===KEY).pop();
-      check('Numbers typed in by hand replace last time\'s sets', saved && saved.weight===60 && saved.reps===8 && saved.sets==null, saved && JSON.stringify(saved));
+      check('...the numbers typed there are on the card', /3 x 8 · 60 lb/.test(cardLine(doc)), cardLine(doc));
+      doc.getElementById('recordBtn').click();
+      await wait(950);
+      check('...and are what the workout starts from', setsShown(doc).join(' ')==='60x8 60x8 60x8', setsShown(doc).join(' '));
+      check('...for this day: last time\'s numbers are untouched', !backend.upserts.some(u=> u.session_key===KEY));
     } else check('The card\'s lift can be tapped to set its numbers', false, cardLine(doc));
   }
   console.log(failures ? `${failures} FAILED` : 'ALL DONE');

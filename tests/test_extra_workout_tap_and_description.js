@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const { JSDOM } = require('jsdom');
+const {cards, addCard, setRows, fillCards, put} = require('./cards');
 
 const html = fs.readFileSync(path.join(__dirname, '..', 'www', 'index.html'), 'utf8');
 const dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true, url: 'https://example.com/', beforeParse(window){ window.__ALTIRO_TEST_TODAY__ = '2026-09-27'; } }); // Sunday
@@ -38,10 +39,7 @@ function wait(ms){ return new Promise(r=>setTimeout(r,ms)); }
   doc.getElementById('manualNameInput').value = 'Chest';
   doc.getElementById('manualNameInput').dispatchEvent(new window.Event('input', {bubbles:true}));
   [...doc.querySelectorAll('#manualTypeRow .type-btn')].find(b=>b.getAttribute('data-type')==='strength').click();
-  const exRow = doc.querySelector('#createExercisesList .exercise-edit-row');
-  exRow.querySelector('.ex-name').value = 'Bench';
-  exRow.querySelector('.ex-sets').value = '3';
-  exRow.querySelector('.ex-reps').value = '10';
+  fillCards(window, [['Bench', 3, 10]]);
   doc.getElementById('saveManualEntry').click();
   await wait(20);
 

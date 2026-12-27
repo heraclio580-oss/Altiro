@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const { JSDOM } = require('jsdom');
+const {cards, addCard, setRows, fillCards, put} = require('./cards');
 
 // Every exercise in the library says how it's done: with its picture and steps when it has a demo, or just
 // its three steps when it doesn't yet -- in English and Spanish.
@@ -37,11 +38,7 @@ function check(label, ok, detail){ if(!ok) failures++; console.log(label+':', ok
   doc.getElementById('manualNameInput').value = 'Legs';
   doc.getElementById('manualNameInput').dispatchEvent(new dom.window.Event('input', {bubbles:true}));
   [...doc.querySelectorAll('#manualTypeRow .type-btn')].find(b=>b.dataset.type==='strength').click();
-  let row = doc.querySelector('#createExercisesList .exercise-edit-row');
-  row.querySelector('.ex-name').value = 'Wrist Curl'; row.querySelector('.ex-sets').value = '3'; row.querySelector('.ex-reps').value = '10';
-  doc.getElementById('addExerciseRow')?.click();
-  const rows = doc.querySelectorAll('#createExercisesList .exercise-edit-row');
-  if(rows[1]){ rows[1].querySelector('.ex-name').value = 'Back Squat'; rows[1].querySelector('.ex-sets').value = '3'; rows[1].querySelector('.ex-reps').value = '5'; }
+  fillCards(dom.window, [['Wrist Curl', 3, 10], ['Back Squat', 3, 5]]);
   doc.getElementById('saveManualEntry').click();
   await wait(30);
   if(!doc.getElementById('dayDetailOverlay').hidden) doc.getElementById('closeDayDetail').click();

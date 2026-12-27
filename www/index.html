@@ -834,9 +834,88 @@ textarea.text-input{height:auto;min-height:64px;padding:10px 12px;resize:vertica
 .exercise-edit-item .ex-hold{display:none;}
 .exercise-edit-item.is-hold .ex-hold{display:block;}
 .exercise-edit-item.is-hold .ex-reps{display:none;}
-.exercise-edit-row .ex-hold{text-align:center;padding-left:4px;padding-right:4px;}
 .ex-edit-top .ex-mode{margin:0 0 6px auto;}
 .live-mode{margin:0 0 8px;}
+/* Planning a workout set by set (Create Workout and Edit): a card per exercise. */
+#createExercisesList{margin-top:8px;}
+#createExercisesList .ex-block{margin-bottom:12px;}
+.plan-card{position:relative;border:1px solid var(--border);border-radius:var(--r-md);background:var(--card);padding:10px 12px 8px;}
+.plan-card + .plan-card{margin-top:10px;}
+.plan-card.lit{border-color:var(--accent);}
+.exercise-edit-item.plan-card.ss-in{padding-left:12px;}
+.pc-head{display:flex;align-items:center;gap:6px;}
+.pc-head .ex-drag{margin:0 0 0 -8px;padding:12px 6px;color:var(--text-3);}
+.plan-ex-name{flex:1 1 auto;min-width:0;overflow-wrap:anywhere;font-weight:600;font-size:calc(15px * var(--fs, 1));color:var(--text);}
+.pc-head .ex-name{flex:1 1 auto;min-width:0;height:44px;}
+.pc-head [hidden]{display:none;}
+.pc-cols,.pc-set{display:grid;grid-template-columns:20px minmax(0,1fr) minmax(0,1fr) 36px;gap:8px;align-items:center;}
+.pc-cols{margin:4px 0 4px;font-family:var(--font-mono);font-size:calc(11px * var(--fs, 1));letter-spacing:.08em;text-transform:uppercase;color:var(--text-3);}
+.pc-cols > span:nth-child(2){grid-column:2;grid-row:1;padding-left:12px;}
+.pc-cols .ex-mode{grid-column:2 / -1;grid-row:1;justify-self:end;} /* ("Isométrico" has room beside it on the smallest phones) */
+.pc-cols .ex-mode button{min-height:28px;}
+.pc-set{margin-bottom:8px;}
+.pc-set > .pc-n{font-family:var(--font-mono);font-size:calc(14px * var(--fs, 1));color:var(--text-2);text-align:center;}
+.pc-set .text-input{min-width:0;width:100%;height:46px;font-size:calc(17px * var(--fs, 1));font-weight:600;padding-left:12px;padding-right:6px;}
+.pc-set .text-input::placeholder{font-weight:500;color:var(--text-3);opacity:.8;}
+.plan-card .ex-hold{display:none;}
+.plan-card.is-hold .ex-hold{display:block;}
+.plan-card.is-hold .ex-reps{display:none;}
+.pc-del{width:36px;height:44px;border:0;background:none;color:var(--text-3);cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;}
+.pc-del svg{width:15px;height:15px;}
+.pc-addset{padding:8px 0;color:var(--accent);font-weight:600;text-decoration:none;}
+#createExercisesList.ex-reordering :is(.pc-cols,.pc-rows,.pc-addset,.ss-link,.ex-menu,.ex-swap){display:none;}
+#createExercisesList.ex-reordering{user-select:none;-webkit-user-select:none;}
+.plan-card .ss-link{margin:0 0 4px;text-align:left;}
+#createExercisesList .ex-block:first-child .plan-card:first-child .ss-link{display:none;}
+/* An exercise's ⋯: rename, swap, remove. */
+.ex-dots{width:40px;height:40px;flex-shrink:0;border:1px solid var(--border);border-radius:50%;background:var(--well);color:var(--text);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;}
+.ex-dots svg{width:18px;height:18px;}
+.ex-menu{position:absolute;right:10px;top:56px;z-index:20;min-width:min(236px,calc(100% - 20px));max-width:calc(100% - 20px);background:var(--card);border:1px solid var(--border);border-radius:var(--r-md);box-shadow:0 12px 30px rgba(0,0,0,.28);overflow:hidden;}
+.ex-menu[hidden]{display:none;}
+.ex-menu button{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:10px 14px;border:0;border-top:1px solid var(--border);background:none;color:var(--text);font-family:var(--font-body);font-size:calc(15px * var(--fs, 1));text-align:left;cursor:pointer;}
+.ex-menu button:first-child{border-top:0;}
+.ex-menu button:active{background:var(--well);}
+.ex-menu button svg{width:18px;height:18px;flex:none;}
+.ex-menu button.danger{color:var(--alert);}
+.ex-swap{margin:8px 0 10px;padding:12px;border:1px solid var(--border);border-radius:var(--r-md);background:var(--well);cursor:default;}
+.ex-swap .name-suggest{background:var(--card);}
+.ex-swap .live-add-row .text-input{background:var(--card);}
+.exercise-log-row{position:relative;}
+.name-suggest .past-w b{display:block;font-weight:600;overflow-wrap:anywhere;}
+.name-suggest .past-w small{font-size:calc(12.5px * var(--fs, 1));color:var(--text-3);}
+.name-suggest .past-w{padding:8px 12px;}
+.name-suggest .ns-head{padding:9px 12px 0;font-family:var(--font-mono);font-size:calc(11px * var(--fs, 1));letter-spacing:.08em;text-transform:uppercase;color:var(--text-3);}
+.name-suggest .ns-head + button{border-top:0;}
+.fill-note{margin-top:10px;padding:10px 12px;border:1px solid var(--border);border-radius:var(--r-md);background:var(--well);font-size:calc(14px * var(--fs, 1));color:var(--text-2);}
+.fill-note[hidden]{display:none;}
+.fill-note b{color:var(--text);}
+.fill-note .chip-row{margin-top:8px;}
+.fill-note .fill-ask{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+.fill-note .fill-ask .btn{flex:1 1 120px;width:auto;}
+.wp-actions .btn{flex:1 1 auto;padding-left:12px;padding-right:12px;gap:7px;letter-spacing:.02em;font-size:calc(13.5px * var(--fs, 1));white-space:nowrap;}
+.exercise-log-row .ex-dots{margin-left:6px;}
+/* Copy or move */
+#manualEntryOverlay,#copyMoveOverlay{z-index:86;}
+.cm-mode{display:flex;border:1px solid var(--border);border-radius:var(--r-pill);overflow:hidden;margin-top:14px;}
+.cm-mode button{flex:1;min-height:46px;border:0;background:var(--well);color:var(--text-2);font-family:var(--font-body);font-weight:600;font-size:calc(15px * var(--fs, 1));cursor:pointer;}
+.cm-mode button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);}
+.cm-item{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:10px 14px;margin-bottom:8px;border:1px solid var(--border);border-radius:var(--r-md);background:var(--card);color:var(--text);text-align:left;font-family:var(--font-body);cursor:pointer;}
+.cm-item:disabled{opacity:.55;cursor:default;}
+.cm-box{width:24px;height:24px;flex:none;border:2px solid var(--text-3);border-radius:6px;display:flex;align-items:center;justify-content:center;color:var(--on-accent);}
+.cm-box svg{width:16px;height:16px;}
+.cm-item[aria-checked="true"] .cm-box{background:var(--accent);border-color:var(--accent);}
+.cm-item > span:last-child{min-width:0;}
+.cm-item b{display:block;font-weight:600;font-size:calc(15px * var(--fs, 1));overflow-wrap:anywhere;}
+.cm-item small{font-size:calc(13px * var(--fs, 1));color:var(--text-3);}
+.start-cal-grid button.dot{position:relative;}
+.start-cal-grid button.dot::after{content:"";position:absolute;left:50%;bottom:4px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--accent);}
+.start-cal-grid button.dot.sel::after{background:var(--on-accent);}
+/* Edit | Copy or move, at the top of a workout. */
+.wp-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;}
+.wp-actions[hidden]{display:none;}
+.wp-actions .btn{flex:1 1 130px;width:auto;display:flex;align-items:center;justify-content:center;gap:8px;padding-left:10px;padding-right:10px;}
+.wp-actions .btn[hidden]{display:none;}
+.wp-actions .btn svg{width:17px;height:17px;flex:none;}
 /* A finished exercise folds to its name line (tap it to open it again). */
 .exercise-log-row.set-complete:not(.open) .set-rows,
 .exercise-log-row.set-complete:not(.open) .set-log-head,
@@ -853,13 +932,6 @@ textarea.text-input{height:auto;min-height:64px;padding:10px 12px;resize:vertica
 .exercise-build-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;font-size:calc(12.5px * var(--fs, 1));border-bottom:1px solid var(--divider-soft);}
 .exercise-build-row .eb-name{color:var(--text);}
 .exercise-build-row .eb-presc{font-family:var(--font-mono);color:var(--text-2);margin-left:6px;}
-.exercise-edit-head,.exercise-edit-row{display:grid;grid-template-columns:1fr 62px 62px 34px;gap:8px;align-items:center;}
-.exercise-edit-head{font-family:var(--font-mono);font-size:calc(11px * var(--fs, 1));letter-spacing:0.08em;text-transform:uppercase;color:var(--text-3);margin-bottom:6px;}
-.exercise-edit-row{margin-bottom:8px;}
-.exercise-edit-row input{min-width:0;height:52px;font-size:calc(15px * var(--fs, 1));}
-.exercise-edit-row .ex-sets,.exercise-edit-row .ex-reps{text-align:center;padding-left:4px;padding-right:4px;}
-.exercise-edit-row .del{width:34px;height:34px;border:none;background:none;color:var(--text-3);cursor:pointer;padding:0;}
-.exercise-edit-row .del svg{width:16px;height:16px;}
 /* supersets: an exercise linked to the one above it; the group gets an accent bar and A1/A2 labels */
 .exercise-edit-item.ss-in{box-shadow:inset 2px 0 0 var(--accent);padding-left:10px;}
 .exercise-edit-item.ss-new{margin-top:16px;}
@@ -870,7 +942,6 @@ textarea.text-input{height:auto;min-height:64px;padding:10px 12px;resize:vertica
 .ss-link[aria-pressed="false"]{width:30px;height:22px;justify-content:center;padding:0;border:1px dashed var(--border);border-radius:var(--r-pill);}
 .ss-link[aria-pressed="false"] > span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
 .live-ss-link{margin:0 0 6px 2px;}
-.exercise-edit-item:first-child .ss-link{display:none;}
 .ss-tag{font-family:var(--font-mono);font-style:normal;font-size:calc(11px * var(--fs, 1));font-weight:600;color:var(--accent);margin-right:6px;}
 .r-exercise-list li .ex-nm{min-width:0;}
 .r-exercise-list li.ss-member, .wp-ex.ss-member{box-shadow:inset 2px 0 0 var(--accent);padding-left:8px;}
@@ -1290,7 +1361,7 @@ html{touch-action:manipulation;}
 .sheet-head{display:flex;align-items:center;justify-content:space-between;}
 .sheet-head .label{font-size:calc(14px * var(--fs, 1));}
 .sheet-section{margin-top:20px;}
-.sheet-section .st-label{font-family:var(--font-mono);font-size:calc(11px * var(--fs, 1));letter-spacing:0.1em;text-transform:uppercase;color:var(--text-3);margin-bottom:10px;}
+.sheet-section .st-label,#logPerfDidLabel,.ex-swap .st-label{font-family:var(--font-mono);font-size:calc(11px * var(--fs, 1));letter-spacing:0.1em;text-transform:uppercase;color:var(--text-3);margin-bottom:10px;}
 .tabs-row{display:flex;gap:6px;flex-wrap:wrap;}
 .tab-btn{flex:1 1 calc(50% - 6px);min-width:120px;background:var(--well);border:1px solid var(--border);border-radius:var(--r-md);padding:9px 8px;text-align:center;cursor:pointer;}
 .tab-btn .t{font-family:var(--font-body);font-weight:600;font-size:calc(12px * var(--fs, 1));color:var(--text-2);}
@@ -1425,9 +1496,9 @@ a.install-nudge-add{text-decoration:none;}
 .start-cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
 .start-cal-head b{font-family:var(--font-display);font-size:calc(14px * var(--fs, 1));color:var(--text);font-weight:700;}
 .start-cal-head .iconbtn:disabled{opacity:0.3;cursor:default;}
-.start-cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;}
+.start-cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;}
 .start-cal-grid i{font-style:normal;font-family:var(--font-mono);font-size:calc(11.5px * var(--fs, 1));color:var(--text-3);padding:4px 0;}
-.start-cal-grid button{width:38px;height:38px;margin:0 auto;border:1px solid transparent;border-radius:50%;background:none;color:var(--text);font-family:var(--font-mono);font-size:calc(13.5px * var(--fs, 1));cursor:pointer;padding:0;}
+.start-cal-grid button{width:min(38px,100%);aspect-ratio:1;margin:0 auto;border:1px solid transparent;border-radius:50%;background:none;color:var(--text);font-family:var(--font-mono);font-size:calc(13.5px * var(--fs, 1));cursor:pointer;padding:0;}
 .start-cal-grid button.today{border-color:var(--border);}
 .start-cal-grid button.sel{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600;}
 .start-cal-grid button:disabled{color:var(--text-3);opacity:0.35;cursor:default;}
@@ -3785,6 +3856,10 @@ a.install-nudge-add{text-decoration:none;}
         <span class="wp-ic" id="wpIcon"></span>
         <div><div class="wp-title" id="wpTitle"></div><div class="wp-detail" id="wpDetail"></div></div>
       </div>
+      <div class="wp-actions" id="wpActions" hidden>
+        <button class="btn btn-ghost" id="wpEditBtn" type="button"></button>
+        <button class="btn btn-ghost" id="wpCopyBtn" type="button"></button>
+      </div>
       <div class="sheet-section" id="wpBreakdownSection" hidden>
         <div class="st-label" data-i18n="bdTitle"></div>
         <div id="wpBreakdown"></div>
@@ -3799,6 +3874,7 @@ a.install-nudge-add{text-decoration:none;}
         <div class="st-label" data-i18n="wpExercisesLabel"></div>
         <div class="tip-note" id="wpReorderTip" hidden><p data-i18n="reorderTip"></p><button class="tip-close" type="button" data-close-tip data-i18n-aria="tipCloseLabel">×</button></div>
         <div id="wpExerciseList"></div>
+        <div class="footer-note" id="wpDayOnlyNote" style="text-align:left;margin-top:12px;" data-i18n="planDayOnlyNote" hidden></div>
         <button class="btn-text circuit-btn" id="wpCircuitBtn" type="button" hidden></button>
         <div id="wpSkippedList"></div>
         <!-- Another exercise for this day's workout, before it's started -->
@@ -3933,12 +4009,28 @@ a.install-nudge-add{text-decoration:none;}
 
       <div class="sheet-section">
         <div class="st-label" id="createNameLabel" data-i18n="manualNameLabel"></div>
-        <input type="text" class="text-input" id="manualNameInput">
+        <input type="text" class="text-input" id="manualNameInput" autocomplete="off" aria-controls="createNameSuggest">
+        <!-- Past workouts by that name: tap one and all of it is filled in (see pastWorkouts). -->
+        <div class="name-suggest" id="createNameSuggest" role="listbox" hidden></div>
+        <div class="fill-note" id="createFillNote" role="status" hidden></div>
       </div>
 
       <div class="sheet-section" id="manualTypeSection">
         <div class="st-label" data-i18n="manualTypeLabel"></div>
         <div class="type-select-row" id="manualTypeRow"></div>
+      </div>
+
+      <!-- The workout's exercises, set by set: a card each (see planCardHtml), and a box to add one. -->
+      <div class="sheet-section" id="createExercisesSection">
+        <div class="st-label" data-i18n="wpExercisesLabel"></div>
+        <div id="createExercisesList"></div>
+        <button class="btn-text circuit-btn" id="createCircuitBtn" type="button" hidden></button>
+        <div class="live-add-row">
+          <input type="text" class="text-input" id="createAddInput" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-controls="createAddSuggest">
+          <button type="button" class="btn btn-ghost" id="addExerciseBtn" data-i18n="liveAddBtn"></button>
+        </div>
+        <div class="name-suggest" id="createAddSuggest" role="listbox" hidden></div>
+        <div class="footer-note" id="createWeightNote" style="text-align:left;margin:10px 0 0;" data-i18n="planWeightNote"></div>
       </div>
 
       <div class="sheet-section" id="manualVolumeSection">
@@ -4015,15 +4107,30 @@ a.install-nudge-add{text-decoration:none;}
         <button class="btn-text" id="useLastRoundsBtn" type="button" data-i18n="useLastRoundsBtn" hidden></button>
       </div>
 
-      <div class="sheet-section" id="createExercisesSection">
-        <div class="st-label" data-i18n="exercisesLabel"></div>
-        <div class="footer-note" style="text-align:left;margin:2px 0 10px;" data-i18n="exercisesSub"></div>
-        <div class="exercise-edit-head"><span data-i18n="newExerciseNamePlaceholder"></span><span data-i18n="newExerciseSetsPlaceholder"></span><span data-i18n="newExerciseRepsPlaceholder"></span><span></span></div>
-        <div id="createExercisesList"></div>
-        <button class="btn-text" id="addExerciseBtn" type="button" data-i18n="addExerciseBtn"></button>
-      </div>
-
       <button class="btn btn-primary sheet-apply" id="saveManualEntry" data-i18n="saveWorkoutBtn"></button>
+    </div>
+  </div>
+
+  <!-- COPY OR MOVE a day's workouts to other days (see openCopyMove) -->
+  <div class="sheet-overlay" id="copyMoveOverlay" hidden>
+    <div class="sheet-panel" role="dialog" aria-labelledby="copyMoveTitle">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <span class="label" id="copyMoveTitle" data-i18n="copyMoveBtn"></span>
+        <button class="iconbtn" id="closeCopyMove" type="button" data-i18n-aria="tipCloseLabel"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M5 5l10 10M15 5L5 15"/></svg></button>
+      </div>
+      <div class="cm-mode" id="cmMode" role="group" data-i18n-aria="copyMoveBtn"><button type="button" data-cm="copy" data-i18n="cmCopy"></button><button type="button" data-cm="move" data-i18n="cmMove"></button></div>
+      <div class="sheet-section">
+        <div class="st-label" id="cmFrom"></div>
+        <div id="cmItems"></div>
+        <div class="footer-note" id="cmDoneNote" style="text-align:left;" data-i18n="cmDoneNote" hidden></div>
+      </div>
+      <div class="sheet-section">
+        <div class="st-label" id="cmToLabel"></div>
+        <div class="start-cal" id="cmCal" style="margin-top:0;"></div>
+        <div class="footer-note" id="cmNote" style="text-align:left;margin-top:10px;"></div>
+      </div>
+      <button class="btn btn-primary sheet-apply" id="cmApply" type="button"></button>
     </div>
   </div>
 
@@ -4032,7 +4139,7 @@ a.install-nudge-add{text-decoration:none;}
     <div class="sheet-panel">
       <div class="sheet-handle"></div>
       <div class="sheet-head">
-        <span class="label" data-i18n="logPerfTitle"></span>
+        <span class="label" id="logPerfTitleLabel" data-i18n="logPerfTitle"></span>
         <button class="iconbtn" id="closeLogPerf"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M5 5l10 10M15 5L5 15"/></svg></button>
       </div>
       <!-- Editing a workout the user made: its name can change too -->
@@ -4052,6 +4159,7 @@ a.install-nudge-add{text-decoration:none;}
       </div>
       <div class="tip-note" id="logPerfReorderTip" hidden><p data-i18n="reorderTip"></p><button class="tip-close" type="button" data-close-tip data-i18n-aria="tipCloseLabel">×</button></div>
       <div class="wunit-row" id="logPerfUnitRow" hidden><span data-i18n="weightUnitShort"></span><div class="lang-toggle"><button class="lang-btn" data-wunit="lb" type="button">LB</button><button class="lang-btn" data-wunit="kg" type="button">KG</button></div></div>
+      <div class="st-label" id="logPerfDidLabel" data-i18n="whatYouDidLabel" style="margin-top:14px;" hidden></div>
       <div id="logPerfExercisesList"></div>
       <!-- "Log as you go": exercises added while the workout is being done -->
       <div class="live-add" id="logPerfAddExercise" hidden>
@@ -4067,6 +4175,7 @@ a.install-nudge-add{text-decoration:none;}
         <div class="name-suggest" id="logPerfAddSuggest" role="listbox" hidden></div>
         <div class="keep-ex" id="logPerfKeepEx" role="group" hidden></div>
       </div>
+      <div class="footer-note" id="logPerfEditNote" style="text-align:left;margin:10px 0 0;" data-i18n="editProgressNote" hidden></div>
       <button class="btn-text circuit-btn" id="logPerfCircuitBtn" type="button" hidden></button>
       <!-- Deleting exercises: one clear button at the bottom, then pick them (a × beside + was too easy to hit mid-workout) -->
       <div class="ex-del-bar" id="logPerfDelBar" hidden></div>
@@ -4708,6 +4817,8 @@ const ICONS = {
   pencil: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M4 16l1-4 8-8 3 3-8 8-4 1zM11.5 5.5l3 3"/></svg>',
   repeat: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8a6 6 0 0 1 10.5-3.5L16 6M16 2.5V6h-3.5M16 12a6 6 0 0 1-10.5 3.5L4 14M4 17.5V14h3.5"/></svg>',
   swap: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h11l-3-3M16 13H5l3 3"/></svg>',
+  copy: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M13 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/></svg>',
+  close: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M5 5l10 10M15 5L5 15"/></svg>',
   gauge: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14a7 7 0 0 1 14 0"/><path d="M10 14l3-4"/><circle cx="10" cy="14" r="1" fill="currentColor" stroke="none"/></svg>'
 };
 const TYPE_ICON = {run: ICONS.run, strength: ICONS.strength, hike: ICONS.hike, walk: ICONS.walk, ride: ICONS.ride, interval: ICONS.interval, rest: ICONS.rest, class: ICONS.class,
@@ -6055,6 +6166,22 @@ const STR = {
     liveEmptyNote: "Add your first exercise below. Weights and reps save as you type them.",
     liveRemoveTitle: "Remove exercise",
     exMoreTitle: "Swap or remove",
+    planDayTitle: "Plan · {day}", editDayTitle: "Edit · {day}", editBtn: "Edit", copyMoveBtn: "Copy or move", saveChangesBtn: "Save changes",
+    planWeightNote: "Weight is optional. Left blank, Altiro fills in what you lifted last time.",
+    planDayOnlyNote: "These weights are for this day only.",
+    addSetRow: "+ Add a set", planExPlaceholder: "Add an exercise, any name",
+    exMenuTitle: "Rename, swap or remove", exMenuRename: "Rename", exMenuSwap: "Swap for another exercise", exMenuRemove: "Remove from workout",
+    exSwapTypePh: "Or type any exercise", exSwapTypeOnly: "Type any exercise", exSwapGo: "Swap", exAlreadyIn: "{name} is already in this workout", exTakenOut: "{name} removed",
+    whatYouDidLabel: "What you did", editProgressNote: "Your progress and records update when you save.", changesSavedToast: "Changes saved",
+    wpSetN: "Set {n}",
+    exSwappedPlain: "Swapped for {name}",
+    pastRecent: "Your recent workouts", pastEx1: "1 exercise", pastExN: "{n} exercises", pastPlanned: "planned {date}", fillFrom: "Filled in from {date}.", fillOther: "Or use another day:",
+    fillAsk: "Replace the exercises below with {name}?", fillYes: "Replace", fillNo: "Keep mine",
+    cmCopy: "Copy", cmMove: "Move", cmFrom: "From {day}", cmToDays: "To which days?", cmToDay: "To which day?",
+    cmExSets: "{e}, {s}", cmSets1: "1 set", cmSetsN: "{n} sets", cmDoneNote: "A workout that's done or under way can be copied, not moved.",
+    cmCopyNote: "A dot means that day already has a workout. Yours is added next to it, and nothing is replaced.", cmMoveNote: "Only this day moves. The days in between stay as they are.",
+    cmPickDays: "Pick a day", cmCopyTo: "Copy to {date}", cmCopyToN: "Copy to {n} days", cmMoveTo: "Move to {date}",
+    cmCopied1: "{name} copied to {days}", cmCopiedN: "{n} workouts copied to {days}", cmMoved1: "{name} moved to {days}", cmMovedN: "{n} workouts moved to {days}", cmNDays: "{n} days", cmUndone: "Undone",
     exSwapBtn: "Swap exercise",
     exRemoveTodayBtn: "Remove from today",
     exEveryWorkoutBtn: "Change it for every workout instead",
@@ -6087,15 +6214,9 @@ const STR = {
     roundSetsStat: "Sets",
     intervalWorkLabel: "Round Duration (min:sec)",
     intervalRestLabel: "Rest Duration (min:sec)",
-    exercisesLabel: "Exercises (optional)",
-    exercisesSub: "Fill in the exercises, sets and reps. Leave any row blank to skip it. To superset two exercises, tap the link icon above the second one.",
     supersetLinkBtn: "Superset with above", supersetLinkedBtn: "Superset with above · on",
     circuitAllBtn: "Make it one circuit", circuitSplitBtn: "Split up the circuit",
     supersetHead: "Superset {g} · one set of each, then rest",
-    addExerciseBtn: "+ Add Exercise",
-    newExerciseNamePlaceholder: "Exercise",
-    newExerciseSetsPlaceholder: "Sets",
-    newExerciseRepsPlaceholder: "Reps / time",
     workoutPlannedToast: "Workout planned",
   },
   es: {
@@ -7098,6 +7219,22 @@ const STR = {
     liveEmptyNote: "Añade tu primer ejercicio abajo. Los pesos y repeticiones se guardan mientras escribes.",
     liveRemoveTitle: "Quitar ejercicio",
     exMoreTitle: "Cambiar o quitar",
+    planDayTitle: "Planear · {day}", editDayTitle: "Editar · {day}", editBtn: "Editar", copyMoveBtn: "Copiar o mover", saveChangesBtn: "Guardar cambios",
+    planWeightNote: "El peso es opcional. Si lo dejas en blanco, Altiro pone lo que levantaste la última vez.",
+    planDayOnlyNote: "Estos pesos son solo para este día.",
+    addSetRow: "+ Añadir una serie", planExPlaceholder: "Añade un ejercicio, el nombre que quieras",
+    exMenuTitle: "Cambiar el nombre, cambiar o quitar", exMenuRename: "Cambiar el nombre", exMenuSwap: "Cambiar por otro ejercicio", exMenuRemove: "Quitar del entrenamiento",
+    exSwapTypePh: "O escribe cualquier ejercicio", exSwapTypeOnly: "Escribe cualquier ejercicio", exSwapGo: "Cambiar", exAlreadyIn: "{name} ya está en este entrenamiento", exTakenOut: "{name}: quitado",
+    whatYouDidLabel: "Lo que hiciste", editProgressNote: "Tu progreso y tus marcas se actualizan al guardar.", changesSavedToast: "Cambios guardados",
+    wpSetN: "Serie {n}",
+    exSwappedPlain: "Cambiado por {name}",
+    pastRecent: "Tus entrenamientos recientes", pastEx1: "1 ejercicio", pastExN: "{n} ejercicios", pastPlanned: "planeado el {date}", fillFrom: "Rellenado con lo del {date}.", fillOther: "O usa otro día:",
+    fillAsk: "¿Reemplazar los ejercicios de abajo con {name}?", fillYes: "Reemplazar", fillNo: "Conservar los míos",
+    cmCopy: "Copiar", cmMove: "Mover", cmFrom: "Del {day}", cmToDays: "¿A qué días?", cmToDay: "¿A qué día?",
+    cmExSets: "{e}, {s}", cmSets1: "1 serie", cmSetsN: "{n} series", cmDoneNote: "Un entrenamiento hecho o en curso se puede copiar, no mover.",
+    cmCopyNote: "Un punto significa que ese día ya tiene un entrenamiento. El tuyo se añade al lado y no se reemplaza nada.", cmMoveNote: "Solo se mueve este día. Los días de en medio quedan igual.",
+    cmPickDays: "Elige un día", cmCopyTo: "Copiar al {date}", cmCopyToN: "Copiar a {n} días", cmMoveTo: "Mover al {date}",
+    cmCopied1: "{name}: copiado al {days}", cmCopiedN: "{n} entrenamientos copiados al {days}", cmMoved1: "{name}: movido al {days}", cmMovedN: "{n} entrenamientos movidos al {days}", cmNDays: "{n} días", cmUndone: "Deshecho",
     exSwapBtn: "Cambiar ejercicio",
     exRemoveTodayBtn: "Quitar de hoy",
     exEveryWorkoutBtn: "Cambiarlo en todos los entrenamientos",
@@ -7130,15 +7267,9 @@ const STR = {
     roundSetsStat: "Bloques",
     intervalWorkLabel: "Duración de la ronda (min:seg)",
     intervalRestLabel: "Duración del descanso (min:seg)",
-    exercisesLabel: "Ejercicios (opcional)",
-    exercisesSub: "Escribe los ejercicios, series y repeticiones. Deja en blanco las filas que no uses. Para hacer una superserie, toca el ícono de enlace sobre el segundo ejercicio.",
     supersetLinkBtn: "Superserie con el de arriba", supersetLinkedBtn: "Superserie con el de arriba · sí",
     circuitAllBtn: "Hacerlo un circuito", circuitSplitBtn: "Separar el circuito",
     supersetHead: "Superserie {g} · una serie de cada uno y luego descansa",
-    addExerciseBtn: "+ Agregar ejercicio",
-    newExerciseNamePlaceholder: "Ejercicio",
-    newExerciseSetsPlaceholder: "Series",
-    newExerciseRepsPlaceholder: "Reps / tiempo",
     workoutPlannedToast: "Entrenamiento planificado",
   }
 };
@@ -9036,9 +9167,9 @@ function exercisesForSessionRaw(session, date){
   // (A lift the user put in a workout themselves keeps its own numbers in that workout -- see ownLiftKey.)
   // (One of the app's lifts shows its name as the app has it now -- "Barbell Bench Press" -- not as it was saved.)
   const current = ex=> EXERCISES[ex.key] && EXERCISES[ex.key].en ? {...ex, en: EXERCISES[ex.key].en, es: EXERCISES[ex.key].es} : ex;
-  if(session.exercises && session.exercises.length) return applyPyramid(applyLiftTargets(applyStandingSwaps(session.exercises.map(ex=> localizedExercise(ex.fromPlan ? current(ex) : {...current(ex), ownOf: ex.kept && keptAddGroup(session.en.title) || session.en.title})))), session, date);
+  if(session.exercises && session.exercises.length) return applyPyramid(applyLiftTargets(applyStandingSwaps(session.exercises.map(ex=> localizedExercise(ex.fromPlan ? current(ex) : {...current(ex), ownOf: ex.kept && keptAddGroup(session.en.title) || session.en.title}))), date), session, date);
   const planned = plannedExercises(session, date);
-  return planned ? applyPyramid(applyLiftTargets(withKeptAdds(applyStandingSwaps(planned), session, date)), session, date) : null;
+  return planned ? applyPyramid(applyLiftTargets(withKeptAdds(applyStandingSwaps(planned), session, date), date), session, date) : null;
 }
 
 // The pyramid: a workout's main lift climbs in clean sets of 10, switches to 5s when 10 would get
@@ -9108,8 +9239,41 @@ function ownLiftKey(workoutTitle, exerciseKey){ return 'strength:' + workoutTitl
 function liftTargetOf(ex){
   return (ex.ownOf && state.progression[ownLiftKey(ex.ownOf, ex.key)]) || state.progression[exerciseProgressionKey(ex.key)] || null;
 }
-function applyLiftTargets(list){
+// ---- Sets planned for one day ----
+// A workout the user plans or edits keeps each set's own weight and reps on the exercise itself, for that day
+// only: ex.plan = [{weight, reps}] (a hold: [{weight, sec}]), the weights in ex.planUnit. A set with no weight
+// takes last time's. planSoft: a copy of a workout planned without weights -- its sets hold until the exercise
+// has been done in that workout, and from then on it carries on from last time (as a repeated week always has).
+// The sets to do, in the unit shown -- null: nothing planned for the day, so last time's numbers.
+function plannedSetsFor(ex, dayBefore){
+  if(!Array.isArray(ex.plan) || !ex.plan.length) return null;
+  const own = ex.ownOf ? state.progression[ownLiftKey(ex.ownOf, ex.key)] : null, ownSets = own && Array.isArray(own.sets) && own.sets.length ? own.sets : null;
+  const here = (ex.ownOf ? lastLoggedSets(ex.key, dayBefore, ex.ownOf) : null) || ownSets;
+  if(ex.planSoft && here) return null;
+  const last = here || lastLoggedSets(ex.key, dayBefore), def = exerciseDef(ex.key);
+  const guess = !last && !ex.hold && !(def && (def.bodyweight || def.durationSec!=null)) ? (getExerciseTarget(ex, state.intensityIdx) || {}).weight || null : null;
+  return ex.plan.map((x, i)=>{
+    const was = last && (last[i] || last[last.length-1]);
+    const weight = Number(x.weight) > 0 ? plateIn(x.weight, ex.planUnit || state.weightUnit, state.weightUnit) : was ? (Number(was.weight) > 0 ? Number(was.weight) : null) : guess;
+    return ex.hold ? {weight, reps: 0, sec: Number(x.sec) || (was && Number(was.sec)) || ex.durationSec || 0} : {weight, reps: Number(x.reps) || ex.reps || 10};
+  });
+}
+// Whether any of its weights were set for the day.
+function hasPlannedWeights(ex){ return Array.isArray(ex.plan) && ex.plan.some(x=> Number(x.weight) > 0); }
+// Every set in a line: "3 × 8 · 40 lb", or each one when they differ: "40 × 8 · 45 × 6 · 50 × 4 lb".
+function setsLine(sets, hold){
+  const amount = x=> hold ? (Number(x.sec) > 0 ? fmtClock(x.sec) : STR[state.lang].holdWord) : String(Number(x.reps) || 0);
+  const w = x=> Number(x.weight) > 0 ? String(Number(x.weight)) : '';
+  const same = sets.every(x=> w(x)===w(sets[0]) && amount(x)===amount(sets[0]));
+  if(same) return `${sets.length} × ${amount(sets[0])}${w(sets[0]) ? ` · ${w(sets[0])} ${state.weightUnit}` : ''}`;
+  const any = sets.some(w);
+  return sets.map(x=> w(x) ? `${w(x)} × ${amount(x)}` : amount(x)).join(' · ') + (any ? ` ${state.weightUnit}` : '');
+}
+function applyLiftTargets(list, date){
+  const d0 = date || TODAY_DATE, dayBefore = dateKey(new Date(d0.getFullYear(), d0.getMonth(), d0.getDate()-1));
   const out = list.map(ex=>{
+    const planned = !ex.fromPlan ? plannedSetsFor(ex, dayBefore) : null;
+    if(planned) return {...ex, sets: planned.length, loggedSets: planned, planned: true, ...(ex.hold ? (planned[0].sec ? {durationSec: planned[0].sec} : {}) : {reps: planned[0].reps})};
     if(ex.durationSec!=null || ex.hold) return ex;
     const t = ex.bodyweight ? liftTargetOf(ex) : getExerciseTarget(ex, state.intensityIdx);
     // A lift of the user's own carries every set from last time (loggedSets), as many sets as were done.
@@ -9154,6 +9318,7 @@ function fmtExercisePrescription(ex){
   if(ex.pyramid) return (ex.pyramid.peak ? L.pyramidPeakRx : L.pyramidRx).replace('{n}', ex.sets);
   // (Last time's sets of a lift of the user's own, with different reps set to set: just how many.)
   if(ex.loggedSets && ex.durationSec==null && !ex.hold && new Set(ex.loggedSets.map(x=> Number(x.reps))).size>1) return L.logSetsCount.replace('{n}', ex.sets);
+  if(ex.planned && ex.hold && new Set(ex.loggedSets.map(x=> Number(x.sec))).size>1) return L.logSetsCount.replace('{n}', ex.sets);
   const setsPrefix = `${ex.sets} x `;
   // (A hold with no target time: "3 x hold".)
   if(ex.hold && ex.durationSec==null) return `${setsPrefix}${L.holdWord}`;
@@ -10211,10 +10376,12 @@ function ownWeekWorkouts(weekIdx){
   });
   return {days, count: days.reduce((n,d)=> n + (d.own ? 1 : 0) + d.extras.length, 0)};
 }
-function cloneSession(sess){
+// (asIs: the same workout on another day -- moved, not copied.)
+function cloneSession(sess, asIs){
   const c = {t: sess.t, en: {...sess.en}, es: {...sess.es}};
   if(sess.interval) c.interval = {...sess.interval};
-  if(sess.exercises) c.exercises = sess.exercises.map(ex=>({...ex}));
+  // (Each copy's sets are its own. Planned without weights: see planSoft.)
+  if(sess.exercises) c.exercises = sess.exercises.map(ex=> Array.isArray(ex.plan) ? {...ex, plan: ex.plan.map(x=>({...x})), ...(asIs || hasPlannedWeights(ex) ? {} : {planSoft: true})} : {...ex});
   return c;
 }
 // The Mondays of the weeks it copies into.
@@ -10345,6 +10512,172 @@ document.getElementById('repeatClearBtn').addEventListener('click', ()=>{
   closeRepeatWeek();
   refreshViews();
   showToast(days.length===1 ? L.clearDoneToast1 : L.clearDoneToast.replace('{n}', days.length));
+});
+
+/* ---------------- copy or move a day's workouts ---------------- */
+// Any day's workouts -- the user's own or Altiro's -- onto other days: copied to as many as they like, or moved
+// to one. They're added next to whatever a day already has; nothing is replaced, and the days in between stay
+// as they are. A copy starts fresh and is its own: changing one doesn't change the other. Classes stay on their
+// days. (A workout that's done is copied as it was done; it can't be moved off the day it was done.)
+// [{id, session (to copy), title, sub, done, t: its log target}]
+function copyableOn(key){
+  const date = parseDateKey(key), dd = getDayData(date), out = [], under = workoutUnderway(), log = state.dayLog[key] || {};
+  const add = (id, t, session, done, perf)=>{
+    if(!session || ['rest', 'class'].includes(session.t)) return;
+    out.push({id, t, session, perf: done ? perf || null : null, done: !!done || !!(under && t && sameLogTarget(under.target, t)), title: ST(session).title});
+  };
+  const own = primaryLogTarget(dd);
+  if(dd.primarySource==='plan' && dd.p.t!=='rest' && own.kind==='primary' && (isPro() || dd.isCustom || dd.completed)) add('own', own, dd.p, key===dateKey(TODAY_DATE) ? isTodayDone() || dd.completed : dd.completed, log.performance);
+  const lift = pendingPlanLift(key);
+  if(lift) add(PLAN_LIFT_ID, {dayKey: key, kind:'extra', id: PLAN_LIFT_ID}, lift.session, false);
+  dd.extraWorkouts.forEach(w=>{ if(!isStretch(w)) add(w.id, {dayKey: key, kind:'extra', id: w.id}, w.session, w.completed, w.performance); });
+  dd.manualEntries.forEach(e=>{ const t = {dayKey: key, kind:'entry', id: e.id}, r = resolveLogTarget(t); if(r) add(e.id, t, r.session, true, e.performance); });
+  return out;
+}
+// One of the plan's, with its exercises written out: the plan picks them by the day, and it's the same workout
+// wherever it goes.
+function withExercises(session, key){
+  if(session.t!=='strength' || Array.isArray(session.exercises)) return session;
+  const list = exercisesForSession(session, parseDateKey(key));
+  return list && list.length ? {...session, exercises: list.map(savedExercise)} : session;
+}
+// The workout as it goes onto another day.
+function sessionToCopy(item, from){
+  const c = cloneSession(withExercises(item.session, from)), perf = item.perf;
+  // (One of the user's own that's done: every set as it was done. One of the plan's follows the plan's numbers.)
+  if(c.t==='strength' && perf && Array.isArray(perf.exercises) && perf.exercises.length && !(item.session.exercises || perf.exercises).some(e=> e.fromPlan || e.own===false)){
+    const was = item.session.exercises || [];
+    c.exercises = perf.exercises.filter(e=> e && !e.swappedFor && (e.key || e.name)).map(e=>{
+      const key = e.key || e.name, x = was.find(y=> sameLift(y.key, key)) || {}, sets = Array.isArray(e.sets) ? e.sets : [];
+      const base = {key, name: e.name || key, ...(x.en ? {en: x.en, es: x.es} : {}), ...(x.superset ? {superset: x.superset} : {}), ...(e.bodyweight ? {bodyweight: true} : {}), sets: sets.length || e.setCount || x.sets || 1};
+      if(e.hold) return {...base, hold: true, ...(sets.length ? {durationSec: sets[0].sec || undefined, plan: sets.map(s=> ({weight: Number(s.weight) || null, sec: s.sec || null})), planUnit: perf.unit || state.weightUnit} : x.durationSec ? {durationSec: x.durationSec} : {})};
+      return {...base, reps: (sets[0] && Number(sets[0].reps)) || Number(e.reps) || 10, ...(sets.length ? {plan: sets.map(s=> ({weight: Number(s.weight) || null, reps: Number(s.reps) || 10})), planUnit: perf.unit || state.weightUnit} : {})};
+    });
+  }
+  return c;
+}
+function copyItemSub(item, key){
+  const L = STR[state.lang], ex = exercisesForSession(item.session, parseDateKey(key));
+  if(!ex || !ex.length) return ST(item.session).detail || '';
+  const n = item.perf && Array.isArray(item.perf.exercises) ? item.perf.exercises.reduce((t, e)=> t + (Array.isArray(e.sets) && e.sets.length || e.setCount || 0), 0) : ex.reduce((t, e)=> t + (Number(e.sets) || 0), 0);
+  return L.cmExSets.replace('{e}', nEx(ex.length)).replace('{s}', n===1 ? L.cmSets1 : L.cmSetsN.replace('{n}', n));
+}
+let copyDraft = null; // {key, mode: 'copy'|'move', off: [ids unticked], picks: [days], many, calMonth, notOn, dotOn}
+function dayHasWorkout(key){
+  const dd = getDayData(parseDateKey(key));
+  return dd.p.t!=='rest' && (isPro() || dd.isCustom || dd.completed) || dd.extraWorkouts.some(w=> w.session && w.session.t!=='class');
+}
+function openCopyMove(key){
+  if(!copyableOn(key).length) return;
+  copyDraft = {key, mode:'copy', off: [], picks: [], many: true, calMonth: null, notOn: key, dotOn: dayHasWorkout};
+  // (Starts on the month of the day after it.)
+  const next = parseDateKey(key > dateKey(TODAY_DATE) ? key : dateKey(TODAY_DATE)); copyDraft.calMonth = dateKey(new Date(next.getFullYear(), next.getMonth(), next.getDate()+1)).slice(0, 7);
+  renderCopyMove();
+  document.getElementById('copyMoveOverlay').hidden = false;
+  document.querySelector('#copyMoveOverlay .sheet-panel').scrollTop = 0;
+}
+function closeCopyMove(){ document.getElementById('copyMoveOverlay').hidden = true; copyDraft = null; }
+const copyPicked = d=> copyableOn(d.key).filter(x=> !d.off.includes(x.id) && !(d.mode==='move' && x.done));
+const shortDow = key=>{ const d = parseDateKey(key); return `${DAY_NAMES_SHORT[state.lang][(d.getDay()+6)%7]}, ${shortDay(key)}`; };
+function renderCopyMove(){
+  const d = copyDraft, L = STR[state.lang], items = copyableOn(d.key), move = d.mode==='move', picked = copyPicked(d);
+  document.querySelectorAll('#cmMode [data-cm]').forEach(b=> b.setAttribute('aria-pressed', String(b.getAttribute('data-cm')===d.mode)));
+  document.getElementById('cmFrom').textContent = L.cmFrom.replace('{day}', dayTitle(d.key));
+  document.getElementById('cmItems').innerHTML = items.map(x=>{
+    const on = picked.some(y=> y.id===x.id), sub = copyItemSub(x, d.key);
+    return `<button type="button" class="cm-item" role="checkbox" aria-checked="${on}" data-cm-item="${escapeHtml(x.id)}"${move && x.done ? ' disabled' : ''}><span class="cm-box">${on ? DEL_CHECK : ''}</span><span><b>${escapeHtml(x.title)}</b>${sub ? `<small>${escapeHtml(sub)}</small>` : ''}</span></button>`;
+  }).join('');
+  document.getElementById('cmDoneNote').hidden = !(move && items.some(x=> x.done));
+  document.getElementById('cmToLabel').textContent = move ? L.cmToDay : L.cmToDays;
+  renderStartCalendar(document.getElementById('cmCal'), d, renderCopyMove);
+  document.getElementById('cmNote').textContent = move ? L.cmMoveNote : L.cmCopyNote;
+  const go = document.getElementById('cmApply'), n = d.picks.length;
+  go.disabled = !n || !picked.length;
+  go.textContent = !n ? L.cmPickDays : move ? L.cmMoveTo.replace('{date}', shortDow(d.picks[0])) : n===1 ? L.cmCopyTo.replace('{date}', shortDow(d.picks[0])) : L.cmCopyToN.replace('{n}', n);
+}
+document.getElementById('cmMode').addEventListener('click', e=>{
+  const b = e.target.closest('[data-cm]');
+  if(!b || !copyDraft) return;
+  copyDraft.mode = b.getAttribute('data-cm');
+  copyDraft.many = copyDraft.mode==='copy';
+  if(!copyDraft.many) copyDraft.picks = copyDraft.picks.slice(0, 1);
+  renderCopyMove();
+});
+document.getElementById('cmItems').addEventListener('click', e=>{
+  const b = e.target.closest('[data-cm-item]');
+  if(!b || !copyDraft) return;
+  const id = b.getAttribute('data-cm-item');
+  copyDraft.off = copyDraft.off.includes(id) ? copyDraft.off.filter(x=> x!==id) : copyDraft.off.concat(id);
+  renderCopyMove();
+});
+document.getElementById('closeCopyMove').addEventListener('click', closeCopyMove);
+document.getElementById('copyMoveOverlay').addEventListener('click', e=>{ if(e.target.id==='copyMoveOverlay') closeCopyMove(); });
+// The day's own workout and its marks, as they are, and the way back to them.
+function daySlotNow(key){
+  const log = state.dayLog[key] || {}, slot = getRawDaySlot(parseDateKey(key)), own = currentWeekIdxFor(key)>=0 ? slot.isCustom : !!log.session;
+  return {own, p: slot.p, c: slot.c, isCustom: slot.isCustom, completed: slot.completed, override: log.completedOverride ?? null, missed: log.missed || null, today: state.todayCompleted};
+}
+function putSlotBack(key, was){
+  if(!was.own) resetDayToPlan(key);
+  else { writeDaySlot(parseDateKey(key), {p: was.p, c: was.c, completed: was.completed, isCustom: was.isCustom}); cloudSavePlannedSession(key, was.p); }
+  ensureDayLog(key).completedOverride = was.override;
+  cloudSetCompletedOverride(key, was.override);
+  if(was.missed) setMissedReason(key, was.missed);
+  if(key===dateKey(TODAY_DATE)) state.todayCompleted = was.today;
+}
+// Adds a workout to a day: as its own on a day with nothing on it, else next to what's there. Returns its undo.
+function addToDay(key, session, c){
+  const dd = getDayData(parseDateKey(key)), log = state.dayLog[key] || {};
+  if(dd.primarySource==='plan' && dd.p.t==='rest' && !log.performance && log.actualRunDistance==null){
+    const was = daySlotNow(key);
+    putOnDay(key, {p: session, c: c || null});
+    return ()=> putSlotBack(key, was);
+  }
+  const w = addExtraWorkout(key, session);
+  return ()=> deleteExtraWorkout(key, w.id);
+}
+function moveToDay(item, from, to){
+  const today = dateKey(TODAY_DATE);
+  if(item.id==='own'){
+    const was = daySlotNow(from), undoAdd = addToDay(to, cloneSession(withExercises(item.session, from), true), was.c);
+    putOnDay(from, {p: plainRestDay(), c: null});
+    return ()=>{ undoAdd(); putSlotBack(from, was); };
+  }
+  // One added to the day: it goes as it is. (A run + lift day's lifting is made a workout of its own first.)
+  const lift = item.id===PLAN_LIFT_ID, id = lift ? realizePlanLift(from, PLAN_LIFT_ID) : item.id, w = findExtraWorkout(from, id);
+  if(!w) return ()=>{};
+  const same = withExercises(w.session, from);
+  if(same!==w.session){ w.session = same; Promise.resolve(w.saved).then(()=>{ if(w.supabaseId) cloudSetExtraWorkoutExercises(w.supabaseId, same.exercises); }); }
+  const x = planLiftFor(parseDateKey(from)), skips = !!x && planLiftExtra(from, x)===w;
+  const shift = (a, b)=>{
+    state.dayLog[a].extraWorkouts = state.dayLog[a].extraWorkouts.filter(y=> y!==w);
+    ensureDayLog(b).extraWorkouts.push(w);
+    Promise.resolve(w.saved).then(()=>{ if(w.supabaseId) cloudMoveExtraWorkout(w.supabaseId, b); });
+  };
+  shift(from, to);
+  if(skips) skipPlanLift(from, true);
+  return ()=>{ if(lift){ deleteExtraWorkout(to, w.id); skipPlanLift(from, false); } else { shift(to, from); if(skips) skipPlanLift(from, false); } };
+}
+document.getElementById('cmApply').addEventListener('click', ()=>{
+  const d = copyDraft;
+  if(!d || !d.picks.length) return;
+  const items = copyPicked(d), L = STR[state.lang], days = d.picks.slice().sort(), move = d.mode==='move', undo = [];
+  if(!items.length) return;
+  commitPendingDelete();
+  days.forEach(to=> items.forEach(x=>{ undo.push(move ? moveToDay(x, d.key, to) : addToDay(to, sessionToCopy(x, d.key))); }));
+  state.doneCount = computeDoneCount();
+  closeCopyMove();
+  // (The workout it came from: closed, so the plan with the new days is what's behind.)
+  if(!document.getElementById('workoutPreviewOverlay').hidden) closeWorkoutPreview();
+  if(!document.getElementById('dayDetailOverlay').hidden) closeDayDetail();
+  refreshViews();
+  const names = days.map(shortDay), where = names.length===1 ? names[0] : names.length>3 ? L.cmNDays.replace('{n}', names.length) : names.slice(0, -1).join(', ') + ` ${L.listAnd} ` + names[names.length-1];
+  showToastWithUndo((items.length===1 ? L[move ? 'cmMoved1' : 'cmCopied1'].replace('{name}', ()=> items[0].title) : L[move ? 'cmMovedN' : 'cmCopiedN'].replace('{n}', items.length)).replace('{days}', where), ()=>{
+    undo.reverse().forEach(f=> f());
+    state.doneCount = computeDoneCount();
+    refreshViews();
+    showToast(L.cmUndone);
+  });
 });
 
 /* ---------------- clear planned workouts ---------------- */
@@ -10896,7 +11229,7 @@ function reorderAcrossPlan(sourceFlatIdx, targetFlatIdx){
 const plainRestDay = ()=> ses('rest','Rest Day','','Día de descanso','');
 function putOnDay(key, slot){
   const rest = slot.p.t==='rest', log = ensureDayLog(key);
-  writeDaySlot(parseDateKey(key), {p: rest ? plainRestDay() : cloneSession(slot.p), c: rest ? null : slot.c || null, completed: false, isCustom: true});
+  writeDaySlot(parseDateKey(key), {p: rest ? plainRestDay() : cloneSession(slot.p, true), c: rest ? null : slot.c || null, completed: false, isCustom: true});
   if(rest) log.completedOverride = null;
   if(log.missed) setMissedReason(key, null);
   if(key===dateKey(TODAY_DATE)) state.todayCompleted = false;
@@ -11214,6 +11547,7 @@ function closeAllOverlays(){
   if(!document.getElementById('feedbackOverlay').hidden) closeFeedback();
   if(!document.getElementById('liftsOverlay').hidden) closeLifts();
   if(!document.getElementById('repeatOverlay').hidden) closeRepeatWeek();
+  if(!document.getElementById('copyMoveOverlay').hidden) closeCopyMove();
   if(!document.getElementById('adjustOverlay').hidden) closeAdjustSheet();
   if(!document.getElementById('tutorialOverlay').hidden) closeTutorial();
   if(!document.getElementById('installOverlay').hidden) closeInstallSheet();
@@ -11411,8 +11745,9 @@ function renderStartCalendar(el, holder, onChange){
   const cells = Array.from({length:lead}, ()=>'<span></span>');
   for(let d=1; d<=daysIn; d++){
     const key = `${month}-${String(d).padStart(2,'0')}`;
-    const cls = [key===holder.startPick ? 'sel' : '', key===todayKey ? 'today' : ''].filter(Boolean).join(' ');
-    cells.push(`<button type="button" class="${cls}" data-date="${key}"${key<todayKey ? ' disabled' : ''}>${d}</button>`);
+    const on = holder.picks ? holder.picks.includes(key) : key===holder.startPick;
+    const cls = [on ? 'sel' : '', key===todayKey ? 'today' : '', holder.dotOn && key>=todayKey && holder.dotOn(key) ? 'dot' : ''].filter(Boolean).join(' ');
+    cells.push(`<button type="button" class="${cls}" data-date="${key}"${holder.picks ? ` aria-pressed="${on}"` : ''}${key<todayKey || key===holder.notOn ? ' disabled' : ''}>${d}</button>`);
   }
   el.innerHTML = `<div class="start-cal-head">
       <button type="button" class="iconbtn" data-cal-step="-1"${month<=minMonth ? ' disabled' : ''} aria-label="Previous month"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4l-6 6 6 6"/></svg></button>
@@ -11426,7 +11761,10 @@ function renderStartCalendar(el, holder, onChange){
     onChange();
   }));
   el.querySelectorAll('[data-date]').forEach(b=> b.addEventListener('click', ()=>{
-    holder.startPick = b.getAttribute('data-date');
+    const day = b.getAttribute('data-date');
+    if(!holder.picks) holder.startPick = day;
+    else if(!holder.many) holder.picks = [day];
+    else holder.picks = holder.picks.includes(day) ? holder.picks.filter(k=> k!==day) : holder.picks.concat(day).sort();
     holder.calMonth = month;
     onChange();
   }));
@@ -11707,7 +12045,7 @@ function previewCardsHtml(focusIdx){
   return `
     <div class="preview-card primary">
       <span class="ic">${TYPE_ICON[d.p.t]}</span>
-      <div class="body"><div class="k">${L.todaysSessionLabel}</div><div class="v">${pL.title}${pL.detail?', '+pL.detail:''}</div></div>
+      <div class="body"><div class="k">${L.todaysSessionLabel}</div><div class="v">${escapeHtml(pL.title)}${pL.detail?', '+escapeHtml(pL.detail):''}</div></div>
     </div>
     ${cL ? `<div class="preview-card">
       <span class="ic">${TYPE_ICON[pair.t]}</span>
@@ -11892,7 +12230,7 @@ function renderHome(){
         <span class="eyebrow">${L.todayLabel} &middot; ${DAY_NAMES_FULL[state.lang][TODAY_IDX]}</span>
       </div>
       ${focusExtra && ownDone ? `<div class="home-done-line">${ICONS.checkSm}<span>${escapeHtml(L.homeDoneLine.replace('{name}', ST(ownEff).title))}</span></div>` : ''}
-      <div class="title">${effL.title}${mainDetail?', '+mainDetail:''}</div>
+      <div class="title">${escapeHtml(effL.title)}${mainDetail?', '+escapeHtml(mainDetail):''}</div>
       ${exerciseListHtml(eff, undefined, true).replace('r-exercise-list', 'r-exercise-list card')}
       ${runBreakdownHtml(eff, 'card')}
       <div class="session-tip"><p>${tip}</p></div>
@@ -12286,6 +12624,16 @@ function lastLoggedSets(exKey, onOrBeforeKey, inWorkout){
   return null;
 }
 
+// Whether a lift was done again, in the workout of that name, after a day.
+function liftDoneAfter(exKey, dayKey, inWorkout){
+  return Object.keys(state.dayLog).some(k=>{
+    if(k<=dayKey) return false;
+    const log = state.dayLog[k], own = log.performance ? getDayData(parseDateKey(k)).p : null;
+    return [[log.performance, own && own.en.title], ...(log.extraWorkouts||[]).map(w=>[w.performance, w.session && w.session.en.title]), ...(log.manualEntries||[]).map(e=>[e.performance, e.name])]
+      .some(([perf, title])=> perf && title===inWorkout && Array.isArray(perf.exercises) && perf.exercises.some(e=> !e.swappedFor && sameLift(e.key, exKey) && Array.isArray(e.sets) && e.sets.length));
+  });
+}
+
 /* ---------------- log performance sheet ---------------- */
 // Live, per-set completion tracking while a structured strength workout is being logged -- purely
 // a doing-the-workout UX aid (ticking off each set as it's finished, with the next unfinished
@@ -12507,12 +12855,21 @@ function resolveLogTarget(t){
   }
   if(t.kind==='entry'){
     const e = log && (log.manualEntries||[]).find(x=>x.id===t.id);
-    return e ? {session: ses(e.type, e.name, e.volume||'', e.name, e.volume||''), completed: true, performance: e.performance||null, record: e} : null;
+    if(!e) return null;
+    const session = ses(e.type, e.name, e.volume||'', e.name, e.volume||'');
+    // (Its exercises are the ones logged with it.)
+    if(e.type==='strength' && e.performance && Array.isArray(e.performance.exercises) && e.performance.exercises.length) session.exercises = loggedAsExercises(e.performance);
+    return {session, completed: true, performance: e.performance||null, record: e};
   }
   const dd = getDayData(parseDateKey(t.dayKey));
   // (What was logged for another workout, since marked not done, isn't this one's.)
   const other = log && log.performance && log.performance.session && undoneWorkoutGoes(t.dayKey) && !sameWorkout(log.performance.session, dd.p);
   return {session: dd.p, completed: dd.completed, performance: (!other && log && log.performance) || null, record: null};
+}
+// What was logged, as a workout's list of exercises.
+function loggedAsExercises(perf){
+  return perf.exercises.filter(e=> e && !e.swappedFor && (e.key || e.name)).map(e=> ({key: e.key || e.name, name: e.name || e.key, sets: Array.isArray(e.sets) && e.sets.length ? e.sets.length : e.setCount || 1,
+    ...(e.hold ? {hold: true, ...(e.durationSec ? {durationSec: e.durationSec} : {})} : {reps: Number(e.reps) || 10}), ...(e.bodyweight ? {bodyweight: true} : {})}));
 }
 // The day's displayed session can really be its first logged entry or first extra (getDayData()'s
 // rest-day fallback), or a primary that was itself promoted from the first logged entry the moment
@@ -12654,10 +13011,7 @@ function renameWorkout(t, resolved, name){
     e.name = name;
     if(e.supabaseId) cloudUpdateManualEntry(e.supabaseId, e);
   } else renameSlot(t.dayKey);
-  (resolved.session.exercises || []).forEach(ex=>{
-    const was = state.progression[ownLiftKey(old, ex.key)];
-    if(was && !state.progression[ownLiftKey(name, ex.key)]) saveExerciseTarget(ex.key, {...was}, name);
-  });
+  carryLiftNumbers(old, name, Object.fromEntries((resolved.session.exercises || []).map(ex=> [ex.key, ex])));
 }
 // What a typed exercise name is: one of the app's lifts (in either language), with its own name, demo and
 // numbers -- or the user's own, by that name.
@@ -12692,10 +13046,7 @@ function usedExerciseName(raw){
 // they were logged with.)
 function renameExercises(t, resolved, renames){
   const title = resolved.session.en.title;
-  Object.entries(renames).forEach(([from, to])=>{
-    const was = state.progression[ownLiftKey(title, from)];
-    if(was && !state.progression[ownLiftKey(title, to.key)]) saveExerciseTarget(to.key, {...was}, title);
-  });
+  carryLiftNumbers(title, title, renames);
   if(t.kind==='entry' || !Array.isArray(resolved.session.exercises)) return;
   const list = resolved.session.exercises.map(e=>{
     const to = renames[e.key];
@@ -12729,7 +13080,10 @@ function openLogPerformanceFor(logTarget, mode){
   document.getElementById('logPerfNameSection').hidden = !canRename;
   document.getElementById('logPerfNameInput').value = canRename ? ST(resolved.session).title : '';
   state._activeExtraId = (isToday && logTarget.kind==='extra') ? logTarget.id : null;
-  const eff = resolved.session;
+  // Correcting what was logged: exercises can be added, swapped and removed -- kept here until it's saved.
+  if(mode!=='revisit' || !logEdit || !logEdit.keep || logEdit.target!==logTargetKey(logTarget)) logEdit = null;
+  if(logEdit) logEdit.keep = false;
+  const eff = logEdit ? {...resolved.session, exercises: logEdit.list} : resolved.session;
   // Recording today's interval workout still means actually running its timer.
   if(eff.t==='interval' && mode==='record'){ openIntervalTimer(state._activeExtraId); return; }
   state._pendingSession = eff;
@@ -12740,23 +13094,27 @@ function openLogPerformanceFor(logTarget, mode){
   // (Only a list that's entirely the user's -- a plan workout with a swapped exercise keeps its
   // Change exercises button instead.)
   const building = mode==='record' && logTarget.kind!=='entry' && Array.isArray(eff.exercises) && eff.exercises.every(e=>!e.fromPlan);
-  const draft = mode==='record' ? loadLogPerfDraft(logTarget) : null;
+  const draft = mode==='record' ? loadLogPerfDraft(logTarget) : logEdit ? logEdit.draft : null;
   // The order the exercises were dragged into for this workout -- or, reopening one already logged, the
   // order they were done in. (The workout itself keeps its own order for next time.)
   if(exercises && draft && draft.order) exercises = inExerciseOrder(exercises, draft.order);
-  else if(exercises && perf && Array.isArray(perf.exercises)) exercises = inExerciseOrder(exercises, perf.exercises.map(p=>p.key));
+  else if(exercises && perf && Array.isArray(perf.exercises)) exercises = inExerciseOrder(exercises, perf.exercises.map(p=>p.key||p.name));
   logPerfBuilding = building;
+  const fixing = mode==='revisit' && resolved.completed && !!perf && Array.isArray(exercises) && eff.t==='strength';
+  document.getElementById('logPerfTitleLabel').textContent = fixing ? STR[state.lang].editDayTitle.replace('{day}', dayTitle(logTarget.dayKey)) : STR[state.lang].logPerfTitle;
+  document.getElementById('logPerfDidLabel').hidden = document.getElementById('logPerfEditNote').hidden = !fixing;
+  document.getElementById('saveLogPerf').textContent = STR[state.lang][fixing ? 'saveChangesBtn' : 'saveWorkoutBtn'];
   document.getElementById('logPerfChangeExercisesBtn').hidden = !(exercises && mode==='record' && logTarget.kind!=='entry' && !building);
   // Any lifting workout being done can take another exercise (waiting for a machine, or feeling good):
   // just for today -- see addLiveExercise.
   const canAdd = mode==='record' && logTarget.kind!=='entry' && Array.isArray(exercises);
-  document.getElementById('logPerfAddExercise').hidden = !canAdd;
+  document.getElementById('logPerfAddExercise').hidden = !canAdd && !fixing;
   document.getElementById('logPerfLiveEmpty').hidden = !(building && exercises && !exercises.length);
   document.getElementById('logPerfAddTop').hidden = !(canAdd && exercises.length); // (none yet: the box is right there)
   document.getElementById('logPerfTopRow').hidden = document.getElementById('logPerfAddTop').hidden && document.getElementById('logPerfChangeExercisesBtn').hidden;
   document.getElementById('logPerfAddHead').hidden = !(canAdd && exercises.length);
   lightAddBox(false);
-  if(canAdd){ fillExerciseNameList(); document.getElementById('logPerfAddExerciseInput').placeholder = STR[state.lang].liveAddPlaceholder; }
+  if(canAdd || fixing){ fillExerciseNameList(); document.getElementById('logPerfAddExerciseInput').placeholder = STR[state.lang].liveAddPlaceholder; }
   const exercisesListEl = document.getElementById('logPerfExercisesList');
   logPerfSetChecks = {};
   logPerfRowEx = {};
@@ -12790,20 +13148,21 @@ function openLogPerformanceFor(logTarget, mode){
         + (ssLab && ssLab.first ? `<div class="ss-head">${escapeHtml(STR[state.lang].supersetHead.replace('{g}', ssLab.group))}${termBtn('superset')}</div>` : '')
         + swapDoneOver(ex, exIdx);
       const t = getExerciseTarget(ex, state.intensityIdx);
-      const loggedEx = perf && perf.exercises ? perf.exercises.find(p=>p.key===ex.key && !p.swappedFor) : null;
+      const loggedEx = perf && perf.exercises ? perf.exercises.find(p=>(p.key||p.name)===ex.key && !p.swappedFor) : null;
       const loggedSets = loggedEx && Array.isArray(loggedEx.sets) && loggedEx.sets.length ? loggedEx.sets : null;
       // Not logged yet: a lift the user added themselves starts from what they did last time -- every
       // set's weight and reps. (The plan's own lifts start from their progressed target, or their pyramid.)
       // (One added while doing a workout starts from the last time it was done in any workout.)
       const dayBefore = dateKey(new Date(parseDateKey(logTarget.dayKey).getTime() - 86400000));
       // (Its numbers keep last time's sets too, so they're still there after the lift or workout is renamed.)
-      const lastSets = !loggedSets && !ex.fromPlan && !ex.pyramid && !ex.bodyweight ? (ex.kept ? ex.loggedSets : lastLoggedSets(ex.key, dayBefore, ex.ownOf)) || ex.loggedSets || (ex.live ? lastLoggedSets(ex.key, dayBefore) : null) : null;
+      // (Its sets planned for the day come first: see plannedSetsFor.)
+      const lastSets = !loggedSets && ex.planned ? ex.loggedSets : !loggedSets && !ex.fromPlan && !ex.pyramid && !ex.bodyweight ? (ex.kept ? ex.loggedSets : lastLoggedSets(ex.key, dayBefore, ex.ownOf)) || ex.loggedSets || (ex.live ? lastLoggedSets(ex.key, dayBefore) : null) : null;
       // What was already typed for it in this workout (kept through a re-render or the app closing).
       const draftEx = draft && draft.ex[ex.key];
       const setCount = draftEx ? Math.max(1, draftEx.done.length) : loggedSets ? loggedSets.length : lastSets ? Math.min(LOG_PERF_MAX_SETS, lastSets.length) : ((loggedEx && loggedEx.setCount) || ex.sets || 1);
       // A workout that's already been logged reopens showing what was actually done -- every set
       // ticked, with its real weight/reps -- instead of the plan's suggested targets.
-      logPerfSetChecks[ex.key] = draftEx ? draftEx.done.slice(0, setCount) : new Array(setCount).fill(!!loggedEx);
+      logPerfSetChecks[ex.key] = draftEx ? draftEx.done.slice(0, setCount) : new Array(setCount).fill(!!loggedEx || !!logEdit);
       while(logPerfSetChecks[ex.key].length < setCount) logPerfSetChecks[ex.key].push(false);
       const shownEx = {...ex, sets: setCount};
       // ("Sets" beside them: what − and + change.)
@@ -12813,14 +13172,17 @@ function openLogPerformanceFor(logTarget, mode){
           <button type="button" class="set-stepper-btn" data-step="1" title="${escapeHtml(STR[state.lang].addSetTitle)}" aria-label="${escapeHtml(STR[state.lang].addSetTitle)}">+</button>
         </span>`;
       // Editing a workout of the user's own: each exercise's name can change too.
-      const renameBtn = canRename && !ex.fromPlan ? `<button type="button" class="ex-rename-btn" data-rename-ex title="${escapeHtml(STR[state.lang].renameExerciseTitle)}" aria-label="${escapeHtml(STR[state.lang].renameExerciseTitle)}">${ICONS.pencil}</button>` : '';
-      const renameBox = renameBtn ? `<input type="text" class="text-input ex-rename-input" data-rename-input maxlength="60" autocomplete="off" enterkeyhint="done" value="${escapeHtml(ex.name)}" hidden>` : '';
+      // (Being done, or being corrected: under its ⋯, with swapping and removing it.)
+      const own = !ex.fromPlan && !ex.kept, ownMenu = !picking && (canAdd && own || fixing);
+      const canName = own && (building || canRename);
+      const renameBox = canName ? `<input type="text" class="text-input ex-rename-input" data-rename-input maxlength="60" autocomplete="off" enterkeyhint="done" value="${escapeHtml(ex.name)}" hidden>` : '';
       // The plan's exercises: ⋯ to swap one or take it out of today's workout, right here (see exMorePanelHtml).
-      const moreHtml = canAdd && ex.fromPlan ? `<button type="button" class="ex-more-btn" data-ex-more title="${escapeHtml(STR[state.lang].exMoreTitle)}" aria-label="${escapeHtml(STR[state.lang].exMoreTitle)}" aria-expanded="${!!(logExMore && logExMore.key===ex.key)}">⋯</button>` : '';
-      const morePanel = canAdd && ex.fromPlan && logExMore && logExMore.key===ex.key ? exMorePanelHtml(ex) : '';
+      const moreHtml = ownMenu ? exDotsHtml() : canAdd && ex.fromPlan ? `<button type="button" class="ex-more-btn" data-ex-more title="${escapeHtml(STR[state.lang].exMoreTitle)}" aria-label="${escapeHtml(STR[state.lang].exMoreTitle)}" aria-expanded="${!!(logExMore && logExMore.key===ex.key)}">⋯</button>` : '';
+      const morePanel = ownMenu ? exMenuHtml({rename: canName, remove: exercises.length>1}) + (logExMore && logExMore.key===ex.key && logExMore.swap ? exSwapHtml(ex.key) : '')
+        : canAdd && ex.fromPlan && logExMore && logExMore.key===ex.key ? exMorePanelHtml(ex) : '';
       // The header: the lift's name with its sets beside it (or under it when they don't fit), and Sets − + ⋯
       // on the right -- dropping to a line of their own when there's no room, so nothing runs off a phone.
-      const headHtml = `<div class="exercise-log-name"><div class="ex-head-l">${picking ? delBoxHtml(ex) : dragHtml + exerciseDemoBtn(ex.key, ex.name)}<div class="ex-head-t">${ssTagHtml(ssLab)}${escapeHtml(ex.name)}${picking ? '' : renameBtn} <span class="ex-rx">${fmtExercisePrescription(shownEx)}</span></div></div>${picking ? '' : `<div class="ex-head-r">${stepperHtml}${moreHtml}</div>`}</div>`;
+      const headHtml = `<div class="exercise-log-name"><div class="ex-head-l">${picking ? delBoxHtml(ex) : dragHtml + exerciseDemoBtn(ex.key, ex.name)}<div class="ex-head-t">${ssTagHtml(ssLab)}${escapeHtml(ex.name)} <span class="ex-rx">${fmtExercisePrescription(shownEx)}</span></div></div>${picking ? '' : `<div class="ex-head-r">${stepperHtml}${moreHtml}</div>`}</div>`;
       if(ex.bodyweight && !ex.hold){
         return `${ssHead}<div class="exercise-log-row bodyweight${ssLab ? ' ss-member' : ''}${delRowClass(ex)}" data-exercise-key="${escapeHtml(ex.key)}">
           ${headHtml}
@@ -12882,20 +13244,27 @@ function openLogPerformanceFor(logTarget, mode){
       });
       if(!ex.bodyweight || ex.hold) rowEl.querySelectorAll('.set-check-dot').forEach(dot=> wireSetCheckDot(dot, rowEl, ex));
       const more = rowEl.querySelector('[data-ex-more]');
-      if(more) more.addEventListener('click', e=>{ e.stopPropagation(); logExMore = logExMore && logExMore.key===ex.key ? null : {key: ex.key, swap: false}; saveLogPerfDraft(); rerenderLogPerf(); });
+      const menu = rowEl.querySelector('.ex-menu'), swapBox = rowEl.querySelector('.ex-swap');
+      if(menu){
+        more.addEventListener('click', e=>{ e.stopPropagation(); toggleExMenu(rowEl); });
+        menu.querySelectorAll('[data-ex-act]').forEach(btn=> btn.addEventListener('click', e=>{
+          e.stopPropagation(); closeExMenus();
+          const act = btn.getAttribute('data-ex-act');
+          if(act==='rename'){ const box = rowEl.querySelector('[data-rename-input]'); box.hidden = false; box.focus(); box.select(); }
+          else exMoreAction(ex, act);
+        }));
+        if(swapBox) wireExSwap(swapBox, to=> exMoreAction(ex, 'pick', to), ()=> exMoreAction(ex, 'cancel'));
+      } else if(more) more.addEventListener('click', e=>{ e.stopPropagation(); logExMore = logExMore && logExMore.key===ex.key ? null : {key: ex.key, swap: false}; saveLogPerfDraft(); rerenderLogPerf(); });
       rowEl.querySelectorAll('.ex-more-panel [data-ex-act]').forEach(btn=> btn.addEventListener('click', e=>{ e.stopPropagation(); exMoreAction(ex, btn.getAttribute('data-ex-act'), btn.getAttribute('data-ex-alt')); }));
       refreshLogPerfRowState(rowEl, ex);
       logPerfRowEx[ex.key] = ex;
       if(!ex.bodyweight || ex.hold) updateLogPerfPrescriptionLabel(rowEl, ex);
-      const renameBtnEl = rowEl.querySelector('[data-rename-ex]'), renameBoxEl = rowEl.querySelector('[data-rename-input]');
-      if(renameBtnEl) renameBtnEl.addEventListener('click', e=>{
-        e.stopPropagation();
-        renameBoxEl.hidden = false;
-        renameBoxEl.focus(); renameBoxEl.select();
-      });
+      const renameBoxEl = rowEl.querySelector('[data-rename-input]');
       if(renameBoxEl){
         renameBoxEl.addEventListener('click', e=> e.stopPropagation());
         renameBoxEl.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); renameBoxEl.blur(); } });
+        // (While it's being done the new name goes in at once; correcting one, when it's saved.)
+        if(mode==='record') renameBoxEl.addEventListener('change', ()=> renameWhileDoing(ex, renameBoxEl.value));
       }
       // Tapping anywhere on an exercise -- its name, sets, or the weight/reps fields -- picks it
       // as the one being worked on right now, regardless of what order the list shows.
@@ -13077,6 +13446,13 @@ function loadLogPerfDraft(t){
 function clearLogPerfDraft(){ try{ localStorage.removeItem(LOG_DRAFT_KEY); }catch(e){} }
 ['input','click'].forEach(type=> document.getElementById('logPerfExercisesList').addEventListener(type, ()=> setTimeout(saveLogPerfDraft, 0)));
 ['input','click','change'].forEach(type=> document.getElementById('logPerfSwimFields').addEventListener(type, ()=> setTimeout(saveSwimDraft, 0)));
+// ...and one that's done, its exercises corrected: the workout as it's shown for that day, with this list.
+function setLoggedExercises(t, resolved, list){
+  if(t.kind==='extra'){ setSessionExercises(t, list); return; }
+  const date = parseDateKey(t.dayKey), slot = getRawDaySlot(date), p = {...sessionSnapshot(resolved.session), exercises: list};
+  writeDaySlot(date, {p, c: slot.c, completed: slot.completed, isCustom: true});
+  cloudSavePlannedSession(t.dayKey, p);
+}
 // The workout's own exercise list, changed while it's being done (saved with the workout, so it's
 // there on another device or after a restart).
 function setSessionExercises(t, list){
@@ -13117,7 +13493,7 @@ function ownExerciseList(t){
   const r = resolveLogTarget(t);
   if(!r || !r.session) return null;
   if(Array.isArray(r.session.exercises)) return r.session.exercises.map(ex=> ({...ex}));
-  return (exercisesForSession(r.session, parseDateKey(t.dayKey)) || []).map(ex=>{ const c = {...ex}; delete c.swappedFrom; delete c.pyramid; delete c.ownOf; return c; });
+  return (exercisesForSession(r.session, parseDateKey(t.dayKey)) || []).map(savedExercise);
 }
 // Puts `ex` into a workout's list after the exercise it follows in `source` (or at the end). false if
 // it's already there.
@@ -13372,9 +13748,15 @@ function addLiveExercise(){
   if(!resolved) return;
   // One of the app's lifts (typed in either language) keeps its own name, demo and progression.
   const to = exerciseFromTyped(raw), key = to.key;
-  const list = liveExerciseList(t, resolved);
+  const fixing = state._logMode==='revisit', list = fixing ? logEditList(t, resolved) : liveExerciseList(t, resolved);
   input.value = '';
-  if(!list.some(e=>e.key===key)){
+  if(fixing && !list.some(e=> e.key===key)){
+    // Added to one that's done: as many sets as last time, to be corrected, saved with the rest.
+    const draft = captureLogPerfDraft(); delete draft.out;
+    list.push({...to, sets: 1, ...(hold ? {hold: true} : {reps: 10}), live: true});
+    setLiveAddMode(null);
+    redrawLogEdit(t, list, draft);
+  } else if(!list.some(e=>e.key===key)){
     // (A hold: its time per set instead of reps -- see Reps | Hold beside the box.)
     const added = hold ? {...to, sets: 1, hold: true, ...(EXERCISES[key] && EXERCISES[key].durationSec ? {durationSec: EXERCISES[key].durationSec} : {}), live: true}
       : {...to, sets: 1, reps: (EXERCISES[key] && EXERCISES[key].reps) || 10, live: true};
@@ -13402,14 +13784,14 @@ function addLiveExercise(){
 function liveExerciseList(t, resolved){
   const own = resolved.session.exercises;
   if(Array.isArray(own)) return own.slice();
-  return (exercisesForSession(resolved.session, parseDateKey(t.dayKey)) || []).map(ex=>{ const c = {...ex}; delete c.swappedFrom; delete c.pyramid; delete c.ownOf; return c; });
+  return (exercisesForSession(resolved.session, parseDateKey(t.dayKey)) || []).map(savedExercise);
 }
 // Redraws the workout being done after its exercises changed, keeping what was typed (the sets through
 // the draft; the notes and where the sheet was scrolled to, here).
 function rerenderLogPerf(){
   const panel = document.querySelector('#logPerfOverlay .sheet-panel'), scroll = panel.scrollTop;
   const notes = document.getElementById('logPerfNotesInput').value;
-  openLogPerformanceFor(state._logTarget, 'record');
+  openLogPerformanceFor(state._logTarget, state._logMode==='revisit' ? 'revisit' : 'record');
   document.getElementById('logPerfNotesInput').value = notes;
   panel.scrollTop = scroll;
 }
@@ -13454,12 +13836,72 @@ function exMorePanelHtml(ex){
       <button type="button" class="btn-text" data-ex-act="cancel">${escapeHtml(L.wpCancel)}</button>
     </div>`;
 }
+// ---- Correcting a workout that's done: its exercises ----
+// The list as it's being changed, with what's typed in the boxes -- nothing is saved until Save, and closing the
+// sheet leaves the workout as it was. {target, list, draft, keep: carry it into the next redraw}
+let logEdit = null;
+function logEditList(t, resolved){ return logEdit ? logEdit.list.slice() : liveExerciseList(t, resolved); }
+function redrawLogEdit(t, list, draft){
+  const name = document.getElementById('logPerfNameInput').value, time = readHmsMinutes('logPerfTime'), names = {};
+  document.querySelectorAll('#logPerfExercisesList [data-rename-input]').forEach(b=>{ if(!b.hidden) names[b.closest('.exercise-log-row').getAttribute('data-exercise-key')] = b.value; });
+  logEdit = {target: logTargetKey(t), list, draft, keep: true};
+  rerenderLogPerf();
+  document.getElementById('logPerfNameInput').value = name;
+  writeHmsMinutes('logPerfTime', time);
+  document.querySelectorAll('#logPerfExercisesList .exercise-log-row').forEach(r=>{ const v = names[r.getAttribute('data-exercise-key')], b = r.querySelector('[data-rename-input]'); if(v!=null && b){ b.hidden = false; b.value = v; } });
+}
+function logEditAction(ex, act, to){
+  const L = STR[state.lang], t = state._logTarget, resolved = resolveLogTarget(t), draft = captureLogPerfDraft();
+  delete draft.out;
+  const list = logEditList(t, resolved), i = list.findIndex(e=> e.key===ex.key), before = {list: list.slice(), draft: JSON.parse(JSON.stringify(draft))};
+  if(act==='cancel' || act==='swap'){ logExMore = act==='swap' ? {key: ex.key, swap: true} : null; redrawLogEdit(t, list, draft); if(act==='swap') focusSwapBox(); return; }
+  if(i<0) return;
+  const undo = ()=>{ if(!document.getElementById('logPerfOverlay').hidden && state._logMode==='revisit' && logTargetKey(state._logTarget)===logTargetKey(t)) redrawLogEdit(t, before.list, before.draft); };
+  logExMore = null;
+  if(act==='remove'){
+    if(list.length<2) return;
+    list.splice(i, 1);
+    delete draft.ex[ex.key]; draft.order = draft.order.filter(k=> k!==ex.key);
+    redrawLogEdit(t, list, draft);
+    showToastWithUndo(L.exTakenOut.replace('{name}', ()=> ex.name), undo);
+  } else if(act==='pick' && to){
+    if(list.some(e=> e!==list[i] && sameLift(e.key, to.key))){ showToast(L.exAlreadyIn.replace('{name}', ()=> exName(to))); return; }
+    const hold = guessHold(exName(to)), typed = draft.ex[ex.key];
+    list[i] = {...(ex.fromPlan && exerciseDef(to.key) ? {...exerciseFromKey(to.key, ex)} : to), sets: typed.done.length, ...(hold ? {hold: true} : {reps: ex.reps || 10}), ...(list[i].superset ? {superset: list[i].superset} : {}), live: true};
+    // (Logged under the wrong name, usually: its sets stay as typed.)
+    delete draft.ex[ex.key];
+    if(typed.sets.length && !!ex.hold===hold && !list[i].bodyweight) draft.ex[to.key] = typed;
+    draft.order = draft.order.map(k=> k===ex.key ? to.key : k);
+    redrawLogEdit(t, list, draft);
+    showToastWithUndo(L.exSwappedPlain.replace('{name}', ()=> exName(to)), undo);
+  }
+}
+function focusSwapBox(){ const b = document.getElementById('exSwapInput'); if(b){ const box = b.closest('.ex-swap'); if(box.scrollIntoView) box.scrollIntoView({block:'nearest'}); } }
+// One of the user's own, renamed while it's being done: the workout and what's typed for it take the new name.
+function renameWhileDoing(ex, value){
+  const t = state._logTarget, resolved = t && resolveLogTarget(t), raw = String(value || '').trim().replace(/\s+/g, ' ');
+  if(!resolved || !raw || raw===ex.name) return;
+  const to = typedExercise(raw), list = liveExerciseList(t, resolved);
+  if(to.key!==ex.key && list.some(e=> sameLift(e.key, to.key))){ showToast(STR[state.lang].exAlreadyIn.replace('{name}', ()=> exName(to))); return; }
+  saveLogPerfDraft();
+  renameExercises(t, resolved, {[ex.key]: to});
+  const d = loadLogPerfDraft(t);
+  if(d && to.key!==ex.key){
+    if(d.ex[ex.key]){ d.ex[to.key] = d.ex[ex.key]; delete d.ex[ex.key]; }
+    if(d.order) d.order = d.order.map(k=> k===ex.key ? to.key : k);
+    if(d.out) d.out = d.out.map(o=> o.by===ex.key ? {...o, by: to.key} : o);
+    try{ localStorage.setItem(LOG_DRAFT_KEY, JSON.stringify(d)); }catch(e){}
+  }
+  rerenderLogPerf();
+}
+// alt: a key of the app's lifts, or -- for one of the user's own -- the exercise picked or typed.
 function exMoreAction(ex, act, alt){
+  if(state._logMode==='revisit'){ logEditAction(ex, act, alt); return; }
   const L = STR[state.lang], t = state._logTarget, resolved = t && resolveLogTarget(t);
   if(!resolved) return;
   saveLogPerfDraft();
   if(act==='cancel'){ logExMore = null; rerenderLogPerf(); return; }
-  if(act==='swap'){ logExMore = {key: ex.key, swap: true}; rerenderLogPerf(); return; }
+  if(act==='swap'){ logExMore = {key: ex.key, swap: true}; rerenderLogPerf(); focusSwapBox(); return; }
   if(act==='every'){
     logExMore = null;
     openWorkoutPreview(t.dayKey, t.kind==='extra' ? {kind:'extra', id:t.id} : {kind:'primary'}, {fromLog:true, change:true});
@@ -13475,6 +13917,15 @@ function exMoreAction(ex, act, alt){
   if(act==='remove'){
     if(before.length<2) return; // (a workout keeps at least one)
     deleteExercises(t.dayKey, resolved.session, [{...before[i], name: ex.name}], ()=>{ setSessionExercises(t, before.filter((_, j)=> j!==i)); rerenderLogPerf(); }, restore);
+  } else if(act==='pick' && alt && typeof alt==='object'){
+    // One of the user's own: whatever took its place, for as many sets, its reps, and that one's last weights.
+    if(before.some(e=> e!==before[i] && sameLift(e.key, alt.key))){ showToast(L.exAlreadyIn.replace('{name}', ()=> exName(alt))); return; }
+    const list = before.slice(), hold = guessHold(exName(alt)), was = before[i];
+    list[i] = {...alt, sets: was.sets || 1, ...(hold ? {hold: true} : {reps: was.reps || 10}), ...(was.superset ? {superset: was.superset} : {}), live: true};
+    const kept = keepSwappedSets(t, ex, alt.key);
+    setSessionExercises(t, list);
+    rerenderLogPerf();
+    showToastWithUndo(L[!kept ? 'exSwappedToast' : kept===1 ? 'exSwappedKeptOne' : 'exSwappedKept'].replace('{name}', ()=> exName(alt)).replace('{ex}', ()=> ex.name).replace('{n}', kept), restore);
   } else if(act==='pick' && alt){
     const list = before.slice();
     list[i] = swappedForDay({...before[i], name: ex.name}, alt);
@@ -13699,7 +14150,7 @@ document.getElementById('logPerfAddSuggest').addEventListener('click', e=>{
 function closeLogPerformance(){
   stopRest();
   stopWorkoutClock(); // the start time is kept -- reopening the same workout carries on counting
-  document.getElementById('logPerfOverlay').hidden = true; logExMore = null; logDelPick = null; stopHoldWatch(false);
+  document.getElementById('logPerfOverlay').hidden = true; logExMore = null; logDelPick = null; logEdit = null; stopHoldWatch(false);
   document.getElementById('recordBtn').classList.remove('recording');
   renderHome();
 }
@@ -13829,7 +14280,7 @@ document.getElementById('saveLogPerf').addEventListener('click', function(){
     return;
   }
   const target = getProgressionTarget(eff, state.intensityIdx);
-  const logged = {};
+  const logged = {}, editedList = logEdit && state._logMode==='revisit' ? logEdit.list : null;
   const exercises = exercisesForSession(eff, parseDateKey(logTarget.dayKey));
   // Exercises renamed (Edit, on a workout of the user's own). A name left empty, unchanged, or one
   // another exercise here already has keeps the old one.
@@ -13879,7 +14330,8 @@ document.getElementById('saveLogPerf').addEventListener('click', function(){
       // A lift the user added themselves follows their own program: its numbers become exactly what
       // they just did (shown on the workout, and where the next one starts), with no automatic jump.
       // (In a workout of their own, just in that workout -- see ownLiftKey.)
-      if(!ex.fromPlan && top.weight>0) saveExerciseTarget(key, {...(liftTargetOf(ex)||{}), weight: top.weight, reps: top.reps, sets: sets.map(x=> ({weight: x.weight, reps: x.reps}))}, ex.ownOf);
+      // (Correcting one from before the last time it was done: the last time stays where the next one starts.)
+      if(!ex.fromPlan && top.weight>0 && !(state._logMode==='revisit' && liftDoneAfter(key, logTarget.dayKey, ex.ownOf))) saveExerciseTarget(key, {...(liftTargetOf(ex)||{}), weight: top.weight, reps: top.reps, sets: sets.map(x=> ({weight: x.weight, reps: x.reps}))}, ex.ownOf);
       return {key, name: loggedName(oldKey, ex), weight: top.weight, reps: top.reps, sets, pyramid: !!ex.pyramid, own: !ex.fromPlan};
     });
     // Sets done of one that was then swapped out: kept, before the one that took its place.
@@ -13981,13 +14433,16 @@ document.getElementById('saveLogPerf').addEventListener('click', function(){
     // The watch's copy, held while this waited to be saved, comes in now (and is matched to it).
     setTimeout(()=>{ syncHealth({force: true}); if(strava.connected) importStravaActivities(); }, 0);
   }
-  document.getElementById('logPerfOverlay').hidden = true; logExMore = null; logDelPick = null; stopHoldWatch(false);
+  document.getElementById('logPerfOverlay').hidden = true; logExMore = null; logDelPick = null; logEdit = null; stopHoldWatch(false);
   if(!resolved){ startWorkout(logged); return; }
   // A new name (left empty, it keeps the old one).
+  if(editedList){
+    if(logTarget.kind!=='entry') setLoggedExercises(logTarget, resolved, editedList);
+  }
   const newName = !document.getElementById('logPerfNameSection').hidden ? document.getElementById('logPerfNameInput').value.trim().replace(/\s+/g, ' ') : '';
   const renamedTo = newName && newName!==ST(resolved.session).title ? newName : '';
   const renamedExercises = Object.keys(exRenames).length>0;
-  if(renamedExercises) renameExercises(logTarget, resolved, exRenames);
+  if(renamedExercises) renameExercises(logTarget, resolveLogTarget(logTarget) || resolved, exRenames);
   if(renamedTo) renameWorkout(logTarget, resolveLogTarget(logTarget) || resolved, renamedTo);
   storeLoggedPerformance(logTarget, resolved, logged);
   // Recording today's workout is still the full Record flow (streak, Summary, review, progression).
@@ -14540,6 +14995,13 @@ function weekPlanMetaHtml(weekIdx){
   const phase = deload ? L.planWeekRecovery : L.planWeekBuild;
   return `<span class="week-block-meta"><span class="nowrap">${phase}${termBtn(deload ? 'deload' : 'build')}</span>${mi>0 ? ` <span class="nowrap">· ${+mi.toFixed(1)} mi</span>` : ''}</span>`;
 }
+// A sheet opened as the finger lifts is under it when the phone sends that same tap's click: it would press
+// whatever the sheet has there (Edit, say). So that click goes nowhere.
+function swallowTap(){
+  const stop = e=>{ if(e.isTrusted){ e.preventDefault(); e.stopPropagation(); } }, on = ['mousedown', 'mouseup', 'click'];
+  on.forEach(k=> document.addEventListener(k, stop, true));
+  setTimeout(()=> on.forEach(k=> document.removeEventListener(k, stop, true)), 350);
+}
 function weekRangeLabel(weekIdx){
   const L = STR[state.lang];
   if(weekIdx===0) return L.weekViewTitle;
@@ -14567,6 +15029,9 @@ function planListRowHtml(weekIdx, i, date){
   // ...and a run + lift day's lifting workout, under its run.
   const liftX = planLiftFor(date), lift = liftX && (planLiftExtra(dd.key, liftX) || {session: liftX, completed: false});
 
+  // ...and any other workout added to the day.
+  const others = dd.extraWorkouts.filter(w=> w.session && w.session.t!=='class' && !isStretch(w) && !(lift && w===lift));
+
   // "Done" is a plain green dot now, matching the same minimal dot language Home's week strip and
   // the Calendar month grid already use -- it used to be a separate checkmark badge sitting right
   // next to a red "has a logged entry" dot, which was redundant once a logged workout promotes
@@ -14587,8 +15052,8 @@ function planListRowHtml(weekIdx, i, date){
     <div class="prow-body">
       <div class="prow-pill ${eff.t==='rest'?'rest':''}">
         <div class="prow-pill-main">
-          <span class="prow-title">${effL.title}</span>
-          ${effL.detail ? `<span class="prow-detail">${effL.detail}</span>` : ''}
+          <span class="prow-title">${escapeHtml(effL.title)}</span>
+          ${effL.detail ? `<span class="prow-detail">${escapeHtml(effL.detail)}</span>` : ''}
         </div>
         <div class="prow-pill-side">
           ${todayTag}${statusBit}
@@ -14596,6 +15061,7 @@ function planListRowHtml(weekIdx, i, date){
         </div>
       </div>
       ${lift ? (()=>{ const xL = ST(lift.session); return `<div class="prow-class prow-lift ${lift.completed?'done':''}">${ICONS.strength}<span>${escapeHtml(xL.title)}</span><span class="prow-class-t">${escapeHtml((xL.detail||'').split(' · ')[0])}</span></div>`; })() : ''}
+      ${others.map(w=> `<div class="prow-class prow-extra ${w.completed?'done':''}" data-extra-id="${escapeHtml(w.id)}">${ICONS[w.session.t] || ICONS.strength}<span>${escapeHtml(ST(w.session).title)}</span></div>`).join('')}
       ${classes.map(it=>{ const cL = ST(it.session); return `<div class="prow-class ${it.done?'done':''}">${ICONS.class}<span>${escapeHtml(cL.title)}</span><span class="prow-class-t">${escapeHtml((cL.detail||'').split(' · ')[0])}</span></div>`; }).join('')}
     </div>
     <button type="button" class="prow-add" title="${L.planAddWorkoutLabel}">${ICONS.plus}<span>${L.planAddWorkoutLabel}</span></button>
@@ -14707,6 +15173,7 @@ function setupDayRowInteraction(wrap){
         if(i===targetIdx) break;
       }
     }
+    let onExtra = null; // (one of the workouts listed under the day's, tapped)
     function onMove(e){
       const dx = e.clientX-startX, dy = e.clientY-startY;
       if(!dragging){
@@ -14758,17 +15225,21 @@ function setupDayRowInteraction(wrap){
       const wasMoved = moved;
       endDrag(true);
       if(wasDragging || wasMoved) return;
+      swallowTap();
       // A plain tap (no hold, no movement) previews a future workout, and otherwise opens Day Detail
       // -- the only way to move a day is a genuine press-and-hold drag now.
       const date = allPlanDates()[idx];
       const dd = getDayData(date);
-      if(dd.isFuture && dd.p.t!=='rest') openWorkoutPreview(dateKey(date));
+      if(dd.isFuture && onExtra) openWorkoutPreview(dateKey(date), {kind:'extra', id: onExtra});
+      else if(dd.isFuture && dd.p.t!=='rest') openWorkoutPreview(dateKey(date));
       else openDayDetail(dateKey(date));
     }
     function onCancel(){ endDrag(false); }
 
     row.addEventListener('pointerdown', (e)=>{
       if(e.target.closest('button, .chip')) return;
+      const x = e.target.closest('[data-extra-id]');
+      onExtra = x ? x.getAttribute('data-extra-id') : null;
       startX = e.clientX; startY = e.clientY; lastY = e.clientY; moved = false;
       if(draggable){
         timer = setTimeout(()=>{
@@ -15625,9 +16096,14 @@ function ssTagHtml(lab){ return lab ? `<em class="ss-tag">${lab.label}</em>` : '
 
 /* ---------------- day detail sheet ---------------- */
 // tappable: each lift opens its numbers to edit (the Today card).
-function exerciseListHtml(session, date, tappable){
-  const exercises = exercisesForSession(session, date);
-  if(!exercises) return '';
+// (perf: what was logged for it -- one planned set by set shows what was done, once it is.)
+function exerciseListHtml(session, date, tappable, perf){
+  const all = exercisesForSession(session, date);
+  if(!all) return '';
+  const exercises = all.map(ex=>{
+    const did = ex.planned && perf && Array.isArray(perf.exercises) && perf.exercises.find(e=> sameLift(e.key, ex.key) && !e.swappedFor && Array.isArray(e.sets) && e.sets.length);
+    return did ? {...ex, sets: did.sets.length, reps: did.reps || ex.reps, loggedSets: did.sets, ...(did.hold && did.sec ? {durationSec: did.sec} : {})} : ex;
+  });
   const ss = supersetLabels(exercises), tipped = {};
   return `<ul class="r-exercise-list">${exercises.map((ex, i)=>{
     const t = !ex.bodyweight && ex.durationSec==null && !ex.hold ? getExerciseTarget(ex, state.intensityIdx) : null;
@@ -15656,8 +16132,8 @@ function planRowHtml(dd, status){
       <span class="stpill ${status}">${pillIcon}${pillText}</span>
     </div>
     <div class="r-sessions">
-      <div class="r-sess-line">${TYPE_ICON[dd.p.t]}<b>${effL.title}${effL.detail?', '+effL.detail:''}</b></div>
-      ${exerciseListHtml(dd.p, dd.date)}
+      <div class="r-sess-line">${TYPE_ICON[dd.p.t]}<b>${escapeHtml(effL.title)}${effL.detail?', '+escapeHtml(effL.detail):''}</b></div>
+      ${exerciseListHtml(dd.p, dd.date, false, dd.completed ? (resolveLogTarget(primaryLogTarget(dd)) || {}).performance : null)}
       ${runBreakdownHtml(dd.p)}
     </div>`;
 }
@@ -15724,6 +16200,10 @@ function openWorkoutPreview(dayKey, target, opts){
   }
   renderWorkoutPreview();
   if(!wp) return;
+  if(opts && (opts.tuneKey || opts.change)){
+    const t = wpTarget(), res = resolveLogTarget(t);
+    if(!wp.fromLog && planEditable(t, res) && !res.completed){ wp = null; openWorkoutEdit(t, opts.tuneKey); return; }
+  }
   document.getElementById('wpSkipWorkoutBtn').hidden = wp.fromLog;
   document.getElementById('wpDayOptionsBtn').hidden = wp.fromLog;
   document.getElementById('workoutPreviewOverlay').hidden = false;
@@ -15768,6 +16248,15 @@ function exerciseRxText(ex){
   }
   return text;
 }
+function wpTarget(){ return {dayKey: wp.dayKey, kind: wp.target.kind, id: wp.target.id || null}; }
+// One of the user's own lifts, every set of it (see setsLine).
+function ownRxText(ex){
+  if(ex.bodyweight && !ex.loggedSets) return exerciseRxText(ex);
+  const t = ex.hold || ex.bodyweight || ex.loggedSets ? null : getExerciseTarget(ex, state.intensityIdx);
+  return setsLine(ex.loggedSets || Array.from({length: Number(ex.sets) || 1}, ()=> ex.hold ? {sec: ex.durationSec} : {weight: t && t.weight, reps: ex.reps}), ex.hold);
+}
+document.getElementById('wpEditBtn').addEventListener('click', ()=>{ if(wp) openWorkoutEdit(wpTarget()); });
+document.getElementById('wpCopyBtn').addEventListener('click', ()=>{ if(wp) openCopyMove(wp.dayKey); });
 function renderWorkoutPreview(){
   const L = STR[state.lang];
   const date = parseDateKey(wp.dayKey);
@@ -15814,7 +16303,17 @@ function renderWorkoutPreview(){
     coachEl.innerHTML = (coach ? `<p><b>${escapeHtml(coach)}</b></p>` : '')
       + `<p>${escapeHtml(LIFT_WARMUP[state.lang])}</p><p>${escapeHtml(LIFT_EFFORT[state.lang])}</p>`;
   }
-  const canEdit = wpCanEdit(r, exercises);
+  // One of the user's own: Edit changes all of it in one place, so the list below just shows it. (The plan's
+  // are changed right in the list, as before.)
+  const t = wpTarget(), own = !wp.fromLog && wp.dayKey >= dateKey(TODAY_DATE) && planEditable(t, resolveLogTarget(t)) && !resolveLogTarget(t).completed;
+  const canCopy = !wp.fromLog && !wp.change && copyableOn(wp.dayKey).length>0;
+  document.getElementById('wpActions').hidden = !own && !canCopy;
+  document.getElementById('wpEditBtn').hidden = !own;
+  document.getElementById('wpEditBtn').innerHTML = `${ICONS.pencil}<span>${escapeHtml(L.editBtn)}</span>`;
+  document.getElementById('wpCopyBtn').hidden = !canCopy;
+  document.getElementById('wpCopyBtn').innerHTML = `${ICONS.copy}<span>${escapeHtml(L.copyMoveBtn)}</span>`;
+  document.getElementById('wpDayOnlyNote').hidden = !(own && exercises && exercises.some(hasPlannedWeights));
+  const canEdit = !own && wpCanEdit(r, exercises);
   document.getElementById('wpAddExercise').hidden = !canEdit;
   if(canEdit){ fillExerciseNameList(); document.getElementById('wpAddExerciseInput').placeholder = L.liveAddPlaceholder; }
   if(exercises){
@@ -15830,7 +16329,7 @@ function renderWorkoutPreview(){
         : ex.kept ? `<div class="wp-ex-note">${escapeHtml(keptAddWhere(session, L.keptInPlan))} <button class="btn-text" type="button" data-stop-keep="${escapeHtml(ex.key)}">${escapeHtml(L.keptStop)}</button></div>`
         : '';
       // A lift's numbers are tappable to set your own (a timed move has none to set).
-      const rx = ex.durationSec!=null || ex.hold
+      const rx = own ? `<div class="wp-ex-rx">${escapeHtml(ownRxText(ex))}</div>` : ex.durationSec!=null || ex.hold
         ? `<div class="wp-ex-rx">${escapeHtml(exerciseRxText(ex))}</div>`
         : `<button class="wp-ex-rx wp-rx-btn" type="button" data-tune="${i}">${escapeHtml(exerciseRxText(ex))}${ICONS.pencil}</button>`;
       // (One added for this day can be taken off again; the plan's own go through Change.)
@@ -15849,7 +16348,7 @@ function renderWorkoutPreview(){
             ${rx}
             ${ex.pyramid ? '' : extras}
           </div>
-          <button class="wp-change" type="button" data-change="${i}">${L.wpChangeBtn}</button>
+          ${own ? '' : `<button class="wp-change" type="button" data-change="${i}">${L.wpChangeBtn}</button>`}
           ${ex.pyramid ? `<div class="wp-ex-below">${extras}</div>` : ''}
         </div>`;
       return (blockStarts[i] ? '<div class="ex-block">' : '') + row + (wp.editIdx===i ? exerciseChooserHtml(ex, exercises.length) : '')
@@ -15969,7 +16468,7 @@ function wpDeleteKept(r, list, gone){
     wpSaveList(r, list.filter(ex=> !gone.includes(ex)));
     t = {dayKey, ...(wp.target || {kind:'primary', id:null})}; // (a run + lift day's workout gets its own place once it's changed)
   }, ()=>{
-    setSessionExercises(t, list.map(ex=>{ const c = {...ex}; delete c.swappedFrom; delete c.pyramid; delete c.ownOf; return c; }));
+    setSessionExercises(t, list.map(savedExercise));
     if(wp && wp.dayKey===dayKey && !document.getElementById('workoutPreviewOverlay').hidden) renderWorkoutPreview();
   });
 }
@@ -16042,7 +16541,7 @@ function exerciseChooserHtml(ex, count){
 }
 // Saves an exercise list as this one workout's own (it stops following the plan's weekly picks).
 function saveWorkoutExercises(r, list){
-  const clean = list.map(ex=>{ const c = {...ex}; delete c.swappedFrom; delete c.pyramid; delete c.ownOf; return c; });
+  const clean = list.map(savedExercise);
   if(r.planLift){
     const id = realizePlanLift(wp.dayKey, PLAN_LIFT_ID);
     wp.target = {kind:'extra', id};
@@ -16060,7 +16559,7 @@ function saveWorkoutExercises(r, list){
   cloudSavePlannedSession(wp.dayKey, p);
 }
 // An exercise as it's kept in a workout's own list (without what's worked out each time it's shown).
-function savedExercise(ex){ const c = {...ex}; delete c.swappedFrom; delete c.pyramid; delete c.ownOf; return c; }
+function savedExercise(ex){ const c = {...ex}; delete c.swappedFrom; delete c.pyramid; delete c.ownOf; if(c.planned){ delete c.planned; delete c.loggedSets; } return c; }
 // Swapped for one day: what takes ex's place in that workout. It remembers the one it replaced (insteadOf),
 // so the swap can be undone later too, with the first one's own sets and reps. Swapped back: just that one.
 function swappedForDay(ex, choice){
@@ -16305,6 +16804,10 @@ function renderDayDetail(){
       actionsHtml += `<div class="r-inline-btn" style="display:flex;align-items:center;gap:6px;color:var(--ok-icon);font-size:12px;">${ICONS.checkSm} ${L.completedTodayInline}</div>`;
     }
   }
+  // Edit (the user's own workout, or one that's been logged) and Copy or move (everything on the day).
+  const ddT = ddPending ? {dayKey: dd.key, kind:'extra', id: ddPending.id} : primaryLogTarget(dd), ddR = dd.p.t!=='rest' ? resolveLogTarget(ddT) : null;
+  const ddCanEdit = !!ddR && (ddR.completed ? !!ddR.performance : planEditable(ddT, ddR)), ddCanCopy = copyableOn(dd.key).length>0;
+  if(ddCanEdit || ddCanCopy) actionsHtml += `<div class="wp-actions">${ddCanEdit ? `<button class="btn btn-ghost" id="ddEditBtn" type="button">${ICONS.pencil}<span>${escapeHtml(L.editBtn)}</span></button>` : ''}${ddCanCopy ? `<button class="btn btn-ghost" id="ddCopyBtn" type="button">${ICONS.copy}<span>${escapeHtml(L.copyMoveBtn)}</span></button>` : ''}</div>`;
   // A run that came in from Strava (or was matched to one) links back to it right here too.
   const ddStravaId = dd.p.t!=='rest' ? stravaIdFor(primaryLogTarget(dd)) : null;
   if(ddStravaId){
@@ -16335,6 +16838,9 @@ function renderDayDetail(){
   actionsEl.innerHTML = actionsHtml;
   actionsEl.hidden = actionsHtml==='';
 
+  const ddEditBtn = document.getElementById('ddEditBtn'), ddCopyBtn = document.getElementById('ddCopyBtn');
+  if(ddEditBtn) ddEditBtn.addEventListener('click', ()=> openWorkoutEdit(ddT));
+  if(ddCopyBtn) ddCopyBtn.addEventListener('click', ()=> openCopyMove(dd.key));
   const ddStartBtn = document.getElementById('ddStartWorkoutBtn');
   if(ddStartBtn) ddStartBtn.addEventListener('click', ()=>{ const t = ddPending ? {dayKey: dd.key, kind:'extra', id: ddPending.id} : primaryLogTarget(dd); closeDayDetail(); openLogPerformanceFor(t, 'record'); });
   const ddDeleteBtn = document.getElementById('ddDeleteWorkoutBtn');
@@ -16444,7 +16950,7 @@ function renderDayDetail(){
       </div>
       ${startOrDone}
       <button class="del" data-del-extra="${w.id}" type="button">${ICONS.trash}</button>
-      ${exerciseListHtml(w.session, dd.date)}
+      ${exerciseListHtml(w.session, dd.date, false, w.completed ? w.performance : null)}
     </div>`;
   }).join('') + (ddPending ? (()=>{
     // The day's own workout, already done, listed with the other finished ones.
@@ -16581,7 +17087,6 @@ function toggleTodayCompleted(){
 // "Plan a Workout"). The "Mark as Completed" toggle is what used to be two separate buttons.
 let manualEntryType = 'strength';
 let createMarkCompleted = true;
-let manualExercises = []; // {key, name, sets, reps} -- optional, user-built sets/reps list for a strength entry
 // Cardio is one button: tapping it picks cardio and opens the list of kinds under it (Run, Walk, Hike,
 // Bike ride); the button then says which. (Its data-type is the kind picked -- a run until another is.)
 let cardioMenuOpen = false;
@@ -16616,18 +17121,24 @@ document.addEventListener('click', e=>{
   if(!document.getElementById('manualEntryOverlay').hidden) renderManualTypeRow();
 });
 function updateCreateNameLabel(){
-  document.getElementById('createNameLabel').textContent = createMarkCompleted ? STR[state.lang].manualNameLabel : STR[state.lang].planNameLabel;
+  document.getElementById('createNameLabel').textContent = planEdit || !createMarkCompleted && state.openDayKey > dateKey(TODAY_DATE) ? STR[state.lang].logPerfNameLabel : createMarkCompleted ? STR[state.lang].manualNameLabel : STR[state.lang].planNameLabel;
 }
 function updateCreateTargetSections(){
   renderCreateLive();
+  updateCreateNameLabel();
+  { const L = STR[state.lang], future = state.openDayKey && state.openDayKey > dateKey(TODAY_DATE);
+    document.getElementById('manualEntryTitleLabel').textContent = planEdit ? L.editDayTitle.replace('{day}', dayTitle(planEdit.target.dayKey))
+      : future ? L.planDayTitle.replace('{day}', dayTitle(state.openDayKey)) : L.manualEntryTitle; }
   // "Log as you go": just a name -- everything else is filled in while the workout is being done.
+  document.getElementById('createFillNote').hidden = document.getElementById('createFillNote').hidden || createLive || manualEntryType!=='strength';
   if(createLive){
     ['manualTypeSection','manualNotesSection','manualVolumeSection','cardioLogSection','createCompletedSection','createPaceSection','createIntervalSection','createExercisesSection'].forEach(id=>{ document.getElementById(id).hidden = true; });
     return;
   }
-  document.getElementById('manualTypeSection').hidden = false;
-  document.getElementById('manualNotesSection').hidden = false;
-  const showTargets = !createMarkCompleted && (manualEntryType==='strength' || manualEntryType==='run');
+  document.getElementById('manualTypeSection').hidden = !!planEdit;
+  // (Notes are kept with a workout that's done. One planned has its description.)
+  document.getElementById('manualNotesSection').hidden = !createMarkCompleted;
+  const showTargets = !createMarkCompleted && !planEdit && (manualEntryType==='strength' || manualEntryType==='run');
   // Once a real exercise breakdown is being built, the single session-level weight x reps target
   // is redundant (and its progression data would go unused, since a structured session progresses
   // each exercise on its own) -- so it only shows while the exercise list is still empty.
@@ -16639,7 +17150,7 @@ function updateCreateTargetSections(){
   document.getElementById('createExercisesSection').hidden = manualEntryType!=='strength';
   // An interval workout is completed by actually running its timer, not by a checkbox, so the
   // usual "Mark as Completed" toggle doesn't apply here -- always plan it, never a plain log entry.
-  document.getElementById('createCompletedSection').hidden = manualEntryType==='interval';
+  document.getElementById('createCompletedSection').hidden = manualEntryType==='interval' || !!planEdit;
   // A cardio entry that's already done gets the structured Date/Duration/Distance/Pace layout
   // instead of the generic free-text Volume field -- planning a future run (not yet done) still
   // uses the simpler pace-target field above, since there's no real distance/duration to record yet.
@@ -16689,90 +17200,316 @@ function updateManualPaceDisplay(){
 ['manualDurationHInput','manualDurationMInput','manualDurationSInput','manualDistanceInput'].forEach(id=>{
   document.getElementById(id).addEventListener('input', updateManualPaceDisplay);
 });
-// The exercise list is a set of rows to fill in directly -- exercise, sets, reps -- three ready to go,
-// with "+ Add Exercise" for more. Blank rows are skipped when saving.
-const EXERCISE_ROWS_READY = 3;
-// Each row after the first can be linked to the one above it ("Superset with above"); a run of
-// linked rows is one superset.
-// (Each exercise is reps or a hold -- Reps | Hold -- a hold's box is its target time, optional. A name that
-// sounds like a hold switches to Hold by itself until one is picked.)
-function exerciseEditRowHtml(ex, linked){
-  const L = STR[state.lang], hold = !!(ex && ex.hold);
-  return `<div class="exercise-edit-item${hold ? ' is-hold' : ''}"${ex ? ' data-mode-set="1"' : ''}>
-    <div class="ex-edit-top">
-    <button class="ss-link" type="button" aria-pressed="${linked ? 'true' : 'false'}" title="${escapeHtml(L.supersetLinkBtn)}">${ICONS.link}<span>${linked ? L.supersetLinkedBtn : L.supersetLinkBtn}</span></button>
-    <span class="ex-mode" role="group" aria-label="${escapeHtml(L.exModeLabel)}"><button type="button" data-ex-mode="reps" aria-pressed="${!hold}">${escapeHtml(L.exModeReps)}</button><button type="button" data-ex-mode="hold" aria-pressed="${hold}">${escapeHtml(L.exModeHold)}</button></span>
-    </div>
-    <div class="exercise-edit-row">
-    <input type="text" class="text-input ex-name" placeholder="${escapeHtml(L.newExerciseNamePlaceholder)}" value="${escapeHtml(ex ? ex.name : '')}">
-    <input autocomplete="off" type="number" inputmode="numeric" min="1" class="text-input ex-sets" placeholder="3" value="${ex ? ex.sets : ''}">
-    <input autocomplete="off" type="number" inputmode="numeric" min="1" class="text-input ex-reps" placeholder="10" value="${ex && !hold ? ex.reps : ''}">
-    <input type="text" inputmode="numeric" class="text-input ex-hold" data-clock autocomplete="off" placeholder="0:30" aria-label="${escapeHtml(L.exHoldTargetLabel)}" value="${hold && ex.durationSec ? fmtClock(ex.durationSec) : ''}">
-    <button class="del" type="button" aria-label="Remove">${ICONS.trash}</button>
-    </div>
-  </div>`;
+// ---- The workout's exercises, set by set ----
+// Create Workout and Edit share this: a card per exercise -- its name, its ⋯ (rename, swap, remove) and a row
+// per set (weight, reps or a hold's time) -- and a box under them to add another. A card holds what its boxes
+// say; the exercise it's for is kept beside it (cardEx).
+// A set's weight left empty shows, in grey, what it will be: last time's (see plannedSetsFor).
+const cardEx = new WeakMap();
+const PLAN_NEW_SETS = 3;
+const planCards = ()=> [...document.querySelectorAll('#createExercisesList .plan-card')];
+// The lift a typed name means: one used before keeps its spelling (see usedExerciseName), else the app's own, or a new one.
+function typedExercise(raw){ const name = raw.trim().replace(/\s+/g, ' '); return usedExerciseName(name) || exerciseFromTyped(name); }
+function planCardTitle(){ return planEdit ? ST(resolveLogTarget(planEdit.target).session).title : document.getElementById('manualNameInput').value.trim(); }
+function planCardDay(){ const d = parseDateKey((planEdit ? planEdit.target.dayKey : state.openDayKey) || dateKey(TODAY_DATE)); return dateKey(new Date(d.getFullYear(), d.getMonth(), d.getDate()-1)); }
+// Last time's sets of a lift, for a card: this workout's, else any workout's.
+function lastSetsForCard(ex, hold){
+  const before = planCardDay(), sets = lastLoggedSets(ex.key, before, planCardTitle()) || lastLoggedSets(ex.key, before);
+  return sets && !!hold===sets.some(x=> Number(x.sec) > 0) ? sets : null;
 }
-// Marks the rows that are part of a superset (linked to the row above, or the row below links to them).
+const shownWeight = x=> x && Number(x.weight) > 0 ? String(Number(x.weight)) : '';
+// The set rows a card starts with: {w, r, t} as typed, {pw, pr, pt} in grey. follow: it changes with the one above it until it's changed itself.
+function newCardRows(ex, hold){
+  const last = lastSetsForCard(ex, hold);
+  if(!last) return Array.from({length: PLAN_NEW_SETS}, ()=> ({w:'', r:'', t:'', pw:'', follow: true}));
+  return last.slice(0, LOG_PERF_MAX_SETS).map((x, i)=> ({w:'', pw: shownWeight(x), r: hold ? '' : String(Number(x.reps) || ''), t: hold && x.sec > 0 ? fmtClock(x.sec) : '',
+    follow: i>0 && Number(x.reps)===Number(last[i-1].reps) && Number(x.sec||0)===Number(last[i-1].sec||0)}));
+}
+// ...and the rows of an exercise already in the workout: what's planned for the day, or what it shows now.
+function savedCardRows(raw, shown){
+  const last = lastSetsForCard(raw, raw.hold || shown.hold);
+  if(Array.isArray(raw.plan) && raw.plan.length && shown.planned) return raw.plan.map((x, i)=> ({
+    w: Number(x.weight) > 0 ? String(plateIn(x.weight, raw.planUnit || state.weightUnit, state.weightUnit)) : '',
+    pw: shownWeight(shown.loggedSets[i]), r: raw.hold ? '' : String(Number(x.reps) || ''), t: raw.hold && x.sec > 0 ? fmtClock(x.sec) : ''}));
+  if(!shown.hold && shown.loggedSets) return shown.loggedSets.map(x=> ({w:'', pw: shownWeight(x), r: String(Number(x.reps) || ''), t:''}));
+  const t = shown.hold || shown.bodyweight ? null : getExerciseTarget(shown, state.intensityIdx);
+  const n = Math.max(1, Math.min(LOG_PERF_MAX_SETS, Number(shown.sets) || 1));
+  return Array.from({length: n}, (_, i)=> ({w:'', pw: last ? shownWeight(last[Math.min(i, last.length-1)]) : shownWeight(t), r: shown.hold ? '' : String(Number(shown.reps) || ''), t: shown.hold && shown.durationSec ? fmtClock(shown.durationSec) : ''}));
+}
+function planSetHtml(row, i){
+  const L = STR[state.lang], n = L.wpSetN.replace('{n}', i+1), f = row.follow ? ' data-follow="1"' : '';
+  return `<div class="pc-set">
+      <span class="pc-n">${i+1}</span>
+      <input autocomplete="off" type="number" inputmode="decimal" min="0" step="any" class="text-input ex-weight" data-pc="w"${f} aria-label="${escapeHtml(`${n}: ${L.liftWeightLabel} (${state.weightUnit})`)}" placeholder="${escapeHtml(row.pw || state.weightUnit)}"${row.pw ? ` data-last="${escapeHtml(row.pw)}"` : ''} value="${escapeHtml(row.w || '')}">
+      <span class="pc-amt"><input autocomplete="off" type="number" inputmode="numeric" min="1" class="text-input ex-reps" data-pc="r"${f} aria-label="${escapeHtml(`${n}: ${L.logRepsHead}`)}" placeholder="10" value="${escapeHtml(row.r || '')}"><input type="text" inputmode="numeric" class="text-input ex-hold" data-pc="t" data-clock${f} autocomplete="off" aria-label="${escapeHtml(`${n}: ${L.logHoldHead}`)}" placeholder="0:30" value="${escapeHtml(row.t || '')}"></span>
+      <button class="pc-del" type="button" data-pc-del aria-label="${escapeHtml(L.removeSetTitle)}">${ICONS.close}</button>
+    </div>`;
+}
+// The ⋯ menu, on a card and on an exercise being done or corrected.
+function exMenuHtml(can){
+  const L = STR[state.lang];
+  return `<div class="ex-menu" role="menu" hidden>
+      ${can.rename ? `<button type="button" role="menuitem" data-ex-act="rename" data-rename-ex>${ICONS.pencil}<span>${escapeHtml(L.exMenuRename)}</span></button>` : ''}
+      <button type="button" role="menuitem" data-ex-act="swap">${ICONS.swap}<span>${escapeHtml(L.exMenuSwap)}</span></button>
+      ${can.remove ? `<button type="button" role="menuitem" class="danger" data-ex-act="remove">${ICONS.trash}<span>${escapeHtml(L.exMenuRemove)}</span></button>` : ''}
+    </div>`;
+}
+function exDotsHtml(){ const t = escapeHtml(STR[state.lang].exMenuTitle); return `<button type="button" class="ex-dots" data-ex-more aria-haspopup="menu" aria-expanded="false" title="${t}" aria-label="${t}">${ICONS.dots}</button>`; }
+// Swapping one of the user's own: the app's alternatives when it's one of the app's lifts, or any name typed.
+function exSwapHtml(key){
+  const L = STR[state.lang], alts = exerciseDef(key) ? exerciseAlternatives(key) : [];
+  return `<div class="ex-swap">
+      <div class="st-label">${escapeHtml(L.wpSwapFor)}</div>
+      ${alts.length ? `<div class="chip-row">${alts.map(k=> `<button type="button" class="chip" data-swap-to="${escapeHtml(k)}">${escapeHtml(exerciseDisplayName(k))}</button>`).join('')}</div>` : ''}
+      <div class="live-add-row"><input type="text" class="text-input" id="exSwapInput" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="${escapeHtml(alts.length ? L.exSwapTypePh : L.exSwapTypeOnly)}" aria-controls="exSwapSuggest"><button type="button" class="btn btn-ghost" data-swap-go>${escapeHtml(L.exSwapGo)}</button></div>
+      <div class="name-suggest" id="exSwapSuggest" role="listbox" hidden></div>
+      <button type="button" class="btn-text" data-swap-cancel>${escapeHtml(L.wpCancel)}</button>
+    </div>`;
+}
+// pick(exercise): what was chosen. close(): changed their mind.
+function wireExSwap(box, pick, close){
+  const input = box.querySelector('#exSwapInput'), names = ()=> renderNameSuggestions('exSwapInput', 'exSwapSuggest');
+  const go = ()=>{ if(input.value.trim()) pick(typedExercise(input.value)); else input.focus(); };
+  box.addEventListener('click', e=>{
+    e.stopPropagation();
+    const chip = e.target.closest('[data-swap-to]'), name = e.target.closest('[data-name]');
+    if(chip) pick(exerciseFromTyped(chip.getAttribute('data-swap-to')));
+    else if(name){ input.value = name.getAttribute('data-name'); go(); }
+    else if(e.target.closest('[data-swap-go]')) go();
+    else if(e.target.closest('[data-swap-cancel]')) close();
+  });
+  ['input', 'focus'].forEach(ev=> input.addEventListener(ev, names));
+  input.addEventListener('blur', ()=> setTimeout(()=>{ if(input.isConnected) names(); }, 150));
+  input.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); go(); } });
+  box.querySelector('.name-suggest').addEventListener('pointerdown', e=>{ if(e.target.closest('[data-name]')) e.preventDefault(); });
+}
+// One ⋯ menu open at a time; a tap anywhere else closes it.
+function closeExMenus(but){
+  document.querySelectorAll('.ex-menu:not([hidden])').forEach(m=>{
+    if(m===but) return;
+    m.hidden = true;
+    const b = m.parentElement.querySelector('.ex-dots');
+    if(b) b.setAttribute('aria-expanded', 'false');
+  });
+}
+function toggleExMenu(row){
+  const m = row.querySelector('.ex-menu');
+  closeExMenus(m);
+  m.hidden = !m.hidden;
+  row.querySelector('.ex-dots').setAttribute('aria-expanded', String(!m.hidden));
+  if(!m.hidden && m.scrollIntoView) m.scrollIntoView({block:'nearest'});
+}
+document.addEventListener('click', e=>{ if(!(e.target.closest && e.target.closest('.ex-dots, .ex-menu'))) closeExMenus(); }, true);
+const exName = ex=> state.lang==='es' && ex.es ? ex.es : ex.en || ex.name;
+function planCardHtml(ex, rows, linked){
+  const L = STR[state.lang], hold = !!ex.hold, name = exName(ex);
+  return `<div class="ex-block"><div class="exercise-edit-item plan-card${hold ? ' is-hold' : ''}">
+      <button class="ss-link" type="button" aria-pressed="${linked ? 'true' : 'false'}" title="${escapeHtml(L.supersetLinkBtn)}">${ICONS.link}<span>${escapeHtml(L[linked ? 'supersetLinkedBtn' : 'supersetLinkBtn'])}</span></button>
+      <div class="pc-head"><span class="drag-handle ex-drag" title="${escapeHtml(L.exDragHint)}" aria-label="${escapeHtml(L.exDragHint)}">${ICONS.grip}</span>
+        <span class="plan-ex-name">${escapeHtml(name)}</span><input type="text" class="text-input ex-name" maxlength="60" autocomplete="off" enterkeyhint="done" aria-label="${escapeHtml(L.renameExerciseTitle)}" value="${escapeHtml(name)}" hidden>${exDotsHtml()}</div>
+      ${exMenuHtml({rename: true, remove: true})}
+      <div class="pc-cols"><span></span><span>${escapeHtml(state.weightUnit)}</span><span class="ex-mode" role="group" aria-label="${escapeHtml(L.exModeLabel)}"><button type="button" data-ex-mode="reps" aria-pressed="${!hold}">${escapeHtml(L.exModeReps)}</button><button type="button" data-ex-mode="hold" aria-pressed="${hold}">${escapeHtml(L.exModeHold)}</button></span></div>
+      <div class="pc-rows">${rows.map(planSetHtml).join('')}</div>
+      <button class="btn-text pc-addset" type="button" data-pc-add>${escapeHtml(L.addSetRow)}</button>
+    </div></div>`;
+}
+// Adds a card at the end (or after `after`). was: the exercise in the saved workout it stands for.
+function addPlanCard(ex, rows, linked, was){
+  const list = document.getElementById('createExercisesList');
+  list.insertAdjacentHTML('beforeend', planCardHtml(ex, rows, linked));
+  const card = list.lastElementChild.querySelector('.plan-card');
+  cardEx.set(card, {ex, was: was || null, touched: false});
+  wireExerciseDrag(card.querySelector('.ex-drag'), document.querySelector('#manualEntryOverlay .sheet-panel'), planCardMoved);
+  return card;
+}
+const cardKey = card=> cardEx.get(card).ex.key;
+function cardWith(key, but){ return planCards().find(c=> c!==but && sameLift(cardKey(c), key)); }
+const cardLinked = card=> card.querySelector('.ss-link').getAttribute('aria-pressed')==='true';
+// Marks the cards that are part of a superset (linked to the one above, or the one below links to them), and
+// puts each superset in one block, so it's moved as one (as in the workout itself).
 function refreshSupersetBuilder(){
-  const items = [...document.querySelectorAll('#createExercisesList .exercise-edit-item')];
-  const on = items.map((it, i)=> i>0 && it.querySelector('.ss-link').getAttribute('aria-pressed')==='true');
-  items.forEach((it, i)=>{
-    const inSs = on[i] || !!on[i+1];
-    it.classList.toggle('ss-in', inSs);
-    // A superset starting right under another one gets a gap, so the two read as separate groups.
-    it.classList.toggle('ss-new', inSs && !on[i] && i>0 && (on[i-1] || !!on[i]));
-  });
+  const items = planCards(), on = items.map((it, i)=> i>0 && cardLinked(it)), list = document.getElementById('createExercisesList');
+  const right = items.every((it, i)=> i===0 || (it.parentElement===items[i-1].parentElement)===on[i]);
+  if(!right){
+    const old = [...list.children], held = document.activeElement;
+    let block = null;
+    items.forEach((it, i)=>{ if(!on[i]){ block = document.createElement('div'); block.className = 'ex-block'; list.appendChild(block); } block.appendChild(it); });
+    old.forEach(b=> b.remove());
+    if(held && held!==document.activeElement && list.contains(held)) held.focus({preventScroll: true});
+  }
+  items.forEach((it, i)=> it.classList.toggle('ss-in', on[i] || !!on[i+1]));
+  list.classList.toggle('one', items.length<2);
+  const circuit = document.getElementById('createCircuitBtn');
+  circuit.hidden = items.length<3;
+  if(!circuit.hidden) circuit.innerHTML = `${ICONS.link}<span>${escapeHtml(STR[state.lang][on.slice(1).every(Boolean) ? 'circuitSplitBtn' : 'circuitAllBtn'])}</span>`;
 }
-function setExerciseEditMode(item, hold){
-  item.classList.toggle('is-hold', hold);
-  item.querySelectorAll('[data-ex-mode]').forEach(b=> b.setAttribute('aria-pressed', String((b.getAttribute('data-ex-mode')==='hold')===hold)));
+function setCardLink(card, on){
+  const link = card.querySelector('.ss-link');
+  link.setAttribute('aria-pressed', on ? 'true' : 'false');
+  link.querySelector('span').textContent = STR[state.lang][on ? 'supersetLinkedBtn' : 'supersetLinkBtn'];
 }
-function wireExerciseEditRow(item){
-  item.querySelectorAll('[data-ex-mode]').forEach(b=> b.addEventListener('click', ()=>{ item.dataset.modeSet = '1'; setExerciseEditMode(item, b.getAttribute('data-ex-mode')==='hold'); }));
-  item.querySelector('.ex-name').addEventListener('input', e=>{ if(!item.dataset.modeSet) setExerciseEditMode(item, guessHold(e.target.value)); });
-  const holdBox = item.querySelector('.ex-hold');
-  holdBox.addEventListener('input', e=>{ const v = clockTyped(holdBox.value, /^delete/.test(e.inputType || '')); if(v!==holdBox.value) holdBox.value = v; });
-  holdBox.addEventListener('change', ()=> clockTidy(holdBox));
-  item.querySelector('.del').addEventListener('click', ()=>{
-    const list = document.getElementById('createExercisesList');
-    if(list.querySelectorAll('.exercise-edit-item').length>1) item.remove();
-    else item.querySelectorAll('input').forEach(i=>{ i.value = ''; });
-    refreshSupersetBuilder();
-  });
-  const link = item.querySelector('.ss-link');
-  link.addEventListener('click', ()=>{
-    const on = link.getAttribute('aria-pressed')!=='true';
-    link.setAttribute('aria-pressed', on ? 'true' : 'false');
-    link.querySelector('span').textContent = STR[state.lang][on ? 'supersetLinkedBtn' : 'supersetLinkBtn'];
-    refreshSupersetBuilder();
-  });
-}
-function renderManualExercisesList(){
-  const listEl = document.getElementById('createExercisesList');
-  const rows = manualExercises.length ? manualExercises : [];
-  listEl.innerHTML = rows.map((ex, i)=> exerciseEditRowHtml(ex, i>0 && ex.superset && rows[i-1].superset===ex.superset)).join('')
-    + Array.from({length: Math.max(0, EXERCISE_ROWS_READY - rows.length)}, ()=>exerciseEditRowHtml(null)).join('');
-  listEl.querySelectorAll('.exercise-edit-item').forEach(wireExerciseEditRow);
+document.getElementById('createCircuitBtn').addEventListener('click', ()=>{
+  const cards = planCards().slice(1), all = cards.every(c=> c.querySelector('.ss-link').getAttribute('aria-pressed')==='true');
+  cards.forEach(c=> setCardLink(c, !all));
   refreshSupersetBuilder();
-  updateCreateTargetSections();
+});
+function planCardMoved(){
+  planCards().forEach(it=>{ if(it===it.parentElement.firstElementChild) setCardLink(it, false); });
+  refreshSupersetBuilder();
 }
-// The filled-in rows, as the workout's exercises.
-// A row linked to the one above joins its superset (blank rows in between are skipped); superset ids
-// are just s1, s2... within the workout.
+function setExerciseEditMode(card, hold){
+  card.classList.toggle('is-hold', hold);
+  card.querySelectorAll('[data-ex-mode]').forEach(b=> b.setAttribute('aria-pressed', String((b.getAttribute('data-ex-mode')==='hold')===hold)));
+}
+function setCardRows(card, rows){ card.querySelector('.pc-rows').innerHTML = rows.map(planSetHtml).join(''); }
+function renumberCard(card){ card.querySelectorAll('.pc-n').forEach((n, i)=>{ n.textContent = i+1; }); }
+// The exercise typed in the box, as a card (one already there: it's shown instead).
+function addTypedCard(){
+  const input = document.getElementById('createAddInput'), raw = input.value.trim();
+  if(!raw){ input.focus(); return null; }
+  const to = typedExercise(raw), there = cardWith(to.key), hold = guessHold(raw);
+  input.value = '';
+  const card = there || addPlanCard({...to, ...(hold ? {hold: true} : {})}, newCardRows(to, hold), false);
+  refreshSupersetBuilder();
+  planCards().forEach(c=> c.classList.toggle('lit', c===card));
+  if(there) showToast(STR[state.lang].exAlreadyIn.replace('{name}', ()=> exName(cardEx.get(there).ex)));
+  if(card.scrollIntoView) card.scrollIntoView({block:'nearest'});
+  return card;
+}
+document.getElementById('addExerciseBtn').addEventListener('click', ()=>{ addTypedCard(); renderNameSuggestions('createAddInput', 'createAddSuggest'); });
+(()=>{
+  const input = document.getElementById('createAddInput'), box = document.getElementById('createAddSuggest'), names = ()=> renderNameSuggestions('createAddInput', 'createAddSuggest');
+  input.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); addTypedCard(); names(); } else if(e.key==='Escape') box.hidden = true; });
+  ['input', 'focus'].forEach(ev=> input.addEventListener(ev, names));
+  input.addEventListener('blur', ()=> setTimeout(names, 150));
+  box.addEventListener('pointerdown', e=>{ if(e.target.closest('[data-name]')) e.preventDefault(); });
+  box.addEventListener('click', e=>{ const b = e.target.closest('[data-name]'); if(!b) return; input.value = b.getAttribute('data-name'); addTypedCard(); names(); });
+})();
+// A new name for a card's exercise (its sets, and the numbers it's had, stay).
+function commitCardName(card){
+  const input = card.querySelector('.ex-name'), label = card.querySelector('.plan-ex-name'), d = cardEx.get(card);
+  if(input.hidden) return;
+  const raw = input.value.trim().replace(/\s+/g, ' ');
+  input.hidden = true; label.hidden = false;
+  if(raw && raw!==exName(d.ex)){
+    const to = typedExercise(raw);
+    if(cardWith(to.key, card)) showToast(STR[state.lang].exAlreadyIn.replace('{name}', ()=> exName(to)));
+    else { const {en, es, ...rest} = d.ex; d.ex = {...rest, ...to}; }
+  }
+  input.value = label.textContent = exName(d.ex);
+}
+// Another exercise in its place: as many sets and reps, and that one's own weights.
+function swapCard(card, to){
+  const d = cardEx.get(card);
+  if(cardWith(to.key, card)){ showToast(STR[state.lang].exAlreadyIn.replace('{name}', ()=> exName(to))); return; }
+  const hold = !!to.hold || guessHold(exName(to)), rows = readCardRows(card), last = lastSetsForCard(to, hold);
+  d.ex = {...to, ...(hold ? {hold: true} : {})}; d.was = null; d.touched = true;
+  setCardRows(card, rows.map((x, i)=> ({...x, w:'', pw: last ? shownWeight(last[Math.min(i, last.length-1)]) : ''})));
+  setExerciseEditMode(card, hold);
+  card.querySelector('.plan-ex-name').textContent = card.querySelector('.ex-name').value = exName(d.ex);
+  const box = card.querySelector('.ex-swap'); if(box) box.remove();
+}
+function readCardRows(card){
+  return [...card.querySelectorAll('.pc-set')].map(r=>{ const v = f=> r.querySelector(`[data-pc="${f}"]`); return {w: v('w').value.trim(), pw: v('w').dataset.last || '', r: v('r').value.trim(), t: v('t').value.trim(), follow: v('r').dataset.follow==='1'}; });
+}
+document.getElementById('createExercisesList').addEventListener('click', e=>{
+  const card = e.target.closest('.plan-card');
+  if(!card) return;
+  const hit = sel=> e.target.closest(sel), d = cardEx.get(card);
+  if(hit('.ex-dots')){ toggleExMenu(card); return; }
+  const act = hit('[data-ex-act]');
+  if(act){
+    d.edited = true;
+    closeExMenus();
+    const what = act.getAttribute('data-ex-act');
+    if(what==='rename'){ const box = card.querySelector('.ex-name'); card.querySelector('.plan-ex-name').hidden = true; box.hidden = false; box.focus(); box.select(); }
+    else if(what==='remove') removeCard(card);
+    else if(what==='swap'){
+      document.querySelectorAll('.ex-swap').forEach(x=> x.remove());
+      card.querySelector('.pc-head').insertAdjacentHTML('afterend', exSwapHtml(cardKey(card)));
+      const box = card.querySelector('.ex-swap');
+      wireExSwap(box, to=> swapCard(card, to), ()=> box.remove());
+    }
+    return;
+  }
+  if(hit('.ss-link')){ setCardLink(card, card.querySelector('.ss-link').getAttribute('aria-pressed')!=='true'); refreshSupersetBuilder(); return; }
+  const mode = hit('[data-ex-mode]');
+  if(mode){ const hold = mode.getAttribute('data-ex-mode')==='hold'; if(hold!==card.classList.contains('is-hold')){ d.touched = true; setExerciseEditMode(card, hold); } return; }
+  if(hit('[data-pc-add]')){
+    const rows = readCardRows(card), last = rows[rows.length-1];
+    if(rows.length>=LOG_PERF_MAX_SETS) return;
+    d.touched = d.edited = true;
+    card.querySelector('.pc-rows').insertAdjacentHTML('beforeend', planSetHtml({...(last || {}), follow: true}, rows.length));
+    return;
+  }
+  const del = hit('[data-pc-del]');
+  if(del){
+    if(card.querySelectorAll('.pc-set').length<=1) return; // (an exercise keeps at least one set)
+    del.closest('.pc-set').remove(); d.touched = d.edited = true; renumberCard(card);
+  }
+});
+function removeCard(card){
+  const list = document.getElementById('createExercisesList'), was = planCards().map(c=> [c, cardLinked(c)]), i = was.findIndex(x=> x[0]===card);
+  const block = card.parentElement;
+  card.remove();
+  if(!block.children.length) block.remove();
+  // (The first of a superset gone: the next one starts it.)
+  if(was[i+1] && was[i+1][1] && !was[i][1]) setCardLink(was[i+1][0], false);
+  refreshSupersetBuilder();
+  showToastWithUndo(STR[state.lang].exTakenOut.replace('{name}', ()=> exName(cardEx.get(card).ex)), ()=>{
+    if(document.getElementById('manualEntryOverlay').hidden || card.isConnected) return;
+    const now = planCards(), at = was.slice(0, i).map(x=> x[0]).reverse().find(c=> now.includes(c)), back = document.createElement('div');
+    if(now.length && !was.some(x=> now.includes(x[0]))) return; // (another workout's in it now)
+    back.className = 'ex-block';
+    if(at) at.after(card); else { back.appendChild(card); list.prepend(back); }
+    was.forEach(([c, on])=>{ if(c.isConnected) setCardLink(c, on); });
+    refreshSupersetBuilder();
+  });
+}
+document.getElementById('createExercisesList').addEventListener('input', e=>{
+  const card = e.target.closest('.plan-card'), box = e.target.closest('[data-pc]');
+  if(!card || !box) return;
+  if(box.matches('[data-clock]')){ const v = clockTyped(box.value, /^delete/.test(e.inputType || '')); if(v!==box.value) box.value = v; }
+  Object.assign(cardEx.get(card), {touched: true, edited: true});
+  delete box.dataset.follow;
+  // The sets under it not filled in yet go along with it.
+  const all = [...card.querySelectorAll(`[data-pc="${box.dataset.pc}"]`)];
+  for(let i = all.indexOf(box)+1; i<all.length && all[i].dataset.follow; i++) all[i].value = box.value;
+});
+document.getElementById('createExercisesList').addEventListener('focusout', e=>{
+  if(e.target.matches('.ex-name')) commitCardName(e.target.closest('.plan-card'));
+  else if(e.target.matches('[data-clock]')) clockTidy(e.target);
+});
+document.getElementById('createExercisesList').addEventListener('keydown', e=>{ if(e.key==='Enter' && e.target.matches('.ex-name')){ e.preventDefault(); e.target.blur(); } });
+// Shows these exercises as the workout's cards: [{ex, rows, linked, was}].
+function showPlanCards(list){
+  document.getElementById('createExercisesList').innerHTML = '';
+  list.forEach(x=> addPlanCard(x.ex, x.rows, x.linked, x.was));
+  refreshSupersetBuilder();
+}
+// The cards, as the workout's exercises. One linked to the one above joins its superset; superset ids are
+// just s1, s2... within the workout. (done: with the sets as they were done -- see saveManualEntry.)
 function readManualExercises(){
+  if(document.getElementById('createAddInput').value.trim()) addTypedCard(); // (typed, but Add not tapped)
   const out = [];
   let groups = 0, prev = null;
-  document.querySelectorAll('#createExercisesList .exercise-edit-item').forEach(item=>{
-    const typed = item.querySelector('.ex-name').value.trim();
-    if(!typed) return;
-    // (A lift logged before, typed with other capitals, keeps its spelling: see usedExerciseName.)
-    const used = usedExerciseName(typed), name = used ? used.name : typed;
-    const sets = Math.max(1, parseInt(item.querySelector('.ex-sets').value,10) || 3);
-    const reps = Math.max(1, parseInt(item.querySelector('.ex-reps').value,10) || 10);
-    // (A hold: its target time when one's given.)
-    const holdSec = item.classList.contains('is-hold') ? parseMinSec(item.querySelector('.ex-hold').value, 0) : 0;
-    const ex = item.classList.contains('is-hold') ? {key: used ? used.key : name, name, sets, hold: true, ...(holdSec > 0 ? {durationSec: holdSec} : {})} : {key: used ? used.key : name, name, sets, reps};
-    if(prev && item.querySelector('.ss-link').getAttribute('aria-pressed')==='true'){
+  planCards().forEach(card=>{
+    commitCardName(card);
+    const d = cardEx.get(card), hold = card.classList.contains('is-hold'), rows = readCardRows(card);
+    let ex;
+    // (One already in the workout, its sets not changed: kept just as it was, but for its name.)
+    if(d.was && !d.touched){ ex = {...d.was, key: d.ex.key, name: d.ex.name}; delete ex.superset; ['en', 'es'].forEach(k=>{ if(d.ex[k]) ex[k] = d.ex[k]; else delete ex[k]; }); }
+    else {
+      const {sets, reps, plan, planUnit, planSoft, durationSec, hold: _h, superset, ...rest} = d.ex;
+      let reps0 = 10;
+      const sec = rows.map(x=> parseMinSec(x.t, 0) || 0), num = rows.map(x=> (reps0 = Math.max(1, parseInt(x.r, 10) || reps0)));
+      const w = rows.map(x=> parseFloat(x.w) > 0 ? parseFloat(x.w) : null);
+      ex = {...rest, sets: rows.length, ...(hold ? {hold: true, ...(sec[0] ? {durationSec: sec[0]} : {})} : {reps: num[0]})};
+      if(d.touched) Object.assign(ex, {plan: rows.map((_, i)=> hold ? {weight: w[i], sec: sec[i] || null} : {weight: w[i], reps: num[i]})}, w.some(Boolean) ? {planUnit: state.weightUnit} : {});
+      // What each set comes to, a weight left empty being last time's: for one that's already done.
+      Object.defineProperty(ex, 'doneSets', {value: rows.map((x, i)=> ({weight: w[i] || parseFloat(x.pw) || 0, reps: hold ? 0 : num[i], ...(hold ? {sec: sec[i]} : {})})), enumerable: false});
+    }
+    if(prev && card.querySelector('.ss-link').getAttribute('aria-pressed')==='true'){
       if(!prev.superset) prev.superset = 's'+(++groups);
       ex.superset = prev.superset;
     }
@@ -16781,14 +17518,177 @@ function readManualExercises(){
   });
   return out;
 }
-document.getElementById('addExerciseBtn').addEventListener('click', ()=>{
-  const listEl = document.getElementById('createExercisesList');
-  listEl.insertAdjacentHTML('beforeend', exerciseEditRowHtml(null));
-  const row = listEl.lastElementChild;
-  wireExerciseEditRow(row);
-  refreshSupersetBuilder();
-  row.querySelector('.ex-name').focus();
-});
+// ---- Fill in by name ----
+// The user's past workouts, for the workout name box: typing (or just tapping the box, for the recent ones)
+// lists them, and tapping one fills in all of it -- its exercises in order, supersets, and every set as it was
+// done (or, not done yet, as it's planned). Filled in, it's this workout's own: the past one stays as it was.
+// [{name, last (day), times: [{day, done, exercises: [{ex, rows, linked}] as a function}]}], the latest first.
+const PAST_SHOWN = 5;
+function doneRows(e){
+  const sets = Array.isArray(e.sets) && e.sets.length ? e.sets : Array.from({length: Math.max(1, Number(e.setCount) || 1)}, ()=> ({weight: 0, reps: e.reps, sec: e.sec}));
+  return sets.map(x=> ({w: shownWeight(x), pw:'', r: e.hold ? '' : String(Number(x.reps) || Number(e.reps) || ''), t: e.hold && x.sec > 0 ? fmtClock(x.sec) : ''}));
+}
+// What was done, as cards. (Supersets are the workout's: what's logged doesn't say.)
+function cardsFromDone(perf, session){
+  const list = perf.exercises.filter(e=> e && !e.swappedFor && (e.key || e.name)), of = e=> ((session && session.exercises) || []).find(x=> sameLift(x.key, e.key || e.name)) || {};
+  return list.map((e, i)=>{
+    const key = e.key || e.name, def = EXERCISES[key], s0 = of(e).superset;
+    return {ex: {key, name: def ? def.en : e.name || key, ...(def ? {en: def.en, es: def.es} : {}), ...(e.hold ? {hold: true} : {}), ...(e.bodyweight ? {bodyweight: true} : {})},
+      rows: doneRows(e), linked: i>0 && !!s0 && of(list[i-1]).superset===s0};
+  });
+}
+function cardsFromPlanned(session, day){
+  const raw = session.exercises, shown = exercisesForSession(session, parseDateKey(day)) || [];
+  return raw.map((x, i)=>{
+    const sh = shown.find(e=> e.key===x.key) || x, {superset, plan, planUnit, planSoft, live, kept, insteadOf, fromPlan, loggedSets, ...ex} = x;
+    return {ex: {...ex, ...(sh.hold ? {hold: true} : {}), ...(sh.en ? {en: sh.en, es: sh.es} : {})}, rows: savedCardRows(x, sh), linked: i>0 && !!superset && raw[i-1].superset===superset};
+  });
+}
+function pastWorkouts(){
+  const by = {};
+  const add = (title, day, perf, session)=>{
+    if(!title) return;
+    const done = !!(perf && Array.isArray(perf.exercises) && perf.exercises.length), planned = !done && session && session.t==='strength' && Array.isArray(session.exercises) && session.exercises.length && session.exercises.every(e=> !e.fromPlan);
+    if(!done && !planned) return;
+    const k = liftNameKey(title), w = by[k] || (by[k] = {name: title, times: []});
+    w.times.push({day, done, n: done ? perf.exercises.filter(e=> e && !e.swappedFor).length : session.exercises.length, cards: ()=> done ? cardsFromDone(perf, session) : cardsFromPlanned(session, day), title});
+  };
+  const days = new Set([...Object.keys(state.dayLog), ...weekDates(0).map(dateKey)]);
+  days.forEach(day=>{
+    const log = state.dayLog[day] || {}, dd = getDayData(parseDateKey(day));
+    if(dd.primarySource==='plan' && dd.p.t==='strength') add(ST(dd.p).title, day, log.performance, dd.p);
+    (log.extraWorkouts || []).forEach(w=>{ if(w.session && w.session.t==='strength') add(ST(w.session).title, day, w.performance, w.session); });
+    (log.manualEntries || []).forEach(e=>{ if(e.type==='strength') add(e.name, day, e.performance, null); });
+  });
+  return Object.values(by).map(w=>{
+    // Done ones first, the latest first; one only planned so far after them.
+    w.times.sort((a, b)=> (b.done - a.done) || (a.day < b.day ? 1 : a.day > b.day ? -1 : 0));
+    w.name = w.times[0].title; w.last = w.times[0].day; w.done = w.times[0].done;
+    return w;
+  }).sort((a, b)=> (b.done - a.done) || (a.last < b.last ? 1 : -1));
+}
+let pastList = null, filledFrom = null; // the workouts to pick from while the box is used; {name, day} filled in
+const shortDay = key=>{ const d = parseDateKey(key), same = d.getFullYear()===TODAY_DATE.getFullYear(), m = MONTHS_SHORT[state.lang][d.getMonth()]; return (state.lang==='es' ? `${d.getDate()} ${m}` : `${m} ${d.getDate()}`) + (same || Math.abs(d - TODAY_DATE) < 200*86400000 ? '' : ` ${d.getFullYear()}`); };
+const nEx = n=> STR[state.lang][n===1 ? 'pastEx1' : 'pastExN'].replace('{n}', n);
+function renderPastSuggest(){
+  const input = document.getElementById('manualNameInput'), box = document.getElementById('createNameSuggest'), L = STR[state.lang];
+  const on = document.activeElement===input && !planEdit && !createLive && manualEntryType==='strength';
+  if(!on){ box.hidden = true; pastList = null; return; }
+  if(!pastList) pastList = pastWorkouts();
+  const q = input.value.trim().toLowerCase(), starts = [], words = [];
+  pastList.forEach(w=>{
+    const low = w.name.toLowerCase();
+    if(filledFrom && low===q && low===filledFrom.name.toLowerCase()) return; // (the one just filled in)
+    if(low.startsWith(q)) starts.push(w);
+    else if(low.split(/[\s-]+/).some(x=> x.startsWith(q)) || q.length>=3 && low.includes(q)) words.push(w);
+  });
+  const list = starts.concat(words).slice(0, PAST_SHOWN);
+  box.innerHTML = (q || !list.length ? '' : `<div class="ns-head">${escapeHtml(L.pastRecent)}</div>`)
+    + list.map(w=> `<button type="button" role="option" class="past-w" data-past="${escapeHtml(liftNameKey(w.name))}"><b>${escapeHtml(w.name)}</b><small>${escapeHtml(`${w.done ? shortDay(w.last) : L.pastPlanned.replace('{date}', shortDay(w.last))} · ${nEx(w.times[0].n)}`)}</small></button>`).join('');
+  box.hidden = !list.length;
+}
+// Fills in the workout as it was on one of its days. Exercises already there: asks first.
+function fillFromPast(w, i, sure){
+  const L = STR[state.lang], note = document.getElementById('createFillNote'), cards = planCards(), at = w.times[i];
+  if(!sure && cards.some(c=> !cardEx.get(c).filled || cardEx.get(c).edited)){
+    note.hidden = false;
+    note.innerHTML = `<div>${escapeHtml(L.fillAsk).replace('{name}', ()=> `<b>${escapeHtml(w.name)}</b>`)}</div><div class="fill-ask"><button type="button" class="btn btn-ghost" data-fill-no>${escapeHtml(L.fillNo)}</button><button type="button" class="btn btn-primary" data-fill-yes>${escapeHtml(L.fillYes)}</button></div>`;
+    note.querySelector('[data-fill-no]').addEventListener('click', ()=>{ note.hidden = true; });
+    note.querySelector('[data-fill-yes]').addEventListener('click', ()=> fillFromPast(w, i, true));
+    return;
+  }
+  document.getElementById('manualNameInput').value = w.name;
+  document.getElementById('manualNameInput').style.borderColor = '';
+  filledFrom = {name: w.name, day: at.day};
+  showPlanCards(at.cards());
+  planCards().forEach(c=> Object.assign(cardEx.get(c), {touched: true, filled: true}));
+  const others = w.times.map((t, j)=> ({t, j})).filter(x=> x.j!==i).slice(0, 6);
+  note.hidden = false;
+  note.innerHTML = `<div>${escapeHtml(at.done ? L.fillFrom.replace('{date}', shortDay(at.day)) : L.fillFrom.replace('{date}', shortDay(at.day)))}</div>`
+    + (others.length ? `<div style="margin-top:8px;">${escapeHtml(L.fillOther)}</div><div class="chip-row">${others.map(x=> `<button type="button" class="chip" data-fill-day="${x.j}">${escapeHtml(shortDay(x.t.day))}</button>`).join('')}</div>` : '');
+  note.querySelectorAll('[data-fill-day]').forEach(b=> b.addEventListener('click', ()=> fillFromPast(w, Number(b.getAttribute('data-fill-day')))));
+}
+(()=>{
+  const input = document.getElementById('manualNameInput'), box = document.getElementById('createNameSuggest');
+  ['input', 'focus'].forEach(ev=> input.addEventListener(ev, renderPastSuggest));
+  input.addEventListener('blur', ()=> setTimeout(renderPastSuggest, 150));
+  input.addEventListener('keydown', e=>{ if(e.key==='Escape') box.hidden = true; else if(e.key==='Enter'){ e.preventDefault(); input.blur(); } });
+  box.addEventListener('pointerdown', e=>{ if(e.target.closest('[data-past]')) e.preventDefault(); });
+  box.addEventListener('click', e=>{
+    const b = e.target.closest('[data-past]'), w = b && (pastList || pastWorkouts()).find(x=> liftNameKey(x.name)===b.getAttribute('data-past'));
+    if(!w) return;
+    input.blur(); box.hidden = true;
+    fillFromPast(w, 0);
+  });
+})();
+// ---- Edit: a workout of the user's own, before it's done ----
+// The same form, filled in with the workout: its name, exercises, sets, reps and weights (that day's only). One
+// being done opens as it was left; one done, with what was logged (Log Performance, to correct it).
+let planEdit = null; // {target} while editing
+function planEditable(t, resolved){ return !!resolved && !!t && t.kind!=='entry' && !isStretch(resolved.record || {session: resolved.session}) && renamableWorkout(t, resolved); }
+const dayTitle = key=>{ const d = parseDateKey(key); return `${DAY_NAMES_FULL[state.lang][(d.getDay()+6)%7]}, ${MONTHS_SHORT[state.lang][d.getMonth()]} ${d.getDate()}`; };
+function openWorkoutEdit(t, focusKey){
+  const r = resolveLogTarget(t);
+  if(!r) return;
+  if(r.completed){ openLogPerformanceFor(t, 'revisit'); return; }
+  const under = workoutUnderway();
+  if(under && sameLogTarget(under.target, t)){ if(!document.getElementById('workoutPreviewOverlay').hidden) closeWorkoutPreview(); openLogPerformanceFor(t, 'record'); return; }
+  const s = r.session, L = STR[state.lang];
+  openManualEntry();
+  planEdit = {target: t};
+  manualEntryType = s.t;
+  createMarkCompleted = false;
+  document.getElementById('manualNameInput').value = ST(s).title;
+  document.getElementById('manualVolumeInput').value = isCardio(s.t) || isMachine(s.t) ? ST(s).detail || '' : ST(s).detail || '';
+  if(s.interval) setRoundSets(roundSetsOf(s.interval));
+  if(s.t==='strength'){
+    const raw = Array.isArray(s.exercises) ? s.exercises : [], shown = exercisesForSession(s, parseDateKey(t.dayKey)) || [];
+    showPlanCards(raw.map((x, i)=>{ const sh = shown.find(e=> e.key===x.key) || x; return {ex: {...x, ...(sh.hold ? {hold: true} : {}), ...(sh.en ? {en: sh.en, es: sh.es} : {})}, rows: savedCardRows(x, sh), linked: i>0 && !!x.superset && raw[i-1].superset===x.superset, was: x}; }));
+  }
+  updateCreateTargetSections();
+  const card = focusKey && planCards().find(c=> cardKey(c)===focusKey);
+  if(card){ card.classList.add('lit'); if(card.scrollIntoView) card.scrollIntoView({block:'center'}); }
+}
+function saveWorkoutEdit(){
+  const t = planEdit.target, r = resolveLogTarget(t), key = t.dayKey;
+  if(!r){ closeManualEntry(); return; }
+  const list = r.session.t==='strength' ? readManualExercises() : null;
+  const typed = document.getElementById('manualNameInput').value.trim().replace(/\s+/g, ' '), title = typed && typed!==ST(r.session).title ? typed : null;
+  const detail = document.getElementById('manualVolumeInput').value.trim(), newDetail = detail!==(ST(r.session).detail || '') ? detail : null;
+  // The numbers of what's renamed come along (see ownLiftKey), under the workout's own name -- its new one too.
+  if(list){
+    const renames = {};
+    planCards().forEach(c=>{ const d = cardEx.get(c); if(d.was && d.was.key!==d.ex.key) renames[d.was.key] = d.ex; });
+    if(Object.keys(renames).length) carryLiftNumbers(r.session.en.title, r.session.en.title, renames);
+    if(title) carryLiftNumbers(r.session.en.title, title, Object.fromEntries(list.map(ex=> [ex.key, ex])));
+  }
+  const change = p=>{
+    const n = {...p, en: {...p.en}, es: {...p.es}};
+    if(title!=null) n.en.title = n.es.title = title;
+    if(newDetail!=null) n.en.detail = n.es.detail = newDetail;
+    if(p.t==='interval') n.interval = readIntervalConfig();
+    if(list && (list.length || Array.isArray(p.exercises))) n.exercises = list;
+    return n;
+  };
+  if(t.kind==='extra'){
+    const w = r.record;
+    w.session = change(w.session);
+    Promise.resolve(w.saved).then(()=>{ if(w.supabaseId) cloudSetExtraWorkoutSession(w.supabaseId, w.session); });
+  } else updateOwnSlot(key, change);
+  // (Started and left on this phone: the sets typed so far stay, in the order it has now.)
+  try{ const d = JSON.parse(localStorage.getItem(LOG_DRAFT_KEY) || 'null'); if(d && d.order && d.target===logTargetKey(t)){ delete d.order; localStorage.setItem(LOG_DRAFT_KEY, JSON.stringify(d)); } }catch(e){}
+  closeManualEntry();
+  refreshViews();
+  if(wp && !document.getElementById('workoutPreviewOverlay').hidden) renderWorkoutPreview();
+  showToast(STR[state.lang].changesSavedToast);
+}
+// Each lift's numbers in a workout, kept under its (or the workout's) new name: renames is {oldKey: exercise}.
+function carryLiftNumbers(from, to, renames){
+  Object.entries(renames).forEach(([key, ex])=>{
+    const was = state.progression[ownLiftKey(from, key)];
+    if(was && !state.progression[ownLiftKey(to, ex.key)]) saveExerciseTarget(ex.key, {...was}, to);
+  });
+}
 function updateCreateCompletedUI(){
   // Adding or revising a workout always starts as "just planned" -- the user has to explicitly
   // flip this on to log it as already done, regardless of what day it's for. Defaulting today's
@@ -16814,11 +17714,11 @@ function renderCreateLive(){
   const L = STR[state.lang];
   const isToday = state.openDayKey===dateKey(TODAY_DATE);
   if(!isToday) createLive = false;
-  document.getElementById('createLiveSection').hidden = !isToday;
+  document.getElementById('createLiveSection').hidden = !isToday || !!planEdit;
   const t = document.getElementById('createLiveToggle');
   t.classList.toggle('on', createLive);
   t.setAttribute('aria-checked', createLive);
-  document.getElementById('saveManualEntry').textContent = createLive ? L.liveLogStartBtn : L.saveWorkoutBtn;
+  document.getElementById('saveManualEntry').textContent = createLive ? L.liveLogStartBtn : planEdit ? L.saveChangesBtn : L.saveWorkoutBtn;
   document.getElementById('manualNameInput').placeholder = createLive ? L.liveLogNamePlaceholder : L.manualNamePlaceholder;
 }
 function toggleCreateLive(){
@@ -16864,14 +17764,22 @@ function openManualEntry(){
   writeHmsMinutes('manualDuration', null);
   document.getElementById('manualDistanceInput').value = '';
   updateManualPaceDisplay();
-  manualExercises = [];
-  renderManualExercisesList();
+  planEdit = null;
+  filledFrom = pastList = null;
+  document.getElementById('createNameSuggest').hidden = document.getElementById('createFillNote').hidden = true;
+  showPlanCards([]);
+  document.getElementById('createAddInput').value = '';
+  document.getElementById('createAddInput').placeholder = L.planExPlaceholder;
+  fillExerciseNameList();
+  document.getElementById('createAddSuggest').hidden = true;
   renderManualTypeRow();
   updateCreateCompletedUI();
   document.getElementById('manualEntryOverlay').hidden = false;
+  document.querySelector('#manualEntryOverlay .sheet-panel').scrollTop = 0;
 }
 function closeManualEntry(){
   document.getElementById('manualEntryOverlay').hidden = true;
+  planEdit = null;
 }
 document.getElementById('addWorkoutBtn').addEventListener('click', openManualEntry);
 document.getElementById('missedNoteInput').addEventListener('change', e=>{
@@ -17025,6 +17933,7 @@ function logCompletedEntry(targetDayKey, fields){
 }
 document.getElementById('saveManualEntry').addEventListener('click', ()=>{
   const nameInput = document.getElementById('manualNameInput');
+  if(planEdit){ saveWorkoutEdit(); return; }
   if(createLive){
     // Started now, logged as it goes: today's workout (or an additional one, beside today's plan),
     // straight into Log Performance with the clock running and no exercises yet.
@@ -17094,9 +18003,13 @@ document.getElementById('saveManualEntry').addEventListener('click', ()=>{
     const targetDayKey = (isCardioLog && dateInputVal) ? dateInputVal : state.openDayKey;
     // Lifts built in the exercise list are what was done: kept as its performance, so they count.
     const doneExercises = manualEntryType==='strength' ? readManualExercises() : [];
-    const performance = doneExercises.length ? {exercises: doneExercises.map(e=> e.hold
-        ? {key: e.key, name: e.name, hold: true, setCount: e.sets, reps: 0, sec: e.durationSec || 0, weight: 0, sets: Array.from({length: e.sets}, ()=> ({weight: 0, reps: 0, sec: e.durationSec || 0})).filter(x=> x.sec > 0)}
-        : {name:e.name, setCount:e.sets, reps:e.reps}), ...(doneExercises.some(e=> e.hold) ? {holdId: 'hl' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)} : {})} : machinePerf && Object.keys(machinePerf).length ? machinePerf : null;
+    const performance = doneExercises.length ? {exercises: doneExercises.map(e=>{
+        const sets = e.doneSets, top = sets.reduce((b, x)=> x.weight > b.weight ? x : b, sets[0]);
+        if(e.hold) return {key: e.key, name: e.name, hold: true, setCount: e.sets, reps: 0, sec: Math.max(0, ...sets.map(x=> x.sec)), weight: top.weight, own: true, sets: sets.filter(x=> x.sec > 0)};
+        // (No weights at all, the same reps: just how many sets, as it was typed.)
+        if(!(top.weight > 0) && sets.every(x=> x.reps===sets[0].reps)) return {key: e.key, name: e.name, setCount: e.sets, reps: e.reps};
+        return {key: e.key, name: e.name, weight: top.weight, reps: top.reps, sets, own: true};
+      }), ...(doneExercises.some(e=> e.hold) ? {holdId: 'hl' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)} : {})} : machinePerf && Object.keys(machinePerf).length ? machinePerf : null;
     logCompletedEntry(targetDayKey, {name, type:manualEntryType, volume, notes, distance:cardioDistance, durationMin:cardioDuration, ...(performance ? {performance} : {})});
     state.openDayKey = targetDayKey;
   } else {
@@ -21474,7 +22387,7 @@ function applyGpsToLogPerf(logTarget, mode, eff, perf){
 }
 document.getElementById('logPerfGpsBtn').addEventListener('click', ()=>{
   const target = state._logTarget;
-  document.getElementById('logPerfOverlay').hidden = true; logExMore = null; logDelPick = null; stopHoldWatch(false);
+  document.getElementById('logPerfOverlay').hidden = true; logExMore = null; logDelPick = null; logEdit = null; stopHoldWatch(false);
   stopWorkoutClock();
   openGpsTracker(target);
 });
@@ -23123,6 +24036,11 @@ async function cloudDeleteExtraWorkout(supabaseId){ return deleteRow('planned_wo
 async function cloudMoveExtraWorkout(supabaseId, dateStr){ return saveRow('planned_workouts', supabaseId, {log_date: dateStr}); }
 async function cloudSetExtraWorkoutCompleted(supabaseId, completed){ return saveRow('planned_workouts', supabaseId, {completed}); }
 async function cloudSetExtraWorkoutExercises(supabaseId, exercises){ return saveRow('planned_workouts', supabaseId, {exercises}); }
+async function cloudSetExtraWorkoutSession(supabaseId, s){
+  return saveRow('planned_workouts', supabaseId, {title: s.en.title, detail: s.en.detail || null, exercises: s.exercises || null,
+    interval_rounds: s.interval ? s.interval.rounds : null, interval_work_sec: s.interval ? s.interval.workSec : null, interval_rest_sec: s.interval ? s.interval.restSec : null,
+    ...(s.interval && s.interval.sets ? {interval_sets: s.interval.sets} : {})}, s.interval && s.interval.sets ? ['interval_sets'] : undefined);
+}
 async function cloudSetExtraWorkoutTitle(supabaseId, title){ return saveRow('planned_workouts', supabaseId, {title}); }
 async function cloudSetExtraWorkoutDistance(supabaseId, distance){ return saveRow('planned_workouts', supabaseId, {actual_distance: distance}); }
 // A workout's logged performance (the Log Performance sheet's sets/weights/distance/time/notes), kept

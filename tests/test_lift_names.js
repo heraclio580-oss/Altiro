@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const { JSDOM } = require('jsdom');
+const {cards, addCard, setRows, fillCards, put} = require('./cards');
 
 // A lift of the user's own logged under slightly different spellings -- "Wrist wrench Left" twice, then
 // "Wrist wrench left" typed fresh in a new workout -- is one lift: one row in Progress with all three
@@ -126,10 +127,8 @@ const wrenchRows = doc => [...doc.querySelectorAll('#liftProgress .lift-row:not(
   // Building a workout of their own with it.
   doc.getElementById('addTodayWorkoutBtn').click();
   await wait(20);
-  const item = doc.querySelector('#createExercisesList .exercise-edit-item');
   doc.getElementById('manualNameInput').value = 'Grip';
-  item.querySelector('.ex-name').value = 'WRIST  WRENCH LEFT';
-  item.querySelector('.ex-sets').value = 3; item.querySelector('.ex-reps').value = 10;
+  fillCards(doc.defaultView, [['WRIST  WRENCH LEFT', 3, 10]]);
   doc.getElementById('saveManualEntry').click();
   await wait(30);
   const grip = [...doc.querySelectorAll('#homeExtraWorkoutsWrap [data-start-extra]')].pop();

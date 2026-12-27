@@ -115,6 +115,26 @@ const scanner = ()=>{
       }, id)).forEach(x=> badSheets.push(`${id}: ${x}`));
     }
     check(`${name}: every sheet (${sheets.length})`, sheets.length>20 && !badSheets.length, badSheets.slice(0, 8).join(' | '));
+
+    // A workout planned set by set, opened, edited (⋯ and the swap box open), copied, and corrected after it's done.
+    const mine = [], see = async what=>{ await sleep(80); (await page.evaluate(()=> __sticksOut([...document.querySelectorAll('[id$="Overlay"]')].filter(e=> !e.hidden).pop()))).filter(x=> !/ss-link/.test(x)) /* (its words are for screen readers only) */.forEach(x=> mine.push(`${what}: ${x}`)); };
+    const tap = sel=> page.evaluate(sel=>{ const b = document.querySelector(sel); if(b) b.click(); return !!b; }, sel);
+    const steps = [];
+    await closeAll(); await go('week'); await sleep(100);
+    steps.push(await tap('.plan-row[data-flat-idx="8"] .prow-add')); await sleep(150);
+    await page.evaluate(()=>{
+      const put = (el, v)=>{ el.value = v; el.dispatchEvent(new Event('input', {bubbles:true})); };
+      document.getElementById('manualNameInput').value = 'Supinación y presión lateral en mesa';
+      ['Pronación con correa y polea baja del lado izquierdo', 'Back pressure', 'Strap hold'].forEach(n=>{ put(document.getElementById('createAddInput'), n); document.getElementById('addExerciseBtn').click(); });
+      document.querySelectorAll('.plan-card').forEach(c=>{ put(c.querySelector('[data-pc="w"]'), '102.5'); });
+      document.querySelectorAll('.plan-card .ss-link')[1].click();
+    });
+    await see('planning'); await tap('#saveManualEntry'); await sleep(200); await closeAll();
+    { const l = page.locator('.plan-row[data-flat-idx="8"]').locator('.prow-title, .prow-extra').last(); await l.scrollIntoViewIfNeeded(); await sleep(200); await l.tap(); await sleep(500); }
+    steps.push(await page.evaluate(()=> !document.getElementById('wpActions').hidden && document.getElementById('manualEntryOverlay').hidden)); await see('opened'); // (the tap opened it, and pressed nothing in it)
+    steps.push(await tap('#wpEditBtn')); await sleep(100); await tap('.plan-card [data-ex-more]'); await see('its menu'); await tap('.plan-card [data-ex-act="swap"]'); await see('swapping');
+    await tap('#closeManualEntry'); steps.push(await tap('#wpCopyBtn')); steps.push(await page.evaluate(()=>{ const c = document.getElementById('cmCal').getBoundingClientRect(); return [...document.querySelectorAll('#cmCal button')].every(b=> b.getBoundingClientRect().right<=c.right); })); await see('copying'); await tap('[data-cm="move"]'); await see('moving');
+    check(`${name}: planning, editing and copying a workout`, steps.every(Boolean) && !mine.length, JSON.stringify(steps)+' '+mine.slice(0, 6).join(' | '));
     await ctx.close();
   }
 

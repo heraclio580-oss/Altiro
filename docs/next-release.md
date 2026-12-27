@@ -152,3 +152,16 @@ Everything from here to "Small phones, Spanish and large text" goes in these two
 
 ## To check
 - A run with only the watch (no Altiro): its map should come in from Strava on the next sync.
+
+## Added Dec 27: planning your own workouts (asked for by an armwrestling coach) -- in Android 1.0.24 / iPhone 1.0.21
+- **Plan a day set by set:** a weight (optional) and reps or hold time for every set, any exercise by any name,
+  supersets. The weights belong to that day only: the same workout on another date keeps its own.
+- **One Edit, before, during and after:** name, exercises (rename, swap, remove under ⋯, or add), sets, reps, weight.
+  Correcting a finished workout saves nothing until "Save changes".
+- **Fill in by name:** typing a past workout's name fills in all of it, as it was last done; an earlier day is one tap away.
+- **Copy or move a day:** to as many days as you like, or moved to one, next to what's there, with Undo.
+  Altiro's own workouts too (same exercises wherever they go). Finished ones can be copied, not moved.
+- **Plan page:** every workout on a day is listed (only the first was), and opens with a tap.
+- **Fixed:** weights set on a planned workout changed every workout by that name; correcting an older workout changed
+  where the next one starts; editing a workout logged as already done could lose its exercises; notes typed while
+  planning weren't kept (the box now shows only when it's marked completed); the calendar was a little too wide on the smallest phones.

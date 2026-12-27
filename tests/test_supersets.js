@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const { JSDOM } = require('jsdom');
+const {cards, addCard, setRows, fillCards, put} = require('./cards');
 
 // Supersets in Create Workout: "Superset with above" links an exercise to the one before it. Linked
 // exercises show as A1 / A2 wherever the workout is listed, and while logging, a set of A1 leads
@@ -16,19 +17,16 @@ function check(label, ok, detail){ if(!ok) failures++; console.log(label+':', ok
   await wait(50);
   const doc = window.document;
   const goPill = id => [...doc.querySelectorAll('.proto-pill')].find(p => p.dataset.navId === id).click();
-  const items = () => [...doc.querySelectorAll('#createExercisesList .exercise-edit-item')];
-  const fill = (item, name, sets, reps) => { item.querySelector('.ex-name').value = name; item.querySelector('.ex-sets').value = sets; item.querySelector('.ex-reps').value = reps; };
+  const items = () => cards(window);
 
   goPill('home');
   await wait(20);
   doc.getElementById('addTodayWorkoutBtn').click();
   await wait(20);
-  const links = items().map(it=> it.querySelector('.ss-link'));
-  check('Every row has a "Superset with above" toggle (hidden on the first)', links.length===3 && links.every(Boolean) && /Superset with above/.test(links[1].textContent));
   doc.getElementById('manualNameInput').value = 'Upper';
-  fill(items()[0], 'Bench Press', 2, 8);
-  fill(items()[1], 'Seated Row', 2, 10);
-  fill(items()[2], 'Lateral Raise', 2, 15);
+  fillCards(window, [['Bench Press', 2, 8], ['Seated Row', 2, 10], ['Lateral Raise', 2, 15]]);
+  const links = items().map(it=> it.querySelector('.ss-link')), shown = el => window.getComputedStyle(el).display!=='none';
+  check('Every exercise has a "Superset with above" toggle (hidden on the first)', links.length===3 && links.every(Boolean) && /Superset with above/.test(links[1].textContent) && !shown(links[0]) && shown(links[1]) && shown(links[2]));
   items()[1].querySelector('.ss-link').click();
   await wait(5);
   check('Linking row 2 marks rows 1 and 2 as a superset', items()[0].classList.contains('ss-in') && items()[1].classList.contains('ss-in') && !items()[2].classList.contains('ss-in'));

@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const { JSDOM } = require('jsdom');
+const {cards, addCard, setRows, fillCards, put} = require('./cards');
 
 // Changing the order of a workout's exercises while doing it (the next machine is free, so that exercise
 // goes to the top): hold its handle and drag, and the others slide out of the way, like the Plan page.
@@ -126,12 +127,9 @@ async function drag(pointer, handle, fromY, toY, end){
   await wait(20);
   doc.getElementById('addTodayWorkoutBtn').click();
   await wait(20);
-  const items = () => [...doc.querySelectorAll('#createExercisesList .exercise-edit-item')];
-  const fill = (item, name, sets, reps) => { item.querySelector('.ex-name').value = name; item.querySelector('.ex-sets').value = sets; item.querySelector('.ex-reps').value = reps; };
+  const items = () => cards(window);
   doc.getElementById('manualNameInput').value = 'Upper';
-  fill(items()[0], 'Bench Press', 2, 8);
-  fill(items()[1], 'Seated Row', 2, 10);
-  fill(items()[2], 'Lateral Raise', 2, 15);
+  fillCards(window, [['Bench Press', 2, 8], ['Seated Row', 2, 10], ['Lateral Raise', 2, 15]]);
   items()[1].querySelector('.ss-link').click();
   await wait(5);
   doc.getElementById('saveManualEntry').click();

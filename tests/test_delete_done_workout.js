@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const { JSDOM } = require('jsdom');
+const {cards, addCard, setRows, fillCards, put} = require('./cards');
 
 // Taking a finished workout off a rest day leaves a plain, not-done rest day -- not "Completed today"
 // next to nothing, and not the deleted workout still scheduled.
@@ -28,7 +29,7 @@ const openToday = async doc => { doc.querySelector('#weekStrip .day-cell.today')
     doc.getElementById('addTodayWorkoutBtn').click();
     await wait(20);
     doc.getElementById('manualNameInput').value = 'Chest/back';
-    doc.querySelector('#createExercisesList .ex-name').value = 'Bench Press';
+    fillCards(doc.defaultView, [['Bench Press']]);
     doc.getElementById('saveManualEntry').click();
     await wait(30);
     doc.getElementById('recordBtn').click();

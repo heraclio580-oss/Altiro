@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const { JSDOM } = require('jsdom');
+const {cards, addCard, setRows, fillCards, put} = require('./cards');
 
 // Holds (isometrics) in workouts of the user's own -- an arm wrestler's static holds, a plank, a dead hang.
 // Each exercise is Reps or Hold (a name that sounds like a hold switches by itself); a hold's sets keep a
@@ -35,27 +36,22 @@ function open(today, before){
   if(!doc.getElementById('cardioLogSection').hidden || !doc.getElementById('createCompletedToggle').classList.contains('on')){}
   if(doc.getElementById('createCompletedToggle').classList.contains('on')){ doc.getElementById('createCompletedToggle').click(); await wait(10); }
   doc.getElementById('manualNameInput').value = 'Table day';
-  const items = () => [...doc.querySelectorAll('#createExercisesList .exercise-edit-item')];
+  const items = () => cards(w), rename = (it, n) => { it.querySelector('[data-ex-act="rename"]').click(); const b = it.querySelector('.ex-name'); b.value = n; b.dispatchEvent(new w.Event('change', {bubbles:true})); };
   const mode = it => it.classList.contains('is-hold') ? 'hold' : 'reps';
-  check('Each exercise row has Reps | Hold, on Reps', items().length>=3 && items().every(it=> it.querySelector('[data-ex-mode="reps"]') && it.querySelector('[data-ex-mode="hold"]') && mode(it)==='reps'));
-  check('...the column heading says "Reps / time"', /Reps \/ time/.test(txt(doc.querySelector('.exercise-edit-head'))));
-  set(items()[0].querySelector('.ex-name'), 'Isometric curl');
-  set(items()[1].querySelector('.ex-name'), 'Plank');
-  set(items()[2].querySelector('.ex-name'), 'Bench Press');
-  check('Names that sound like holds switch to Hold by themselves (Isometric curl, Plank); Bench Press stays Reps', mode(items()[0])==='hold' && mode(items()[1])==='hold' && mode(items()[2])==='reps', items().map(mode).join(','));
+  fillCards(w, [['Isometric curl'], ['Plank'], ['Bench Press']]);
+  check('Each exercise has Reps | Hold', items().length===3 && items().every(it=> it.querySelector('[data-ex-mode="reps"]') && it.querySelector('[data-ex-mode="hold"]')));
+  check('Names that sound like holds are on Hold by themselves (Isometric curl, Plank); Bench Press stays Reps', mode(items()[0])==='hold' && mode(items()[1])==='hold' && mode(items()[2])==='reps', items().map(mode).join(','));
   check('...and a hold\'s box is its target time', getComputedStyleOk(items()[0]));
   function getComputedStyleOk(it){ return it.querySelector('.ex-hold') && it.querySelector('.ex-reps'); }
   items()[2].querySelector('[data-ex-mode="hold"]').click(); await wait(5);
   check('Hold can be picked by hand', mode(items()[2])==='hold');
   items()[2].querySelector('[data-ex-mode="reps"]').click(); await wait(5);
-  set(items()[2].querySelector('.ex-name'), 'Bench Press hold');
+  rename(items()[2], 'Bench Press hold');
   check('...and once picked, the name doesn\'t change it back', mode(items()[2])==='reps');
-  set(items()[2].querySelector('.ex-name'), 'Bench Press');
-  items()[0].querySelector('.ex-sets').value = '3';
-  items()[1].querySelector('.ex-sets').value = '2';
+  rename(items()[2], 'Bench Press');
+  setRows(w, items()[0], 3); setRows(w, items()[1], 2); setRows(w, items()[2], 2, 8);
   typeIn(items()[1].querySelector('.ex-hold'), '45');
   check('The target time types like the round timer: 4, 5 -> "0:45"', items()[1].querySelector('.ex-hold').value==='0:45');
-  items()[2].querySelector('.ex-sets').value = '2'; items()[2].querySelector('.ex-reps').value = '8';
   doc.getElementById('saveManualEntry').click(); await wait(40);
   const card = txt('sessionCard');
   check('Today: "Isometric curl 3 x hold", "Plank 2 x 0:45", "Bench Press 2 x 8"', /Isometric curl\s*3 x hold/.test(card) && /Plank\s*2 x 0:45/.test(card) && /Bench Press\s*2 x 8/.test(card), card.slice(0, 300));
@@ -119,12 +115,8 @@ function open(today, before){
   (d3.getElementById('addTodayWorkoutBtn') || d3.getElementById('addWorkoutBtn')).click(); await wait(20);
   if(d3.getElementById('createCompletedToggle').classList.contains('on')){ d3.getElementById('createCompletedToggle').click(); await wait(10); }
   d3.getElementById('manualNameInput').value = 'Curl test';
-  const it3 = [...d3.querySelectorAll('#createExercisesList .exercise-edit-item')][0];
-  it3.querySelector('.ex-name').value = 'Wrist hold'; it3.querySelector('.ex-name').dispatchEvent(new w3.Event('input', {bubbles:true}));
-  const it3b = [...d3.querySelectorAll('#createExercisesList .exercise-edit-item')][1];
-  it3b.querySelector('.ex-name').value = 'isometric curl'; it3b.querySelector('.ex-name').dispatchEvent(new w3.Event('input', {bubbles:true}));
+  const [it3, it3b] = fillCards(w3, [['Wrist hold', 1], ['isometric curl', 1]]);
   check('Typed again (other capitals): Hold, because it was logged as a hold', it3b.classList.contains('is-hold'));
-  it3.querySelector('.ex-sets').value = '1'; it3b.querySelector('.ex-sets').value = '1';
   d3.getElementById('saveManualEntry').click(); await wait(40);
   d3.getElementById('recordBtn').click(); await wait(600);
   const c3 = row3('Isometric curl');
@@ -155,10 +147,9 @@ function open(today, before){
     const go4 = id => [...d4.querySelectorAll('.proto-pill')].find(p => p.dataset.navId === id).click();
     go4('home'); await wait(20);
     (d4.getElementById('addTodayWorkoutBtn') || d4.getElementById('addWorkoutBtn')).click(); await wait(20);
-    const it4 = d4.querySelector('#createExercisesList .exercise-edit-item');
-    check('In Spanish: Reps | Isométrico, "Reps / tiempo"', /Isométrico/.test(it4.querySelector('.ex-mode').textContent) && /Reps \/ tiempo/.test(d4.querySelector('.exercise-edit-head').textContent));
-    it4.querySelector('.ex-name').value = 'Isométrico de muñeca'; it4.querySelector('.ex-name').dispatchEvent(new dom4.window.Event('input', {bubbles:true}));
-    check('..."Isométrico de muñeca" switches to Isométrico', it4.classList.contains('is-hold'));
+    const [it4] = fillCards(dom4.window, [['Isométrico de muñeca']]);
+    check('In Spanish: Reps | Isométrico', /Isométrico/.test(it4.querySelector('.ex-mode').textContent));
+    check('..."Isométrico de muñeca" is on Isométrico', it4.classList.contains('is-hold'));
     dom4.window.close();
   }
 

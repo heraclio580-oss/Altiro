@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const { JSDOM } = require('jsdom');
+const {cards, addCard, setRows, fillCards, put} = require('./cards');
 
 // Reps logged without Log Performance still count on Progress: "50 reps" written as the description,
 // a name like "50 Push-Ups", "3 x 10", and lifts built in Create Workout's exercise list when the
@@ -27,10 +28,7 @@ async function freshDay(){
     doc.getElementById('manualNameInput').dispatchEvent(new w.Event('input', {bubbles:true}));
     doc.getElementById('manualVolumeInput').value = volume || '';
     if(!doc.getElementById('createCompletedToggle').classList.contains('on')) doc.getElementById('createCompletedToggle').click();
-    (exercises||[]).forEach(([n, sets, reps], i)=>{
-      const row = doc.querySelectorAll('#createExercisesList .exercise-edit-row')[i];
-      row.querySelector('.ex-name').value = n; row.querySelector('.ex-sets').value = sets; row.querySelector('.ex-reps').value = reps;
-    });
+    fillCards(w, exercises||[]);
     doc.getElementById('saveManualEntry').click(); await wait(20);
   };
   const progress = async () => {

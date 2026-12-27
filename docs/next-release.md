@@ -73,7 +73,8 @@ Live now: Android 1.0.21, iPhone 1.0.18.
   green and lilac open at the bottom to try, then "Set color", with "You can always change it in Settings." Once set, never
   again. It replaces the "Prefer a lighter look?" card.
 
-# Android 1.0.24 and iPhone 1.0.21 (not built yet)
+# Android 1.0.24 and iPhone 1.0.21
+Android 1.0.24 (32) built Dec 27 from 0c30ed0; iPhone 1.0.21 is started in Codemagic from main.
 Everything from here to "Small phones, Spanish and large text" goes in these two builds.
 
 ## GPS, saving and deleted exercises (done, on the website)

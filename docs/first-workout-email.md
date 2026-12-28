@@ -48,6 +48,9 @@ the first email would go out, so existing users never get them.
 1. **Deploy the function** `first-workout-email` (Supabase dashboard -> Edge Functions -> Deploy a new
    function -> name it `first-workout-email`, paste `supabase/functions/first-workout-email/index.ts`;
    or from a terminal: `supabase functions deploy first-workout-email --no-verify-jwt`).
+   **Set the name before the first deploy.** The dashboard fills in a made-up one, and that becomes the address for good:
+   renaming it later doesn't change it, and the job gets a 404. Check that the Overview's address ends in
+   `/first-workout-email`. (That happened on Dec 20; it was put right on Dec 28, when the first welcome email arrived.)
 2. **Turn off "Verify JWT"** for it (Edge Functions -> first-workout-email -> Settings). Neither the
    job nor the unsubscribe link in an email carries a user's sign-in.
 3. **Secrets:** nothing new. It uses `RESEND_API_KEY` (from the feedback alerts) and

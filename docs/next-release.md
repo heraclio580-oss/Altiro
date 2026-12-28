@@ -180,7 +180,7 @@ Everything from here to "Small phones, Spanish and large text" goes in these two
 - **Fixed: the app tour** hid the top of what it points at behind the phone's status bar (Your plan, Progress).
 
 ## Welcome email (no app build needed)
-- **New accounts get a welcome email** soon after their first sign-in, in their language. Built Dec 28; live once
-  `supabase/welcome-email.sql` is run and the first-workout-email function is updated (docs/first-workout-email.md).
+- **New accounts get a welcome email** soon after their first sign-in, in their language. Live since
+  Dec 28 (docs/first-workout-email.md).
 - **A one-time thank-you email** for the accounts from before it, in the same function. Not sent: it waits for approval, the
   store versions, a mailing address and `supabase/thank-you-email.sql`.

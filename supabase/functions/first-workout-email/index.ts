@@ -6,8 +6,8 @@
 //
 // Many new users finished setting up their plan and never logged a workout. The app shows a "Your first
 // workout" card when they open it; this reaches the ones who don't come back: an email a day after signing
-// up (24 hours, or the day after the welcome email) to anyone whose account has no workout logged yet -- in their language (profiles.lang),
-// with the easy ways in (today's workout, a quick walk tracked with GPS, or the 15-minute starter at home)
+// up (24 hours, or the day after the welcome email) to anyone whose account has no workout logged yet, once their
+// address is confirmed -- in their language (profiles.lang), with the easy ways in (today's workout, a quick walk tracked with GPS, or the 15-minute starter at home)
 // and a button to open Altiro (profiles.first_workout_email_at). Then a shorter reminder every 3 days, up to
 // MAX_REMINDERS of them, the last saying it's the last (profiles.reminder_emails_sent and
 // last_reminder_email_at). They stop as soon as a workout is logged. "Unsubscribe" in every email (and the
@@ -30,7 +30,7 @@ export const FUNCTION_URL = "https://ylzyqdeciysvufpffatu.supabase.co/functions/
 const APP_URL = "https://getaltiro.app/";
 // (The first-workout email waits until the day after the welcome one, which comes up to 72 hours in for an email
 // confirmed late: hence 96.)
-const MIN_AGE_H = 24, MAX_AGE_H = 96, PER_RUN = 50;
+const MIN_AGE_H = 24, MAX_AGE_H = 96, PER_RUN = 200;
 const WELCOME_MAX_AGE_H = 72, WELCOME_PER_RUN = 200;
 // Confirmed at least this long ago: time for the app to save their language with their account.
 const CONFIRMED_FOR_MS = 10 * 60_000;
@@ -55,7 +55,6 @@ export type Db = {
   // (the first one, or the last reminder) at or before `beforeIso`.
   reminderCandidates(beforeIso: string, max: number, limit: number): Promise<Candidate[]>;
   hasWorkout(userId: string): Promise<boolean>;
-  emailFor(userId: string): Promise<string | null>;
   markEmailed(userId: string, atIso: string): Promise<void>;
   markReminded(userId: string, atIso: string, count: number): Promise<void>;
   // No more emails for this account (a workout logged, or no address): `first` also marks the first email done.
@@ -306,12 +305,15 @@ export function makeHandler(deps: Deps) {
     const firsts = (await deps.db.candidates(from, to, PER_RUN)).filter((c) => !justWelcomed.has(c.id));
     const reminders = await deps.db.reminderCandidates(new Date(now - REMINDER_EVERY_H * 3600_000).toISOString(), MAX_REMINDERS, PER_RUN);
     const list = [...firsts.map((c) => ({ c, n: 0 })), ...reminders.map((c) => ({ c, n: (c.reminder_emails_sent || 0) + 1 }))];
-    let sent = 0, skipped = 0, failed = 0, reminded = 0;
+    let sent = 0, skipped = 0, failed = 0, reminded = 0, waiting = 0;
     for (const { c, n } of list) {
       try {
         if (!(await stillNoWorkout(deps, c))) { await deps.db.stopEmails(c.id, nowIso, n === 0); skipped++; continue; }
-        const addr = await deps.db.emailFor(c.id);
+        const who = await deps.db.confirmedEmail(c.id), addr = who && who.email;
         if (!addr) { await deps.db.stopEmails(c.id, nowIso, n === 0); skipped++; continue; }
+        // Only to a confirmed address (a mistyped one is somebody else's). The first email waits for it, up to
+        // MAX_AGE_H; an account already sent one, from when it didn't wait, gets no reminders.
+        if (!who.confirmedAt) { if (n > 0) await deps.db.stopEmails(c.id, nowIso, false); waiting++; continue; }
         const unsub = await unsubscribeUrl(c.id, secret, c.lang);
         const email = n === 0 ? buildEmail(c.lang, unsub) : buildReminder(c.lang, n, unsub);
         const res = await send(addr, email, unsub);
@@ -323,7 +325,7 @@ export function makeHandler(deps: Deps) {
         console.log(JSON.stringify({ email_error: String((e as Error).message || e) }));
       }
     }
-    return Response.json({ welcomed, unconfirmed, welcomeFailed, candidates: list.length, sent, reminded, skipped, failed });
+    return Response.json({ welcomed, unconfirmed, welcomeFailed, candidates: list.length, sent, reminded, skipped, waiting, failed });
   };
 }
 
@@ -372,11 +374,6 @@ function supabaseDb(): Db {
       const entries = await admin.from("manual_entries").select("id", { count: "exact", head: true }).eq("user_id", userId);
       if (entries.error) throw entries.error;
       return (entries.count || 0) > 0;
-    },
-    async emailFor(userId) {
-      const { data, error } = await admin.auth.admin.getUserById(userId);
-      if (error) return null;
-      return data && data.user && data.user.email || null;
     },
     async markEmailed(userId, atIso) { check(await admin.from("profiles").update({ first_workout_email_at: atIso }).eq("id", userId)); },
     async markReminded(userId, atIso, count) { check(await admin.from("profiles").update({ reminder_emails_sent: count, last_reminder_email_at: atIso }).eq("id", userId)); },

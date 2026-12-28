@@ -30,6 +30,8 @@ different; the last says it's the last. They stop as soon as a workout is logged
 Every email has an unsubscribe link (and the one-click unsubscribe header mail apps use), which turns
 them all off for good.
 
+They only go to a confirmed address: until then the first one waits (up to 96 hours after signing up).
+
 Who they skip: anyone with a workout logged (in their logs, their profile's count, or their first-workout
 badge), anyone who unsubscribed, accounts with no email address, and accounts older than 96 hours when
 the first email would go out, so existing users never get them.
@@ -51,7 +53,7 @@ the first email would go out, so existing users never get them.
 ## Checking it
 
 - Edge Functions -> first-workout-email -> Logs: each hourly run answers with
-  `{"candidates": n, "sent": n, "reminded": n, "skipped": n, "failed": n}` (sent: first emails;
-  reminded: reminders).
+  `{"candidates": n, "sent": n, "reminded": n, "skipped": n, "waiting": n, "failed": n}` (sent: first emails;
+  reminded: reminders; waiting: address not confirmed).
 - Resend -> Emails shows each email sent.
 - To stop it: `select cron.unschedule('altiro-first-workout-email');`

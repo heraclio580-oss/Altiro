@@ -43,7 +43,6 @@ function setup(opts: { resendStatus?: number; noKey?: boolean } = {}) {
       reminderCandidates: async (before, max, limit) => Object.values(profiles)
         .filter((p) => p.first_workout_email_at && !p.email_opt_out && p.reminder_emails_sent < max && (p.last_reminder_email_at || p.first_workout_email_at) <= before).slice(0, limit),
       hasWorkout: async (id) => withWorkout.has(id),
-      emailFor: async (id) => emails[id] || null,
       markEmailed: async (id, at) => { profiles[id].first_workout_email_at = at; },
       markReminded: async (id, at, n) => { profiles[id].reminder_emails_sent = n; profiles[id].last_reminder_email_at = at; },
       stopEmails: async (id, at, first) => { profiles[id].reminder_emails_sent = MAX_REMINDERS; if (first) profiles[id].first_workout_email_at = at; },
@@ -237,7 +236,6 @@ Deno.test("welcome: the first-workout email comes the day after it, never togeth
   const log: string[] = [];
   join("a", 0.5);
   join("late", 0.5); confirmed["late"] = null;
-  // (Its first-workout email went out while the address wasn't confirmed: the welcome one still comes, alone.)
   for (let h = 0; h <= 110; h++) {
     if (h === 69) confirmed["late"] = iso(0.5);
     const before = sent.length; await run();
@@ -245,7 +243,7 @@ Deno.test("welcome: the first-workout email comes the day after it, never togeth
     later(1);
   }
   assertEquals(log.filter((x) => x.includes(" a ")), ["0 a welcome", "24 a first", "96 a reminder"]);
-  assertEquals(log.filter((x) => x.includes("late")).map((x) => x.split(" ")[2]).sort(), ["first", "reminder", "welcome"]);
+  assertEquals(log.filter((x) => x.includes(" late ")), ["69 late welcome", "90 late first"]);
   assert(profiles["late"].welcome_email_at);
 });
 
@@ -286,4 +284,15 @@ Deno.test("the welcome email itself, in both languages", () => {
     const e = buildWelcome(l, "https://unsub.example/x");
     for (const w of [...words, "https://unsub.example/x", "https://getaltiro.app/"]) { assertStringIncludes(e.text, w); assertStringIncludes(e.html, w); }
   }
+});
+
+Deno.test("an address never confirmed: no emails at all, and no reminders for one emailed before", async () => {
+  const { run, join, to, later, confirmed, profiles, iso } = setup();
+  join("typo", 0.5); confirmed["typo"] = null;
+  join("old", 100, { first_workout_email_at: iso(76), welcome_email_at: "2000-01-01T00:00:00+00:00" }); confirmed["old"] = null;
+  const first = await (await run()).json();
+  assertEquals(first.waiting, 1);
+  for (let i = 0; i < 60; i++) { later(6); await run(); }
+  assertEquals([...to("typo"), ...to("old")], []);
+  assertEquals(profiles["old"].reminder_emails_sent, MAX_REMINDERS, "not looked at again");
 });

@@ -1,8 +1,12 @@
-// The first-workout email -- a Supabase Edge Function, run every hour by pg_cron.
+// The welcome email and the first-workout emails -- a Supabase Edge Function, run every hour by pg_cron.
+//
+// The welcome email: to every new account, once, within about an hour of signing up (profiles.welcome_email_at),
+// in their language. An account made with an email and password gets it once that email is confirmed, so it never
+// comes with the confirmation email. (Accounts from before it existed are marked by supabase/welcome-email.sql.)
 //
 // Many new users finished setting up their plan and never logged a workout. The app shows a "Your first
 // workout" card when they open it; this reaches the ones who don't come back: an email a day after signing
-// up (24 to 72 hours) to anyone whose account has no workout logged yet -- in their language (profiles.lang),
+// up (24 hours, or the day after the welcome email) to anyone whose account has no workout logged yet -- in their language (profiles.lang),
 // with the easy ways in (today's workout, a quick walk tracked with GPS, or the 15-minute starter at home)
 // and a button to open Altiro (profiles.first_workout_email_at). Then a shorter reminder every 3 days, up to
 // MAX_REMINDERS of them, the last saying it's the last (profiles.reminder_emails_sent and
@@ -24,13 +28,27 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
 
 export const FUNCTION_URL = "https://ylzyqdeciysvufpffatu.supabase.co/functions/v1/first-workout-email";
 const APP_URL = "https://getaltiro.app/";
-const MIN_AGE_H = 24, MAX_AGE_H = 72, PER_RUN = 50;
+// (The first-workout email waits until the day after the welcome one, which comes up to 72 hours in for an email
+// confirmed late: hence 96.)
+const MIN_AGE_H = 24, MAX_AGE_H = 96, PER_RUN = 50;
+const WELCOME_MAX_AGE_H = 72, WELCOME_PER_RUN = 200;
+// Confirmed at least this long ago: time for the app to save their language with their account.
+const CONFIRMED_FOR_MS = 10 * 60_000;
+export const AFTER_WELCOME_H = 20;
 // A reminder every 3 days after the email before it. The job runs hourly at the same minute, so a little under
 // 72 hours, or a run a few seconds early would wait another hour.
 export const REMINDER_EVERY_H = 71.5, MAX_REMINDERS = 4;
 
 export type Candidate = { id: string; lang: string | null; created_at: string; total_workouts: number | null; badges: Record<string, unknown> | null; reminder_emails_sent?: number | null };
+export type NewAccount = { id: string; lang: string | null };
 export type Db = {
+  // Accounts made since `fromIso`, not welcomed yet and not unsubscribed.
+  toWelcome(fromIso: string, limit: number): Promise<NewAccount[]>;
+  // Their address and when it was confirmed (null: not yet); null when the account has no address.
+  confirmedEmail(userId: string): Promise<{ email: string; confirmedAt: string | null } | null>;
+  markWelcomed(userId: string, atIso: string): Promise<void>;
+  // The accounts welcomed since `sinceIso`.
+  welcomedSince(sinceIso: string): Promise<string[]>;
   // Accounts made between `from` and `to`, not emailed yet and not unsubscribed.
   candidates(fromIso: string, toIso: string, limit: number): Promise<Candidate[]>;
   // Accounts sent the first email, not unsubscribed, with fewer than `max` reminders, and their last email
@@ -63,6 +81,72 @@ export async function unsubscribeUrl(userId: string, secret: string, lang?: stri
 
 // ---------------- the email ----------------
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+const WELCOME = {
+  en: {
+    subject: "Welcome to Altiro",
+    title: "Welcome to Altiro",
+    p1: "Thank you for joining us. We built Altiro because we couldn't find one app that handled running and lifting together.",
+    p2: "Three things to know as you start:",
+    tips: [
+      ["Your first 7 days include everything", "No card needed. After that, logging, GPS tracking and your own workouts stay free."],
+      ["Your plan can change with you", "Move a workout, swap an exercise, or change your days anytime."],
+      ["Take classes or play a sport?", "Add them and your plan works around them."],
+    ],
+    cta: "Open Altiro",
+    ask: "Questions or ideas? Just reply to this email. We read every message.",
+    sign: "The Altiro team",
+    foot: "You're getting this because you signed up for Altiro.",
+    unsub: "Unsubscribe",
+    motto: "YOUR PACE, YOUR PLAN.",
+  },
+  es: {
+    subject: "Te damos la bienvenida a Altiro",
+    title: "Te damos la bienvenida a Altiro",
+    p1: "Gracias por unirte. Creamos Altiro porque no encontrábamos una app que uniera correr y hacer pesas.",
+    p2: "Tres cosas que conviene saber al empezar:",
+    tips: [
+      ["Tus primeros 7 días lo incluyen todo", "Sin tarjeta. Después, el registro, el GPS y tus propios entrenamientos siguen gratis."],
+      ["Tu plan puede cambiar contigo", "Mueve un entrenamiento, cambia un ejercicio o cambia tus días cuando quieras."],
+      ["¿Vas a clases o practicas un deporte?", "Añádelos y tu plan se organiza alrededor de ellos."],
+    ],
+    cta: "Abrir Altiro",
+    ask: "¿Preguntas o ideas? Responde a este correo. Leemos todos los mensajes.",
+    sign: "El equipo de Altiro",
+    foot: "Recibes este correo porque te registraste en Altiro.",
+    unsub: "Darte de baja",
+    motto: "TU RITMO, TU PLAN.",
+  },
+};
+// The same look as the confirmation email (supabase/email-templates/confirm-signup.html).
+export function buildWelcome(lang: string | null, unsub: string) {
+  const l = lang === "es" ? "es" : "en", w = WELCOME[l], F = "font-family:Arial,Helvetica,sans-serif;";
+  const text = [w.title, "", w.p1, "", w.p2, "", ...w.tips.map(([a, b], i) => `${i + 1}. ${a}${/[?]$/.test(a) ? "" : "."} ${b}`), "", `${w.cta}: ${APP_URL}`, "", w.ask, "", w.sign, "", "--", w.foot, `${w.unsub}: ${unsub}`].join("\n");
+  const tip = ([a, b]: string[], i: number) => `<tr><td valign="top" width="28" style="padding:0 0 16px;${F}font-size:16px;line-height:1.5;font-weight:bold;color:#DA1419;">${i + 1}</td>
+<td valign="top" style="padding:0 0 16px;${F}font-size:15px;line-height:1.55;color:#3d3d42;"><b style="color:#0B0B0C;">${esc(a)}</b><br>${esc(b)}</td></tr>`;
+  const html = `<!doctype html><html lang="${l}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(w.subject)}</title></head><body style="margin:0;padding:0;background:#f2f2f0;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f2f2f0;"><tr><td align="center" style="padding:28px 12px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:520px;background:#ffffff;border-radius:16px;overflow:hidden;">
+<tr><td align="center" style="background:#0B0B0C;padding:26px 24px 20px;">
+<img src="${APP_URL}icons/icon-192.png" width="64" height="64" alt="Altiro" style="display:block;border:0;border-radius:14px;">
+<div style="${F}font-size:13px;font-weight:bold;letter-spacing:4px;color:#ffffff;margin-top:12px;">ALTIRO</div>
+<div style="${F}font-size:11px;letter-spacing:2px;color:#ff5257;margin-top:4px;">${esc(w.motto)}</div>
+</td></tr>
+<tr><td style="padding:30px 30px 28px;${F}color:#3d3d42;">
+<h1 style="margin:0 0 12px;font-size:22px;line-height:1.25;color:#0B0B0C;">${esc(w.title)}</h1>
+<p style="margin:0 0 16px;font-size:15px;line-height:1.55;">${esc(w.p1)}</p>
+<p style="margin:0 0 16px;font-size:15px;line-height:1.55;">${esc(w.p2)}</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${w.tips.map(tip).join("\n")}</table>
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 24px;"><tr><td align="center" bgcolor="#DA1419" style="border-radius:999px;">
+<a href="${APP_URL}" target="_blank" style="display:inline-block;padding:14px 30px;${F}font-size:15px;font-weight:bold;color:#ffffff;text-decoration:none;border-radius:999px;">${esc(w.cta)}</a>
+</td></tr></table>
+<p style="margin:0 0 16px;font-size:15px;line-height:1.55;">${esc(w.ask)}</p>
+<p style="margin:0;font-size:15px;line-height:1.55;">${esc(w.sign)}</p>
+</td></tr>
+<tr><td align="center" style="background:#f7f7f5;padding:16px 24px;${F}font-size:12px;line-height:1.5;color:#6e6e73;">${esc(w.foot)} <a href="${esc(unsub)}" style="color:#6e6e73;">${esc(w.unsub)}</a></td></tr>
+</table></td></tr></table></body></html>`;
+  return { subject: w.subject, text, html };
+}
+
 const WORDS = {
   en: {
     subject: "Your Altiro plan is ready: start your first workout",
@@ -186,7 +270,40 @@ export function makeHandler(deps: Deps) {
     const now = deps.now();
     const from = new Date(now - MAX_AGE_H * 3600_000).toISOString(), to = new Date(now - MIN_AGE_H * 3600_000).toISOString();
     const nowIso = new Date(now).toISOString();
-    const firsts = await deps.db.candidates(from, to, PER_RUN);
+    const send = (addr: string, email: { subject: string; text: string; html: string }, unsub: string, more: Record<string, string> = {}) =>
+      deps.fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json", ...more },
+        body: JSON.stringify({
+          from: deps.env("FIRST_WORKOUT_FROM") || "Altiro <hello@getaltiro.app>",
+          to: [addr], reply_to: "support@getaltiro.app",
+          subject: email.subject, text: email.text, html: email.html,
+          headers: { "List-Unsubscribe": `<${unsub}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" },
+        }),
+      });
+
+    // The welcome email. (On its own: if anything goes wrong here, the first-workout emails still go out.)
+    let welcomed = 0, unconfirmed = 0, welcomeFailed = 0;
+    const justWelcomed = new Set<string>();
+    try {
+      for (const a of await deps.db.toWelcome(new Date(now - WELCOME_MAX_AGE_H * 3600_000).toISOString(), WELCOME_PER_RUN)) {
+        try {
+          const to = await deps.db.confirmedEmail(a.id);
+          if (!to || !to.confirmedAt || Date.parse(to.confirmedAt) > now - CONFIRMED_FOR_MS) { unconfirmed++; continue; } // (looked at again next hour)
+          const unsub = await unsubscribeUrl(a.id, secret, a.lang);
+          // (The key: were it sent but not marked, Resend wouldn't send it again.)
+          const res = await send(to.email, buildWelcome(a.lang, unsub), unsub, { "Idempotency-Key": `welcome-${a.id}` });
+          if (!res.ok) { welcomeFailed++; console.log(JSON.stringify({ welcome_failed: res.status, text: (await res.text()).slice(0, 200) })); continue; }
+          justWelcomed.add(a.id);
+          await deps.db.markWelcomed(a.id, nowIso);
+          welcomed++;
+        } catch (e) { welcomeFailed++; console.log(JSON.stringify({ welcome_error: String((e as Error).message || e) })); }
+      }
+      for (const id of await deps.db.welcomedSince(new Date(now - AFTER_WELCOME_H * 3600_000).toISOString())) justWelcomed.add(id);
+    } catch (e) { welcomeFailed++; console.log(JSON.stringify({ welcome_error: String((e as Error).message || e) })); }
+
+    // (Just welcomed: the first-workout email waits for a later run.)
+    const firsts = (await deps.db.candidates(from, to, PER_RUN)).filter((c) => !justWelcomed.has(c.id));
     const reminders = await deps.db.reminderCandidates(new Date(now - REMINDER_EVERY_H * 3600_000).toISOString(), MAX_REMINDERS, PER_RUN);
     const list = [...firsts.map((c) => ({ c, n: 0 })), ...reminders.map((c) => ({ c, n: (c.reminder_emails_sent || 0) + 1 }))];
     let sent = 0, skipped = 0, failed = 0, reminded = 0;
@@ -197,16 +314,7 @@ export function makeHandler(deps: Deps) {
         if (!addr) { await deps.db.stopEmails(c.id, nowIso, n === 0); skipped++; continue; }
         const unsub = await unsubscribeUrl(c.id, secret, c.lang);
         const email = n === 0 ? buildEmail(c.lang, unsub) : buildReminder(c.lang, n, unsub);
-        const res = await deps.fetch("https://api.resend.com/emails", {
-          method: "POST",
-          headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-          body: JSON.stringify({
-            from: deps.env("FIRST_WORKOUT_FROM") || "Altiro <hello@getaltiro.app>",
-            to: [addr], reply_to: "support@getaltiro.app",
-            subject: email.subject, text: email.text, html: email.html,
-            headers: { "List-Unsubscribe": `<${unsub}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" },
-          }),
-        });
+        const res = await send(addr, email, unsub);
         if (!res.ok) { failed++; console.log(JSON.stringify({ email_failed: res.status, text: (await res.text()).slice(0, 200) })); continue; }
         if (n === 0) { await deps.db.markEmailed(c.id, nowIso); sent++; }
         else { await deps.db.markReminded(c.id, nowIso, n); reminded++; }
@@ -215,7 +323,7 @@ export function makeHandler(deps: Deps) {
         console.log(JSON.stringify({ email_error: String((e as Error).message || e) }));
       }
     }
-    return Response.json({ candidates: list.length, sent, reminded, skipped, failed });
+    return Response.json({ welcomed, unconfirmed, welcomeFailed, candidates: list.length, sent, reminded, skipped, failed });
   };
 }
 
@@ -223,6 +331,25 @@ function supabaseDb(): Db {
   const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
   const check = ({ error }: { error: unknown }) => { if (error) throw error; };
   return {
+    async toWelcome(fromIso, limit) {
+      const { data, error } = await admin.from("profiles").select("id, lang")
+        .gte("created_at", fromIso).is("welcome_email_at", null).not("email_opt_out", "is", true)
+        .order("created_at", { ascending: false }).limit(limit);
+      if (error) throw error;
+      return data || [];
+    },
+    async confirmedEmail(userId) {
+      const { data, error } = await admin.auth.admin.getUserById(userId);
+      if (error) throw error;
+      const u = data && data.user;
+      return u && u.email ? { email: u.email, confirmedAt: u.email_confirmed_at || null } : null;
+    },
+    async markWelcomed(userId, atIso) { check(await admin.from("profiles").update({ welcome_email_at: atIso }).eq("id", userId)); },
+    async welcomedSince(sinceIso) {
+      const { data, error } = await admin.from("profiles").select("id").gte("welcome_email_at", sinceIso);
+      if (error) throw error;
+      return (data || []).map((r: { id: string }) => r.id);
+    },
     async candidates(fromIso, toIso, limit) {
       const { data, error } = await admin.from("profiles").select("id, lang, created_at, total_workouts, badges")
         .gte("created_at", fromIso).lte("created_at", toIso).is("first_workout_email_at", null).not("email_opt_out", "is", true)

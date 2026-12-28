@@ -1,4 +1,23 @@
-# The first-workout email
+# The welcome email and the first-workout email
+
+One function sends both: `first-workout-email`, every hour.
+
+## The welcome email
+
+Every new account gets it once, within about an hour of signing up, in their language: a thank-you, what the free
+week includes, and that the plan can change and works around classes. Someone who signs up with an email and password
+gets it after they confirm the address (up to 3 days later), so it never comes with the confirmation email. The
+first-workout email waits until the day after it.
+
+To set it up: run `supabase/welcome-email.sql` in the SQL editor **first** (it marks the accounts there already, so
+only new ones get it), then paste the updated `supabase/functions/first-workout-email/index.ts` into the function and
+deploy. "Verify JWT" stays off. In the logs: `welcomed` (sent), `unconfirmed` (waiting) and `welcomeFailed`.
+
+People who chose Apple's "Hide My Email" have an @privaterelay.appleid.com address: Apple only passes our emails on
+once getaltiro.app and hello@getaltiro.app are registered (Apple Developer -> Certificates, Identifiers & Profiles ->
+Services -> Sign in with Apple for Email Communication).
+
+## The first-workout email
 
 New users who set up a plan but haven't logged a workout get an email a day after signing up (24 hours,
 at the next hourly run), in their language: their plan is ready, easy ways to start (today's workout, a
@@ -12,7 +31,7 @@ Every email has an unsubscribe link (and the one-click unsubscribe header mail a
 them all off for good.
 
 Who they skip: anyone with a workout logged (in their logs, their profile's count, or their first-workout
-badge), anyone who unsubscribed, accounts with no email address, and accounts older than 72 hours when
+badge), anyone who unsubscribed, accounts with no email address, and accounts older than 96 hours when
 the first email would go out, so existing users never get them.
 
 ## Setting it up (once)

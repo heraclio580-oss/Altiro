@@ -175,3 +175,7 @@ Everything from here to "Small phones, Spanish and large text" goes in these two
 - **Edit a run still to come:** its name, and its distance or time, for that day only -- with Undo, and "Reset to plan" on
   the day. A new name alone keeps the run's steps, its add-on and the day's lifting.
 - **Map on Workout Complete:** the map's credits no longer cover the start of the route.
+
+## Welcome email (no app build needed)
+- **New accounts get a welcome email** within about an hour of signing up, in their language. Built Dec 28; live once
+  `supabase/welcome-email.sql` is run and the first-workout-email function is updated (docs/first-workout-email.md).

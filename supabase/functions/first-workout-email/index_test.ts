@@ -1,7 +1,7 @@
 // Run with: ALTIRO_FIRST_EMAIL_TEST=1 deno test supabase/functions/first-workout-email/index_test.ts
 // (tests/run-all.js runs it too when `deno` is installed.) The database and Resend are faked.
 import { assert, assertEquals, assertStringIncludes } from "jsr:@std/assert@1";
-import { buildEmail, buildReminder, linkToken, makeHandler, MAX_REMINDERS, unsubscribeUrl, type Candidate, type Deps } from "./index.ts";
+import { buildEmail, buildReminder, buildWelcome, linkToken, makeHandler, MAX_REMINDERS, unsubscribeUrl, type Candidate, type Deps } from "./index.ts";
 
 const NOW = Date.parse("2026-12-18T15:00:00Z");
 const H = 3600_000;
@@ -10,10 +10,10 @@ const SECRET = "cron-secret";
 function setup(opts: { resendStatus?: number; noKey?: boolean } = {}) {
   // Accounts: one a day old with no workout (gets it), one in Spanish, one that logged a workout, one whose
   // profile counts a workout, one with the first-workout badge, one with no email.
-  type Row = Candidate & { first_workout_email_at: string | null; email_opt_out: boolean; reminder_emails_sent: number; last_reminder_email_at: string | null };
+  type Row = Candidate & { first_workout_email_at: string | null; email_opt_out: boolean; reminder_emails_sent: number; last_reminder_email_at: string | null; welcome_email_at: string | null };
   const profiles: Record<string, Row> = {};
-  const add = (id: string, hoursAgo: number, more: Partial<Candidate> = {}) =>
-    profiles[id] = { id, lang: "en", created_at: new Date(NOW - hoursAgo * H).toISOString(), total_workouts: 0, badges: null, first_workout_email_at: null, email_opt_out: false, reminder_emails_sent: 0, last_reminder_email_at: null, ...more } as Row;
+  const add = (id: string, hoursAgo: number, more: Partial<Row> = {}) =>
+    profiles[id] = { id, lang: "en", created_at: new Date(NOW - hoursAgo * H).toISOString(), total_workouts: 0, badges: null, first_workout_email_at: null, email_opt_out: false, reminder_emails_sent: 0, last_reminder_email_at: null, welcome_email_at: "2000-01-01T00:00:00+00:00", ...more } as Row;
   add("new-en", 26);
   add("new-es", 30, { lang: "es" });
   add("logged", 28);
@@ -27,8 +27,17 @@ function setup(opts: { resendStatus?: number; noKey?: boolean } = {}) {
   const emails: Record<string, string> = { "new-en": "sam@example.com", "new-es": "ana@example.com", logged: "l@example.com", counted: "c@example.com", badged: "b@example.com" };
   const sent: any[] = [];
   let now = NOW;
+  const confirmed: Record<string, string | null> = {}; // (an account not listed: confirmed when it was made)
+  const broken = { welcome: false };
   const deps: Deps = {
     db: {
+      toWelcome: async (from, limit) => {
+        if (broken.welcome) throw new Error("column profiles.welcome_email_at does not exist");
+        return Object.values(profiles).filter((p) => p.created_at >= from && !p.welcome_email_at && !p.email_opt_out).slice(0, limit);
+      },
+      confirmedEmail: async (id) => emails[id] ? { email: emails[id], confirmedAt: id in confirmed ? confirmed[id] : profiles[id].created_at } : null,
+      markWelcomed: async (id, at) => { profiles[id].welcome_email_at = at; },
+      welcomedSince: async (since) => Object.values(profiles).filter((p) => p.welcome_email_at && p.welcome_email_at >= since).map((p) => p.id),
       candidates: async (from, to, limit) => Object.values(profiles)
         .filter((p) => p.created_at >= from && p.created_at <= to && !p.first_workout_email_at && !p.email_opt_out).slice(0, limit),
       reminderCandidates: async (before, max, limit) => Object.values(profiles)
@@ -50,7 +59,10 @@ function setup(opts: { resendStatus?: number; noKey?: boolean } = {}) {
   const handler = makeHandler(deps);
   const run = (secret = SECRET) => handler(new Request("https://x.supabase.co/functions/v1/first-workout-email", { method: "POST", headers: { "x-cron-secret": secret } }));
   const later = (hours: number) => { now += hours * H; };
-  return { profiles, sent, handler, run, later, withWorkout };
+  // Someone who has just signed up (not welcomed yet).
+  const join = (id: string, hoursAgo: number, more: Partial<Row> = {}) => { add(id, hoursAgo, { welcome_email_at: null, ...more }); emails[id] = `${id}@example.com`; };
+  const to = (id: string) => sent.filter((s) => s.body.to[0] === `${id}@example.com`).map((s) => s.body.subject);
+  return { profiles, sent, handler, run, later, withWorkout, join, to, confirmed, broken, iso: (hoursAgo: number) => new Date(now - hoursAgo * H).toISOString() };
 }
 
 Deno.test("only the cron job can send", async () => {
@@ -182,4 +194,96 @@ Deno.test("the reminder email: the button and the way out", () => {
   assertStringIncludes(e.html, "https://getaltiro.app/");
   assertStringIncludes(e.text, "Unsubscribe: https://unsub.example/x");
   assertStringIncludes(e.text, "haven't logged a workout yet");
+});
+
+const HELLO = "Welcome to Altiro", FIRST = "Your Altiro plan is ready: start your first workout";
+
+Deno.test("welcome: every new account, once, in its language", async () => {
+  const { run, join, to, sent, later, profiles, withWorkout } = setup();
+  join("g", 0.5);
+  join("e", 0.5, { lang: "es" });
+  join("w", 0.5); withWorkout.add("w"); // (a workout already logged: welcomed all the same)
+  const res = await (await run()).json();
+  assertEquals(res.welcomed, 3);
+  assertEquals(to("g"), [HELLO]);
+  assertEquals(to("e"), ["Te damos la bienvenida a Altiro"]);
+  assertEquals(to("w"), [HELLO]);
+  const m = sent.find((s) => s.body.to[0] === "g@example.com");
+  assertEquals(m.body.from, "Altiro <hello@getaltiro.app>");
+  assertEquals(m.body.reply_to, "support@getaltiro.app");
+  assertEquals(m.headers["Idempotency-Key"], "welcome-g");
+  assert(String(m.body.headers["List-Unsubscribe"]).startsWith("<https://"));
+  assert(profiles["g"].welcome_email_at);
+  for (let i = 0; i < 20; i++) { later(1); await run(); }
+  assertEquals(to("g"), [HELLO], "once");
+  // The accounts from before it existed: none.
+  assertEquals(sent.filter((s) => /^(sam|ana|l|c|b)@/.test(s.body.to[0]) && /Welcome|bienvenida/.test(s.body.subject)).length, 0);
+});
+
+Deno.test("welcome: an email address not confirmed yet waits until it is", async () => {
+  const { run, join, to, later, confirmed, iso } = setup();
+  join("p", 0.5); confirmed["p"] = null;
+  await run(); later(1); await run();
+  assertEquals(to("p"), []);
+  confirmed["p"] = iso(0.05); // three minutes ago
+  await run();
+  assertEquals(to("p"), [], "a moment for the app to save their language");
+  later(1); await run();
+  assertEquals(to("p"), [HELLO]);
+});
+
+Deno.test("welcome: the first-workout email comes the day after it, never together", async () => {
+  const { run, join, sent, later, confirmed, iso, profiles } = setup();
+  const log: string[] = [];
+  join("a", 0.5);
+  join("late", 0.5); confirmed["late"] = null;
+  // (Its first-workout email went out while the address wasn't confirmed: the welcome one still comes, alone.)
+  for (let h = 0; h <= 110; h++) {
+    if (h === 69) confirmed["late"] = iso(0.5);
+    const before = sent.length; await run();
+    for (const s of sent.slice(before)) if (/^(a|late)@/.test(s.body.to[0])) log.push(`${h} ${s.body.to[0].split("@")[0]} ${s.body.subject === HELLO ? "welcome" : s.body.subject === FIRST ? "first" : "reminder"}`);
+    later(1);
+  }
+  assertEquals(log.filter((x) => x.includes(" a ")), ["0 a welcome", "24 a first", "96 a reminder"]);
+  assertEquals(log.filter((x) => x.includes("late")).map((x) => x.split(" ")[2]).sort(), ["first", "reminder", "welcome"]);
+  assert(profiles["late"].welcome_email_at);
+});
+
+Deno.test("welcome: held back, the first-workout email isn't lost", async () => {
+  const { run, join, to, later } = setup();
+  join("b", 70);
+  await run();
+  assertEquals(to("b"), [HELLO]);
+  for (let i = 0; i < 19; i++) { later(1); await run(); }
+  assertEquals(to("b"), [HELLO]);
+  later(1); await run(); later(1); await run();
+  assertEquals(to("b"), [HELLO, FIRST]);
+});
+
+Deno.test("welcome: unsubscribed from it, no more emails", async () => {
+  const { run, join, to, later, handler, sent } = setup();
+  join("u", 0.5);
+  await run();
+  const link = String(sent.find((s) => s.body.to[0] === "u@example.com").body.headers["List-Unsubscribe"]).slice(1, -1);
+  assertStringIncludes(await (await handler(new Request(link))).text(), "You're unsubscribed");
+  for (let i = 0; i < 40; i++) { later(6); await run(); }
+  assertEquals(to("u"), [HELLO]);
+});
+
+Deno.test("welcome: Resend failing, tried again next hour; its SQL not run yet, the other emails still go", async () => {
+  const a = setup({ resendStatus: 500 });
+  a.join("f", 0.5);
+  assertEquals((await (await a.run()).json()).welcomeFailed, 1);
+  assertEquals(a.profiles["f"].welcome_email_at, null);
+  const b = setup();
+  b.broken.welcome = true;
+  const res = await (await b.run()).json();
+  assertEquals([res.welcomed, res.sent], [0, 2]);
+});
+
+Deno.test("the welcome email itself, in both languages", () => {
+  for (const [l, words] of [["en", ["Your first 7 days include everything", "Open Altiro", "Just reply to this email", "Unsubscribe"]], ["es", ["Tus primeros 7 días", "Abrir Altiro", "Responde a este correo", "Darte de baja"]]] as [string, string[]][]) {
+    const e = buildWelcome(l, "https://unsub.example/x");
+    for (const w of [...words, "https://unsub.example/x", "https://getaltiro.app/"]) { assertStringIncludes(e.text, w); assertStringIncludes(e.html, w); }
+  }
 });

@@ -176,6 +176,9 @@ Everything from here to "Small phones, Spanish and large text" goes in these two
   the day. A new name alone keeps the run's steps, its add-on and the day's lifting.
 - **Map on Workout Complete:** the map's credits no longer cover the start of the route.
 
+## For the next builds (after Android 1.0.24 / iPhone 1.0.21)
+- **Fixed: the app tour** hid the top of what it points at behind the phone's status bar (Your plan, Progress).
+
 ## Welcome email (no app build needed)
 - **New accounts get a welcome email** soon after their first sign-in, in their language. Built Dec 28; live once
   `supabase/welcome-email.sql` is run and the first-workout-email function is updated (docs/first-workout-email.md).

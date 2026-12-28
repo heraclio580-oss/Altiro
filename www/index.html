@@ -256,7 +256,7 @@ html,body{overflow-x:hidden;}
   }
   .device::before{display:none;}
   /* No more bezel to sit content below, so screens must clear a real notch/status bar themselves. */
-  .screen{padding-top:var(--sat);}
+  .screen{padding-top:var(--sat);scroll-padding-top:calc(var(--sat) + 10px);} /* (scrolled to something, it stops below the status bar's strip) */
   /* A solid strip behind the status bar (the clock, the battery), so a screen scrolled up never shows
      under it. As tall as the bar; nothing where there's none (a phone's browser). Sheets cover it. */
   .device::after{content:"";position:absolute;top:0;left:0;right:0;height:var(--sat);background:var(--screen-bg);z-index:79;pointer-events:none;}
@@ -27346,7 +27346,8 @@ function tourPlace(){
     let x2 = Math.max(...rects.map(r=>r.right)) - ox + pad, y2 = Math.max(...rects.map(r=>r.bottom)) - oy + pad;
     // Kept inside the screen, above the bottom nav (which the Adjust sheet covers).
     const nav = document.getElementById('bottomNav'), navTop = !nav.hidden && !step.sheet && tour.kind==='app' ? nav.getBoundingClientRect().top - oy : H;
-    x = Math.max(4, x); y = Math.max(4, y); x2 = Math.min(W-4, x2); y2 = Math.min(Math.min(H, navTop)-4, y2);
+    const sat = parseFloat(getComputedStyle(dev.querySelector('.screen:not([hidden])') || dev).paddingTop) || 0; // (the status bar)
+    x = Math.max(4, x); y = Math.max(sat+4, y); x2 = Math.min(W-4, x2); y2 = Math.min(Math.min(H, navTop)-4, y2);
     if(y2 > y && x2 > x) box = {x, y, w: x2-x, h: y2-y};
   }
   const hole = document.getElementById('tourHole');

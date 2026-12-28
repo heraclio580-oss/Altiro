@@ -67,6 +67,21 @@ function check(label, ok, detail){
   doc.getElementById('tourSkip').click(); await wait(20);
   check('Skip ends it, back on Today', ov.hidden && screen()==='screen-home');
 
+  // ---- the status bar ----
+  // A stop scrolled to the top of the screen is highlighted below the phone's status bar, not behind it.
+  check('A screen scrolled to something stops below the status bar', /\.screen\{padding-top:var\(--sat\);scroll-padding-top:calc\(var\(--sat\) \+ \d+px\);\}/.test(html));
+  const dev = doc.getElementById('device'), hero = doc.getElementById('todayHero');
+  Object.defineProperty(dev, 'clientWidth', {value: 390, configurable: true}); Object.defineProperty(dev, 'clientHeight', {value: 800, configurable: true});
+  doc.getElementById('bottomNav').getBoundingClientRect = () => ({top: 700, bottom: 800, left: 0, right: 390});
+  hero.getBoundingClientRect = () => ({top: 0, bottom: 200, left: 20, right: 370});
+  doc.getElementById('screen-home').style.paddingTop = '47px';
+  doc.getElementById('settingsTourBtn').click(); await wait(60);
+  const hole = doc.getElementById('tourHole').style;
+  check('...and the highlight never goes behind it', hole.top==='51px' && hole.height==='155px', `${hole.top} ${hole.height}`);
+  doc.getElementById('tourSkip').click(); await wait(20);
+  doc.getElementById('screen-home').style.paddingTop = '';
+  delete dev.clientWidth; delete dev.clientHeight;
+
   // ---- in Spanish ----
   go('settings'); await wait(10);
   doc.querySelector('.lang-btn[data-lang="es"]').click(); await wait(20);

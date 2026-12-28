@@ -102,7 +102,7 @@ const WELCOME = {
   es: {
     subject: "Te damos la bienvenida a Altiro",
     title: "Te damos la bienvenida a Altiro",
-    p1: "Gracias por elegirnos para ayudarte a alcanzar tus metas, ya sea en las pesas, corriendo o en ambas cosas. Estamos aquí para ayudarte a mantener la actividad y la motivación.",
+    p1: "Gracias por elegirnos para ayudarte a alcanzar tus metas, ya sea en las pesas, corriendo o en ambas cosas. Estamos aquí para que sigas en movimiento y con motivación.",
     p2: "Tres cosas que conviene saber al empezar:",
     tips: [
       ["Tus primeros 7 días lo incluyen todo", "Sin tarjeta. Después, el registro, el GPS y tus propios entrenamientos siguen gratis."],

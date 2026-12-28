@@ -85,7 +85,7 @@ const WELCOME = {
   en: {
     subject: "Welcome to Altiro",
     title: "Welcome to Altiro",
-    p1: "Thank you for joining us. We built Altiro because we couldn't find one app that handled running and lifting together.",
+    p1: "Thank you for choosing us to help you reach your goals, whether that's lifting, running or both. We're here to help you stay active and motivated.",
     p2: "Three things to know as you start:",
     tips: [
       ["Your first 7 days include everything", "No card needed. After that, logging, GPS tracking and your own workouts stay free."],
@@ -102,7 +102,7 @@ const WELCOME = {
   es: {
     subject: "Te damos la bienvenida a Altiro",
     title: "Te damos la bienvenida a Altiro",
-    p1: "Gracias por unirte. Creamos Altiro porque no encontrábamos una app que uniera correr y hacer pesas.",
+    p1: "Gracias por elegirnos para ayudarte a alcanzar tus metas, ya sea en las pesas, corriendo o en ambas cosas. Estamos aquí para ayudarte a mantener la actividad y la motivación.",
     p2: "Tres cosas que conviene saber al empezar:",
     tips: [
       ["Tus primeros 7 días lo incluyen todo", "Sin tarjeta. Después, el registro, el GPS y tus propios entrenamientos siguen gratis."],

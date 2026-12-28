@@ -5,6 +5,9 @@
 --    only people who sign up from now on get one.
 alter table public.profiles add column if not exists welcome_email_at timestamptz default '2000-01-01 00:00:00+00';
 alter table public.profiles alter column welcome_email_at drop default;
+-- (For the one-time thank-you email, sent only once thank-you-email.sql gives people a time.)
+alter table public.profiles add column if not exists thank_you_due_at timestamptz;
+alter table public.profiles add column if not exists thank_you_email_at timestamptz;
 
 -- 2. The email job runs every 10 minutes (it was every hour), so the welcome comes soon after the first sign-in.
 select cron.alter_job(jobid, schedule := '7-57/10 * * * *') from cron.job where jobname = 'altiro-first-workout-email';

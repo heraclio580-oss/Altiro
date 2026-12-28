@@ -445,6 +445,8 @@ create policy "own push subscriptions" on push_subscriptions
 alter table profiles add column if not exists hidden_lifts jsonb;     -- lift keys taken off Progress -> Your lifts (their workouts stay logged)
 alter table profiles add column if not exists first_workout_email_at timestamptz; -- when the first-workout email went out (see functions/first-workout-email): once only
 alter table profiles add column if not exists welcome_email_at timestamptz; -- when the welcome email went out (same function): once only. (On the live database welcome-email.sql adds it, marking the accounts there already.)
+alter table profiles add column if not exists thank_you_due_at timestamptz; -- when to send the one-time thank-you email (see thank-you-email.sql); null = not at all
+alter table profiles add column if not exists thank_you_email_at timestamptz; -- when it went out
 alter table profiles add column if not exists email_opt_out boolean not null default false; -- unsubscribed from those emails
 alter table profiles add column if not exists reminder_emails_sent smallint not null default 0; -- reminders sent after it, every 3 days (up to 4)
 alter table profiles add column if not exists last_reminder_email_at timestamptz; -- when the last reminder went out

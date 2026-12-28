@@ -1,16 +1,16 @@
 // Run with: ALTIRO_FIRST_EMAIL_TEST=1 deno test supabase/functions/first-workout-email/index_test.ts
 // (tests/run-all.js runs it too when `deno` is installed.) The database and Resend are faked.
 import { assert, assertEquals, assertStringIncludes } from "jsr:@std/assert@1";
-import { buildEmail, buildReminder, buildWelcome, linkToken, makeHandler, MAX_REMINDERS, unsubscribeUrl, type Candidate, type Deps } from "./index.ts";
+import { buildEmail, buildReminder, buildThanks, buildWelcome, linkToken, makeHandler, MAX_REMINDERS, unsubscribeUrl, type Candidate, type Deps } from "./index.ts";
 
 const NOW = Date.parse("2026-12-18T15:00:00Z");
 const H = 3600_000;
 const SECRET = "cron-secret";
 
-function setup(opts: { resendStatus?: number; noKey?: boolean } = {}) {
+function setup(opts: { resendStatus?: number; noKey?: boolean; address?: string } = {}) {
   // Accounts: one a day old with no workout (gets it), one in Spanish, one that logged a workout, one whose
   // profile counts a workout, one with the first-workout badge, one with no email.
-  type Row = Candidate & { first_workout_email_at: string | null; email_opt_out: boolean; reminder_emails_sent: number; last_reminder_email_at: string | null; welcome_email_at: string | null };
+  type Row = Candidate & { first_workout_email_at: string | null; email_opt_out: boolean; reminder_emails_sent: number; last_reminder_email_at: string | null; welcome_email_at: string | null; thank_you_due_at?: string | null; thank_you_email_at?: string | null };
   const profiles: Record<string, Row> = {};
   const add = (id: string, hoursAgo: number, more: Partial<Row> = {}) =>
     profiles[id] = { id, lang: "en", created_at: new Date(NOW - hoursAgo * H).toISOString(), total_workouts: 0, badges: null, first_workout_email_at: null, email_opt_out: false, reminder_emails_sent: 0, last_reminder_email_at: null, welcome_email_at: "2000-01-01T00:00:00+00:00", ...more } as Row;
@@ -29,7 +29,8 @@ function setup(opts: { resendStatus?: number; noKey?: boolean } = {}) {
   let now = NOW;
   const confirmed: Record<string, string | null> = {}; // (an account not listed: confirmed when it was made)
   const signedIn: Record<string, string | null> = {}; // (not listed: when it was confirmed)
-  const broken = { welcome: false };
+  const broken = { welcome: false, thanks: false };
+  const active = new Set<string>();
   const deps: Deps = {
     db: {
       toWelcome: async (from, limit) => {
@@ -41,6 +42,13 @@ function setup(opts: { resendStatus?: number; noKey?: boolean } = {}) {
         return emails[id] ? { email: emails[id], confirmedAt: at, signedInAt: id in signedIn ? signedIn[id] : at } : null;
       },
       markWelcomed: async (id, at) => { profiles[id].welcome_email_at = at; },
+      toThank: async (at, limit) => {
+        if (broken.thanks) throw new Error("column profiles.thank_you_due_at does not exist");
+        return Object.values(profiles).filter((p) => p.thank_you_due_at && p.thank_you_due_at <= at && !p.thank_you_email_at && !p.email_opt_out).slice(0, limit);
+      },
+      markThanked: async (id, at) => { profiles[id].thank_you_email_at = at; },
+      dropThanks: async (id) => { profiles[id].thank_you_due_at = null; },
+      workedOutSince: async (id) => active.has(id),
       welcomedSince: async (since) => Object.values(profiles).filter((p) => p.welcome_email_at && p.welcome_email_at >= since).map((p) => p.id),
       candidates: async (from, to, limit) => Object.values(profiles)
         .filter((p) => p.created_at >= from && p.created_at <= to && !p.first_workout_email_at && !p.email_opt_out).slice(0, limit),
@@ -52,7 +60,7 @@ function setup(opts: { resendStatus?: number; noKey?: boolean } = {}) {
       stopEmails: async (id, at, first) => { profiles[id].reminder_emails_sent = MAX_REMINDERS; if (first) profiles[id].first_workout_email_at = at; },
       optOut: async (id) => { if (profiles[id]) profiles[id].email_opt_out = true; return true; },
     },
-    env: (n) => ({ REMINDERS_CRON_SECRET: SECRET, RESEND_API_KEY: opts.noKey ? undefined : "re_test" } as Record<string, string | undefined>)[n],
+    env: (n) => ({ REMINDERS_CRON_SECRET: SECRET, RESEND_API_KEY: opts.noKey ? undefined : "re_test", MAILING_ADDRESS: opts.address } as Record<string, string | undefined>)[n],
     fetch: async (input, init) => {
       sent.push({ url: String(input), headers: init!.headers, body: JSON.parse(String(init!.body)) });
       return new Response(opts.resendStatus ? "bad" : '{"id":"email_1"}', { status: opts.resendStatus ?? 200 });
@@ -65,7 +73,7 @@ function setup(opts: { resendStatus?: number; noKey?: boolean } = {}) {
   // Someone who has just signed up (not welcomed yet).
   const join = (id: string, hoursAgo: number, more: Partial<Row> = {}) => { add(id, hoursAgo, { welcome_email_at: null, ...more }); emails[id] = `${id}@example.com`; };
   const to = (id: string) => sent.filter((s) => s.body.to[0] === `${id}@example.com`).map((s) => s.body.subject);
-  return { profiles, sent, handler, run, later, withWorkout, join, to, confirmed, signedIn, broken, iso: (hoursAgo: number) => new Date(now - hoursAgo * H).toISOString() };
+  return { profiles, sent, handler, run, later, withWorkout, join, to, confirmed, signedIn, broken, active, iso: (hoursAgo: number) => new Date(now - hoursAgo * H).toISOString() };
 }
 
 Deno.test("only the cron job can send", async () => {
@@ -309,4 +317,55 @@ Deno.test("an address never confirmed: no emails at all, and no reminders for on
   for (let i = 0; i < 60; i++) { later(6); await run(); }
   assertEquals([...to("typo"), ...to("old")], []);
   assertEquals(profiles["old"].reminder_emails_sent, MAX_REMINDERS, "not looked at again");
+});
+
+const THANKS = "Thank you for being part of Altiro", OLD = { welcome_email_at: "2000-01-01T00:00:00+00:00", first_workout_email_at: "2026-10-01T00:00:00Z", reminder_emails_sent: MAX_REMINDERS };
+
+Deno.test("thank-you: nobody until they're given a time, then once each, in their language", async () => {
+  const { run, join, to, later, profiles, iso, active, sent } = setup({ address: "PO Box 1, Town" });
+  join("o1", 2000, OLD); join("o2", 2000, { ...OLD, lang: "es" }); join("o3", 2000, OLD);
+  active.add("o3");
+  await run();
+  assertEquals([...to("o1"), ...to("o2"), ...to("o3")], []);
+  for (const id of ["o1", "o2", "o3"]) profiles[id].thank_you_due_at = iso(-3);
+  later(1); await run();
+  assertEquals(to("o1"), [], "not before its time");
+  later(3);
+  assertEquals((await (await run()).json()).thanked, 3);
+  for (let i = 0; i < 10; i++) { later(5); await run(); }
+  assertEquals([to("o1"), to("o2"), to("o3")], [[THANKS], ["Gracias por ser parte de Altiro"], [THANKS]]);
+  const body = (id: string) => sent.find((x) => x.body.to[0] === `${id}@example.com`).body;
+  assertStringIncludes(body("o1").text, "Been a while?");
+  assert(!body("o3").text.includes("Been a while?"), "trained lately: without it");
+  assertStringIncludes(body("o1").html, "PO Box 1, Town");
+  assert(String(body("o1").headers["List-Unsubscribe"]).startsWith("<https://"));
+});
+
+Deno.test("thank-you: not to an address never confirmed, nor to someone unsubscribed", async () => {
+  const { run, join, to, confirmed, iso, profiles } = setup();
+  join("x", 2000, { ...OLD, thank_you_due_at: iso(1) }); confirmed["x"] = null;
+  join("y", 2000, { ...OLD, thank_you_due_at: iso(1), email_opt_out: true });
+  await run();
+  assertEquals([...to("x"), ...to("y")], []);
+  assertEquals(profiles["x"].thank_you_due_at, null);
+});
+
+Deno.test("thank-you: failing, tried again next time; its SQL not run yet, the other emails still go", async () => {
+  const a = setup({ resendStatus: 429 });
+  a.join("z", 2000, { ...OLD, thank_you_due_at: a.iso(1) });
+  assertEquals((await (await a.run()).json()).thanksFailed, 1);
+  assert(!a.profiles["z"].thank_you_email_at);
+  const b = setup();
+  b.broken.thanks = true; b.join("n", 0.5);
+  const res = await (await b.run()).json();
+  assertEquals([res.thanked, res.welcomed, res.sent], [0, 1, 2]);
+});
+
+Deno.test("the thank-you email itself: no free-week line, in both languages", () => {
+  for (const l of ["en", "es"]) {
+    const e = buildThanks(l, "https://unsub.example/x");
+    assert(!/7 days|7 días/.test(e.text + e.html));
+    assertStringIncludes(e.html, "https://unsub.example/x");
+    assertStringIncludes(e.html, l === "es" ? "Una caminata de 5 minutos" : "A 5-minute walk");
+  }
 });

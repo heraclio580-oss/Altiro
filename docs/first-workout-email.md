@@ -17,6 +17,14 @@ People who chose Apple's "Hide My Email" have an @privaterelay.appleid.com addre
 once getaltiro.app and hello@getaltiro.app are registered (Apple Developer -> Certificates, Identifiers & Profiles ->
 Services -> Sign in with Apple for Email Communication).
 
+## The thank-you email
+
+Once, to the accounts from before the welcome email: a thank-you, what's new, and (unless they trained in the last
+14 days) that a 5-minute walk is a good way back. Nobody gets it until `supabase/thank-you-email.sql` is run: part 2
+sends it to yourself, part 3 gives everyone else a time, 40 a day. Send it once the store versions with the new
+features are out for everyone. Set the `MAILING_ADDRESS` secret first (a PO box): it goes at the foot, which US law asks
+of marketing emails. In the logs: `thanked` and `thanksFailed`.
+
 ## The first-workout email
 
 New users who set up a plan but haven't logged a workout get an email a day after signing up (24 hours), in their language: their plan is ready, easy ways to start (today's workout, a

@@ -4,6 +4,10 @@
 // language. With an email and password that's after confirming the address, so it never comes with the
 // confirmation email. (Accounts from before it existed are marked by supabase/welcome-email.sql.)
 //
+// The thank-you email: once, to the accounts from before the welcome email. Nobody gets it until
+// supabase/thank-you-email.sql gives them a time (profiles.thank_you_due_at, some each day); sent, it's
+// thank_you_email_at.
+//
 // Many new users finished setting up their plan and never logged a workout. The app shows a "Your first
 // workout" card when they open it; this reaches the ones who don't come back: an email a day after signing
 // up (24 hours, or the day after the welcome email) to anyone whose account has no workout logged yet, once their
@@ -22,6 +26,7 @@
 //   RESEND_API_KEY          from resend.com -> API Keys (the one feedback-alert uses)
 //   REMINDERS_CRON_SECRET   already set for workout-reminders
 //   FIRST_WORKOUT_FROM      optional; defaults to "Altiro <hello@getaltiro.app>" (getaltiro.app is verified in Resend)
+//   MAILING_ADDRESS         optional; a postal address (a PO box) for the foot of the thank-you email
 // SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are provided automatically.
 
 import { createClient } from "jsr:@supabase/supabase-js@2";
@@ -35,6 +40,7 @@ const WELCOME_MAX_AGE_H = 72, WELCOME_PER_RUN = 200;
 // Signed in at least this long ago: time for the app to save their language with their account.
 const SIGNED_IN_FOR_MS = 5 * 60_000;
 export const AFTER_WELCOME_H = 20;
+const THANKS_PER_RUN = 20, ACTIVE_DAYS = 14;
 // A reminder every 3 days after the email before it. (A little under 72 hours, so it stays at about the same time of day.)
 export const REMINDER_EVERY_H = 71.5, MAX_REMINDERS = 4;
 
@@ -46,6 +52,12 @@ export type Db = {
   // Their address, when it was confirmed and when they last signed in (null: not yet); null when the account has no address.
   confirmedEmail(userId: string): Promise<{ email: string; confirmedAt: string | null; signedInAt: string | null } | null>;
   markWelcomed(userId: string, atIso: string): Promise<void>;
+  // Accounts whose time for the thank-you email has come, not sent it yet and not unsubscribed.
+  toThank(nowIso: string, limit: number): Promise<NewAccount[]>;
+  markThanked(userId: string, atIso: string): Promise<void>;
+  // No thank-you email for this account after all.
+  dropThanks(userId: string): Promise<void>;
+  workedOutSince(userId: string, sinceIso: string): Promise<boolean>;
   // The accounts welcomed since `sinceIso`.
   welcomedSince(sinceIso: string): Promise<string[]>;
   // Accounts made between `from` and `to`, not emailed yet and not unsubscribed.
@@ -115,10 +127,46 @@ const WELCOME = {
     motto: "TU RITMO, TU PLAN.",
   },
 };
+const THANKS = {
+  en: { ...WELCOME.en,
+    subject: "Thank you for being part of Altiro",
+    title: "Thank you for being here",
+    p1: "You've been with us since the early days, and we never properly welcomed you. Whether your goal is lifting, running or both, we're here to help you stay active and motivated.",
+    p2: "Here's what's new:",
+    tips: [
+      ["Plan your own workouts", "Build them set by set, then copy or move them to any day."],
+      ["Classes and sports", "Add yours and see them right next to your other workouts."],
+      ["Your week", "See a recap of your training every Sunday."],
+    ],
+    nudge: "Been a while? There's nothing to catch up on. A 5-minute walk is a great way to start again.",
+    ask: "Is something missing, or not working for you? Just reply. We read every message.",
+    foot: "You're getting this because you have an Altiro account.",
+  },
+  es: { ...WELCOME.es,
+    subject: "Gracias por ser parte de Altiro",
+    title: "Gracias por estar aquí",
+    p1: "Nos acompañas desde el principio y nunca te dimos la bienvenida como se debe. Ya sea que tu meta sea levantar pesas, correr o ambas cosas, estamos aquí para que sigas en movimiento y con motivación.",
+    p2: "Esto es lo nuevo:",
+    tips: [
+      ["Planifica tus propios entrenamientos", "Créalos serie por serie y cópialos o muévelos a cualquier día."],
+      ["Clases y deportes", "Añade los tuyos y aparecerán junto a tus otros entrenamientos."],
+      ["Tu semana", "Mira un resumen de tu entrenamiento cada domingo."],
+    ],
+    nudge: "¿Hace tiempo que no entrenas? No hay nada que recuperar. Una caminata de 5 minutos es una buena forma de volver a empezar.",
+    ask: "¿Falta algo, o algo no te funciona? Responde a este correo. Leemos todos los mensajes.",
+    foot: "Recibes este correo porque tienes una cuenta en Altiro.",
+  },
+};
+export const buildWelcome = (lang: string | null, unsub: string) => card(lang === "es" ? "es" : "en", WELCOME[lang === "es" ? "es" : "en"], unsub);
+// `active`: they've trained lately, so without the line for those who haven't.
+export function buildThanks(lang: string | null, unsub: string, active = false, address = "") {
+  const l = lang === "es" ? "es" : "en";
+  return card(l, THANKS[l], unsub, active ? "" : THANKS[l].nudge, address);
+}
 // The same look as the confirmation email (supabase/email-templates/confirm-signup.html).
-export function buildWelcome(lang: string | null, unsub: string) {
-  const l = lang === "es" ? "es" : "en", w = WELCOME[l], F = "font-family:Arial,Helvetica,sans-serif;";
-  const text = [w.title, "", w.p1, "", w.p2, "", ...w.tips.map(([a, b], i) => `${i + 1}. ${a}${/[?]$/.test(a) ? "" : "."} ${b}`), "", `${w.cta}: ${APP_URL}`, "", w.ask, "", w.sign, "", "--", w.foot, `${w.unsub}: ${unsub}`].join("\n");
+function card(l: "en" | "es", w: typeof WELCOME.en, unsub: string, nudge = "", address = "") {
+  const F = "font-family:Arial,Helvetica,sans-serif;";
+  const text = [w.title, "", w.p1, "", w.p2, "", ...w.tips.map(([a, b], i) => `${i + 1}. ${a}${/[?]$/.test(a) ? "" : "."} ${b}`), "", ...(nudge ? [nudge, ""] : []), `${w.cta}: ${APP_URL}`, "", w.ask, "", w.sign, "", "--", w.foot, `${w.unsub}: ${unsub}`, ...(address ? [address] : [])].join("\n");
   const tip = ([a, b]: string[], i: number) => `<tr><td valign="top" width="28" style="padding:0 0 16px;${F}font-size:16px;line-height:1.5;font-weight:bold;color:#DA1419;">${i + 1}</td>
 <td valign="top" style="padding:0 0 16px;${F}font-size:15px;line-height:1.55;color:#3d3d42;"><b style="color:#0B0B0C;">${esc(a)}</b><br>${esc(b)}</td></tr>`;
   const html = `<!doctype html><html lang="${l}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(w.subject)}</title></head><body style="margin:0;padding:0;background:#f2f2f0;">
@@ -133,14 +181,15 @@ export function buildWelcome(lang: string | null, unsub: string) {
 <h1 style="margin:0 0 12px;font-size:22px;line-height:1.25;color:#0B0B0C;">${esc(w.title)}</h1>
 <p style="margin:0 0 16px;font-size:15px;line-height:1.55;">${esc(w.p1)}</p>
 <p style="margin:0 0 16px;font-size:15px;line-height:1.55;">${esc(w.p2)}</p>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${w.tips.map(tip).join("\n")}</table>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${w.tips.map(tip).join("\n")}</table>${nudge ? `
+<p style="margin:0 0 16px;font-size:15px;line-height:1.55;">${esc(nudge)}</p>` : ""}
 <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 24px;"><tr><td align="center" bgcolor="#DA1419" style="border-radius:999px;">
 <a href="${APP_URL}" target="_blank" style="display:inline-block;padding:14px 30px;${F}font-size:15px;font-weight:bold;color:#ffffff;text-decoration:none;border-radius:999px;">${esc(w.cta)}</a>
 </td></tr></table>
 <p style="margin:0 0 16px;font-size:15px;line-height:1.55;">${esc(w.ask)}</p>
 <p style="margin:0;font-size:15px;line-height:1.55;">${esc(w.sign)}</p>
 </td></tr>
-<tr><td align="center" style="background:#f7f7f5;padding:16px 24px;${F}font-size:12px;line-height:1.5;color:#6e6e73;">${esc(w.foot)} <a href="${esc(unsub)}" style="color:#6e6e73;">${esc(w.unsub)}</a></td></tr>
+<tr><td align="center" style="background:#f7f7f5;padding:16px 24px;${F}font-size:12px;line-height:1.5;color:#6e6e73;">${esc(w.foot)} <a href="${esc(unsub)}" style="color:#6e6e73;">${esc(w.unsub)}</a>${address ? `<br>${esc(address)}` : ""}</td></tr>
 </table></td></tr></table></body></html>`;
   return { subject: w.subject, text, html };
 }
@@ -300,6 +349,23 @@ export function makeHandler(deps: Deps) {
       for (const id of await deps.db.welcomedSince(new Date(now - AFTER_WELCOME_H * 3600_000).toISOString())) justWelcomed.add(id);
     } catch (e) { welcomeFailed++; console.log(JSON.stringify({ welcome_error: String((e as Error).message || e) })); }
 
+    // The thank-you email, to those whose time has come. (On its own too.)
+    let thanked = 0, thanksFailed = 0;
+    try {
+      for (const a of await deps.db.toThank(nowIso, THANKS_PER_RUN)) {
+        try {
+          const to = await deps.db.confirmedEmail(a.id);
+          if (!to || !to.confirmedAt) { await deps.db.dropThanks(a.id); continue; }
+          const unsub = await unsubscribeUrl(a.id, secret, a.lang);
+          const active = await deps.db.workedOutSince(a.id, new Date(now - ACTIVE_DAYS * 24 * 3600_000).toISOString());
+          const res = await send(to.email, buildThanks(a.lang, unsub, active, (deps.env("MAILING_ADDRESS") || "").trim()), unsub, { "Idempotency-Key": `thanks-${a.id}` });
+          if (!res.ok) { thanksFailed++; console.log(JSON.stringify({ thanks_failed: res.status, text: (await res.text()).slice(0, 200) })); continue; }
+          await deps.db.markThanked(a.id, nowIso);
+          thanked++;
+        } catch (e) { thanksFailed++; console.log(JSON.stringify({ thanks_error: String((e as Error).message || e) })); }
+      }
+    } catch (e) { thanksFailed++; console.log(JSON.stringify({ thanks_error: String((e as Error).message || e) })); }
+
     // (Just welcomed: the first-workout email waits for a later run.)
     const firsts = (await deps.db.candidates(from, to, PER_RUN)).filter((c) => !justWelcomed.has(c.id));
     const reminders = await deps.db.reminderCandidates(new Date(now - REMINDER_EVERY_H * 3600_000).toISOString(), MAX_REMINDERS, PER_RUN);
@@ -324,7 +390,7 @@ export function makeHandler(deps: Deps) {
         console.log(JSON.stringify({ email_error: String((e as Error).message || e) }));
       }
     }
-    return Response.json({ welcomed, notSignedIn, welcomeFailed, candidates: list.length, sent, reminded, skipped, waiting, failed });
+    return Response.json({ welcomed, notSignedIn, welcomeFailed, thanked, thanksFailed, candidates: list.length, sent, reminded, skipped, waiting, failed });
   };
 }
 
@@ -346,6 +412,25 @@ function supabaseDb(): Db {
       return u && u.email ? { email: u.email, confirmedAt: u.email_confirmed_at || null, signedInAt: u.last_sign_in_at || null } : null;
     },
     async markWelcomed(userId, atIso) { check(await admin.from("profiles").update({ welcome_email_at: atIso }).eq("id", userId)); },
+    async toThank(nowIso, limit) {
+      const { data, error } = await admin.from("profiles").select("id, lang")
+        .lte("thank_you_due_at", nowIso).is("thank_you_email_at", null).not("email_opt_out", "is", true)
+        .order("thank_you_due_at", { ascending: true }).limit(limit);
+      if (error) throw error;
+      return data || [];
+    },
+    async markThanked(userId, atIso) { check(await admin.from("profiles").update({ thank_you_email_at: atIso }).eq("id", userId)); },
+    async dropThanks(userId) { check(await admin.from("profiles").update({ thank_you_due_at: null }).eq("id", userId)); },
+    async workedOutSince(userId, sinceIso) {
+      const day = sinceIso.slice(0, 10), head = { count: "exact" as const, head: true };
+      const found = await Promise.all([
+        admin.from("workout_logs").select("id", head).eq("user_id", userId).gte("log_date", day).or("completed_override.eq.true,performance.not.is.null"),
+        admin.from("planned_workouts").select("id", head).eq("user_id", userId).gte("log_date", day).eq("completed", true),
+        admin.from("manual_entries").select("id", head).eq("user_id", userId).gte("created_at", sinceIso),
+      ]);
+      for (const f of found) if (f.error) throw f.error;
+      return found.some((f) => (f.count || 0) > 0);
+    },
     async welcomedSince(sinceIso) {
       const { data, error } = await admin.from("profiles").select("id").gte("welcome_email_at", sinceIso);
       if (error) throw error;

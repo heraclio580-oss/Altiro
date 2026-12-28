@@ -28,6 +28,7 @@ function setup(opts: { resendStatus?: number; noKey?: boolean } = {}) {
   const sent: any[] = [];
   let now = NOW;
   const confirmed: Record<string, string | null> = {}; // (an account not listed: confirmed when it was made)
+  const signedIn: Record<string, string | null> = {}; // (not listed: when it was confirmed)
   const broken = { welcome: false };
   const deps: Deps = {
     db: {
@@ -35,7 +36,10 @@ function setup(opts: { resendStatus?: number; noKey?: boolean } = {}) {
         if (broken.welcome) throw new Error("column profiles.welcome_email_at does not exist");
         return Object.values(profiles).filter((p) => p.created_at >= from && !p.welcome_email_at && !p.email_opt_out).slice(0, limit);
       },
-      confirmedEmail: async (id) => emails[id] ? { email: emails[id], confirmedAt: id in confirmed ? confirmed[id] : profiles[id].created_at } : null,
+      confirmedEmail: async (id) => {
+        const at = id in confirmed ? confirmed[id] : profiles[id].created_at;
+        return emails[id] ? { email: emails[id], confirmedAt: at, signedInAt: id in signedIn ? signedIn[id] : at } : null;
+      },
       markWelcomed: async (id, at) => { profiles[id].welcome_email_at = at; },
       welcomedSince: async (since) => Object.values(profiles).filter((p) => p.welcome_email_at && p.welcome_email_at >= since).map((p) => p.id),
       candidates: async (from, to, limit) => Object.values(profiles)
@@ -61,7 +65,7 @@ function setup(opts: { resendStatus?: number; noKey?: boolean } = {}) {
   // Someone who has just signed up (not welcomed yet).
   const join = (id: string, hoursAgo: number, more: Partial<Row> = {}) => { add(id, hoursAgo, { welcome_email_at: null, ...more }); emails[id] = `${id}@example.com`; };
   const to = (id: string) => sent.filter((s) => s.body.to[0] === `${id}@example.com`).map((s) => s.body.subject);
-  return { profiles, sent, handler, run, later, withWorkout, join, to, confirmed, broken, iso: (hoursAgo: number) => new Date(now - hoursAgo * H).toISOString() };
+  return { profiles, sent, handler, run, later, withWorkout, join, to, confirmed, signedIn, broken, iso: (hoursAgo: number) => new Date(now - hoursAgo * H).toISOString() };
 }
 
 Deno.test("only the cron job can send", async () => {
@@ -229,6 +233,16 @@ Deno.test("welcome: an email address not confirmed yet waits until it is", async
   assertEquals(to("p"), [], "a moment for the app to save their language");
   later(1); await run();
   assertEquals(to("p"), [HELLO]);
+});
+
+Deno.test("welcome: only after the first sign-in", async () => {
+  const { run, join, to, later, signedIn, iso } = setup();
+  join("s", 0.5); signedIn["s"] = null; // (confirmed, not signed in)
+  await run(); later(1); await run();
+  assertEquals(to("s"), []);
+  signedIn["s"] = iso(0.2);
+  await run();
+  assertEquals(to("s"), [HELLO]);
 });
 
 Deno.test("welcome: the first-workout email comes the day after it, never together", async () => {

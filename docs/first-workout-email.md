@@ -1,17 +1,17 @@
 # The welcome email and the first-workout email
 
-One function sends both: `first-workout-email`, every hour.
+One function sends both: `first-workout-email`, every 10 minutes.
 
 ## The welcome email
 
-Every new account gets it once, within about an hour of signing up, in their language: a thank-you, what the free
+Every new account gets it once, 5 to 15 minutes after its first sign-in, in their language: a thank-you, what the free
 week includes, and that the plan can change and works around classes. Someone who signs up with an email and password
-gets it after they confirm the address (up to 3 days later), so it never comes with the confirmation email. The
+gets it after they confirm the address and are signed in (up to 3 days after signing up), so it never comes with the confirmation email. The
 first-workout email waits until the day after it.
 
 To set it up: run `supabase/welcome-email.sql` in the SQL editor **first** (it marks the accounts there already, so
 only new ones get it), then paste the updated `supabase/functions/first-workout-email/index.ts` into the function and
-deploy. "Verify JWT" stays off. In the logs: `welcomed` (sent), `unconfirmed` (waiting) and `welcomeFailed`.
+deploy. "Verify JWT" stays off. In the logs: `welcomed` (sent), `notSignedIn` (waiting) and `welcomeFailed`.
 
 People who chose Apple's "Hide My Email" have an @privaterelay.appleid.com address: Apple only passes our emails on
 once getaltiro.app and hello@getaltiro.app are registered (Apple Developer -> Certificates, Identifiers & Profiles ->
@@ -19,8 +19,7 @@ Services -> Sign in with Apple for Email Communication).
 
 ## The first-workout email
 
-New users who set up a plan but haven't logged a workout get an email a day after signing up (24 hours,
-at the next hourly run), in their language: their plan is ready, easy ways to start (today's workout, a
+New users who set up a plan but haven't logged a workout get an email a day after signing up (24 hours), in their language: their plan is ready, easy ways to start (today's workout, a
 quick walk of 5 minutes or more tracked with GPS, or the 15-minute starter at home), and an
 **Open Altiro** button.
 
@@ -42,7 +41,7 @@ the first email would go out, so existing users never get them.
    function -> name it `first-workout-email`, paste `supabase/functions/first-workout-email/index.ts`;
    or from a terminal: `supabase functions deploy first-workout-email --no-verify-jwt`).
 2. **Turn off "Verify JWT"** for it (Edge Functions -> first-workout-email -> Settings). Neither the
-   hourly job nor the unsubscribe link in an email carries a user's sign-in.
+   job nor the unsubscribe link in an email carries a user's sign-in.
 3. **Secrets:** nothing new. It uses `RESEND_API_KEY` (from the feedback alerts) and
    `REMINDERS_CRON_SECRET` (from the reminders). Optional: `FIRST_WORKOUT_FROM` to send from another
    address than `Altiro <hello@getaltiro.app>` (it must be on the verified getaltiro.app domain).
@@ -52,7 +51,7 @@ the first email would go out, so existing users never get them.
 
 ## Checking it
 
-- Edge Functions -> first-workout-email -> Logs: each hourly run answers with
+- Edge Functions -> first-workout-email -> Logs: each run answers with
   `{"candidates": n, "sent": n, "reminded": n, "skipped": n, "waiting": n, "failed": n}` (sent: first emails;
   reminded: reminders; waiting: address not confirmed).
 - Resend -> Emails shows each email sent.

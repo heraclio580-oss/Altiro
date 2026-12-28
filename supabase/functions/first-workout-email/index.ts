@@ -1,8 +1,8 @@
-// The welcome email and the first-workout emails -- a Supabase Edge Function, run every hour by pg_cron.
+// The welcome email and the first-workout emails -- a Supabase Edge Function, run every 10 minutes by pg_cron.
 //
-// The welcome email: to every new account, once, within about an hour of signing up (profiles.welcome_email_at),
-// in their language. An account made with an email and password gets it once that email is confirmed, so it never
-// comes with the confirmation email. (Accounts from before it existed are marked by supabase/welcome-email.sql.)
+// The welcome email: to every new account, once, soon after its first sign-in (profiles.welcome_email_at), in their
+// language. With an email and password that's after confirming the address, so it never comes with the
+// confirmation email. (Accounts from before it existed are marked by supabase/welcome-email.sql.)
 //
 // Many new users finished setting up their plan and never logged a workout. The app shows a "Your first
 // workout" card when they open it; this reaches the ones who don't come back: an email a day after signing
@@ -32,11 +32,10 @@ const APP_URL = "https://getaltiro.app/";
 // confirmed late: hence 96.)
 const MIN_AGE_H = 24, MAX_AGE_H = 96, PER_RUN = 200;
 const WELCOME_MAX_AGE_H = 72, WELCOME_PER_RUN = 200;
-// Confirmed at least this long ago: time for the app to save their language with their account.
-const CONFIRMED_FOR_MS = 10 * 60_000;
+// Signed in at least this long ago: time for the app to save their language with their account.
+const SIGNED_IN_FOR_MS = 5 * 60_000;
 export const AFTER_WELCOME_H = 20;
-// A reminder every 3 days after the email before it. The job runs hourly at the same minute, so a little under
-// 72 hours, or a run a few seconds early would wait another hour.
+// A reminder every 3 days after the email before it. (A little under 72 hours, so it stays at about the same time of day.)
 export const REMINDER_EVERY_H = 71.5, MAX_REMINDERS = 4;
 
 export type Candidate = { id: string; lang: string | null; created_at: string; total_workouts: number | null; badges: Record<string, unknown> | null; reminder_emails_sent?: number | null };
@@ -44,8 +43,8 @@ export type NewAccount = { id: string; lang: string | null };
 export type Db = {
   // Accounts made since `fromIso`, not welcomed yet and not unsubscribed.
   toWelcome(fromIso: string, limit: number): Promise<NewAccount[]>;
-  // Their address and when it was confirmed (null: not yet); null when the account has no address.
-  confirmedEmail(userId: string): Promise<{ email: string; confirmedAt: string | null } | null>;
+  // Their address, when it was confirmed and when they last signed in (null: not yet); null when the account has no address.
+  confirmedEmail(userId: string): Promise<{ email: string; confirmedAt: string | null; signedInAt: string | null } | null>;
   markWelcomed(userId: string, atIso: string): Promise<void>;
   // The accounts welcomed since `sinceIso`.
   welcomedSince(sinceIso: string): Promise<string[]>;
@@ -282,13 +281,13 @@ export function makeHandler(deps: Deps) {
       });
 
     // The welcome email. (On its own: if anything goes wrong here, the first-workout emails still go out.)
-    let welcomed = 0, unconfirmed = 0, welcomeFailed = 0;
+    let welcomed = 0, notSignedIn = 0, welcomeFailed = 0;
     const justWelcomed = new Set<string>();
     try {
       for (const a of await deps.db.toWelcome(new Date(now - WELCOME_MAX_AGE_H * 3600_000).toISOString(), WELCOME_PER_RUN)) {
         try {
           const to = await deps.db.confirmedEmail(a.id);
-          if (!to || !to.confirmedAt || Date.parse(to.confirmedAt) > now - CONFIRMED_FOR_MS) { unconfirmed++; continue; } // (looked at again next hour)
+          if (!to || !to.confirmedAt || !to.signedInAt || Date.parse(to.signedInAt) > now - SIGNED_IN_FOR_MS) { notSignedIn++; continue; } // (looked at again next time)
           const unsub = await unsubscribeUrl(a.id, secret, a.lang);
           // (The key: were it sent but not marked, Resend wouldn't send it again.)
           const res = await send(to.email, buildWelcome(a.lang, unsub), unsub, { "Idempotency-Key": `welcome-${a.id}` });
@@ -325,7 +324,7 @@ export function makeHandler(deps: Deps) {
         console.log(JSON.stringify({ email_error: String((e as Error).message || e) }));
       }
     }
-    return Response.json({ welcomed, unconfirmed, welcomeFailed, candidates: list.length, sent, reminded, skipped, waiting, failed });
+    return Response.json({ welcomed, notSignedIn, welcomeFailed, candidates: list.length, sent, reminded, skipped, waiting, failed });
   };
 }
 
@@ -344,7 +343,7 @@ function supabaseDb(): Db {
       const { data, error } = await admin.auth.admin.getUserById(userId);
       if (error) throw error;
       const u = data && data.user;
-      return u && u.email ? { email: u.email, confirmedAt: u.email_confirmed_at || null } : null;
+      return u && u.email ? { email: u.email, confirmedAt: u.email_confirmed_at || null, signedInAt: u.last_sign_in_at || null } : null;
     },
     async markWelcomed(userId, atIso) { check(await admin.from("profiles").update({ welcome_email_at: atIso }).eq("id", userId)); },
     async welcomedSince(sinceIso) {

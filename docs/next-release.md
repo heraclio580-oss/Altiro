@@ -177,5 +177,5 @@ Everything from here to "Small phones, Spanish and large text" goes in these two
 - **Map on Workout Complete:** the map's credits no longer cover the start of the route.
 
 ## Welcome email (no app build needed)
-- **New accounts get a welcome email** within about an hour of signing up, in their language. Built Dec 28; live once
+- **New accounts get a welcome email** soon after their first sign-in, in their language. Built Dec 28; live once
   `supabase/welcome-email.sql` is run and the first-workout-email function is updated (docs/first-workout-email.md).

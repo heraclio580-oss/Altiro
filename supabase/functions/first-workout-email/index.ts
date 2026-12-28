@@ -130,7 +130,7 @@ const WELCOME = {
 const THANKS = {
   en: { ...WELCOME.en,
     subject: "Thank you for being part of Altiro",
-    title: "Thank you for being here",
+    title: "Thank you for choosing Altiro",
     p1: "You've been with us since the early days, and we never properly welcomed you. Whether your goal is lifting, running or both, we're here to help you stay active and motivated.",
     p2: "Here's what's new:",
     tips: [
@@ -144,7 +144,7 @@ const THANKS = {
   },
   es: { ...WELCOME.es,
     subject: "Gracias por ser parte de Altiro",
-    title: "Gracias por estar aquí",
+    title: "Gracias por elegir Altiro",
     p1: "Nos acompañas desde el principio y nunca te dimos la bienvenida como se debe. Ya sea que tu meta sea levantar pesas, correr o ambas cosas, estamos aquí para que sigas en movimiento y con motivación.",
     p2: "Esto es lo nuevo:",
     tips: [

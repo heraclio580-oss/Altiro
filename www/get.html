@@ -5,22 +5,49 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Get Altiro</title>
 <!-- getaltiro.app/get: one link for every phone (Instagram bio, posts, flyers, the website's QR code). An iPhone
-     or iPad goes straight to the App Store, an Android phone to Google Play; a computer stays here, with both
-     stores and the website. (?stay shows this page on a phone too.) -->
+     or iPad goes on to the App Store, an Android phone to Google Play; a computer stays here, with both
+     stores and the website. (?stay shows this page on a phone too.)
+     Where someone came from: a word after the question mark, one link per place it's shared (/get?instagram,
+     /get?tiktok, /get?message, /get?flyer ...), or else the app whose own browser opened it. HeyCatch gets it as
+     utm_source, and so does the store. A phone waits for HeyCatch to count the visit, 1.5 seconds at the most. -->
 <script>
 (function(){
   var APP = 'https://apps.apple.com/app/altiro-run-strength-plans/id6840811282';
   var PLAY = 'https://play.google.com/store/apps/details?id=com.altiro.app';
+  // The App Store's reports only take a source together with the account's provider ID: the number after "pt=" in
+  // a campaign link made in App Store Connect (it's public, part of the link). Empty: the plain link.
+  var APPLE_PROVIDER = '';
+  var u = navigator.userAgent || '', from = '';
+  location.search.slice(1).split('&').forEach(function(part){
+    var kv = part.split('='), k = kv[0].toLowerCase();
+    if(!from && !kv[1] && k !== 'stay' && /^[a-z0-9_-]{2,24}$/.test(k)) from = k;
+  });
+  if(!from) from = /Instagram/.test(u) ? 'instagram' : /Barcelona/.test(u) ? 'threads' : /TikTok|musical_ly|Bytedance/i.test(u) ? 'tiktok'
+    : /FBAN|FBAV/.test(u) ? 'facebook' : /Reddit/i.test(u) ? 'reddit' : '';
+  if(from){
+    var utm = 'utm_source=' + from + '&utm_campaign=get';
+    PLAY += '&' + utm + '&referrer=' + encodeURIComponent(utm);
+    if(APPLE_PROVIDER) APP += '?pt=' + APPLE_PROVIDER + '&ct=' + from + '&mt=8';
+    // (HeyCatch reads it from the address.)
+    try{ history.replaceState(null, '', location.pathname + '?' + utm + (/[?&]stay\b/.test(location.search) ? '&stay' : '')); }catch(e){}
+  }
+  window.altiroStores = {app: APP, play: PLAY};
   if(/[?&]stay\b/.test(location.search)) return;
-  var u = navigator.userAgent || '';
   var ios = /iPhone|iPad|iPod/.test(u) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  if(ios) location.replace(APP);
-  else if(/Android/.test(u)) location.replace(PLAY);
+  var store = ios ? APP : /Android/.test(u) ? PLAY : '';
+  if(!store) return;
+  var gone = false, go = function(){ if(!gone){ gone = true; location.replace(store); } };
+  setTimeout(go, 1500);
+  // Counted: HeyCatch's own request for the visit has finished.
+  try{
+    new PerformanceObserver(function(list){
+      if(list.getEntries().some(function(e){ return /^https:\/\/in\.heycatch\.ai\/(e|i\/v0\/e)\//.test(e.name); })) go();
+    }).observe({type: 'resource', buffered: true});
+  }catch(e){}
 })();
 </script>
 <!-- HeyCatch analytics (see heycatch.ai/agents.md): a separate page, each visit a full page load, so events
-     go out right away (requestBatching: false). (A phone is sent on to its store at once, usually before this
-     loads; a computer's visit is counted.) -->
+     go out right away (requestBatching: false). -->
 <script type="module">
 import { analytics } from 'https://esm.sh/@heycatch/sdk@0.8.6';
 analytics.init({
@@ -75,6 +102,10 @@ p{color:var(--text-2);font-size:15px;line-height:1.5;margin:0 auto 26px;max-widt
 </main>
 <script>
 (function(){
+  if(window.altiroStores){ // (the badges carry where someone came from too)
+    document.querySelector('.apple').href = altiroStores.app;
+    document.querySelector('.play').href = altiroStores.play;
+  }
   var lang = '';
   try{ lang = localStorage.getItem('altiro_lang') || ''; }catch(e){}
   if(!lang) lang = /^es/i.test(navigator.language || '') ? 'es' : 'en';

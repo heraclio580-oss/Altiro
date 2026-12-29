@@ -179,6 +179,13 @@ Everything from here to "Small phones, Spanish and large text" goes in these two
 ## For the next builds (after Android 1.0.24 / iPhone 1.0.21)
 - **Fixed: the app tour** hid the top of what it points at behind the phone's status bar (Your plan, Progress).
 
+## Tracked /get links (website only)
+- `getaltiro.app/get?instagram`, `?tiktok`, `?message`, `?flyer` (any word works): the visit is counted in HeyCatch before
+  the phone goes on to its store, and Google Play gets the source too (Play Console, store performance, UTM source).
+  The plain `/get` opened inside Instagram, TikTok, Facebook, Threads or Reddit is counted as that app.
+- To do: the App Store's side needs the provider ID (`APPLE_PROVIDER` in www/get.html), from a campaign link made in
+  App Store Connect.
+
 ## Welcome email (no app build needed)
 - **New accounts get a welcome email** soon after their first sign-in, in their language. Live since
   Dec 28 (docs/first-workout-email.md).

@@ -29,10 +29,11 @@ function app(createdAt, before, today, badges){
 
 
 // A browser's location: what asking gives (code 1 = blocked, 2 = no position), and what it says it's set to.
-function geo(w, {result, state}){
+// (after: how long the answer takes, for a check of what shows meanwhile.)
+function geo(w, {result, state, after}){
   w.__asked = 0;
   Object.defineProperty(w.navigator, 'geolocation', {configurable: true, value: {
-    getCurrentPosition(ok, err){ w.__asked++; setTimeout(()=> result==='ok' ? ok({coords:{latitude:40, longitude:-74, accuracy:20}}) : err({code: result}), 5); },
+    getCurrentPosition(ok, err){ w.__asked++; setTimeout(()=> result==='ok' ? ok({coords:{latitude:40, longitude:-74, accuracy:20}}) : err({code: result}), after || 5); },
     watchPosition(){ return 1; }, clearWatch(){} }});
   Object.defineProperty(w.navigator, 'permissions', {configurable: true, value: {query: async()=> ({state: state || 'prompt'})}});
 }
@@ -41,7 +42,7 @@ const ua = (w, s)=> Object.defineProperty(w.navigator, 'userAgent', {configurabl
 (async () => {
   // ---- Location: blocked when asked ----
   {
-    const dom = app('2026-09-16T15:00:00Z', w=>{ geo(w, {result: 1}); });
+    const dom = app('2026-09-16T15:00:00Z', w=>{ geo(w, {result: 1, after: 400}); });
     await wait(1900);
     const doc = dom.window.document, sheet = doc.getElementById('locPromptOverlay');
     check('Someone new isn\'t asked about location on Home', sheet.hidden);
@@ -49,7 +50,7 @@ const ua = (w, s)=> Object.defineProperty(w.navigator, 'userAgent', {configurabl
     check('(set-up) their checklist\'s "Allow location" asks', !sheet.hidden && /Track your runs with GPS/.test(flat(sheet)), flat(sheet).slice(0, 80));
     doc.getElementById('locPromptAllow').click(); await wait(1);
     check('Allow location: the sheet stays, "Waiting for your browser", the button says Checking', !sheet.hidden && /Waiting for your browser/.test(flat(sheet)) && doc.getElementById('locPromptAllow').disabled);
-    await wait(40);
+    await wait(600);
     check('Blocked: "Location is blocked for Altiro", with how to turn it on (a computer: the icon by the address)', !sheet.hidden && /Location is blocked for Altiro/.test(flat(sheet)) && /icon to the left of the address/.test(flat(doc.getElementById('locPromptSteps'))), flat(sheet));
     check('...and Try again, and Close', doc.getElementById('locPromptAllow').textContent==='Try again' && !doc.getElementById('locPromptAllow').disabled && doc.getElementById('locPromptLater').textContent==='Close');
     check('...not "Location is on", and the step isn\'t ticked', !/Location is on/.test(flat(doc.getElementById('toast'))) && dom.window.localStorage.getItem('altiro_weather_ok')!=='1');
@@ -125,6 +126,7 @@ const ua = (w, s)=> Object.defineProperty(w.navigator, 'userAgent', {configurabl
     const dom = app('2026-08-01T15:00:00Z', w=> geo(w, {result: 'ok'}), '2026-09-19');
     await wait(1900);
     const sheet = dom.window.document.getElementById('locPromptOverlay');
+    for(let i=0; i<30 && sheet.hidden; i++) await wait(100); // (a busy computer can take longer)
     check('An older account is asked on Home', !sheet.hidden && /Track your runs with GPS/.test(flat(sheet)));
     dom.window.close();
   }

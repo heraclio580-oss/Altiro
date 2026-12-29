@@ -6,7 +6,7 @@ const http = require('http');
 // set-up in the browser and never met the stores. Now Start Free Week (and the tour's Get Started) opens a
 // sheet: on an iPhone, one button to the App Store; on an Android phone, to Google Play; on a computer, a code
 // to scan (getaltiro.app/get) and both stores. "Continue on the web instead" carries on here as before; the
-// store apps skip the sheet. And getaltiro.app/get itself: a phone goes straight to its store, a computer
+// store apps skip the sheet. And getaltiro.app/get itself: a phone goes on to its store, a computer
 // gets both. In a real browser, as each device. Set STORE_SHEET_OUT=<folder> to keep screenshots.
 let chromium, devices;
 for(const p of ['playwright', '/opt/node22/lib/node_modules/playwright']){ try{ ({ chromium, devices } = require(p)); break; }catch(e){} }
@@ -118,8 +118,10 @@ const PLAY = 'https://play.google.com/store/apps/details?id=com.altiro.app';
     const ctx = await browser.newContext(devices[device]);
     const page = await ctx.newPage(), went = [];
     await page.route(u=> !u.href.startsWith(base), r=>{ if(r.request().isNavigationRequest()) went.push(r.request().url()); r.abort(); });
-    await page.goto(base + 'get').catch(()=>{}); await sleep(500);
-    check(`getaltiro.app/get on ${name}: straight to its store`, went.includes(store), went.join(', '));
+    await page.goto(base + 'get').catch(()=>{});
+    // (HeyCatch can't be reached here, so it's the longest wait there is: 1.5 seconds. See test_get_link.js.)
+    for(let i=0; i<50 && !went.length; i++) await sleep(100);
+    check(`getaltiro.app/get on ${name}: on to its store`, went.includes(store), went.join(', '));
     await ctx.close();
   }
   {

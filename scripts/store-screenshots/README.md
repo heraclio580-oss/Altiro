@@ -16,7 +16,7 @@ The 6.3" set (1179x2556) is the 6.7" one made smaller.
 Captions are in `compose.js` (keep them in step with `docs/store/listing.md`). The demo account's profile is
 in `capture.js`, and its workout history comes from the app's own plan engine (`demo-data.js`).
 
-## The six store pictures (from Dec 30, 2026)
+## The seven store pictures (from Dec 30, 2026)
 
 What Altiro does for you, one idea a picture, for both stores -- these are the ones in `docs/store/screenshots/` now
 (the earlier ten and eight, made by the scripts above, are in git's history). They use some of the screens above too, so:
@@ -33,3 +33,5 @@ route (`story-route.json`) is only the shape shown on the picture, with no locat
 
 The third is two more of the owner's workouts: a run (`track-map.png`, its map with the town, the road numbers and the
 start left out, and `track-elev.png`) and an arm workout, whose card the app draws in each language.
+
+The seventh is the owner's own best efforts, with badges the app works out from a made-up training history.

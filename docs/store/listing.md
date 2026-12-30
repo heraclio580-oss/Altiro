@@ -145,7 +145,7 @@ Términos: https://getaltiro.app/terms.html#es
 - Voice updates during GPS runs / Avisos de voz en carreras con GPS
 
 **Screenshots (Google Play):** `docs/store/screenshots/android/en` and `/es`, uploaded in file order (1-plan first).
-The same six as the App Store's (captions at the end of this page), made by `scripts/store-screenshots`.
+The same seven as the App Store's (captions at the end of this page), made by `scripts/store-screenshots`.
 
 ---
 
@@ -297,3 +297,4 @@ Bienvenido a Altiro: tu plan de correr y de fuerza en una sola app.
 | 4 | 4-colors | Make it your color | Ponle tu color |
 | 5 | 5-stronger | Watch yourself get stronger | Mira cómo te haces más fuerte |
 | 6 | 6-classes | Works around your classes | Se adapta a tus clases |
+| 7 | 7-badges | Beat your best and earn badges | Supera tus marcas y gana insignias |

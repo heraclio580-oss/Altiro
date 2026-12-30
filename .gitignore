@@ -8,4 +8,4 @@ dist/
 .env.local
 supabase/.temp/
 scripts/store-screenshots/.raw/
-scripts/store-screenshots/.demo-data.json
+scripts/store-screenshots/.demo-data*.json

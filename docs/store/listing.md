@@ -145,7 +145,7 @@ Términos: https://getaltiro.app/terms.html#es
 - Voice updates during GPS runs / Avisos de voz en carreras con GPS
 
 **Screenshots (Google Play):** `docs/store/screenshots/android/en` and `/es`, uploaded in file order (1-plan first).
-Made by `scripts/store-screenshots` (the Play order and captions are `PLAY` in `compose.js`).
+The same six as the App Store's (captions at the end of this page), made by `scripts/store-screenshots`.
 
 ---
 
@@ -287,23 +287,13 @@ Bienvenido a Altiro: tu plan de correr y de fuerza en una sola app.
 
 ---
 
-## Screenshot captions (App Store, one per screenshot, in order)
+## Screenshot captions (both stores, one per picture, in order)
 
-Google Play uses its own order and captions: see `PLAY` in `scripts/store-screenshots/compose.js`.
-
-
-| # | Screen | English | Español |
+| # | File | English | Español |
 |---|---|---|---|
-| 1 | Today | Your workout for today, ready to start | Tu entrenamiento de hoy, listo para empezar |
-| 2 | Plan | Running and lifting in one weekly plan | Correr y pesas en un plan semanal |
-| 3 | Workout | Every set, weight and rep, checked off | Cada serie, peso y repetición, marcada |
-| 4 | Their own exercise | Not in our list? Add your own exercise | ¿No está en la lista? Añade tu propio ejercicio |
-| 5 | Light mode | Go light, in the color you like | Modo claro, en el color que te guste |
-| 6 | Walks, hikes, rides | Runs, walks, hikes and rides, all in one place | Carreras, caminatas, senderismo y bici, todo en un lugar |
-| 7 | Share card | Share every workout, route and all | Comparte cada entrenamiento, con tu ruta |
-| 8 | Progress | See your progress week by week | Mira tu progreso semana a semana |
-| 9 | Adjust | Your days, your mix, your intensity | Tus días, tu mezcla, tu intensidad |
-| 10 | Classes | Plans around your classes | Planea alrededor de tus clases |
-
-Ten is the App Store's most. Google Play's is 8, so there 4 and 5 took the place of the sample week and the walks
-and hikes.
+| 1 | 1-plan | Run and lift in one plan | Corre y levanta pesas con un solo plan |
+| 2 | 2-story | Turn your workout into a story | Convierte tu entreno en una historia |
+| 3 | 3-track | Track every run and every set | Registra cada carrera y cada serie |
+| 4 | 4-colors | Make it your color | Ponle tu color |
+| 5 | 5-stronger | Watch yourself get stronger | Mira cómo te haces más fuerte |
+| 6 | 6-classes | Works around your classes | Se adapta a tus clases |

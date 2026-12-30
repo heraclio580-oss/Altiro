@@ -178,6 +178,15 @@ Everything from here to "Small phones, Spanish and large text" goes in these two
 
 ## For the next builds (after Android 1.0.24 / iPhone 1.0.21)
 - **Fixed: the app tour** hid the top of what it points at behind the phone's status bar (Your plan, Progress).
+- **Sets, reps and weight on every exercise:** bodyweight, band, core, mobility and assisted-machine moves are logged set by
+  set, like the lifts: the reps for each set, and an optional weight (added weight, a band's resistance, or how much an
+  assisted machine helps). What was done is saved and shown (finish screen, share card, Progress), and the next time starts
+  from it. Before, they only had ticks, and the plan's reps were saved whatever was done.
+  - Stretches, breathing and foam rolling no longer ask for a weight.
+  - The app's bodyweight moves in a workout of the user's own no longer start with a made-up weight.
+  - A strength workout planned by name alone can take exercises while it's done, each with its own sets.
+  - Added weight and bands count toward volume and lift progress; an assisted machine's help never does.
+- **Fixed: a grey box behind the logo** on see-through share cards, on some phones.
 
 ## Tracked /get links (website only)
 - `getaltiro.app/get?instagram`, `?tiktok`, `?message`, `?flyer` (any word works): the visit is counted in HeyCatch before

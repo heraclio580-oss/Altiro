@@ -815,8 +815,9 @@ textarea.text-input{height:auto;min-height:64px;padding:10px 12px;resize:vertica
 .set-log-row .text-input{flex:1;min-width:0;height:48px;font-size:calc(19px * var(--fs, 1));font-weight:600;}
 /* Which box is which: the weight unit, then reps. */
 .set-log-head{display:flex;gap:8px;margin:0 0 3px;font-family:var(--font-mono);font-size:calc(10px * var(--fs, 1));letter-spacing:0.08em;text-transform:uppercase;color:var(--text-3);}
-.set-log-head span{flex:1;padding-left:12px;}
+.set-log-head span{flex:1;min-width:0;padding-left:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .set-log-head span:last-child{flex:0 0 46px;padding:0;}
+@media (max-width:389px){.set-log-head{letter-spacing:0;} .set-log-head span{padding-left:4px;}}
 /* A hold's sets: weight (optional), time, the stopwatch, the tick. */
 .set-log-head.hold .hh-go{flex:0 0 46px;padding:0;}
 .hold-go{flex:0 0 46px;height:48px;border-radius:var(--r-md);border:1.5px solid var(--hover-border);background:var(--card);color:var(--text);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;}
@@ -924,7 +925,6 @@ textarea.text-input{height:auto;min-height:64px;padding:10px 12px;resize:vertica
 .exercise-log-row{padding:8px;border-radius:var(--r-md);border:1px solid transparent;transition:border-color .15s;cursor:pointer;}
 .exercise-log-row.current-exercise{border-color:var(--accent);background:var(--well);}
 .exercise-log-row.set-complete .exercise-log-name{color:var(--ok-icon);}
-.set-check-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;}
 /* (Big enough to hit mid-workout, with tired or sweaty hands.) */
 .set-check-dot{width:46px;height:46px;border-radius:50%;border:1.5px solid var(--border);background:var(--card);color:var(--text-2);font-family:var(--font-mono);font-size:calc(16px * var(--fs, 1));font-weight:600;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;}
 .set-check-dot svg{width:22px;height:22px;}
@@ -971,14 +971,14 @@ textarea.text-input{height:auto;min-height:64px;padding:10px 12px;resize:vertica
 .ex-del-box{flex:0 0 auto;width:24px;height:24px;border:2px solid var(--text-3);border-radius:5px;margin-right:10px;display:inline-flex;align-items:center;justify-content:center;color:#fff;vertical-align:middle;}
 .ex-del-box svg{width:16px;height:16px;}
 .exercise-log-row.del-picking{cursor:pointer;}
-.exercise-log-row.del-picking .set-rows, .exercise-log-row.del-picking .set-log-head, .exercise-log-row.del-picking .set-check-row{pointer-events:none;opacity:.55;}
+.exercise-log-row.del-picking .set-rows, .exercise-log-row.del-picking .set-log-head{pointer-events:none;opacity:.55;}
 .exercise-log-row.del-picked{border-color:var(--alert) !important;}
 .exercise-log-row.del-picked .ex-del-box{background:var(--alert);border-color:var(--alert);}
 .circuit-btn svg{width:14px;height:14px;}
 .circuit-btn[hidden]{display:none;}
 #wpExerciseList .ss-link{margin:8px 0 0;}
 #wpExerciseList.ex-reordering .ss-link{display:none;}
-#logPerfExercisesList.ex-reordering :is(.set-rows,.set-log-head,.set-check-row,.live-ss-link,.ex-rename-input){display:none;}
+#logPerfExercisesList.ex-reordering :is(.set-rows,.set-log-head,.live-ss-link,.ex-rename-input){display:none;}
 #logPerfExercisesList.ex-reordering .exercise-log-name{margin-bottom:0;}
 @media (prefers-reduced-motion: reduce){.ex-block{transition:none;}}
 .ss-head{font-family:var(--font-mono);font-size:calc(11.5px * var(--fs, 1));letter-spacing:0.06em;text-transform:uppercase;color:var(--accent);margin:4px 0 6px 2px;}
@@ -4925,11 +4925,11 @@ function guessHold(typed){
 }
 const HOLD_PLAY = '<svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M6.5 4.5v11l9-5.5z"/></svg>';
 const HOLD_STOP = '<svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><rect x="5.5" y="5.5" width="9" height="9" rx="1.2"/></svg>';
-function holdSetRowHtml(i, weight, hold){
+function holdSetRowHtml(i, weight, hold, noWeight){
   const L = STR[state.lang];
   return `<div class="set-log-row hold-row" data-set-idx="${i}" data-stage="">
     <span class="set-log-num">${i+1}</span>
-    <input autocomplete="off" type="number" inputmode="decimal" class="text-input" data-field="weight" data-set-idx="${i}" placeholder="${escapeHtml(state.weightUnit)}" value="${escapeHtml(String(weight ?? ''))}">
+    ${noWeight ? `<input type="hidden" data-field="weight" data-set-idx="${i}" value="">` : `<input autocomplete="off" type="number" inputmode="decimal" class="text-input" data-field="weight" data-set-idx="${i}" placeholder="${escapeHtml(state.weightUnit)}" value="${escapeHtml(String(weight ?? ''))}">`}
     <input type="text" inputmode="numeric" class="text-input" data-field="hold" data-clock data-set-idx="${i}" autocomplete="off" placeholder="0:30" aria-label="${escapeHtml(L.logHoldHead)}" value="${escapeHtml(String(hold ?? ''))}">
     <button type="button" class="hold-go" data-hold-go data-set-idx="${i}" aria-label="${escapeHtml(L.holdStart)}" title="${escapeHtml(L.holdStart)}">${HOLD_PLAY}</button>
     <button type="button" class="set-check-dot" data-set-idx="${i}">${i+1}</button>
@@ -6159,6 +6159,7 @@ const STR = {
     liveLogStartBtn: "Start workout",
     liveLogNamePlaceholder: "Name it (optional), e.g. Push day",
     liveLogDefaultName: "Workout",
+    helpWord: "help", lessHelp: "less help", moreHelp: "more help", liftHelpLabel: "Help", setHelpHead: "{u} help", setAddedHead: "+ {u} · optional", setBandHead: "{u} · optional",
     repsOnly: "{reps} reps", addExTop: "Add exercise", addExTitle: "Want to do more?", addExDone: "Feeling good? Add another exercise", addExSub: "Any exercise works. Not in our list? Just type its name.",
     ownExAdd: "Add “{name}”", ownExSub: "Your own exercise",
     keepPlanAsk: "Keep {ex} in your plan?", keepPlanEvery: "Every {name} day", keepPlanToday: "Just today", keepPlanDone: "{ex} is now in every {name} day",
@@ -7213,6 +7214,7 @@ const STR = {
     liveLogStartBtn: "Empezar entrenamiento",
     liveLogNamePlaceholder: "Ponle nombre (opcional), p. ej. Día de empuje",
     liveLogDefaultName: "Entrenamiento",
+    helpWord: "de ayuda", lessHelp: "menos ayuda", moreHelp: "más ayuda", liftHelpLabel: "Ayuda", setHelpHead: "{u} de ayuda", setAddedHead: "+ {u} · opcional", setBandHead: "{u} · opcional",
     repsOnly: "{reps} reps", addExTop: "Añadir ejercicio", addExTitle: "¿Quieres hacer más?", addExDone: "¿Te sientes bien? Añade otro ejercicio", addExSub: "Vale cualquier ejercicio. ¿No está en la lista? Escribe su nombre.",
     ownExAdd: "Añadir «{name}»", ownExSub: "Tu propio ejercicio",
     keepPlanAsk: "¿Dejar {ex} en tu plan?", keepPlanEvery: "En cada «{name}»", keepPlanToday: "Solo hoy", keepPlanDone: "{ex} estará en cada «{name}»",
@@ -8587,12 +8589,39 @@ const EXERCISES = {
   'Ab Wheel Rollout': {en:'Ab Wheel Rollout', es:'Rueda Abdominal', sets:3, reps:10, bodyweight:true, minLevel:'intermediate'},
   // Machine versions of the big lifts: where a beginner in a gym starts (see MACHINE_FIRST). They aren't
   // part of anyone's week-to-week rotation, but anyone in a gym can swap to them. The assisted ones take
-  // a counterweight, not added weight, so they go by reps like any bodyweight move.
+  // a counterweight, not added weight: see ASSISTED.
   'Chest Press Machine': {en:'Chest Press Machine', es:'Press de Pecho en Máquina', sets:3, reps:10, seedFactor:0.7, machine:true},
   'Shoulder Press Machine': {en:'Shoulder Press Machine', es:'Press de Hombro en Máquina', sets:3, reps:10, seedFactor:0.4, machine:true},
   'Assisted Pull-Up': {en:'Assisted Pull-Up', es:'Dominada Asistida', sets:3, reps:8, bodyweight:true, machine:true},
   'Assisted Dip': {en:'Assisted Dip', es:'Fondos Asistidos', sets:3, reps:10, bodyweight:true, machine:true},
 };
+// ---- Weight on a move done with your own body ----
+// Every rep move is logged set by set, with its reps; the weight box beside them is optional, for a vest, a
+// dumbbell, a band's resistance. Stretches, breathing and moves with nothing to hold have no weight box.
+const NO_WEIGHT = new Set(['Cat-Cow','Thoracic Rotation','Thread the Needle',"World's Greatest Stretch",'Arm Circles','Wall Angel',
+  'Bird Dog','Dead Bug','Superman','Mountain Climber','Bicycle Crunch','Ab Wheel Rollout','Wall Push-Up','Knee Push-Up',
+  'Hip Flexor Stretch','Pigeon Stretch',"Child's Pose",'Seated Forward Fold','Standing Forward Fold','Hamstring Stretch','Standing Quad Stretch',
+  'Deep Breathing','Box Breathing','Foam Roll Quads','Foam Roll Hamstrings','Foam Roll Back','Foam Roll Lats']);
+// A band's number is its resistance, not something added to your own weight.
+const BAND_MOVES = new Set(['Resistance Band Row','Band Curl','Band Pull-Apart','Clamshell','Monster Walk','Lateral Band Walk']);
+// On an assisted machine the weight is help: less of it is the harder set, and it's never weight lifted.
+const ASSISTED = new Set(['Assisted Pull-Up','Assisted Dip']);
+const isAssisted = key=> ASSISTED.has(key);
+// A move done with the user's own weight (whether the plan's, or typed into a workout of their own).
+function isBodyMove(ex){ const def = exerciseDef(ex.key); return !ex.hold && ex.durationSec==null && !!(ex.bodyweight || def && def.bodyweight && def.durationSec==null); }
+function takesWeight(ex){ return !((ex.fromPlan || ex.bodyweight) && NO_WEIGHT.has(ex.key)); }
+// "25 lb" as that move says it: "+25 lb" added to your own weight, "40 lb help" on an assisted machine.
+function moveWeightText(ex, text){ return isAssisted(ex.key) ? `${text} ${STR[state.lang].helpWord}` : isBodyMove(ex) && !BAND_MOVES.has(ex.key) ? `+${text}` : text; }
+// What was done of one, in a line: "3 x 15", "20, 18, 14 reps", "3 x 8 · +25 lb", or each set when the weight changed.
+function bodySetsText(res){
+  const sets = Array.isArray(res.sets) && res.sets.length ? res.sets : null;
+  if(!sets) return res.prescription || (res.setCount ? `${res.setCount} x ${res.reps||''}`.trim() : '');
+  const reps = x=> Number(x.reps) || 0, w = x=> Number(x.weight) || 0, wt = x=> moveWeightText(res, `${fmtShareWeight(w(x))} ${state.weightUnit}`);
+  if(sets.every(x=> reps(x)===reps(sets[0]) && w(x)===w(sets[0]))) return `${sets.length} x ${reps(sets[0])}${w(sets[0]) > 0 ? ` · ${wt(sets[0])}` : ''}`;
+  if(!sets.some(x=> w(x) > 0)) return STR[state.lang].repsOnly.replace('{reps}', sets.map(reps).join(', '));
+  if(sets.every(x=> w(x)===w(sets[0]))) return `${STR[state.lang].repsOnly.replace('{reps}', sets.map(reps).join(', '))} · ${wt(sets[0])}`;
+  return sets.map(x=> w(x) > 0 ? `${wt(x)} × ${reps(x)}` : reps(x)).join(', ');
+}
 // Where a move belongs, as sorted by hand: HOME_ONLY moves feel out of place on a public gym floor, so a
 // gym plan never suggests them; GYM_ONLY ones need a gym's equipment, so a plan at home never does.
 // Everything else is fine anywhere.
@@ -9261,6 +9290,20 @@ function ownLiftKey(workoutTitle, exerciseKey){ return 'strength:' + workoutTitl
 function liftTargetOf(ex){
   return (ex.ownOf && state.progression[ownLiftKey(ex.ownOf, ex.key)]) || state.progression[exerciseProgressionKey(ex.key)] || null;
 }
+// A bodyweight move's numbers: the last sets done of it (or the reps and weight set by hand). In a workout of the
+// user's own not done yet, the reps they built it with.
+function bodyTargetOf(ex){
+  const own = ex.ownOf && state.progression[ownLiftKey(ex.ownOf, ex.key)];
+  if(own) return own;
+  return ex.ownOf && ex.reps ? null : state.progression[exerciseProgressionKey(ex.key)] || null;
+}
+// ...as the sets to do -- as many as the plan says, or for one of the user's own, as last time. Null: just its reps.
+function bodySetsFor(ex, t){
+  const last = t && Array.isArray(t.sets) && t.sets.length ? t.sets : null;
+  if(!last && !(t && Number(t.weight) > 0)) return null;
+  const n = ex.fromPlan || !last ? Number(ex.sets) || 1 : last.length;
+  return Array.from({length: n}, (_, i)=>{ const x = last ? last[Math.min(i, last.length-1)] : t; return {weight: Number(x.weight) || 0, reps: Number(x.reps) || ex.reps || 10}; });
+}
 // ---- Sets planned for one day ----
 // A workout the user plans or edits keeps each set's own weight and reps on the exercise itself, for that day
 // only: ex.plan = [{weight, reps}] (a hold: [{weight, sec}]), the weights in ex.planUnit. A set with no weight
@@ -9283,13 +9326,14 @@ function plannedSetsFor(ex, dayBefore){
 // Whether any of its weights were set for the day.
 function hasPlannedWeights(ex){ return Array.isArray(ex.plan) && ex.plan.some(x=> Number(x.weight) > 0); }
 // Every set in a line: "3 × 8 · 40 lb", or each one when they differ: "40 × 8 · 45 × 6 · 50 × 4 lb".
-function setsLine(sets, hold){
+function setsLine(sets, hold, ex){
   const amount = x=> hold ? (Number(x.sec) > 0 ? fmtClock(x.sec) : STR[state.lang].holdWord) : String(Number(x.reps) || 0);
   const w = x=> Number(x.weight) > 0 ? String(Number(x.weight)) : '';
   const same = sets.every(x=> w(x)===w(sets[0]) && amount(x)===amount(sets[0]));
-  if(same) return `${sets.length} × ${amount(sets[0])}${w(sets[0]) ? ` · ${w(sets[0])} ${state.weightUnit}` : ''}`;
+  const wt = text=> ex ? moveWeightText(ex, text) : text;
+  if(same) return `${sets.length} × ${amount(sets[0])}${w(sets[0]) ? ` · ${wt(`${w(sets[0])} ${state.weightUnit}`)}` : ''}`;
   const any = sets.some(w);
-  return sets.map(x=> w(x) ? `${w(x)} × ${amount(x)}` : amount(x)).join(' · ') + (any ? ` ${state.weightUnit}` : '');
+  return sets.map(x=> w(x) ? `${w(x)} × ${amount(x)}` : amount(x)).join(' · ') + (any ? ` ${state.weightUnit}${ex && isAssisted(ex.key) ? ` ${STR[state.lang].helpWord}` : ''}` : '');
 }
 function applyLiftTargets(list, date){
   const d0 = date || TODAY_DATE, dayBefore = dateKey(new Date(d0.getFullYear(), d0.getMonth(), d0.getDate()-1));
@@ -9297,9 +9341,13 @@ function applyLiftTargets(list, date){
     const planned = !ex.fromPlan ? plannedSetsFor(ex, dayBefore) : null;
     if(planned) return {...ex, sets: planned.length, loggedSets: planned, planned: true, ...(ex.hold ? (planned[0].sec ? {durationSec: planned[0].sec} : {}) : {reps: planned[0].reps})};
     if(ex.durationSec!=null || ex.hold) return ex;
-    const t = ex.bodyweight ? liftTargetOf(ex) : getExerciseTarget(ex, state.intensityIdx);
+    if(ex.bodyweight){
+      const bt = bodyTargetOf(ex), sets = bodySetsFor(ex, bt);
+      return sets ? {...ex, sets: sets.length, reps: sets[0].reps, loggedSets: sets} : bt && bt.reps ? {...ex, reps: bt.reps} : ex;
+    }
+    const t = getExerciseTarget(ex, state.intensityIdx);
     // A lift of the user's own carries every set from last time (loggedSets), as many sets as were done.
-    const own = !ex.fromPlan && !ex.bodyweight && t && Array.isArray(t.sets) && t.sets.length ? {sets: t.sets.length, loggedSets: t.sets} : null;
+    const own = !ex.fromPlan && t && Array.isArray(t.sets) && t.sets.length ? {sets: t.sets.length, loggedSets: t.sets} : null;
     return (t && t.reps) || own ? {...ex, ...(t && t.reps ? {reps: t.reps} : {}), ...own} : ex;
   });
   out.skipped = list.skipped || [];
@@ -9317,14 +9365,16 @@ function setLiftNumbers(exerciseKey, weight, reps, ownOf){
 }
 function liftNumberInputsHtml(ex){
   const L = STR[state.lang];
-  const t = ex.bodyweight ? liftTargetOf(ex) : getExerciseTarget(ex, state.intensityIdx);
-  const weight = !ex.bodyweight && t && t.weight!=null ? t.weight : '';
+  const t = ex.bodyweight ? bodyTargetOf(ex) : getExerciseTarget(ex, state.intensityIdx);
+  const weight = t && t.weight!=null && (!ex.bodyweight || Number(t.weight) > 0) ? t.weight : '';
   const reps = (t && t.reps) || ex.reps || '';
-  return `${ex.bodyweight ? '' : `<label class="lift-field"><span>${L.liftWeightLabel}</span>
+  return `${ex.bodyweight && !takesWeight(ex) ? '' : `<label class="lift-field"><span>${isAssisted(ex.key) ? L.liftHelpLabel : L.liftWeightLabel}</span>
       <span class="lift-input-row"><input autocomplete="off" type="number" inputmode="decimal" step="2.5" min="0" class="text-input" data-lift-field="weight" value="${escapeHtml(weight)}"><em>${state.weightUnit}</em></span></label>`}
     <label class="lift-field"><span>${L.liftRepsLabel}</span>
       <span class="lift-input-row"><input autocomplete="off" type="number" inputmode="numeric" step="1" min="1" class="text-input" data-lift-field="reps" value="${escapeHtml(reps)}"></span></label>`;
 }
+// A lift editor's weight as it's kept: a bodyweight move's left empty is no weight.
+function editorWeight(scope, bodyweight, weight){ return !bodyweight ? weight : scope.querySelector('[data-lift-field="weight"]') ? weight || 0 : null; }
 // Reads a lift editor's boxes: {weight, reps}, each null when left empty or invalid.
 function readLiftNumberInputs(scope){
   const read = (field, min) => {
@@ -9353,7 +9403,7 @@ function liftWeightText(ex, t){
   const ws = ex.loggedSets ? ex.loggedSets.map(x=> Number(x.weight)).filter(w=> w>0) : [];
   if(ws.length){
     const lo = Math.min(...ws), hi = Math.max(...ws);
-    return `${lo===hi ? hi : `${lo}–${hi}`} ${state.weightUnit}`;
+    return moveWeightText(ex, `${lo===hi ? hi : `${lo}–${hi}`} ${state.weightUnit}`);
   }
   return t && t.weight ? `${t.weight} ${state.weightUnit}` : '';
 }
@@ -12553,8 +12603,8 @@ function exerciseProgressionKey(exerciseKey){
   return 'strength:' + exerciseKey;
 }
 function seedExerciseTarget(ex, intensityIdx){
-  if(ex.bodyweight) return null; // nothing to load/track -- just a sets x reps (or duration) prescription
-  if(!exerciseDef(ex.key)) return null; // one the user named themselves: no guessing what it should weigh
+  const def = exerciseDef(ex.key);
+  if(ex.bodyweight || !def || def.bodyweight || def.durationSec!=null) return null; // done with your own weight, or one the user named themselves: no guessing what it should weigh
   const base = [95,135,195][liftIntensity()];
   return {weight: liftSeedWeight(Math.round(base*(ex.seedFactor||0.5)/5)*5), reps: ex.reps || 10};
 }
@@ -12660,7 +12710,7 @@ function liftDoneAfter(exKey, dayKey, inWorkout){
     if(k<=dayKey) return false;
     const log = state.dayLog[k], own = log.performance ? getDayData(parseDateKey(k)).p : null;
     return [[log.performance, own && own.en.title], ...(log.extraWorkouts||[]).map(w=>[w.performance, w.session && w.session.en.title]), ...(log.manualEntries||[]).map(e=>[e.performance, e.name])]
-      .some(([perf, title])=> perf && title===inWorkout && Array.isArray(perf.exercises) && perf.exercises.some(e=> !e.swappedFor && sameLift(e.key, exKey) && Array.isArray(e.sets) && e.sets.length));
+      .some(([perf, title])=> perf && (inWorkout==null || title===inWorkout) && Array.isArray(perf.exercises) && perf.exercises.some(e=> !e.swappedFor && sameLift(e.key, exKey) && Array.isArray(e.sets) && e.sets.length));
   });
 }
 
@@ -12717,21 +12767,14 @@ function refreshLogPerfRowState(rowEl, ex){
   const checks = logPerfSetChecks[ex.key];
   const allChecked = checks.every(Boolean);
   rowEl.classList.toggle('set-complete', allChecked);
-  if(ex.bodyweight && !ex.hold){
-    // No per-set weight/reps to preserve here, so it's safe to just fully redraw the dots.
-    const dotsEl = rowEl.querySelector('.set-check-row');
-    dotsEl.innerHTML = checks.map((c,i)=>`<button type="button" class="set-check-dot ${c?'checked':''}" data-set-idx="${i}">${c?ICONS.checkSm:i+1}</button>`).join('');
-    dotsEl.querySelectorAll('.set-check-dot').forEach(dot=> wireSetCheckDot(dot, rowEl, ex));
-  } else {
-    // Each set has its own weight/reps inputs (so a pyramid/wave set -- 60x10, 70x10, 90x5 -- can
-    // be logged as it actually happened) that must never get wiped by a re-render, so only the
-    // check button's own state is touched here, not the row's markup.
-    rowEl.querySelectorAll('.set-check-dot').forEach(dot=>{
-      const idx = parseInt(dot.getAttribute('data-set-idx'),10);
-      dot.classList.toggle('checked', checks[idx]);
-      dot.innerHTML = checks[idx] ? ICONS.checkSm : String(idx+1);
-    });
-  }
+  // Each set has its own weight/reps inputs (so a pyramid/wave set -- 60x10, 70x10, 90x5 -- can
+  // be logged as it actually happened) that must never get wiped by a re-render, so only the
+  // check button's own state is touched here, not the row's markup.
+  rowEl.querySelectorAll('.set-check-dot').forEach(dot=>{
+    const idx = parseInt(dot.getAttribute('data-set-idx'),10);
+    dot.classList.toggle('checked', checks[idx]);
+    dot.innerHTML = checks[idx] ? ICONS.checkSm : String(idx+1);
+  });
 }
 // "3 x 10" -- or, when the reps change from set to set, just "13 sets" (one rep count would be wrong).
 function updateLogPerfPrescriptionLabel(rowEl, ex){
@@ -12741,7 +12784,7 @@ function updateLogPerfPrescriptionLabel(rowEl, ex){
   const reps = [...rowEl.querySelectorAll('.set-log-row [data-field="reps"]')].map(i=> i.value.trim());
   label.textContent = !ex.pyramid && ex.durationSec==null && new Set(reps).size>1
     ? STR[state.lang].logSetsCount.replace('{n}', n)
-    : fmtExercisePrescription({...ex, sets: n});
+    : fmtExercisePrescription(ex.bodyweight && Number(reps[0]) > 0 ? {...ex, sets: n, reps: Number(reps[0]), loggedSets: null} : {...ex, sets: n});
 }
 let logPerfRowEx = {}; // {exerciseKey: the exercise}, for the rows in Log Performance
 // A hold's time box: the number keypad, the colon by itself (4, 5 -> 0:45); and its stopwatch.
@@ -12762,6 +12805,21 @@ document.getElementById('logPerfExercisesList').addEventListener('input', e=>{
   const rowEl = e.target.closest('.exercise-log-row'), ex = rowEl && logPerfRowEx[rowEl.getAttribute('data-exercise-key')];
   if(ex && logPerfSetChecks[ex.key]) updateLogPerfPrescriptionLabel(rowEl, ex);
 });
+// One set of a lift: its weight, its reps, its tick. (No weight box for a move that takes none.)
+function setRowHtml(i, weight, reps, stage, noWeight){
+  const L = STR[state.lang], n = L.wpSetN.replace('{n}', i+1);
+  return `<div class="set-log-row" data-set-idx="${i}" data-stage="${escapeHtml(stage || '')}">
+    <span class="set-log-num">${i+1}</span>
+    ${noWeight ? `<input type="hidden" data-field="weight" data-set-idx="${i}" value="">` : `<input autocomplete="off" type="number" inputmode="decimal" class="text-input" data-field="weight" data-set-idx="${i}" aria-label="${escapeHtml(`${n}: ${L.liftWeightLabel}`)}" placeholder="${escapeHtml(state.weightUnit)}" value="${escapeHtml(String(weight ?? ''))}">`}
+    <input autocomplete="off" type="number" inputmode="numeric" class="text-input" data-field="reps" data-set-idx="${i}" aria-label="${escapeHtml(`${n}: ${L.logRepsHead}`)}" value="${escapeHtml(String(reps ?? ''))}">
+    <button type="button" class="set-check-dot" data-set-idx="${i}">${i+1}</button>
+  </div>`;
+}
+// What the weight box is, over it: "lb", "+ lb · optional" on a bodyweight move, "lb help" on an assisted machine. ({u}: the unit.)
+function weightHead(ex){
+  const L = STR[state.lang];
+  return isAssisted(ex.key) ? L.setHelpHead : isBodyMove(ex) ? (BAND_MOVES.has(ex.key) ? L.setBandHead : L.setAddedHead) : '{u}';
+}
 const LOG_PERF_MAX_SETS = 20;
 // The prescribed set count is just a starting suggestion -- the user might do one more, or cut a
 // set short, so it's editable live while the workout is being logged.
@@ -12770,42 +12828,28 @@ function appendLogPerfSetRow(rowEl, ex, weight, reps, stage){
   const checks = logPerfSetChecks[ex.key];
   const idx = checks.length;
   checks.push(false);
-  const div = document.createElement('div');
-  if(ex.hold){
-    div.innerHTML = holdSetRowHtml(idx, weight, reps);
-    const row = div.firstElementChild;
-    rowEl.querySelector('.set-rows').appendChild(row);
-    wireSetCheckDot(row.querySelector('.set-check-dot'), rowEl, ex);
-    return;
-  }
-  div.className = 'set-log-row';
-  div.setAttribute('data-set-idx', String(idx));
-  div.setAttribute('data-stage', stage || '');
-  div.innerHTML = `<span class="set-log-num">${idx+1}</span>
-    <input autocomplete="off" type="number" inputmode="numeric" class="text-input" data-field="weight" data-set-idx="${idx}" placeholder="${state.weightUnit}" value="${escapeHtml(String(weight ?? ''))}">
-    <input autocomplete="off" type="number" inputmode="numeric" class="text-input" data-field="reps" data-set-idx="${idx}" value="${escapeHtml(String(reps ?? ''))}">
-    <button type="button" class="set-check-dot" data-set-idx="${idx}">${idx+1}</button>`;
-  rowEl.querySelector('.set-rows').appendChild(div);
-  wireSetCheckDot(div.querySelector('.set-check-dot'), rowEl, ex);
+  const div = document.createElement('div'), noWeight = rowEl.classList.contains('no-weight');
+  div.innerHTML = ex.hold ? holdSetRowHtml(idx, weight, reps, noWeight) : setRowHtml(idx, weight, reps, stage, noWeight);
+  const row = div.firstElementChild;
+  rowEl.querySelector('.set-rows').appendChild(row);
+  wireSetCheckDot(row.querySelector('.set-check-dot'), rowEl, ex);
 }
 function addLogPerfSet(rowEl, ex){
   const checks = logPerfSetChecks[ex.key];
   if(checks.length>=LOG_PERF_MAX_SETS) return;
-  if(!ex.bodyweight || ex.hold){
-    const existingRows = [...rowEl.querySelectorAll('.set-rows .set-log-row')];
-    const last = existingRows[existingRows.length-1];
-    if(ex.hold){
-      appendLogPerfSetRow(rowEl, ex, last ? last.querySelector('[data-field="weight"]').value : '', last ? last.querySelector('[data-field="hold"]').value : (ex.durationSec ? fmtClock(ex.durationSec) : ''), '');
-      updateLogPerfPrescriptionLabel(rowEl, ex); refreshLogPerfRowState(rowEl, ex); refreshLogPerfCurrentHighlight();
-      return;
-    }
-    const t = getExerciseTarget(ex, state.intensityIdx);
-    // A new set starts from whatever the last set currently shows -- closer to what the user
-    // will actually do next than resetting back to the original seeded target.
-    const lastWeight = last ? last.querySelector('[data-field="weight"]').value : (t?t.weight:'');
-    const lastReps = last ? last.querySelector('[data-field="reps"]').value : (t?t.reps:ex.reps);
-    appendLogPerfSetRow(rowEl, ex, lastWeight, lastReps, '');
-  } else checks.push(false);
+  const existingRows = [...rowEl.querySelectorAll('.set-rows .set-log-row')];
+  const last = existingRows[existingRows.length-1];
+  if(ex.hold){
+    appendLogPerfSetRow(rowEl, ex, last ? last.querySelector('[data-field="weight"]').value : '', last ? last.querySelector('[data-field="hold"]').value : (ex.durationSec ? fmtClock(ex.durationSec) : ''), '');
+    updateLogPerfPrescriptionLabel(rowEl, ex); refreshLogPerfRowState(rowEl, ex); refreshLogPerfCurrentHighlight();
+    return;
+  }
+  const t = getExerciseTarget(ex, state.intensityIdx);
+  // A new set starts from whatever the last set currently shows -- closer to what the user
+  // will actually do next than resetting back to the original seeded target.
+  const lastWeight = last ? last.querySelector('[data-field="weight"]').value : (t?t.weight:'');
+  const lastReps = last ? last.querySelector('[data-field="reps"]').value : (t?t.reps:ex.reps);
+  appendLogPerfSetRow(rowEl, ex, lastWeight, lastReps, '');
   updateLogPerfPrescriptionLabel(rowEl, ex);
   refreshLogPerfRowState(rowEl, ex);
   refreshLogPerfCurrentHighlight();
@@ -12818,11 +12862,8 @@ function removeLogPerfSet(rowEl, ex){
   const checks = logPerfSetChecks[ex.key];
   if(checks.length<=1) return;
   checks.pop();
-  if(!ex.bodyweight || ex.hold){
-    const setRowsEl = rowEl.querySelector('.set-rows');
-    const rowsEls = setRowsEl.querySelectorAll('.set-log-row');
-    rowsEls[rowsEls.length-1].remove();
-  }
+  const rowsEls = rowEl.querySelectorAll('.set-rows .set-log-row');
+  rowsEls[rowsEls.length-1].remove();
   updateLogPerfPrescriptionLabel(rowEl, ex);
   refreshLogPerfRowState(rowEl, ex);
   refreshLogPerfCurrentHighlight();
@@ -13163,12 +13204,13 @@ function openLogPerformanceFor(logTarget, mode){
   document.getElementById('logPerfChangeExercisesBtn').hidden = !(exercises && mode==='record' && logTarget.kind!=='entry' && !building);
   // Any lifting workout being done can take another exercise (waiting for a machine, or feeling good):
   // just for today -- see addLiveExercise.
-  const canAdd = mode==='record' && logTarget.kind!=='entry' && Array.isArray(exercises);
+  // (One planned by name alone, no exercises: they can be added here too, each with its own sets.)
+  const canAdd = mode==='record' && logTarget.kind!=='entry' && (Array.isArray(exercises) || eff.t==='strength');
   document.getElementById('logPerfAddExercise').hidden = !canAdd && !fixing;
-  document.getElementById('logPerfLiveEmpty').hidden = !(building && exercises && !exercises.length);
-  document.getElementById('logPerfAddTop').hidden = !(canAdd && exercises.length); // (none yet: the box is right there)
+  document.getElementById('logPerfLiveEmpty').hidden = !(canAdd && (building || !exercises) && !(exercises && exercises.length));
+  document.getElementById('logPerfAddTop').hidden = !(canAdd && exercises && exercises.length); // (none yet: the box is right there)
   document.getElementById('logPerfTopRow').hidden = document.getElementById('logPerfAddTop').hidden && document.getElementById('logPerfChangeExercisesBtn').hidden;
-  document.getElementById('logPerfAddHead').hidden = !(canAdd && exercises.length);
+  document.getElementById('logPerfAddHead').hidden = !(canAdd && exercises && exercises.length);
   lightAddBox(false);
   if(canAdd || fixing){ fillExerciseNameList(); document.getElementById('logPerfAddExerciseInput').placeholder = STR[state.lang].liveAddPlaceholder; }
   const exercisesListEl = document.getElementById('logPerfExercisesList');
@@ -13203,7 +13245,7 @@ function openLogPerformanceFor(logTarget, mode){
         })() : '')
         + (ssLab && ssLab.first ? `<div class="ss-head">${escapeHtml(STR[state.lang].supersetHead.replace('{g}', ssLab.group))}${termBtn('superset')}</div>` : '')
         + swapDoneOver(ex, exIdx);
-      const t = getExerciseTarget(ex, state.intensityIdx);
+      const t = ex.bodyweight ? null : getExerciseTarget(ex, state.intensityIdx); // (a bodyweight move's are in its loggedSets)
       const loggedEx = perf && perf.exercises ? perf.exercises.find(p=>(p.key||p.name)===ex.key && !p.swappedFor) : null;
       const loggedSets = loggedEx && Array.isArray(loggedEx.sets) && loggedEx.sets.length ? loggedEx.sets : null;
       // Not logged yet: a lift the user added themselves starts from what they did last time -- every
@@ -13212,7 +13254,10 @@ function openLogPerformanceFor(logTarget, mode){
       const dayBefore = dateKey(new Date(parseDateKey(logTarget.dayKey).getTime() - 86400000));
       // (Its numbers keep last time's sets too, so they're still there after the lift or workout is renamed.)
       // (Its sets planned for the day come first: see plannedSetsFor.)
-      const lastSets = !loggedSets && ex.planned ? ex.loggedSets : !loggedSets && !ex.fromPlan && !ex.pyramid && !ex.bodyweight ? (ex.kept ? ex.loggedSets : lastLoggedSets(ex.key, dayBefore, ex.ownOf)) || ex.loggedSets || (ex.live ? lastLoggedSets(ex.key, dayBefore) : null) : null;
+      // (A bodyweight move of the plan's starts from the last time it was done, too. One logged before its sets were
+      // kept one by one shows how many there were, and the reps.)
+      const oldBody = ex.bodyweight && loggedEx && !loggedSets;
+      const lastSets = oldBody ? null : !loggedSets && (ex.planned || ex.bodyweight && ex.fromPlan) ? ex.loggedSets || null : !loggedSets && !ex.fromPlan && !ex.pyramid ? (ex.kept ? ex.loggedSets : lastLoggedSets(ex.key, dayBefore, ex.ownOf)) || ex.loggedSets || (ex.live ? lastLoggedSets(ex.key, dayBefore) : null) : null;
       // What was already typed for it in this workout (kept through a re-render or the app closing).
       const draftEx = draft && draft.ex[ex.key];
       const setCount = draftEx ? Math.max(1, draftEx.done.length) : loggedSets ? loggedSets.length : lastSets ? Math.min(LOG_PERF_MAX_SETS, lastSets.length) : ((loggedEx && loggedEx.setCount) || ex.sets || 1);
@@ -13239,14 +13284,8 @@ function openLogPerformanceFor(logTarget, mode){
       // The header: the lift's name with its sets beside it (or under it when they don't fit), and Sets − + ⋯
       // on the right -- dropping to a line of their own when there's no room, so nothing runs off a phone.
       const headHtml = `<div class="exercise-log-name"><div class="ex-head-l">${picking ? delBoxHtml(ex) : dragHtml + exerciseDemoBtn(ex.key, ex.name)}<div class="ex-head-t">${ssTagHtml(ssLab)}${escapeHtml(ex.name)} <span class="ex-rx">${fmtExercisePrescription(shownEx)}</span></div></div>${picking ? '' : `<div class="ex-head-r">${stepperHtml}${moreHtml}</div>`}</div>`;
-      if(ex.bodyweight && !ex.hold){
-        return `${ssHead}<div class="exercise-log-row bodyweight${ssLab ? ' ss-member' : ''}${delRowClass(ex)}" data-exercise-key="${escapeHtml(ex.key)}">
-          ${headHtml}
-          ${picking ? '' : morePanel}
-          ${renameBox}
-          <div class="set-check-row"></div>
-        </div>`;
-      }
+      // (No weight box on a stretch or a breathing exercise -- unless it was done with one.)
+      const noWeight = !takesWeight(ex) && !(draftEx && draftEx.sets.some(x=> Number(x.weight) > 0)) && !(loggedSets || lastSets || []).some(x=> Number(x.weight) > 0);
       // Each set gets its own weight/reps pair -- a real set is rarely identical to the last (a
       // pyramid or a wave-loaded set varies on purpose), so the sheet needs to capture what
       // actually happened set by set, not one number applied to all of them.
@@ -13256,7 +13295,7 @@ function openLogPerformanceFor(logTarget, mode){
           const typedH = draftEx && draftEx.sets[i], prevH = lastSets ? lastSets[i] : null, lg = loggedSets ? loggedSets[i] : null;
           const wv = typedH ? typedH.weight : lg ? (Number(lg.weight) > 0 ? lg.weight : '') : prevH && Number(prevH.weight) > 0 ? prevH.weight : '';
           const hv = typedH ? (typedH.hold || '') : lg ? (lg.sec > 0 ? fmtClock(lg.sec) : '') : prevH && prevH.sec > 0 ? fmtClock(prevH.sec) : ex.durationSec ? fmtClock(ex.durationSec) : '';
-          return holdSetRowHtml(i, wv, hv);
+          return holdSetRowHtml(i, wv, hv, noWeight);
         }
         // A pyramid starts each set from its own step of the ladder.
         const step = !loggedSets && ex.pyramid ? ex.pyramid.steps[i] : null;
@@ -13264,21 +13303,15 @@ function openLogPerformanceFor(logTarget, mode){
         const typed = draftEx && draftEx.sets[i];
         const some = v=> Number(v) > 0 ? v : ''; // (done with no weight: the box stays empty, not 0)
         const w = typed ? typed.weight : loggedSets ? some(loggedSets[i].weight) : step ? step.weight : prev ? some(prev.weight) : (t?t.weight:'');
-        const r = typed ? typed.reps : loggedSets ? loggedSets[i].reps : step ? step.reps : prev ? prev.reps : (t?t.reps:ex.reps);
-        return `
-        <div class="set-log-row" data-set-idx="${i}" data-stage="${step ? step.stage : ''}">
-          <span class="set-log-num">${i+1}</span>
-          <input autocomplete="off" type="number" inputmode="numeric" class="text-input" data-field="weight" data-set-idx="${i}" placeholder="${state.weightUnit}" value="${escapeHtml(String(w ?? ''))}">
-          <input autocomplete="off" type="number" inputmode="numeric" class="text-input" data-field="reps" data-set-idx="${i}" value="${escapeHtml(String(r ?? ''))}">
-          <button type="button" class="set-check-dot" data-set-idx="${i}">${i+1}</button>
-        </div>`;
+        const r = typed ? typed.reps : loggedSets ? loggedSets[i].reps : oldBody ? loggedEx.reps || ex.reps : step ? step.reps : prev ? prev.reps : (t?t.reps:ex.reps);
+        return setRowHtml(i, w, r, step ? step.stage : '', noWeight);
       }).join('');
       // (Deleting one is done from "Delete exercises" under the list -- no × right beside the + any more.)
-      return `${ssHead}<div class="exercise-log-row${ssLab ? ' ss-member' : ''}${delRowClass(ex)}" data-exercise-key="${escapeHtml(ex.key)}">
+      return `${ssHead}<div class="exercise-log-row${ex.bodyweight && !ex.hold ? ' bodyweight' : ''}${noWeight ? ' no-weight' : ''}${ssLab ? ' ss-member' : ''}${delRowClass(ex)}" data-exercise-key="${escapeHtml(ex.key)}">
         ${headHtml}
         ${picking ? '' : morePanel}
         ${renameBox}
-        <div class="set-log-head${ex.hold ? ' hold' : ''}" aria-hidden="true"><span>${escapeHtml(state.weightUnit)}</span><span>${escapeHtml(STR[state.lang][ex.hold ? 'logHoldHead' : 'logRepsHead'])}</span>${ex.hold ? '<span class="hh-go"></span>' : ''}<span></span></div>
+        <div class="set-log-head${ex.hold ? ' hold' : ''}" aria-hidden="true">${noWeight ? '' : `<span data-wu="${escapeHtml(weightHead(ex))}">${escapeHtml(weightHead(ex).replace('{u}', state.weightUnit))}</span>`}<span>${escapeHtml(STR[state.lang][ex.hold ? 'logHoldHead' : 'logRepsHead'])}</span>${ex.hold ? '<span class="hh-go"></span>' : ''}<span></span></div>
         <div class="set-rows">${setRows}</div>
       </div>`;
     }).map((h, i)=> (blockStarts[i] ? '<div class="ex-block">' : '') + h + (i===exercises.length-1 || blockStarts[i+1] ? '</div>' : '')).join('');
@@ -13298,7 +13331,7 @@ function openLogPerformanceFor(logTarget, mode){
           if(step>0) addLogPerfSet(rowEl, ex); else removeLogPerfSet(rowEl, ex);
         });
       });
-      if(!ex.bodyweight || ex.hold) rowEl.querySelectorAll('.set-check-dot').forEach(dot=> wireSetCheckDot(dot, rowEl, ex));
+      rowEl.querySelectorAll('.set-check-dot').forEach(dot=> wireSetCheckDot(dot, rowEl, ex));
       const more = rowEl.querySelector('[data-ex-more]');
       const menu = rowEl.querySelector('.ex-menu'), swapBox = rowEl.querySelector('.ex-swap');
       if(menu){
@@ -13314,7 +13347,7 @@ function openLogPerformanceFor(logTarget, mode){
       rowEl.querySelectorAll('.ex-more-panel [data-ex-act]').forEach(btn=> btn.addEventListener('click', e=>{ e.stopPropagation(); exMoreAction(ex, btn.getAttribute('data-ex-act'), btn.getAttribute('data-ex-alt')); }));
       refreshLogPerfRowState(rowEl, ex);
       logPerfRowEx[ex.key] = ex;
-      if(!ex.bodyweight || ex.hold) updateLogPerfPrescriptionLabel(rowEl, ex);
+      updateLogPerfPrescriptionLabel(rowEl, ex);
       const renameBoxEl = rowEl.querySelector('[data-rename-input]');
       if(renameBoxEl){
         renameBoxEl.addEventListener('click', e=> e.stopPropagation());
@@ -13475,6 +13508,11 @@ function keepSwappedSets(t, ex, by){
   try{ localStorage.setItem(LOG_DRAFT_KEY, JSON.stringify(d)); }catch(e){}
   return n;
 }
+// A bodyweight move as it's saved: every set's reps, and weight if it had any.
+function bodyMoveLogged(key, sets){
+  const top = sets.reduce((b, x)=> x.weight>b.weight ? x : b, sets[0]);
+  return {bodyweight: true, setCount: sets.length, reps: top.reps, ...(top.weight > 0 ? {weight: top.weight} : {}), sets, prescription: bodySetsText({key, bodyweight: true, sets})};
+}
 // Those sets as they're saved with the workout.
 function swappedSetsLogged(o){
   const done = o.sets.filter((_, i)=> o.done[i]), base = {key: o.key, name: o.name, swappedFor: o.by, own: !o.ex.fromPlan};
@@ -13483,7 +13521,7 @@ function swappedSetsLogged(o){
     return {...base, hold: true, weight: Math.max(0, ...sets.map(x=> x.weight)), reps: 0, sec: Math.max(0, ...sets.map(x=> x.sec)), sets};
   }
   const n = o.done.filter(Boolean).length;
-  if(o.ex.bodyweight) return {...base, bodyweight: true, setCount: n, reps: Number(o.ex.reps) || null, prescription: fmtExercisePrescription({key: o.key, bodyweight: true, sets: n, reps: o.ex.reps, durationSec: o.ex.durationSec ?? undefined})};
+  if(o.ex.bodyweight) return {...base, ...bodyMoveLogged(o.key, Array.from({length: n}, (_, i)=> ({weight: parseFloat((done[i] || {}).weight) || 0, reps: parseFloat((done[i] || {}).reps) || Number(o.ex.reps) || 0})))};
   const sets = done.map(x=> ({weight: parseFloat(x.weight) || 0, reps: parseFloat(x.reps) || o.ex.reps || 0}));
   const top = sets.reduce((b, x)=> x.weight>b.weight ? x : b, sets[0]);
   return {...base, weight: top.weight, reps: top.reps, sets};
@@ -13832,7 +13870,7 @@ function addLiveExercise(){
   const row = [...document.querySelectorAll('#logPerfExercisesList .exercise-log-row')].find(r=>r.getAttribute('data-exercise-key')===key);
   if(row){
     if(row.scrollIntoView) row.scrollIntoView({block:'center'});
-    const w = row.querySelector('[data-field="weight"]');
+    const w = row.querySelector(`[data-field="${isBodyMove({key}) ? 'reps' : 'weight'}"]`); // (a bodyweight move's weight is optional)
     if(w && !w.value && !row.querySelector('[data-field="hold"]')) w.focus();
   }
 }
@@ -13928,7 +13966,7 @@ function logEditAction(ex, act, to){
     list[i] = {...(ex.fromPlan && exerciseDef(to.key) ? {...exerciseFromKey(to.key, ex)} : to), sets: typed.done.length, ...(hold ? {hold: true} : {reps: ex.reps || 10}), ...(list[i].superset ? {superset: list[i].superset} : {}), live: true};
     // (Logged under the wrong name, usually: its sets stay as typed.)
     delete draft.ex[ex.key];
-    if(typed.sets.length && !!ex.hold===hold && !list[i].bodyweight) draft.ex[to.key] = typed;
+    if(typed.sets.length && !!ex.hold===hold) draft.ex[to.key] = typed;
     draft.order = draft.order.map(k=> k===ex.key ? to.key : k);
     redrawLogEdit(t, list, draft);
     showToastWithUndo(L.exSwappedPlain.replace('{name}', ()=> exName(to)), undo);
@@ -14373,12 +14411,18 @@ document.getElementById('saveLogPerf').addEventListener('click', function(){
           ...(ex.durationSec ? {durationSec: ex.durationSec} : {})};
       }
       if(ex.bodyweight){
-        const actualSets = row.querySelectorAll('.set-check-dot').length;
-        return {key, name: loggedName(oldKey, ex), bodyweight:true, setCount: actualSets, reps: Number(ex.reps) || null, prescription: fmtExercisePrescription({...ex, sets: actualSets})};
+        const sets = [...row.querySelectorAll('.set-log-row')].map(setRow=>({
+          weight: parseFloat(setRow.querySelector('[data-field="weight"]').value) || 0,
+          reps: parseFloat(setRow.querySelector('[data-field="reps"]').value) || Number(ex.reps) || 0,
+        }));
+        const done = bodyMoveLogged(key, sets);
+        // (The next time starts from these.)
+        if(!(state._logMode==='revisit' && liftDoneAfter(key, logTarget.dayKey, ex.ownOf))) saveExerciseTarget(key, {weight: done.weight || null, reps: done.reps, sets}, ex.ownOf);
+        return {key, name: loggedName(oldKey, ex), ...done, own: !ex.fromPlan};
       }
       const t = getExerciseTarget(ex, state.intensityIdx);
       const sets = [...row.querySelectorAll('.set-log-row')].map(setRow=>({
-        weight: parseFloat(setRow.querySelector('[data-field="weight"]').value) || (t && t.weight) || 0,
+        weight: parseFloat(setRow.querySelector('[data-field="weight"]').value) || (!isBodyMove(ex) && t && t.weight) || 0, // (a push-up's left empty: no weight)
         reps: parseFloat(setRow.querySelector('[data-field="reps"]').value) || (t && t.reps) || ex.reps || 0,
       }));
       // Progression tracks the heaviest ("top") set actually logged -- the same "top set" idea the
@@ -14389,7 +14433,7 @@ document.getElementById('saveLogPerf').addEventListener('click', function(){
       // they just did (shown on the workout, and where the next one starts), with no automatic jump.
       // (In a workout of their own, just in that workout -- see ownLiftKey.)
       // (Correcting one from before the last time it was done: the last time stays where the next one starts.)
-      if(!ex.fromPlan && top.weight>0 && !(state._logMode==='revisit' && liftDoneAfter(key, logTarget.dayKey, ex.ownOf))) saveExerciseTarget(key, {...(liftTargetOf(ex)||{}), weight: top.weight, reps: top.reps, sets: sets.map(x=> ({weight: x.weight, reps: x.reps}))}, ex.ownOf);
+      if(!ex.fromPlan && (top.weight>0 || isBodyMove(ex)) && !(state._logMode==='revisit' && liftDoneAfter(key, logTarget.dayKey, ex.ownOf))) saveExerciseTarget(key, {...(liftTargetOf(ex)||{}), weight: top.weight, reps: top.reps, sets: sets.map(x=> ({weight: x.weight, reps: x.reps}))}, ex.ownOf);
       return {key, name: loggedName(oldKey, ex), weight: top.weight, reps: top.reps, sets, pyramid: !!ex.pyramid, own: !ex.fromPlan};
     });
     // Sets done of one that was then swapped out: kept, before the one that took its place.
@@ -16162,7 +16206,7 @@ function exerciseListHtml(session, date, tappable, perf){
   const all = exercisesForSession(session, date);
   if(!all) return '';
   const exercises = all.map(ex=>{
-    const did = ex.planned && perf && Array.isArray(perf.exercises) && perf.exercises.find(e=> sameLift(e.key, ex.key) && !e.swappedFor && Array.isArray(e.sets) && e.sets.length);
+    const did = (ex.planned || ex.bodyweight) && perf && Array.isArray(perf.exercises) && perf.exercises.find(e=> sameLift(e.key, ex.key) && !e.swappedFor && Array.isArray(e.sets) && e.sets.length);
     return did ? {...ex, sets: did.sets.length, reps: did.reps || ex.reps, loggedSets: did.sets, ...(did.hold && did.sec ? {durationSec: did.sec} : {})} : ex;
   });
   const ss = supersetLabels(exercises), tipped = {};
@@ -16303,8 +16347,8 @@ function previewedWorkout(){
 function exerciseRxText(ex){
   let text = fmtExercisePrescription(ex);
   if(ex.pyramid) return `${text} · ${STR[state.lang].pyramidTop.replace('{w}', ex.pyramid.top)} ${state.weightUnit}`;
-  if(!ex.bodyweight && !ex.hold){
-    const w = liftWeightText(ex, getExerciseTarget(ex, state.intensityIdx));
+  if(!ex.hold){
+    const w = liftWeightText(ex, ex.bodyweight ? null : getExerciseTarget(ex, state.intensityIdx));
     if(w) text += ` · ${w}`;
   }
   return text;
@@ -16314,7 +16358,7 @@ function wpTarget(){ return {dayKey: wp.dayKey, kind: wp.target.kind, id: wp.tar
 function ownRxText(ex){
   if(ex.bodyweight && !ex.loggedSets) return exerciseRxText(ex).replace(' x ', ' × ');
   const t = ex.hold || ex.bodyweight || ex.loggedSets ? null : getExerciseTarget(ex, state.intensityIdx);
-  return setsLine(ex.loggedSets || Array.from({length: Number(ex.sets) || 1}, ()=> ex.hold ? {sec: ex.durationSec} : {weight: t && t.weight, reps: ex.reps}), ex.hold);
+  return setsLine(ex.loggedSets || Array.from({length: Number(ex.sets) || 1}, ()=> ex.hold ? {sec: ex.durationSec} : {weight: t && t.weight, reps: ex.reps}), ex.hold, ex);
 }
 document.getElementById('wpEditBtn').addEventListener('click', ()=>{ if(wp) openWorkoutEdit(wpTarget()); });
 document.getElementById('wpCopyBtn').addEventListener('click', ()=>{ if(wp) openCopyMove(wp.dayKey); });
@@ -16620,7 +16664,7 @@ function saveWorkoutExercises(r, list){
   cloudSavePlannedSession(wp.dayKey, p);
 }
 // An exercise as it's kept in a workout's own list (without what's worked out each time it's shown).
-function savedExercise(ex){ const c = {...ex}; delete c.swappedFrom; delete c.pyramid; delete c.ownOf; if(c.planned){ delete c.planned; delete c.loggedSets; } return c; }
+function savedExercise(ex){ const c = {...ex}; delete c.swappedFrom; delete c.pyramid; delete c.ownOf; if(c.bodyweight) delete c.loggedSets; if(c.planned){ delete c.planned; delete c.loggedSets; } return c; }
 // Swapped for one day: what takes ex's place in that workout. It remembers the one it replaced (insteadOf),
 // so the swap can be undone later too, with the first one's own sets and reps. Swapped back: just that one.
 function swappedForDay(ex, choice){
@@ -16733,9 +16777,9 @@ document.getElementById('wpExerciseSection').addEventListener('click', (e)=>{
     const idx = parseInt(tuneSave.getAttribute('data-tune-save'),10);
     const r = previewedWorkout();
     const ex = exercisesForSession(r.session, parseDateKey(wp.dayKey))[idx];
-    const {weight, reps} = readLiftNumberInputs(document.querySelector(`[data-tuner="${idx}"]`));
+    const scope = document.querySelector(`[data-tuner="${idx}"]`), {weight, reps} = readLiftNumberInputs(scope);
     if(weight==null && reps==null) return;
-    setLiftNumbers(ex.key, ex.bodyweight ? null : weight, reps, ex.ownOf);
+    setLiftNumbers(ex.key, editorWeight(scope, ex.bodyweight, weight), reps, ex.ownOf);
     wp.tuneIdx = null; wp.changed = true;
     refreshViews();
     renderWorkoutPreview();
@@ -18987,7 +19031,7 @@ function liftHistory(){
     perfs.forEach(perf=>{
       if(!perf || !Array.isArray(perf.exercises)) return;
       perf.exercises.forEach(e=>{
-        if(!e || e.bodyweight || !e.key) return;
+        if(!e || !e.key || isAssisted(e.key)) return; // (a bodyweight move counts by the weight added to it)
         const sets = (Array.isArray(e.sets) && e.sets.length ? e.sets : [{weight:e.weight, reps:e.reps}])
           .map(x=>({weight:Number(x.weight)||0, reps:Number(x.reps)||0})).filter(x=>x.weight>0 && x.reps>0);
         if(!sets.length) return;
@@ -19298,13 +19342,13 @@ function syncWeightUnitUI(){
   document.querySelectorAll('[data-wunit]').forEach(b=> b.classList.toggle('active', b.getAttribute('data-wunit')===u));
   document.querySelectorAll('.unit-btn[data-unit]').forEach(b=> b.classList.toggle('sel', b.getAttribute('data-unit')===u));
   document.getElementById('logPerfWeightLabel').textContent = L.logPerfWeightLabel.replace('{u}', u);
-  document.querySelectorAll('#logPerfExercisesList .set-log-head > span:first-child').forEach(x=>{ x.textContent = u; });
+  document.querySelectorAll('#logPerfExercisesList .set-log-head > [data-wu]').forEach(x=>{ x.textContent = x.dataset.wu.replace('{u}', u); });
   document.querySelectorAll('#logPerfExercisesList [data-field="weight"]').forEach(x=>{ x.placeholder = u; });
   document.getElementById('bwInput').placeholder = u;
 }
 // The workout's switch: shown when there's a weight to type.
 function showLogPerfUnitRow(){
-  document.getElementById('logPerfUnitRow').hidden = !(document.querySelector('#logPerfExercisesList [data-field="weight"]') || !document.getElementById('logPerfWeightSection').hidden);
+  document.getElementById('logPerfUnitRow').hidden = !(document.querySelector('#logPerfExercisesList [data-field="weight"]:not([type="hidden"])') || !document.getElementById('logPerfWeightSection').hidden);
   syncWeightUnitUI();
 }
 function setWeightUnit(u, quiet){
@@ -19964,8 +20008,8 @@ document.getElementById('saveLiftsBtn').addEventListener('click', ()=>{
     const bodyweight = row.getAttribute('data-bodyweight')==='1';
     const {weight, reps} = readLiftNumberInputs(row);
     const current = state.progression[exerciseProgressionKey(key)] || {};
-    const newWeight = bodyweight ? null : weight;
-    if((newWeight!=null && newWeight!==current.weight) || (reps!=null && reps!==current.reps)){
+    const newWeight = editorWeight(row, bodyweight, weight);
+    if((newWeight!=null && newWeight!==(bodyweight ? Number(current.weight) || 0 : current.weight)) || (reps!=null && reps!==current.reps)){
       setLiftNumbers(key, newWeight, reps);
       changed++;
     }
@@ -20221,7 +20265,7 @@ function getSummaryExercises(logged){
       return {name: res.name, result: sets.map(holdSetText).join(', ') + (isBest ? ` · ${STR[state.lang].holdNewBest}` : ''), best: isBest};
     }
     const sets = Array.isArray(res.sets) && res.sets.length ? res.sets : [res];
-    if(res.bodyweight) result = res.prescription;
+    if(res.bodyweight) result = bodySetsText(res);
     // (One of their own done with no weight typed: just its reps, not "0 lb".)
     else if(!sets.some(s=> Number(s.weight) > 0)) result = STR[state.lang].repsOnly.replace('{reps}', sets.map(s=> Number(s.reps) || 0).join(', '));
     else if(res.sets && res.sets.length>1) result = res.sets.map(s=>`${s.weight}x${s.reps}`).join(', ');
@@ -20275,7 +20319,7 @@ const setsOf = e=> Array.isArray(e.sets) && e.sets.length ? e.sets : [{weight: e
 // {dir: 1, 0 or -1, text: "5 lb"}: the heaviest set first; the same weight, then the reps done with it (over
 // as many sets), then how many sets. A hold: its longest. Null: nothing to compare (a move with no weight logged).
 function liftChange(now, before){
-  if(now.bodyweight || before.bodyweight || !!now.hold!==!!before.hold) return null;
+  if(!!now.hold!==!!before.hold || [now, before].some(e=> e.bodyweight && !(Array.isArray(e.sets) && e.sets.length))) return null; // (logged before a bodyweight move's sets were kept)
   const L = STR[state.lang], change = (d, unit)=> ({dir: Math.sign(d), text: d ? `${fmtShareWeight(Math.abs(+d.toFixed(1)))} ${unit}` : L.changeSame});
   const a = setsOf(now), b = setsOf(before), top = (sets, f)=> Math.max(0, ...sets.map(x=> Number(x[f]) || 0));
   const dw = top(a, 'weight') - top(b, 'weight');
@@ -20283,7 +20327,7 @@ function liftChange(now, before){
     const ds = top(a, 'sec') - top(b, 'sec');
     return ds || !dw ? change(ds, L.unitSec) : change(dw, state.weightUnit);
   }
-  if(Math.abs(dw) >= 0.05) return change(dw, state.weightUnit);
+  if(Math.abs(dw) >= 0.05) return isAssisted(now.key) ? {dir: -Math.sign(dw), text: `${change(dw, state.weightUnit).text} ${dw<0 ? L.lessHelp : L.moreHelp}`} : change(dw, state.weightUnit);
   const w = top(a, 'weight'), at = sets=> sets.filter(x=> Math.abs((Number(x.weight)||0) - w) < 0.05).map(x=> Number(x.reps)||0).sort((x, y)=> y-x);
   const ra = at(a), rb = at(b), n = Math.min(ra.length, rb.length), sum = l=> l.slice(0, n).reduce((x, y)=> x+y, 0);
   const dr = sum(ra) - sum(rb), ds = ra.length - rb.length;
@@ -20484,11 +20528,11 @@ let shareFormat = 'post', shareCardBlob = null, shareCardUrl = null, shareCardTo
 function fmtShareNum(n){ return Math.round(n).toLocaleString(state.lang==='es' ? 'es' : 'en-US'); }
 // A weight as it was lifted: 40.5, not 41 (whole numbers stay whole).
 function fmtShareWeight(n){ return (Math.round(n*10)/10).toLocaleString(state.lang==='es' ? 'es' : 'en-US', {maximumFractionDigits: 1}); }
-// Total weight moved (weight × reps over every logged set; bodyweight work doesn't count).
+// Total weight moved (weight × reps over every logged set; your own weight doesn't count, nor a machine's help).
 function loggedLiftVolume(logged){
   let volume = 0;
   ((logged && logged.exercises) || []).forEach(e=>{
-    if(e.bodyweight) return;
+    if(isAssisted(e.key)) return;
     const sets = (e.sets && e.sets.length) ? e.sets : [{weight:e.weight, reps:e.reps}];
     sets.forEach(x=>{ volume += (Number(x.weight)||0) * (Number(x.reps)||0); });
   });
@@ -20515,6 +20559,10 @@ function shareGroupText(g){
 function shareSetsShort(res, groups){
   // (A hold: how many, and the longest -- "3 holds · best 0:42".)
   if(res.hold){ const sets = Array.isArray(res.sets) && res.sets.length ? res.sets : [{sec: res.sec}]; return STR[state.lang].holdShort.replace('{n}', sets.length).replace('{t}', fmtClock(Math.max(0, ...sets.map(x=> Number(x.sec) || 0)))); }
+  if(res.bodyweight && Array.isArray(res.sets) && (res.sets.length>6 || new Set(res.sets.map(x=> Number(x.weight)||0)).size>1)){
+    const n = res.sets.length, top = (isAssisted(res.key) ? Math.min : Math.max)(...res.sets.map(x=> Number(x.weight)||0));
+    return [n===1 ? STR[state.lang].shareSetsShort1 : STR[state.lang].shareSetsShort.replace('{n}', n), top>0 ? moveWeightText(res, `${fmtShareWeight(top)} ${state.weightUnit}`) : ''].filter(Boolean).join(' · ');
+  }
   if(!groups || groups.length<=1) return shareSetsText(res);
   const L = STR[state.lang], n = groups.reduce((a, g)=> a + g.n, 0), top = Math.max(...groups.map(g=> g.w));
   return [n===1 ? L.shareSetsShort1 : L.shareSetsShort.replace('{n}', n), top>0 ? `${fmtShareWeight(top)} ${state.weightUnit}` : ''].filter(Boolean).join(' · ');
@@ -20522,7 +20570,7 @@ function shareSetsShort(res, groups){
 function shareSetsText(res){
   // (A hold: each set's time, and weight when it had one -- "50 lb × 0:38 · 0:35".)
   if(res.hold) return (Array.isArray(res.sets) && res.sets.length ? res.sets : [{weight: res.weight, sec: res.sec}]).map(holdSetText).join(' · ');
-  if(res.bodyweight && !res.hold) return res.prescription || (res.setCount ? `${res.setCount} x ${res.reps||''}`.trim() : '');
+  if(res.bodyweight && !res.hold) return bodySetsText(res);
   return shareSetGroups(res).map(shareGroupText).join(' · ');
 }
 // The groups as cells in columns -- "3 × 10" on the left, the weight lined up on the right -- for the card's
@@ -21187,6 +21235,8 @@ function drawClearLogo(ctx, L, x, y, w, h){
 }
 // The logo with its black backdrop made see-through, for a clear card: each pixel's brightness becomes how
 // much of it shows (what "lighten" does over a dark background). Made once.
+// (The backdrop isn't exactly black, a little less so on some phones: anything that dark is backdrop, or it
+// adds up to a grey box behind the logo.)
 let logoClearCanvas = null;
 function logoWithoutBlack(img){
   if(logoClearCanvas) return logoClearCanvas;
@@ -21198,8 +21248,8 @@ function logoWithoutBlack(img){
     const px = x.getImageData(0, 0, c.width, c.height), a = px.data;
     for(let i=0; i<a.length; i+=4){
       const m = Math.max(a[i], a[i+1], a[i+2]);
-      if(m===0){ a[i+3] = 0; continue; }
-      a[i] = Math.round(a[i]*255/m); a[i+1] = Math.round(a[i+1]*255/m); a[i+2] = Math.round(a[i+2]*255/m); a[i+3] = m;
+      if(m<=16){ a[i+3] = 0; continue; }
+      a[i] = Math.round(a[i]*255/m); a[i+1] = Math.round(a[i+1]*255/m); a[i+2] = Math.round(a[i+2]*255/m); a[i+3] = m<40 ? Math.round((m-16)/24*40) : m;
     }
     x.putImageData(px, 0, 0);
   }catch(e){}
@@ -27228,7 +27278,7 @@ const walkRestBar = ()=> document.getElementById('restBar');
 const WALK_STEPS = {
   lift: [
     {key:'demo',  target: ()=> logRow('.ex-demo-btn')},
-    {key:'nums',  target: ()=>{ const r = [...document.querySelectorAll('#logPerfExercisesList .set-log-row')].find(x=> x.querySelector('[data-field="weight"]') && x.querySelector('[data-field="reps"]'));
+    {key:'nums',  target: ()=>{ const r = [...document.querySelectorAll('#logPerfExercisesList .set-log-row')].find(x=> x.querySelector('[data-field="weight"]:not([type="hidden"])') && x.querySelector('[data-field="reps"]'));
       return r && [r.querySelector('[data-field="weight"]'), r.querySelector('[data-field="reps"]')]; }},
     {key:'check', target: ()=> logRow('.set-check-dot')},
     // (Shown as it looks, without starting one: no set is ticked for them.)

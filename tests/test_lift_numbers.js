@@ -119,7 +119,7 @@ function open(backend){
   console.log('...with the numbers already set:', firstRow && firstRow.querySelector('[data-lift-field="weight"]').value==='155' && firstRow.querySelector('[data-lift-field="reps"]').value==='6' ? 'OK' : 'FAIL');
   const other = rows.find(r=>r.getAttribute('data-bodyweight')==='0' && r.getAttribute('data-lift-key')!==first.key);
   const bw = rows.find(r=>r.getAttribute('data-bodyweight')==='1');
-  console.log('Bodyweight moves only ask for reps:', !bw || (!bw.querySelector('[data-lift-field="weight"]') && bw.querySelector('[data-lift-field="reps"]')) ? 'OK' : 'FAIL');
+  console.log('Bodyweight moves ask for reps, with any weight left empty:', !bw || (bw.querySelector('[data-lift-field="reps"]').value!=='' && (bw.querySelector('[data-lift-field="weight"]') || {value:''}).value==='') ? 'OK' : 'FAIL');
   setVal(other.querySelector('[data-lift-field="weight"]'), 80);
   if(bw) setVal(bw.querySelector('[data-lift-field="reps"]'), 20);
   await click('#saveLiftsBtn');

@@ -111,6 +111,17 @@ const STYLE=()=>({version:8,sources:{t:{type:'geojson',data:town()}},layers:[{id
       await page.evaluate(()=>{const c=document.getElementById('shareClearChip');if(c.getAttribute('aria-checked')!=='true')c.click()});await sleep(1500);
       const r=await page.evaluate(()=>[...document.querySelectorAll('#shareSlides .share-slide')].map(s=>{const c=s.querySelector('canvas');return[s.dataset.style,c&&c.toDataURL('image/png')]}));
       for(const[n,u]of r)if(u)fs.writeFileSync(`${OUT}/my-${n}.png`,Buffer.from(u.split(',')[1],'base64')); console.log(LANG,'myrun'); },
+    // An arm workout of the owner's, as logged: its card, drawn by the app in either language.
+    async arm(){ const es=LANG==='es', day='2026-10-07', st=l=>l.map(([reps,weight])=>({weight,reps})), wr=top=>st([[20,40.5],[20,45.5],[15,50.5],[10,57.5],[5,62],[5,67.5],[5,76],[1,83],[1,90],[1,top],[10,50.5],[10,50.5],[10,50.5]]), n=(k,r,w)=>st(Array.from({length:k},()=>[r,w]));
+      const ex=[['Wrist wrench '+(es?'izquierdo':'Left'),wr(99)],['Wrist wrench '+(es?'derecho':'Right'),wr(99.5)],[es?'Tríceps en polea':'Triceps Pushdown',n(4,10,76)],[es?'Curl martillo':'Hammer Curl',n(4,10,76)],[es?'Elevación lateral en polea':'Cable Lateral Raise',n(3,10,30)]].map(([key,sets])=>({key,name:key,own:true,weight:Math.max(...sets.map(x=>x.weight)),reps:10,sets}));
+      const title=es?'Brazos':'Arm workout', logs=DATA.logs.filter(l=>l.log_date!==day).concat({log_date:day,completed_override:true,planned_type:'strength',planned_title:title,planned_detail:'',planned_exercises:ex.map(e=>({key:e.key,name:e.key,sets:e.sets.length,reps:10})),performance:{time:60,unit:'lb',exercises:ex}});
+      const page=await open({logs}); await page.nav('calendar');await sleep(300);
+      await page.evaluate(d=>document.querySelector(`#screen-calendar .mo-cell[data-date="${d}"]`).click(),day);await sleep(300);
+      await page.evaluate(()=>document.getElementById('dayDetailPlanRow').click());await sleep(500);
+      await page.evaluate(()=>document.getElementById('shareWorkoutBtn').click());await sleep(1200);
+      await page.evaluate(()=>document.querySelector('[data-share-format="story"]').click());await sleep(1800);
+      const r=await page.evaluate(()=>[...document.querySelectorAll('#shareSlides .share-slide')].map(s=>{const c=s.querySelector('canvas');return[s.dataset.style,c&&c.toDataURL('image/png')]}));
+      for(const[n,u]of r)if(u&&n==='full')fs.writeFileSync(`${OUT}/arm-full.png`,Buffer.from(u.split(',')[1],'base64')); console.log(LANG,'arm'); },
     async progress(){ const page=await open(); await page.nav('progress');await sleep(400);
       await page.evaluate(()=>{const s=document.getElementById('screen-progress'),e=document.getElementById('liftProgress');s.scrollTop+=e.getBoundingClientRect().top-120});await page.evaluate(()=>{const b=document.getElementById('liftsMoreBtn');b&&b.click()});
       await page.evaluate(()=>[...document.querySelectorAll('#liftProgress [data-lift]')].find(e=>/Bench Press|[Bb]anca/.test(e.textContent)).click());await sleep(600);await page.shot('n-liftdetail'); },

@@ -30,3 +30,6 @@ node scripts/store-screenshots/six-compose.js
 
 The second picture is a real run of the owner's, on a photo from that run (`story-photo.jpg`), used with their OK. Its
 route (`story-route.json`) is only the shape shown on the picture, with no location.
+
+The third is two more of the owner's workouts: a run (`track-map.png`, its map with the town, the road numbers and the
+start left out, and `track-elev.png`) and an arm workout, whose card the app draws in each language.

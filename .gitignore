@@ -1,6 +1,7 @@
 node_modules/
 ios/
 android/
+!docs/store/screenshots/android/
 dist/
 .DS_Store
 *.log

@@ -686,7 +686,12 @@ textarea.text-input{height:auto;min-height:64px;padding:10px 12px;resize:vertica
 .stpill.excused,.prow-status.excused{color:var(--text-2);background:var(--well);}
 .sk-dot.paused{border-style:dashed;border-color:var(--text-3);color:var(--text-3);background:transparent;}
 
-.view-week-link{padding:10px 20px 0;text-align:right;}
+.quick-set{ display:flex; align-items:center; gap:12px; margin-top:10px; }
+  .quick-set .qs-text{ flex:1; min-width:0; }
+  .quick-set .qs-name{ font-weight:600; overflow-wrap:anywhere; }
+  .quick-set .qs-sub{ font-size:13px; opacity:.7; }
+  .quick-set button{ flex:none; }
+  .view-week-link{padding:10px 20px 0;text-align:right;}
 
 .session-card{margin:18px 20px 0;background:var(--card);border:1px solid var(--border);border-left:4px solid var(--accent);border-radius:var(--r-lg);padding:16px;}
 .session-desc-tap{cursor:pointer;}
@@ -2915,6 +2920,9 @@ a.install-nudge-add{text-decoration:none;}
 
     <div class="week-strip" id="weekStrip"></div>
     <div class="view-week-link"><button class="btn-text" data-i18n="viewFullWeekLink" data-go="week"></button></div>
+
+    <!-- One more set of a bodyweight move done lately, in one tap (see renderQuickSets). -->
+    <div class="checklist-card" id="quickSets" hidden></div>
 
     <!-- Today's workout: what it is and its exercises. -->
     <div class="session-card" id="sessionCard"></div>
@@ -6120,7 +6128,7 @@ const STR = {
     proWhy_voice: "Spoken updates during GPS runs are part of Pro.",
     bigStepDayNote: "Big step day · {n} steps",
     termGotIt: "Got it", termWhat: "What's this?", undoBtn: "Undo", workoutRestoredToast: "Workout restored",
-    loggedWorkoutsLabel: "Logged Workouts", alsoTodayLabel: "Also today", moreBtn: "More", addAnotherWorkoutBtn: "Add a workout",
+    quickSetsLabel: "Quick sets", quickSetBtn: "Add set", quickSetsOne: "1 set today", quickSetsToday: "{n} sets today", quickSetToast: "Set added: {set}", loggedWorkoutsLabel: "Logged Workouts", alsoTodayLabel: "Also today", moreBtn: "More", addAnotherWorkoutBtn: "Add a workout",
     addWorkoutBtn: "+ Add Workout",
     noWorkoutsLoggedLabel: "Nothing logged for this day yet.",
     manualEntryTitle: "Create Workout",
@@ -7175,7 +7183,7 @@ const STR = {
     proWhy_voice: "Los avisos de voz durante las carreras con GPS son parte de Pro.",
     bigStepDayNote: "Día de muchos pasos · {n} pasos",
     termGotIt: "Entendido", termWhat: "¿Qué es esto?", undoBtn: "Deshacer", workoutRestoredToast: "Entrenamiento restaurado",
-    loggedWorkoutsLabel: "Entrenamientos registrados", alsoTodayLabel: "También hoy", moreBtn: "Más", addAnotherWorkoutBtn: "Añadir entrenamiento",
+    quickSetsLabel: "Series rápidas", quickSetBtn: "Añadir serie", quickSetsOne: "1 serie hoy", quickSetsToday: "{n} series hoy", quickSetToast: "Serie añadida: {set}", loggedWorkoutsLabel: "Entrenamientos registrados", alsoTodayLabel: "También hoy", moreBtn: "Más", addAnotherWorkoutBtn: "Añadir entrenamiento",
     addWorkoutBtn: "+ Añadir entrenamiento",
     noWorkoutsLoggedLabel: "Aún no hay nada registrado este día.",
     manualEntryTitle: "Crear entrenamiento",
@@ -12192,11 +12200,91 @@ function runLoading(){
 /* ---------------- home ---------------- */
 let homeMoreOpen = false; // the Today card's More panel
 let homeGpsTarget = null; // what Today's "Track a run with GPS" records (set as Today is drawn)
+/* ---------------- quick sets ---------------- */
+// Bodyweight moves get done a set at a time through the day (push-ups between meetings): each one done in the
+// last two weeks is on Today with its last reps and weight, and one tap logs that set again.
+const QUICK_SET_DAYS = 14, QUICK_SET_MOVES = 3;
+// Everything logged on a day, the one added last first.
+function dayPerformances(key){
+  const log = state.dayLog[key];
+  if(!log) return [];
+  const slot = log.performance ? getRawDaySlot(parseDateKey(key)) : null;
+  return [...(log.performance ? [{kind:'primary', id:null, perf: log.performance, title: slot && slot.p && slot.p.en && slot.p.en.title, done: true}] : []),
+    ...(log.extraWorkouts||[]).map(w=> ({kind:'extra', id: w.id, record: w, perf: w.performance, title: w.session && w.session.en && w.session.en.title, done: !!w.completed})),
+    ...(log.manualEntries||[]).map(e=> ({kind:'entry', id: e.id, record: e, perf: e.performance, title: e.name, done: true}))]
+    .filter(x=> x.done && x.perf && Array.isArray(x.perf.exercises)).reverse();
+}
+const quickSetOf = e=> !e.swappedFor && !e.hold && isBodyMove(e) && Array.isArray(e.sets) && e.sets.length && Number(e.sets[e.sets.length-1].reps) > 0;
+function quickSetMoves(){
+  const out = [];
+  for(let i=0; i<QUICK_SET_DAYS && out.length<QUICK_SET_MOVES; i++){
+    const key = dateKey(new Date(TODAY_DATE.getFullYear(), TODAY_DATE.getMonth(), TODAY_DATE.getDate()-i));
+    dayPerformances(key).forEach(x=> x.perf.exercises.forEach(e=>{
+      if(out.length>=QUICK_SET_MOVES || !quickSetOf(e) || out.some(m=> sameLift(m.key, e.key))) return;
+      const last = e.sets[e.sets.length-1];
+      // (The workout it goes under: the one it was last in, if that was only this move.)
+      out.push({key: e.key, name: e.name, weight: Number(last.weight) || 0, reps: Number(last.reps), title: x.perf.exercises.length===1 && x.title ? x.title : null});
+    }));
+  }
+  return out;
+}
+const quickSetName = m=> EXERCISES[m.key] ? exerciseDisplayName(m.key) : m.name;
+function quickSetText(m){
+  return STR[state.lang].repsOnly.replace('{reps}', m.reps) + (m.weight > 0 ? ` · ${moveWeightText(m, `${fmtShareWeight(m.weight)} ${state.weightUnit}`)}` : '');
+}
+function renderQuickSets(){
+  const box = document.getElementById('quickSets'), moves = quickSetMoves(), L = STR[state.lang];
+  box.hidden = !moves.length;
+  const today = dayPerformances(dateKey(TODAY_DATE));
+  box.innerHTML = !moves.length ? '' : `<div class="st-label">${escapeHtml(L.quickSetsLabel)}</div>` + moves.map((m, i)=>{
+    const n = today.reduce((sum, x)=> sum + x.perf.exercises.filter(e=> sameLift(e.key, m.key)).reduce((s, e)=> s + ((e.sets && e.sets.length) || Number(e.setCount) || 0), 0), 0);
+    return `<div class="quick-set"><div class="qs-text"><div class="qs-name">${escapeHtml(quickSetName(m))}</div>
+        <div class="qs-sub">${escapeHtml(quickSetText(m))}${n ? ` · ${escapeHtml(L[n===1 ? 'quickSetsOne' : 'quickSetsToday'].replace('{n}', n))}` : ''}</div></div>
+      <button class="watch-demo-btn" type="button" data-quick-set="${i}" aria-label="${escapeHtml(`${L.quickSetBtn}: ${quickSetName(m)}`)}">+ ${escapeHtml(L.quickSetBtn)}</button></div>`;
+  }).join('');
+  box.querySelectorAll('[data-quick-set]').forEach(btn=> btn.addEventListener('click', ()=> addQuickSet(moves[btn.getAttribute('data-quick-set')])));
+}
+// Onto today's finished workout of just that move, or (none yet today) as a new one beside the day's plan.
+function addQuickSet(m){
+  const key = dateKey(TODAY_DATE), set = {weight: m.weight, reps: m.reps};
+  const had = dayPerformances(key).find(x=> x.kind!=='entry' && x.perf.exercises.length===1 && quickSetOf(x.perf.exercises[0]) && sameLift(x.perf.exercises[0].key, m.key)
+    && x.perf.exercises[0].sets.length < LOG_PERF_MAX_SETS);
+  const old = had && had.perf.exercises[0];
+  const move = {key: m.key, name: m.name, ...bodyMoveLogged(m.key, old ? [...old.sets, set] : [set]), own: old ? old.own : true};
+  let t, resolved, before = null, made = null;
+  if(had){
+    before = JSON.parse(JSON.stringify(had.perf));
+    t = {dayKey: key, kind: had.kind, id: had.id};
+    resolved = {record: had.record};
+  } else {
+    const def = exerciseDef(m.key), title = m.title || quickSetName(m);
+    const session = ses('strength', title, '', title, '');
+    session.exercises = [{key: m.key, name: def ? def.en : m.name, ...(def ? {en: def.en, es: def.es} : {}), bodyweight: true, sets: 1, reps: m.reps}];
+    made = addExtraWorkout(key, session);
+    made.completed = true;
+    if(made.supabaseId) cloudSetExtraWorkoutCompleted(made.supabaseId, true);
+    t = {dayKey: key, kind:'extra', id: made.id};
+    resolved = {record: made};
+  }
+  storeLoggedPerformance(t, resolved, {...(had ? had.perf : {}), exercises: [move]});
+  state.doneCount = computeDoneCount();
+  refreshStreak();
+  refreshViews();
+  showToastWithUndo(STR[state.lang].quickSetToast.replace('{set}', ()=> quickSetText(m)), ()=>{
+    if(made) deleteExtraWorkout(key, made.id);
+    else storeLoggedPerformance(t, resolved, before);
+    state.doneCount = computeDoneCount();
+    refreshStreak();
+    refreshViews();
+  });
+}
+
 function renderHome(){
   ensureWeek();
   const L = STR[state.lang];
   renderInstallUI();
   renderWatchCard();
+  renderQuickSets();
 
   // (Today's own month -- a week that started in the last one still has today in this one: Sunday, Nov 1.)
   document.getElementById('homeDateLine').textContent = `${DAY_NAMES_FULL[state.lang][TODAY_IDX]}, ${MONTHS_SHORT[state.lang][TODAY_DATE.getMonth()]} ${TODAY_DATE.getDate()}`;
@@ -12695,7 +12783,7 @@ function lastLoggedSets(exKey, onOrBeforeKey, inWorkout){
     const slot = log.performance ? getRawDaySlot(parseDateKey(k)) : null;
     const perfs = [[log.performance, slot && slot.p && slot.p.en && slot.p.en.title], ...(log.extraWorkouts||[]).map(w=>[w.performance, w.session && w.session.en && w.session.en.title]),
       ...(log.manualEntries||[]).map(e=>[e.performance, e.name])];
-    for(const [perf, title] of perfs){
+    for(const [perf, title] of perfs.reverse()){ // (more than one that day: the one added last)
       const hit = perf && Array.isArray(perf.exercises) && perf.exercises.find(e=> !e.swappedFor && sameLift(e.key, exKey) && Array.isArray(e.sets) && e.sets.length); // (not one cut short by a swap)
       if(!hit) continue;
       if(!inWorkout || title===inWorkout) return hit.sets;
@@ -13257,7 +13345,9 @@ function openLogPerformanceFor(logTarget, mode){
       // (A bodyweight move of the plan's starts from the last time it was done, too. One logged before its sets were
       // kept one by one shows how many there were, and the reps.)
       const oldBody = ex.bodyweight && loggedEx && !loggedSets;
-      const lastSets = oldBody ? null : !loggedSets && (ex.planned || ex.bodyweight && ex.fromPlan) ? ex.loggedSets || null : !loggedSets && !ex.fromPlan && !ex.pyramid ? (ex.kept ? ex.loggedSets : lastLoggedSets(ex.key, dayBefore, ex.ownOf)) || ex.loggedSets || (ex.live ? lastLoggedSets(ex.key, dayBefore) : null) : null;
+      // (A workout being done now also starts from what was done earlier today.)
+      const upTo = mode==='record' ? logTarget.dayKey : dayBefore;
+      const lastSets = oldBody ? null : !loggedSets && (ex.planned || ex.bodyweight && ex.fromPlan) ? ex.loggedSets || null : !loggedSets && !ex.fromPlan && !ex.pyramid ? (ex.kept ? ex.loggedSets : lastLoggedSets(ex.key, upTo, ex.ownOf)) || ex.loggedSets || (ex.live ? lastLoggedSets(ex.key, upTo) : null) : null;
       // What was already typed for it in this workout (kept through a re-render or the app closing).
       const draftEx = draft && draft.ex[ex.key];
       const setCount = draftEx ? Math.max(1, draftEx.done.length) : loggedSets ? loggedSets.length : lastSets ? Math.min(LOG_PERF_MAX_SETS, lastSets.length) : ((loggedEx && loggedEx.setCount) || ex.sets || 1);
@@ -17316,10 +17406,10 @@ const planCards = ()=> [...document.querySelectorAll('#createExercisesList .plan
 // The lift a typed name means: one used before keeps its spelling (see usedExerciseName), else the app's own, or a new one.
 function typedExercise(raw){ const name = raw.trim().replace(/\s+/g, ' '); return usedExerciseName(name) || exerciseFromTyped(name); }
 function planCardTitle(){ return planEdit ? ST(resolveLogTarget(planEdit.target).session).title : document.getElementById('manualNameInput').value.trim(); }
-function planCardDay(){ const d = parseDateKey((planEdit ? planEdit.target.dayKey : state.openDayKey) || dateKey(TODAY_DATE)); return dateKey(new Date(d.getFullYear(), d.getMonth(), d.getDate()-1)); }
 // Last time's sets of a lift, for a card: this workout's, else any workout's.
 function lastSetsForCard(ex, hold){
-  const before = planCardDay(), sets = lastLoggedSets(ex.key, before, planCardTitle()) || lastLoggedSets(ex.key, before);
+  // (Earlier today counts too: push-ups done this morning are "last time" this afternoon.)
+  const before = dateKey(parseDateKey((planEdit ? planEdit.target.dayKey : state.openDayKey) || dateKey(TODAY_DATE))), sets = lastLoggedSets(ex.key, before, planCardTitle()) || lastLoggedSets(ex.key, before);
   return sets && !!hold===sets.some(x=> Number(x.sec) > 0) ? sets : null;
 }
 const shownWeight = x=> x && Number(x.weight) > 0 ? String(Number(x.weight)) : '';

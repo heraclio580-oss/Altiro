@@ -5,6 +5,9 @@ of Android 1.0.22 and iPhone 1.0.19, which were built but not released.
 Live now: Android 1.0.21, iPhone 1.0.18.
 
 ## Done, on audit-fixes
+- **Quick sets:** each bodyweight move done in the last two weeks (up to 3) is on Today with its last reps and
+  weight; "Add set" logs it again in one tap, with Undo. A new exercise card, and a workout being done, now also
+  start from what was done earlier the same day.
 - **Strava route comparison:** a run the phone tracked only part of the way (paused in a pocket, say)
   takes Strava's whole map, elevation and no wrong splits, even when the two distances are close and
   the missed stretch lies along the way out. Runs from the last 30 days fix themselves on the next sync.

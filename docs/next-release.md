@@ -187,6 +187,10 @@ Everything from here to "Small phones, Spanish and large text" goes in these two
   - A strength workout planned by name alone can take exercises while it's done, each with its own sets.
   - Added weight and bands count toward volume and lift progress; an assisted machine's help never does.
 - **Fixed: a grey box behind the logo** on see-through share cards, on some phones.
+- **Fixed: the same exercise more than once a day** (push-ups through the day) starts from the last time it was done, today's
+  too. Before, it went back to an older day's weight and reps each time.
+  - 0 lb means no weight, and is remembered. One logged as done from the form is remembered too.
+  - A finished workout's card shows the sets that were done, not the ones planned.
 
 ## Tracked /get links (website only)
 - `getaltiro.app/get?instagram`, `?tiktok`, `?message`, `?flyer` (any word works): the visit is counted in HeyCatch before

@@ -9307,19 +9307,19 @@ function bodySetsFor(ex, t){
 // ---- Sets planned for one day ----
 // A workout the user plans or edits keeps each set's own weight and reps on the exercise itself, for that day
 // only: ex.plan = [{weight, reps}] (a hold: [{weight, sec}]), the weights in ex.planUnit. A set with no weight
-// takes last time's. planSoft: a copy of a workout planned without weights -- its sets hold until the exercise
+// takes last time's (0: none). planSoft: a copy of a workout planned without weights -- its sets hold until the exercise
 // has been done in that workout, and from then on it carries on from last time (as a repeated week always has).
 // The sets to do, in the unit shown -- null: nothing planned for the day, so last time's numbers.
-function plannedSetsFor(ex, dayBefore){
+function plannedSetsFor(ex, day){
   if(!Array.isArray(ex.plan) || !ex.plan.length) return null;
   const own = ex.ownOf ? state.progression[ownLiftKey(ex.ownOf, ex.key)] : null, ownSets = own && Array.isArray(own.sets) && own.sets.length ? own.sets : null;
-  const here = (ex.ownOf ? lastLoggedSets(ex.key, dayBefore, ex.ownOf) : null) || ownSets;
+  const here = (ex.ownOf ? lastLoggedSets(ex.key, day, ex.ownOf) : null) || ownSets;
   if(ex.planSoft && here) return null;
-  const last = here || lastLoggedSets(ex.key, dayBefore), def = exerciseDef(ex.key);
+  const last = here || lastLoggedSets(ex.key, day), def = exerciseDef(ex.key);
   const guess = !last && !ex.hold && !(def && (def.bodyweight || def.durationSec!=null)) ? (getExerciseTarget(ex, state.intensityIdx) || {}).weight || null : null;
   return ex.plan.map((x, i)=>{
     const was = last && (last[i] || last[last.length-1]);
-    const weight = Number(x.weight) > 0 ? plateIn(x.weight, ex.planUnit || state.weightUnit, state.weightUnit) : was ? (Number(was.weight) > 0 ? Number(was.weight) : null) : guess;
+    const weight = Number(x.weight) > 0 ? plateIn(x.weight, ex.planUnit || state.weightUnit, state.weightUnit) : x.weight===0 ? null : was ? (Number(was.weight) > 0 ? Number(was.weight) : null) : guess;
     return ex.hold ? {weight, reps: 0, sec: Number(x.sec) || (was && Number(was.sec)) || ex.durationSec || 0} : {weight, reps: Number(x.reps) || ex.reps || 10};
   });
 }
@@ -9336,9 +9336,9 @@ function setsLine(sets, hold, ex){
   return sets.map(x=> w(x) ? `${w(x)} × ${amount(x)}` : amount(x)).join(' · ') + (any ? ` ${state.weightUnit}${ex && isAssisted(ex.key) ? ` ${STR[state.lang].helpWord}` : ''}` : '');
 }
 function applyLiftTargets(list, date){
-  const d0 = date || TODAY_DATE, dayBefore = dateKey(new Date(d0.getFullYear(), d0.getMonth(), d0.getDate()-1));
+  const day = dateKey(date || TODAY_DATE);
   const out = list.map(ex=>{
-    const planned = !ex.fromPlan ? plannedSetsFor(ex, dayBefore) : null;
+    const planned = !ex.fromPlan ? plannedSetsFor(ex, day) : null;
     if(planned) return {...ex, sets: planned.length, loggedSets: planned, planned: true, ...(ex.hold ? (planned[0].sec ? {durationSec: planned[0].sec} : {}) : {reps: planned[0].reps})};
     if(ex.durationSec!=null || ex.hold) return ex;
     if(ex.bodyweight){
@@ -12311,7 +12311,7 @@ function renderHome(){
       </div>
       ${focusExtra && ownDone ? `<div class="home-done-line">${ICONS.checkSm}<span>${escapeHtml(L.homeDoneLine.replace('{name}', ST(ownEff).title))}</span></div>` : ''}
       <div class="title">${escapeHtml(effL.title)}${mainDetail?', '+escapeHtml(mainDetail):''}</div>
-      ${exerciseListHtml(eff, undefined, true).replace('r-exercise-list', 'r-exercise-list card')}
+      ${exerciseListHtml(eff, undefined, true, mainDone && !focusExtra ? (resolveLogTarget({dayKey: todayKey, ...mainTarget}) || {}).performance : null).replace('r-exercise-list', 'r-exercise-list card')}
       ${runBreakdownHtml(eff, 'card')}
       <div class="session-tip"><p>${tip}</p></div>
       ${aroundClass ? `<div class="paired">${ICONS.class}<span>${L.plannedAroundClass.replace('{name}', `<b>${escapeHtml(aroundClass)}</b>`)}</span></div>` : ''}
@@ -12352,7 +12352,7 @@ function renderHome(){
           ? `<span class="r-inline-btn" style="display:flex;align-items:center;gap:4px;color:var(--ok-icon);font-size:11px;white-space:nowrap;">${ICONS.checkSm}${L.recordDoneLabel}</span>`
           : `<button class="btn-text" data-start-extra="${w.id}" type="button" style="white-space:nowrap;">${L.startWorkoutBtn}</button>`}
         <button class="del" data-del-extra="${w.id}" type="button">${ICONS.trash}</button>
-        ${exerciseListHtml(w.session)}
+        ${exerciseListHtml(w.session, undefined, false, w.completed ? w.performance : null)}
       </div>`;
     }).join('')}</div>` : ''}
     <div id="homeEntriesWrap">${todayEntries.map(en=>`
@@ -12688,17 +12688,24 @@ function applyProgressionResult(session, logged){
 // The sets of the last time a lift was logged -- in the workout named `inWorkout` when given: each of
 // the user's own workouts carries on from itself (a Chest day doesn't start from the Chest & Back day's
 // bench; the first time, it starts as it was built).
+// (Push-ups done a few times a day: the last ones done, so the day's workouts go by when they were logged. Ones
+// logged with no weight and the same reps each time are kept as how many sets and the reps: see saveManualEntry.)
+function setsDone(e){
+  if(Array.isArray(e.sets) && e.sets.length) return e.sets;
+  return isBodyMove(e) && !e.hold && Number(e.reps) > 0 ? Array.from({length: Math.max(1, Number(e.setCount) || 1)}, ()=> ({weight: 0, reps: Number(e.reps)})) : null;
+}
 function lastLoggedSets(exKey, onOrBeforeKey, inWorkout){
   const keys = Object.keys(state.dayLog).filter(k=> !onOrBeforeKey || k<=onOrBeforeKey).sort().reverse();
   for(const k of keys){
     const log = state.dayLog[k];
     const slot = log.performance ? getRawDaySlot(parseDateKey(k)) : null;
     const perfs = [[log.performance, slot && slot.p && slot.p.en && slot.p.en.title], ...(log.extraWorkouts||[]).map(w=>[w.performance, w.session && w.session.en && w.session.en.title]),
-      ...(log.manualEntries||[]).map(e=>[e.performance, e.name])];
-    for(const [perf, title] of perfs){
-      const hit = perf && Array.isArray(perf.exercises) && perf.exercises.find(e=> !e.swappedFor && sameLift(e.key, exKey) && Array.isArray(e.sets) && e.sets.length); // (not one cut short by a swap)
+      ...(log.manualEntries||[]).map(e=>[e.performance, e.name])].filter(([perf])=> perf && Array.isArray(perf.exercises));
+    const when = perf=> Number(perf.loggedAt) || Number(perf.startedAt) || 0;
+    for(const [perf, title] of perfs.map((x, i)=> [...x, i]).sort((a, b)=> when(b[0]) - when(a[0]) || b[2] - a[2])){
+      const hit = perf.exercises.find(e=> !e.swappedFor && sameLift(e.key, exKey) && setsDone(e)); // (not one cut short by a swap)
       if(!hit) continue;
-      if(!inWorkout || title===inWorkout) return hit.sets;
+      if(!inWorkout || title===inWorkout) return setsDone(hit);
     }
   }
   return null;
@@ -13251,13 +13258,13 @@ function openLogPerformanceFor(logTarget, mode){
       // Not logged yet: a lift the user added themselves starts from what they did last time -- every
       // set's weight and reps. (The plan's own lifts start from their progressed target, or their pyramid.)
       // (One added while doing a workout starts from the last time it was done in any workout.)
-      const dayBefore = dateKey(new Date(parseDateKey(logTarget.dayKey).getTime() - 86400000));
+      // (The last time may be earlier the same day.)
       // (Its numbers keep last time's sets too, so they're still there after the lift or workout is renamed.)
       // (Its sets planned for the day come first: see plannedSetsFor.)
       // (A bodyweight move of the plan's starts from the last time it was done, too. One logged before its sets were
       // kept one by one shows how many there were, and the reps.)
       const oldBody = ex.bodyweight && loggedEx && !loggedSets;
-      const lastSets = oldBody ? null : !loggedSets && (ex.planned || ex.bodyweight && ex.fromPlan) ? ex.loggedSets || null : !loggedSets && !ex.fromPlan && !ex.pyramid ? (ex.kept ? ex.loggedSets : lastLoggedSets(ex.key, dayBefore, ex.ownOf)) || ex.loggedSets || (ex.live ? lastLoggedSets(ex.key, dayBefore) : null) : null;
+      const lastSets = oldBody ? null : !loggedSets && (ex.planned || ex.bodyweight && ex.fromPlan) ? ex.loggedSets || null : !loggedSets && !ex.fromPlan && !ex.pyramid ? (ex.kept ? ex.loggedSets : lastLoggedSets(ex.key, logTarget.dayKey, ex.ownOf)) || ex.loggedSets || (ex.live ? lastLoggedSets(ex.key, logTarget.dayKey) : null) : null;
       // What was already typed for it in this workout (kept through a re-render or the app closing).
       const draftEx = draft && draft.ex[ex.key];
       const setCount = draftEx ? Math.max(1, draftEx.done.length) : loggedSets ? loggedSets.length : lastSets ? Math.min(LOG_PERF_MAX_SETS, lastSets.length) : ((loggedEx && loggedEx.setCount) || ex.sets || 1);
@@ -14483,6 +14490,9 @@ document.getElementById('saveLogPerf').addEventListener('click', function(){
   // When it began (a workout started here), for the day's timeline on the My Day card.
   if(state._logMode==='record' && workoutStart && workoutStart.at && !isCardio(eff.t)) logged.startedAt = workoutStart.at;
   if(state._logMode==='record') endWorkoutStart(logTarget);
+  // (When it was logged: of a few the same day, the last one is where the next starts.)
+  if(logged.exercises) logged.loggedAt = state._logMode==='record' ? Date.now() : Number(resolved && resolved.performance && resolved.performance.loggedAt) || undefined;
+  if(!logged.loggedAt) delete logged.loggedAt;
   logged.notes = document.getElementById('logPerfNotesInput').value.trim();
   // Editing a run that came from Strava keeps its link back to Strava.
   const prevPerf = resolved && resolved.performance;
@@ -16206,7 +16216,7 @@ function exerciseListHtml(session, date, tappable, perf){
   const all = exercisesForSession(session, date);
   if(!all) return '';
   const exercises = all.map(ex=>{
-    const did = (ex.planned || ex.bodyweight) && perf && Array.isArray(perf.exercises) && perf.exercises.find(e=> sameLift(e.key, ex.key) && !e.swappedFor && Array.isArray(e.sets) && e.sets.length);
+    const did = (ex.planned || ex.bodyweight || !ex.fromPlan) && perf && Array.isArray(perf.exercises) && perf.exercises.find(e=> sameLift(e.key, ex.key) && !e.swappedFor && Array.isArray(e.sets) && e.sets.length);
     return did ? {...ex, sets: did.sets.length, reps: did.reps || ex.reps, loggedSets: did.sets, ...(did.hold && did.sec ? {durationSec: did.sec} : {})} : ex;
   });
   const ss = supersetLabels(exercises), tipped = {};
@@ -17065,7 +17075,7 @@ function renderDayDetail(){
       <div class="body">
         <div class="n">${escapeHtml(ownL.title)}</div>
         <div class="v">${escapeHtml(ownL.detail||'')}</div>
-        ${exerciseListHtml(dd.p, dd.date)}
+        ${exerciseListHtml(dd.p, dd.date, false, (resolveLogTarget(primaryLogTarget(dd)) || {}).performance)}
       </div>
       <span class="r-inline-btn" style="display:flex;align-items:center;gap:4px;color:var(--ok-icon);font-size:11px;white-space:nowrap;">${ICONS.checkSm}${L.recordDoneLabel}</span>
       <button class="del" data-del-own="1" type="button">${ICONS.trash}</button>
@@ -17316,10 +17326,10 @@ const planCards = ()=> [...document.querySelectorAll('#createExercisesList .plan
 // The lift a typed name means: one used before keeps its spelling (see usedExerciseName), else the app's own, or a new one.
 function typedExercise(raw){ const name = raw.trim().replace(/\s+/g, ' '); return usedExerciseName(name) || exerciseFromTyped(name); }
 function planCardTitle(){ return planEdit ? ST(resolveLogTarget(planEdit.target).session).title : document.getElementById('manualNameInput').value.trim(); }
-function planCardDay(){ const d = parseDateKey((planEdit ? planEdit.target.dayKey : state.openDayKey) || dateKey(TODAY_DATE)); return dateKey(new Date(d.getFullYear(), d.getMonth(), d.getDate()-1)); }
+function planCardDay(){ return (planEdit ? planEdit.target.dayKey : state.openDayKey) || dateKey(TODAY_DATE); }
 // Last time's sets of a lift, for a card: this workout's, else any workout's.
 function lastSetsForCard(ex, hold){
-  const before = planCardDay(), sets = lastLoggedSets(ex.key, before, planCardTitle()) || lastLoggedSets(ex.key, before);
+  const day = planCardDay(), sets = lastLoggedSets(ex.key, day, planCardTitle()) || lastLoggedSets(ex.key, day);
   return sets && !!hold===sets.some(x=> Number(x.sec) > 0) ? sets : null;
 }
 const shownWeight = x=> x && Number(x.weight) > 0 ? String(Number(x.weight)) : '';
@@ -17334,7 +17344,7 @@ function newCardRows(ex, hold){
 function savedCardRows(raw, shown){
   const last = lastSetsForCard(raw, raw.hold || shown.hold);
   if(Array.isArray(raw.plan) && raw.plan.length && shown.planned) return raw.plan.map((x, i)=> ({
-    w: Number(x.weight) > 0 ? String(plateIn(x.weight, raw.planUnit || state.weightUnit, state.weightUnit)) : '',
+    w: Number(x.weight) > 0 ? String(plateIn(x.weight, raw.planUnit || state.weightUnit, state.weightUnit)) : x.weight===0 ? '0' : '',
     pw: shownWeight(shown.loggedSets[i]), r: raw.hold ? '' : String(Number(x.reps) || ''), t: raw.hold && x.sec > 0 ? fmtClock(x.sec) : ''}));
   if(!shown.hold && shown.loggedSets) return shown.loggedSets.map(x=> ({w:'', pw: shownWeight(x), r: String(Number(x.reps) || ''), t:''}));
   const t = shown.hold || shown.bodyweight ? null : getExerciseTarget(shown, state.intensityIdx);
@@ -17609,11 +17619,11 @@ function readManualExercises(){
       const {sets, reps, plan, planUnit, planSoft, durationSec, hold: _h, superset, ...rest} = d.ex;
       let reps0 = 10;
       const sec = rows.map(x=> parseMinSec(x.t, 0) || 0), num = rows.map(x=> (reps0 = Math.max(1, parseInt(x.r, 10) || reps0)));
-      const w = rows.map(x=> parseFloat(x.w) > 0 ? parseFloat(x.w) : null);
+      const w = rows.map(x=> parseFloat(x.w) >= 0 ? parseFloat(x.w) : null); // (0: no weight; empty: last time's)
       ex = {...rest, sets: rows.length, ...(hold ? {hold: true, ...(sec[0] ? {durationSec: sec[0]} : {})} : {reps: num[0]})};
       if(d.touched) Object.assign(ex, {plan: rows.map((_, i)=> hold ? {weight: w[i], sec: sec[i] || null} : {weight: w[i], reps: num[i]})}, w.some(Boolean) ? {planUnit: state.weightUnit} : {});
       // What each set comes to, a weight left empty being last time's: for one that's already done.
-      Object.defineProperty(ex, 'doneSets', {value: rows.map((x, i)=> ({weight: w[i] || parseFloat(x.pw) || 0, reps: hold ? 0 : num[i], ...(hold ? {sec: sec[i]} : {})})), enumerable: false});
+      Object.defineProperty(ex, 'doneSets', {value: rows.map((x, i)=> ({weight: w[i]!=null ? w[i] : parseFloat(x.pw) || 0, reps: hold ? 0 : num[i], ...(hold ? {sec: sec[i]} : {})})), enumerable: false});
     }
     if(prev && card.querySelector('.ss-link').getAttribute('aria-pressed')==='true'){
       if(!prev.superset) prev.superset = 's'+(++groups);
@@ -17657,7 +17667,7 @@ function pastWorkouts(){
     const done = !!(perf && Array.isArray(perf.exercises) && perf.exercises.length), planned = !done && session && session.t==='strength' && Array.isArray(session.exercises) && session.exercises.length && session.exercises.every(e=> !e.fromPlan);
     if(!done && !planned) return;
     const k = liftNameKey(title), w = by[k] || (by[k] = {name: title, times: []});
-    w.times.push({day, done, n: done ? perf.exercises.filter(e=> e && !e.swappedFor).length : session.exercises.length, cards: ()=> done ? cardsFromDone(perf, session) : cardsFromPlanned(session, day), title});
+    w.times.push({day, done, at: Number(perf && (perf.loggedAt || perf.startedAt)) || 0, i: w.times.length, n: done ? perf.exercises.filter(e=> e && !e.swappedFor).length : session.exercises.length, cards: ()=> done ? cardsFromDone(perf, session) : cardsFromPlanned(session, day), title});
   };
   const days = new Set([...Object.keys(state.dayLog), ...weekDates(0).map(dateKey)]);
   days.forEach(day=>{
@@ -17668,7 +17678,7 @@ function pastWorkouts(){
   });
   return Object.values(by).map(w=>{
     // Done ones first, the latest first; one only planned so far after them.
-    w.times.sort((a, b)=> (b.done - a.done) || (a.day < b.day ? 1 : a.day > b.day ? -1 : 0));
+    w.times.sort((a, b)=> (b.done - a.done) || (a.day < b.day ? 1 : a.day > b.day ? -1 : b.at - a.at || b.i - a.i));
     w.name = w.times[0].title; w.last = w.times[0].day; w.done = w.times[0].done;
     return w;
   }).sort((a, b)=> (b.done - a.done) || (a.last < b.last ? 1 : -1));
@@ -18157,7 +18167,7 @@ document.getElementById('saveManualEntry').addEventListener('click', ()=>{
     const targetDayKey = (isCardioLog && dateInputVal) ? dateInputVal : state.openDayKey;
     // Lifts built in the exercise list are what was done: kept as its performance, so they count.
     const doneExercises = manualEntryType==='strength' ? readManualExercises() : [];
-    const performance = doneExercises.length ? {exercises: doneExercises.map(e=>{
+    const performance = doneExercises.length ? {loggedAt: Date.now(), exercises: doneExercises.map(e=>{
         const sets = e.doneSets, top = sets.reduce((b, x)=> x.weight > b.weight ? x : b, sets[0]);
         if(e.hold) return {key: e.key, name: e.name, hold: true, setCount: e.sets, reps: 0, sec: Math.max(0, ...sets.map(x=> x.sec)), weight: top.weight, own: true, sets: sets.filter(x=> x.sec > 0)};
         // (No weights at all, the same reps: just how many sets, as it was typed.)

@@ -218,6 +218,9 @@ Everything from here to "Small phones, Spanish and large text" goes in these two
 - **Exercise pictures beside the exercise's name,** where the app's demonstration goes, with how many there are. One tap opens
   them, also with every set done and in a past workout (they were hidden there). The demonstration is a tap away in the
   picture's view. An exercise with neither has a camera button there to add one.
+- **Another workout done instead of the planned one:** the day is done on Today, Plan and Calendar, and counts in the week's ring, like it
+  already did in the streak. The planned workout says "Not done" and can still be moved. "Missed" is only for a day with nothing
+  done. Today's planned workout stays open until the day ends.
 
 ## Tracked /get links (website only)
 - `getaltiro.app/get?instagram`, `?tiktok`, `?message`, `?flyer` (any word works): the visit is counted in HeyCatch before

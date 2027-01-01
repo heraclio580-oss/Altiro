@@ -685,7 +685,7 @@ textarea.text-input{height:auto;min-height:64px;padding:10px 12px;resize:vertica
 .day-cell.missed .dd{color:var(--alert);}
 .day-cell.excused .dot,.mo-cell.excused .mo-dot{width:7px;height:7px;background:var(--text-3);box-shadow:0 0 0 3px var(--well);}
 .mo-cell.excused .mo-num,.plan-row.excused .prow-num{color:var(--text-3);}
-.stpill.excused,.prow-status.excused{color:var(--text-2);background:var(--well);}
+.stpill.notdone,.stpill.excused,.prow-status.excused{color:var(--text-2);background:var(--well);}
 .sk-dot.paused{border-style:dashed;border-color:var(--text-3);color:var(--text-3);background:transparent;}
 
 .view-week-link{padding:10px 20px 0;text-align:right;}
@@ -5786,7 +5786,7 @@ const STR = {
     pairedWithInline: "Paired with:",
     weekViewTitle: "This Week",
     planTabTitle: "Plan",
-    statusToday: "Today", statusDone: "Done", statusUpcoming: "Upcoming", statusMissed: "Missed", statusRest: "Rest Day",
+    statusToday: "Today", statusDone: "Done", statusUpcoming: "Upcoming", statusMissed: "Missed", statusNotDone: "Not done", statusRest: "Rest Day",
     completedTodayInline: "Completed today",
     startWorkoutBtn: "Start Workout",
     shiftWeekBtn: "Shift Rest of Week",
@@ -6204,7 +6204,7 @@ const STR = {
     scheduledLabel: "Scheduled",
     additionalWorkoutsLabel: "Additional Workouts",
     markCompleteTitle: "Completed",
-    markCompleteSub: "Mark this day as done or not",
+    markCompleteSub: "Mark this day as done or not", markCompleteSubPlan: "Mark the planned workout as done or not",
     howToShort: "How to", demoExercisesLabel: "How to do each exercise",
     ckTitle: "Getting started", ckCount: "{n} of {total}", ckHide: "Hide",
     ckWorkout: "Do your first workout", ckLocation: "Allow location for runs and weather", ckReminders: "Turn on workout reminders", ckStrava: "Connect Strava (optional)", ckHealth: "Connect {name} (optional)",
@@ -6851,7 +6851,7 @@ const STR = {
     pairedWithInline: "Combinado con:",
     weekViewTitle: "Esta semana",
     planTabTitle: "Plan",
-    statusToday: "Hoy", statusDone: "Completado", statusUpcoming: "Próximo", statusMissed: "Perdido", statusRest: "Descanso",
+    statusToday: "Hoy", statusDone: "Completado", statusUpcoming: "Próximo", statusMissed: "Perdido", statusNotDone: "No hecho", statusRest: "Descanso",
     completedTodayInline: "Completado hoy",
     startWorkoutBtn: "Comenzar entrenamiento",
     shiftWeekBtn: "Correr el resto de la semana",
@@ -7269,7 +7269,7 @@ const STR = {
     scheduledLabel: "Programado",
     additionalWorkoutsLabel: "Entrenamientos adicionales",
     markCompleteTitle: "Completado",
-    markCompleteSub: "Marca este día como hecho o no",
+    markCompleteSub: "Marca este día como hecho o no", markCompleteSubPlan: "Marca si hiciste o no el entrenamiento planeado",
     howToShort: "Cómo", demoExercisesLabel: "Cómo hacer cada ejercicio",
     ckTitle: "Primeros pasos", ckCount: "{n} de {total}", ckHide: "Ocultar",
     ckWorkout: "Haz tu primer entrenamiento", ckLocation: "Permite la ubicación para carreras y clima", ckReminders: "Activa los recordatorios", ckStrava: "Conecta Strava (opcional)", ckHealth: "Conecta {name} (opcional)",
@@ -9780,7 +9780,7 @@ function computeDoneCount(offset){
   // still count as done here once it's no longer "today", or the ring undercounts real completions.
   return weekDates(offset||0).filter(date=>{
     const dd = getDayData(date);
-    return dd.p.t !== 'rest' && dd.completed;
+    return dd.p.t !== 'rest' && dayTrained(dd); // (two the same day: one day)
   }).length;
 }
 // How many workouts this week's plan holds: every training day -- including one already missed, which
@@ -9903,6 +9903,10 @@ function getDayData(date){
     isFuture: date.getTime() > TODAY_DATE.getTime(),
   };
 }
+// Trained that day: the day's own workout, or any other one (a short stretch isn't one). The same the streak counts.
+const dayTrained = dd=> !!dd.completed || !dd.isFuture && (dd.extraWorkouts.some(countsDone) || (dd.manualEntries.length>0 && !dd.markedNotDone));
+// A day gone by with its planned workout not done, and another one done: the day is done, that workout just "Not done".
+const otherDone = dd=> dd.isPast && dd.p.t!=='rest' && !dd.completed && dayTrained(dd);
 function dayDataStatus(dd){
   if(dd.p.t==='rest'){
     // A genuine rest day only turns green if something real actually happened on it -- a manually
@@ -9919,10 +9923,9 @@ function dayDataStatus(dd){
   // A missed workout the user gave a reason for (sick, vacation...) is excused rather than missed.
   if(dd.isToday) return dd.completed ? 'done' : dd.missed ? 'excused' : 'today';
   if(dd.completed) return 'done';
-  // A past day with a workout logged on it reads done even if that wasn't the planned one (a lift
-  // logged on a run day) -- unless the user switched the day off. Today keeps its planned workout
-  // open to do, and an Additional Workout added alongside doesn't count.
-  if(!dd.isFuture && dd.manualEntries.length>0 && !dd.markedNotDone) return 'done';
+  // A past day with a workout done on it reads done even if that wasn't the planned one (see otherDone).
+  // Today keeps its planned workout open to do.
+  if(dayTrained(dd)) return 'done';
   return dd.isFuture ? 'upcoming' : dd.missed ? 'excused' : 'missed';
 }
 /* ---------------- missed workouts: why ---------------- */
@@ -15504,7 +15507,9 @@ function planListRowHtml(weekIdx, i, date){
   // the Calendar month grid already use -- it used to be a separate checkmark badge sitting right
   // next to a red "has a logged entry" dot, which was redundant once a logged workout promotes
   // itself into the row's own title/detail (see promotePrimaryFromLog).
-  const statusBit = status==='done' ? `<span class="prow-status-dot" title="${L.statusDone}"></span>`
+  const instead = otherDone(dd);
+  const statusBit = instead ? `<span class="prow-status excused">${dd.missed ? escapeHtml(missedReasonLabel(dd.missed)) : L.statusNotDone}</span>`
+    : status==='done' ? `<span class="prow-status-dot" title="${L.statusDone}"></span>`
     : status==='missed' ? `<span class="prow-status missed">${L.statusMissed}</span>`
     : status==='excused' ? `<span class="prow-status excused">${escapeHtml(missedReasonLabel(dd.missed))}</span>`
     : status==='today' ? `<span class="prow-status today">${L.statusToday}</span>`
@@ -15530,6 +15535,7 @@ function planListRowHtml(weekIdx, i, date){
       </div>
       ${lift ? (()=>{ const xL = ST(lift.session); return `<div class="prow-class prow-lift ${lift.completed?'done':''}">${ICONS.strength}<span>${escapeHtml(xL.title)}</span><span class="prow-class-t">${escapeHtml((xL.detail||'').split(' · ')[0])}</span></div>`; })() : ''}
       ${others.map(w=> `<div class="prow-class prow-extra ${w.completed?'done':''}" data-extra-id="${escapeHtml(w.id)}">${ICONS[w.session.t] || ICONS.strength}<span>${escapeHtml(ST(w.session).title)}</span></div>`).join('')}
+      ${instead ? dd.manualEntries.map(e=> `<div class="prow-class prow-extra done">${ICONS[e.type] || ICONS.strength}<span>${escapeHtml(e.name || cardioName(e.type))}</span></div>`).join('') : ''}
       ${classes.map(it=>{ const cL = ST(it.session); return `<div class="prow-class ${it.done?'done':''}">${ICONS.class}<span>${escapeHtml(cL.title)}</span><span class="prow-class-t">${escapeHtml((cL.detail||'').split(' · ')[0])}</span></div>`; }).join('')}
     </div>
     <button type="button" class="prow-add" title="${L.planAddWorkoutLabel}">${ICONS.plus}<span>${L.planAddWorkoutLabel}</span></button>
@@ -15749,6 +15755,13 @@ function calendarDescHtml(dd){
   if(dd.p.t==='rest'){
     if(!classes.length) return '<span class="mo-desc"></span>';
     return `<span class="mo-desc"><span class="mo-desc-t">${escapeHtml(ST(classes[0].session).title)}</span>${classes.length>1 ? `<span class="mo-desc-a">+${classes.length-1}</span>` : ''}</span>`;
+  }
+  // Another workout done instead of the planned one: that's the day's headline.
+  if(otherDone(dd)){
+    const did = [...dd.extraWorkouts.filter(countsDone).map(w=> ({title: ST(w.session).title, amount: w.session.t==='class' ? '' : (ST(w.session).detail || '').split(' · ')[0]})),
+      ...dd.manualEntries.map(e=> ({title: e.name || cardioName(e.type), amount: (e.volume || '').split(' · ')[0]}))];
+    const more = did.length>1 ? `+${did.length-1}` : '';
+    return `<span class="mo-desc"><span class="mo-desc-t">${escapeHtml(did[0].title)}</span>${did[0].amount || more ? `<span class="mo-desc-a">${escapeHtml(did[0].amount)}${more ? `${did[0].amount ? ' ' : ''}${more}` : ''}</span>` : ''}</span>`;
   }
   const baseTitle = dd.p.en.title.replace(/ B$/, '');
   const short = dd.p.named ? null : CAL_SHORT_NAMES[baseTitle];
@@ -16591,9 +16604,10 @@ function exerciseListHtml(session, date, tappable, perf){
 }
 function planRowHtml(dd, status){
   const L = STR[state.lang];
+  if(otherDone(dd)) status = dd.missed ? 'excused' : 'notdone';
   const effL = ST(dd.p);
   const pillIcon = status==='done'?ICONS.checkSm:'';
-  const pillText = status==='done'?L.statusDone:status==='today'?L.statusToday:status==='missed'?L.statusMissed:status==='excused'?escapeHtml(missedReasonLabel(dd.missed)):status==='rest'?L.statusRest:L.statusUpcoming;
+  const pillText = status==='notdone'?L.statusNotDone:status==='done'?L.statusDone:status==='today'?L.statusToday:status==='missed'?L.statusMissed:status==='excused'?escapeHtml(missedReasonLabel(dd.missed)):status==='rest'?L.statusRest:L.statusUpcoming;
   const dow = (dd.date.getDay()+6)%7;
   return `<div class="r-top">
       <span class="r-day">${DAY_NAMES_SHORT[state.lang][dow]} <span class="num">${dd.date.getDate()}</span></span>
@@ -17257,7 +17271,7 @@ function renderDayDetail(){
     planRowEl.className = 'day-row-empty';
     planRowEl.innerHTML = L.statusRest;
   } else {
-    planRowEl.className = `day-row ${statusClassFor((status==='upcoming')?'':status, dd.isToday)} editable`;
+    planRowEl.className = `day-row ${statusClassFor((status==='upcoming' || otherDone(dd))?'':status, dd.isToday)} editable`;
     planRowEl.innerHTML = planRowHtml(dd, status);
   }
 
@@ -17290,7 +17304,7 @@ function renderDayDetail(){
     actionsHtml += `<button class="btn-text" id="ddResetPlanBtn" type="button" style="width:100%;margin-top:12px;">${L.resetPlanBtn}</button>`;
   }
   let rescheduleKey = null;
-  if(status==='missed' || status==='excused' && !dd.isToday){
+  if(status==='missed' || otherDone(dd) || status==='excused' && !dd.isToday){
     rescheduleKey = state.openDayKey;
     const laterRestDays = openDaysAhead(true);
     actionsHtml += `<div class="reschedule-actions" style="margin-top:14px;">
@@ -17349,6 +17363,7 @@ function renderDayDetail(){
   const completeSection = document.getElementById('dayDetailCompleteSection');
   completeSection.hidden = dd.isFuture || dd.p.t==='rest';
   document.getElementById('dayCompleteToggle').classList.toggle('on', dd.completed);
+  document.querySelector('#dayDetailCompleteSection .ts').textContent = L[otherDone(dd) ? 'markCompleteSubPlan' : 'markCompleteSub'];
 
   // A workout not done (a past day's, or today's) can say why: sick, injured, vacation...
   const missedSection = document.getElementById('dayDetailMissedSection');
@@ -17465,6 +17480,8 @@ function renderDayDetail(){
   });
 
   const entriesWrap = document.getElementById('dayDetailEntries');
+  // (A workout done that day is shown above: no "Nothing logged" under it.)
+  entriesWrap.hidden = entriesWrap.previousElementSibling.hidden = !dd.manualEntries.length && dayTrained(dd);
   entriesWrap.innerHTML = dd.manualEntries.length ? dd.manualEntries.map(en=>`
     <div class="manual-entry${dd.isFuture?'':' editable'}" data-entry-id="${en.id}">
       <span class="ic">${MANUAL_TYPE_ICON[en.type]}</span>
@@ -28486,7 +28503,7 @@ function weekRecap(){
   const off = TODAY_IDX===6 ? 0 : TODAY_IDX===0 ? -1 : null;
   if(off==null || !state.signedIn || !state.userId || !profileKnown || !workSeen || tour.on || !anyWorkoutLogged()) return null;
   const days = weekDates(off).map(date=>{
-    const dd = getDayData(date), status = dayDataStatus(dd), done = dd.p.t!=='rest' && dd.completed;
+    const dd = getDayData(date), status = dayDataStatus(dd), done = dd.p.t!=='rest' && dayTrained(dd);
     return {date, key: dd.key, session: dd.p, done, open: dd.isToday && !done && dd.p.t!=='rest', missed: status==='missed'};
   });
   const done = computeDoneCount(off), goal = Math.max(weekWorkoutGoal(off), done);

@@ -223,6 +223,13 @@ Everything from here to "Small phones, Spanish and large text" goes in these two
   done. Today's planned workout stays open until the day ends.
 - **Any set can be taken off or corrected:** the "Add set" box on Today lists today's sets, each with its number to change and an ×;
   in the workout sheet every set has an × (before, − only took the last one). Both with Undo.
+- **Bodyweight exercises by name:** burpees, jumping jacks, sit-ups, box jumps, lunges, dips and the like (any spelling) have an
+  optional weight, like push-ups, and the "Add set" box on Today. So does anything of the user's own logged without weight.
+  "Pushups" or "pull ups" typed is the app's Push-Up or Pull-Up.
+- **No guessed weight on exercises the user added:** a workout named after its exercise ("Burpees") brought in 135 lb, and it came
+  back each time it was cleared. Left empty, it now stays empty.
+- **A circuit, a round at a time:** linked exercises (superset or circuit) have "Round done" over them: one tap ticks a set of each.
+  After the last planned round, "Another round" adds one. With Undo.
 
 ## Tracked /get links (website only)
 - `getaltiro.app/get?instagram`, `?tiktok`, `?message`, `?flyer` (any word works): the visit is counted in HeyCatch before

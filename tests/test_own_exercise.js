@@ -142,7 +142,7 @@ const X = 'Wrist Cupping', GROUP = '__add:Upper Body Strength';
   // ---- One of the app's own lifts keeps the plan's numbers apart ----
   a = await openApp({day:'2026-12-28'});
   await a.start(); await a.add('Cable Fly');
-  check('One of the app\'s lifts still starts with a weight', Number(a.vals('Cable Fly', 'weight'))>0, a.vals('Cable Fly', 'weight'));
+  check('One of the app\'s lifts added by hand starts with no guessed weight either', a.vals('Cable Fly', 'weight')==='', a.vals('Cable Fly', 'weight'));
   a.el('logPerfKeepEx').querySelector('[data-keep-just]').click();
   check('Just today: nothing kept', a.el('logPerfKeepEx').hidden && !(a.swaps() && a.swaps()[GROUP]));
   a.w.close();

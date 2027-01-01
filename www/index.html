@@ -816,6 +816,15 @@ textarea.text-input{height:auto;min-height:64px;padding:10px 12px;resize:vertica
 .set-log-row .set-log-num{display:none;}
 .set-log-row .text-input{flex:1;min-width:0;height:48px;font-size:calc(19px * var(--fs, 1));font-weight:600;}
 /* Which box is which: the weight unit, then reps. */
+.round-bar{position:sticky;top:-14px;z-index:4;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 10px;padding:10px 12px;border:1px solid var(--accent);border-radius:var(--r-md);background:var(--card-2);box-shadow:0 8px 18px rgba(0,0,0,.28);}
+.round-bar b{flex:1 1 64px;min-width:0;font-size:calc(16px * var(--fs, 1));font-weight:600;color:var(--text);}
+.round-bar > span{flex:1 0 100%;font-size:calc(12.5px * var(--fs, 1));line-height:1.35;color:var(--text-2);}
+.round-bar i{display:inline-block;max-width:100%;font-style:normal;}
+.round-bar .btn{flex:0 0 auto;width:auto;min-height:46px;padding:8px 14px;}
+.round-bar .btn svg{width:16px;height:16px;flex-shrink:0;}
+.round-bar.all{border-color:var(--ok-border);}
+.round-bar.all b{color:var(--ok-icon);}
+.ex-reordering .round-bar{display:none;}
 .set-x{display:none;flex:0 0 32px;height:46px;margin-left:-8px;margin-right:-6px;padding:0;border:none;background:none;color:var(--text-3);align-items:center;justify-content:center;cursor:pointer;}
 .set-x svg{width:13px;height:13px;}
 .set-x:hover{color:var(--text);}
@@ -826,6 +835,7 @@ textarea.text-input{height:auto;min-height:64px;padding:10px 12px;resize:vertica
 .set-log-head span{flex:1;min-width:0;padding-left:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .set-log-head span:last-child{flex:0 0 46px;padding:0;}
 @media (max-width:389px){.set-log-head{letter-spacing:0;} .set-log-head span{padding-left:4px;}}
+@media (max-width:349px){.many-sets .set-log-head span{padding-left:1px;font-size:calc(9px * var(--fs, 1));}}
 /* A hold's sets: weight (optional), time, the stopwatch, the tick. */
 .set-log-head.hold .hh-go{flex:0 0 46px;padding:0;}
 .hold-go{flex:0 0 46px;height:48px;border-radius:var(--r-md);border:1.5px solid var(--hover-border);background:var(--card);color:var(--text);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;}
@@ -6395,6 +6405,7 @@ const STR = {
     supersetLinkBtn: "Superset with above", supersetLinkedBtn: "Superset with above · on",
     circuitAllBtn: "Make it one circuit", circuitSplitBtn: "Split up the circuit",
     supersetHead: "Superset {g} · one set of each, then rest",
+    roundOf: "Round {i} of {n}", roundsDone1: "1 round done", roundsDoneN: "{n} rounds done", roundGo: "Round done", roundMore: "Another round", roundToast: "Round {i} done",
     workoutPlannedToast: "Workout planned",
   },
   es: {
@@ -7460,6 +7471,7 @@ const STR = {
     supersetLinkBtn: "Superserie con el de arriba", supersetLinkedBtn: "Superserie con el de arriba · sí",
     circuitAllBtn: "Hacerlo un circuito", circuitSplitBtn: "Separar el circuito",
     supersetHead: "Superserie {g} · una serie de cada uno y luego descansa",
+    roundOf: "Ronda {i} de {n}", roundsDone1: "1 ronda hecha", roundsDoneN: "{n} rondas hechas", roundGo: "Ronda hecha", roundMore: "Otra ronda", roundToast: "Ronda {i} hecha",
     workoutPlannedToast: "Entrenamiento planificado",
   }
 };
@@ -8786,7 +8798,20 @@ const BAND_MOVES = new Set(['Resistance Band Row','Band Curl','Band Pull-Apart',
 const ASSISTED = new Set(['Assisted Pull-Up','Assisted Dip']);
 const isAssisted = key=> ASSISTED.has(key);
 // A move done with the user's own weight (whether the plan's, or typed into a workout of their own).
-function isBodyMove(ex){ const def = exerciseDef(ex.key); return !ex.hold && ex.durationSec==null && !!(ex.bodyweight || def && def.bodyweight && def.durationSec==null); }
+function isBodyMove(ex){ const def = exerciseDef(ex.key); return !ex.hold && ex.durationSec==null && !!(ex.bodyweight || (def ? def.bodyweight && def.durationSec==null : namedBodyMove(ex.key))); }
+// One the user named themselves that's done with your own weight (Burpees, Jumping jacks, Sit-ups), however it's
+// spelled -- not with something to hold in its name (Dumbbell lunges).
+const plainName = k=> String(k == null ? '' : k).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim().split(' ')
+  .map(w=> /ches$/.test(w) ? w.slice(0, -2) : w.length>2 && /[^s]s$/.test(w) ? w.slice(0, -1) : w).join(' ');
+const BODY_NAME = new RegExp('\\b(' + ['burpee','(jumping|plank) jack','(star|box|broad|tuck) jump','mountain climber','high knee','butt kick(er)?','sit ?up','crunch','v ?up','(flutter|scissor|donkey) kick',
+  '(leg|knee) (raise|lift|tuck)','toe touch(er)?','toe to bar','(squat|lunge) jump','jump(ing)? (squat|lunge|rope)','skater','(bear|crab) (crawl|walk)','inch ?worm','lunge','(air|pistol|sissy) squat','step ?up',
+  '(push|press|pull|chin|muscle) ?up','dip','handstand','russian twist','fire hydrant','squat thrust','glute bridge','superman','double under','shoulder tap','body ?weight',
+  'flexione?','lagartija','dominada','abdominale?','zancada','escaladore?','(salto|saltar)','fondo','(sentadilla|desplante) (libre|sin peso|con salto)','peso corporal'].join('|') + ')\\b');
+const HELD_NAME = /\b(dumbbell|db|barbell|bb|kettlebell|kb|machine|cable|smith|goblet|plate|medicine|ball|band|landmine|trap|hex|sandbag|lb|kg|mancuerna|con barra|maquina|polea|pesa|disco|banda)\b/;
+const bodyNames = {};
+function namedBodyMove(key){ return bodyNames[key] ?? (bodyNames[key] = (n=> BODY_NAME.test(n) && !HELD_NAME.test(n))(plainName(key))); }
+// Done with no weight, whatever it is: one of those, or one of the user's own logged without any.
+function doneWithoutWeight(e){ return isBodyMove(e) || !e.hold && !exerciseDef(e.key) && !(Number(e.weight) > 0) && !(Array.isArray(e.sets) && e.sets.some(x=> Number(x.weight) > 0 || Number(x.sec) > 0)); }
 function takesWeight(ex){ return !((ex.fromPlan || ex.bodyweight) && NO_WEIGHT.has(ex.key)); }
 // "25 lb" as that move says it: "+25 lb" added to your own weight, "40 lb help" on an assisted machine.
 function moveWeightText(ex, text){ return isAssisted(ex.key) ? `${text} ${STR[state.lang].helpWord}` : isBodyMove(ex) && !BAND_MOVES.has(ex.key) ? `+${text}` : text; }
@@ -12427,7 +12452,7 @@ let quickReps = {}; // reps picked in a box, not added yet: {move: reps}
 // A workout of one to three bodyweight moves of the user's own, done set by set: those moves. (Not the plan's.)
 function quickMovesOf(perf){
   const list = perf && Array.isArray(perf.exercises) ? perf.exercises.filter(e=> e && !e.swappedFor) : [];
-  return list.length && list.length<=3 && list.every(e=> e.key && e.own!==false && isBodyMove(e) && !NO_WEIGHT.has(e.key) && setsDone(e)) ? list : [];
+  return list.length && list.length<=3 && list.every(e=> e.key && e.own!==false && doneWithoutWeight(e) && !NO_WEIGHT.has(e.key) && setsDone(e)) ? list : [];
 }
 // The day's finished ones, the first done first: [{t (its log target), title, perf}]
 function quickWorkoutsOn(key){
@@ -13011,8 +13036,12 @@ function seedProgressionTarget(session, intensityIdx){
   }
   return null;
 }
+// A whole workout's guess, kept under its title -- which could be an exercise's name too (a "Burpees" workout of burpees).
+function isWorkoutGuess(t){ return !!t && !t.sets && [95,135,195].some((w, i)=> Number(t.weight)===liftSeedWeight(w) && Number(t.reps)===[12,10,5][i]); }
 function getProgressionTarget(session, intensityIdx){
   const key = progressionKey(session);
+  // (A workout with its own exercises goes by theirs: its guess isn't kept.)
+  if(session.t==='strength' && Array.isArray(session.exercises) && session.exercises.length && !state.progression[key]) return seedProgressionTarget(session, intensityIdx);
   if(!state.progression[key]){
     const seeded = seedProgressionTarget(session, intensityIdx);
     if(!seeded) return null;
@@ -13037,6 +13066,8 @@ function seedExerciseTarget(ex, intensityIdx){
 function getExerciseTarget(ex, intensityIdx){
   if(ex.ownOf && state.progression[ownLiftKey(ex.ownOf, ex.key)]) return state.progression[ownLiftKey(ex.ownOf, ex.key)];
   const key = exerciseProgressionKey(ex.key);
+  // One the user added themselves: no guess at what it should weigh.
+  if(!ex.fromPlan && (!state.progression[key] || !exerciseDef(ex.key) && isWorkoutGuess(state.progression[key]))) return null;
   if(!state.progression[key]){
     const seeded = seedExerciseTarget(ex, intensityIdx);
     if(!seeded) return null;
@@ -13118,7 +13149,7 @@ function applyProgressionResult(session, logged){
 // logged with no weight and the same reps each time are kept as how many sets and the reps: see saveManualEntry.)
 function setsDone(e){
   if(Array.isArray(e.sets) && e.sets.length) return e.sets;
-  return isBodyMove(e) && !e.hold && Number(e.reps) > 0 ? Array.from({length: Math.max(1, Number(e.setCount) || 1)}, ()=> ({weight: 0, reps: Number(e.reps)})) : null;
+  return doneWithoutWeight(e) && !e.hold && Number(e.reps) > 0 ? Array.from({length: Math.max(1, Number(e.setCount) || 1)}, ()=> ({weight: 0, reps: Number(e.reps)})) : null;
 }
 function lastLoggedSets(exKey, onOrBeforeKey, inWorkout){
   const keys = Object.keys(state.dayLog).filter(k=> !onOrBeforeKey || k<=onOrBeforeKey).sort().reverse();
@@ -13171,6 +13202,66 @@ function supersetNextStep(key){
   const first = members.find(open);
   return first ? {key:first, rest:true} : null;
 }
+// ---- A superset or circuit, a round at a time ----
+// One tap when the round is done ticks a set of each of its exercises. Every round ticked: one more, already done.
+const roundRow = key=> [...document.querySelectorAll('#logPerfExercisesList .exercise-log-row')].find(x=> x.getAttribute('data-exercise-key')===key);
+function roundState(key){
+  const members = logPerfSupersets[key] || [], checks = members.map(k=> logPerfSetChecks[k] || []), n = Math.max(0, ...checks.map(c=> c.length));
+  let at = 0; while(at<n && checks.every(c=> at>=c.length || c[at])) at++;
+  return {members, n, at};
+}
+function refreshRoundBars(){
+  const L = STR[state.lang];
+  document.querySelectorAll('#logPerfExercisesList [data-round-bar]').forEach(bar=>{
+    const {members, n, at} = roundState(bar.getAttribute('data-round-bar')), all = at>=n;
+    bar.querySelector('b').textContent = all ? (n===1 ? L.roundsDone1 : L.roundsDoneN.replace('{n}', n)) : L.roundOf.replace('{i}', at+1).replace('{n}', n);
+    bar.querySelector(':scope > span').innerHTML = members.map(k=>{
+      const el = roundRow(k), rows = el ? el.querySelectorAll('.set-log-row') : [], row = rows[all ? rows.length-1 : at], ex = logPerfRowEx[k];
+      if(!row || !ex) return '';
+      const v = f=> (row.querySelector(`[data-field="${f}"]`) || {}).value || '', w = Number(v('weight'));
+      return `${v('reps') || v('hold')} ${ex.name}${w > 0 ? ` (${moveWeightText(ex, `${v('weight')} ${state.weightUnit}`)})` : ''}`.trim();
+    }).filter(Boolean).map((t, i, a)=> `<i>${escapeHtml(t)}${i<a.length-1 ? ' ·' : ''}</i>`).join(' ');
+    const go = bar.querySelector('[data-round-go]');
+    go.innerHTML = all ? `${ICONS.plus}${escapeHtml(L.roundMore)}` : `${ICONS.checkSm}${escapeHtml(L.roundGo)}`;
+    bar.classList.toggle('all', all);
+  });
+}
+function roundDone(key){
+  const {members, n, at} = roundState(key), L = STR[state.lang], more = at>=n, target = logTargetKey(state._logTarget);
+  if(more && members.some(k=> logPerfSetChecks[k].length>=LOG_PERF_MAX_SETS)) return;
+  const did = members.filter(k=>{
+    const c = logPerfSetChecks[k];
+    if(more) addLogPerfSet(roundRow(k), logPerfRowEx[k]);
+    const i = more ? c.length-1 : at;
+    if(i>=c.length || c[i]) return false;
+    c[i] = true; return true;
+  });
+  const show = ()=>{
+    members.forEach(k=>{ const el = roundRow(k); if(el) refreshLogPerfRowState(el, logPerfRowEx[k]); });
+    logPerfSelectedKey = members.find(k=> logPerfSetChecks[k].some(c=> !c)) || null;
+    refreshLogPerfCurrentHighlight();
+    saveLogPerfDraft();
+  };
+  show();
+  if(Object.values(logPerfSetChecks).every(c=> c.every(Boolean))) stopRest(); else if(!more) startRest('other');
+  showToastWithUndo(L.roundToast.replace('{i}', at+1), ()=>{
+    if(document.getElementById('logPerfOverlay').hidden || !state._logTarget || logTargetKey(state._logTarget)!==target || !did.every(k=> roundRow(k) && logPerfSetChecks[k])) return;
+    did.forEach(k=>{
+      const c = logPerfSetChecks[k];
+      if(!more){ c[at] = false; return; }
+      if(c.length<=1) return;
+      const rows = roundRow(k).querySelectorAll('.set-rows .set-log-row');
+      c.pop(); rows[rows.length-1].remove(); setsChanged(roundRow(k), logPerfRowEx[k]);
+    });
+    stopRest();
+    show();
+  });
+}
+document.getElementById('logPerfExercisesList').addEventListener('click', e=>{
+  const go = e.target.closest && e.target.closest('[data-round-go]');
+  if(go) roundDone(go.closest('[data-round-bar]').getAttribute('data-round-bar'));
+});
+document.getElementById('logPerfExercisesList').addEventListener('input', ()=> refreshRoundBars());
 function wireSetCheckDot(dot, rowEl, ex){
   dot.addEventListener('click', e=>{
     const checks = logPerfSetChecks[ex.key];
@@ -13350,6 +13441,7 @@ function followCurrentExercise(fromKey){
   try{ row.scrollIntoView({behavior: still ? 'auto' : 'smooth', block: 'center'}); }catch(e){ try{ row.scrollIntoView(); }catch(e2){} }
 }
 function refreshLogPerfCurrentHighlight(){
+  refreshRoundBars();
   const rows = [...document.querySelectorAll('#logPerfExercisesList .exercise-log-row')];
   const selectedRow = logPerfSelectedKey
     ? rows.find(r=>r.getAttribute('data-exercise-key')===logPerfSelectedKey && !r.classList.contains('set-complete'))
@@ -13580,7 +13672,12 @@ function exerciseFromTyped(raw){
   const low = raw.toLowerCase();
   const known = Object.keys(EXERCISES).find(k=> [k, EXERCISES[k].en, EXERCISES[k].es].some(n=> String(n).toLowerCase()===low));
   const def = known ? EXERCISES[known] : null;
-  return def ? {key: known, name: def.en, en: def.en, es: def.es} : (usedExerciseName(raw) || {key: raw, name: raw});
+  const app = k=> ({key: k, name: EXERCISES[k].en, en: EXERCISES[k].en, es: EXERCISES[k].es});
+  if(def) return app(known);
+  // ("Pushups", "pull ups": the app's Push-Up and Pull-Up -- unless the user has logged it by that name.)
+  const flat = n=> plainName(n).replace(/ /g, ''), want = flat(raw), near = ()=> want && Object.keys(EXERCISES).find(k=> [k, EXERCISES[k].en, EXERCISES[k].es].some(n=> flat(n)===want));
+  const used = usedExerciseName(raw), k = used ? null : near();
+  return used || (k ? app(k) : {key: raw, name: raw});
 }
 // A lift of the user's own typed again with different capitals or spacing ("wrist wrench left" after
 // "Wrist wrench Left"): it keeps the spelling it's been logged with most (the latest, if it's a tie), so
@@ -13710,7 +13807,7 @@ function openLogPerformanceFor(logTarget, mode){
           const on = !!ex.superset && ex.superset===exercises[exIdx-1].superset;
           return `<button class="ss-link live-ss-link" type="button" data-ss-live="${escapeHtml(ex.key)}" aria-pressed="${on}" title="${escapeHtml(STR[state.lang].supersetLinkBtn)}">${ICONS.link}<span>${STR[state.lang][on ? 'supersetLinkedBtn' : 'supersetLinkBtn']}</span></button>`;
         })() : '')
-        + (ssLab && ssLab.first ? `<div class="ss-head">${escapeHtml(STR[state.lang].supersetHead.replace('{g}', ssLab.group))}${termBtn('superset')}</div>` : '')
+        + (ssLab && ssLab.first ? `<div class="ss-head">${escapeHtml(STR[state.lang].supersetHead.replace('{g}', ssLab.group))}${termBtn('superset')}</div>${mode==='record' && !picking ? `<div class="round-bar" data-round-bar="${escapeHtml(ex.key)}"><b></b><button class="btn btn-primary" type="button" data-round-go></button><span></span></div>` : ''}` : '')
         + swapDoneOver(ex, exIdx);
       const t = ex.bodyweight ? null : getExerciseTarget(ex, state.intensityIdx); // (a bodyweight move's are in its loggedSets)
       const loggedEx = perf && perf.exercises ? perf.exercises.find(p=>(p.key||p.name)===ex.key && !p.swappedFor) : null;
@@ -14898,7 +14995,7 @@ document.getElementById('saveLogPerf').addEventListener('click', function(){
       }
       const t = getExerciseTarget(ex, state.intensityIdx);
       const sets = [...row.querySelectorAll('.set-log-row')].map(setRow=>({
-        weight: parseFloat(setRow.querySelector('[data-field="weight"]').value) || (!isBodyMove(ex) && t && t.weight) || 0, // (a push-up's left empty: no weight)
+        weight: parseFloat(setRow.querySelector('[data-field="weight"]').value) || (ex.fromPlan && !isBodyMove(ex) && t && t.weight) || 0, // (left empty on one of the user's own: no weight)
         reps: parseFloat(setRow.querySelector('[data-field="reps"]').value) || (t && t.reps) || ex.reps || 0,
       }));
       // Progression tracks the heaviest ("top") set actually logged -- the same "top set" idea the
@@ -15557,7 +15654,7 @@ document.getElementById('submitReviewBtn').addEventListener('click', function(){
   if(cls){ cls.performance = {...(cls.performance||{}), ...logged}; if(cls.supabaseId) cloudSetExtraWorkoutPerformance(cls.supabaseId, cls.performance); }
   applyProgressionResult(session, logged);
   cloudInsertRecordedSession(dateKey(TODAY_DATE), session, logged);
-  if(session.t==='strength' || session.t==='run'){
+  if(session.t==='run' || session.t==='strength' && !(Array.isArray(session.exercises) && session.exercises.length)){
     cloudSaveProgressionTarget(session, getProgressionTarget(session, state.intensityIdx));
   }
   state._reviewSubmitted = true;

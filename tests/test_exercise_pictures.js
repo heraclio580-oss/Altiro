@@ -94,8 +94,9 @@ const BELT = 'Belt Pronation (Double Vector)';
 const own = (key = BELT)=> [{key, name:key, en:key, es:key, sets:4, reps:10}, {key:'Cable Hammer Curl', name:'Cable Hammer Curl', sets:3, reps:12}];
 const DAY = '2026-09-15', NEXT = '2026-09-16';
 const day = (key)=> ['strength', 'Table Strength', '', {planned_exercises: own(key)}];
-const strip = (a, key = BELT)=> row(a, key).querySelector('.ex-pics');
-const thumbs = (a, key)=> strip(a, key).querySelectorAll('[data-pic-open]').length;
+// Beside its name, where the app's demonstration goes: the first picture, with how many there are.
+const strip = (a, key = BELT)=> row(a, key).querySelector('.exercise-log-name .ex-spot');
+const thumbs = (a, key)=>{ const t = strip(a, key).querySelector('[data-pic-open]'); return !t ? 0 : Number((t.querySelector('b') || {}).textContent) || 1; };
 const menu = async (a, key = BELT)=>{ row(a, key).querySelector('[data-ex-more]').click(); await wait(20); return row(a, key).querySelector('.ex-menu'); };
 const openSheet = async a=>{ (await menu(a)).querySelector('[data-ex-act="pics"]').click(); await wait(20); };
 const pick = async (a, names)=>{ const f = a.$('picFile'); Object.defineProperty(f, 'files', {value: names.map(name=> ({name})), configurable: true}); f.dispatchEvent(new a.w.Event('change')); await wait(150); };
@@ -107,7 +108,10 @@ const rows = b=> b.db.exercise_pictures;
   // ---- adding them while logging ----
   let b = makeBackend({[DAY]: day(), [NEXT]: day()});
   let a = await open(b); await start(a);
-  check('None yet: nothing extra on the exercise', strip(a).innerHTML==='' );
+  check('None yet, and no demonstration: a place to add one, beside its name', strip(a).children.length===1 && !!strip(a).querySelector('button.add[data-pics-edit]') && /Add picture/.test(strip(a).innerHTML));
+  check('...an exercise with a demonstration keeps it there', !!strip(a, 'Cable Hammer Curl').querySelector('[data-demo]') || !!strip(a, 'Cable Hammer Curl').querySelector('[data-pics-edit]'), strip(a, 'Cable Hammer Curl').innerHTML.slice(0, 120));
+  strip(a).querySelector('[data-pics-edit]').click(); await wait(20);
+  check('...one tap opens its pictures', !a.$('picsOverlay').hidden && /Belt Pronation/.test(a.text('picsBody'))); a.$('closePics').click();
   type(a, row(a, BELT), 'weight', [55]);
   await openSheet(a);
   check('Its ⋯ has Pictures: a sheet with its name, and who sees them', !a.$('picsOverlay').hidden && /Belt Pronation.*Only you can see them.*0 of 3 pictures/.test(a.text('picsBody')), a.text('picsBody'));
@@ -118,8 +122,14 @@ const rows = b=> b.db.exercise_pictures;
   check('Labels are saved', rows(b).map(r=> r.label).join('|')==='Setup, right arm|Finish', rows(b).map(r=> r.label).join('|'));
   check('...and count', /2 of 3 pictures/.test(a.text('picsBody')));
   a.doc.querySelector('[data-pics-done]').click(); await wait(20);
-  check('Done: they show on the exercise, with a place for one more', a.$('picsOverlay').hidden && thumbs(a)===2 && !!strip(a).querySelector('[data-pics-edit]') && [...strip(a).querySelectorAll('img')].every(i=> /^blob:/.test(i.src)));
+  check('Done: the first one is beside its name, saying there are 2', a.$('picsOverlay').hidden && thumbs(a)===2 && strip(a).children.length===1 && [...strip(a).querySelectorAll('img')].every(i=> /^blob:/.test(i.src)));
   check('...only on that one, and what was typed is still there', thumbs(a, 'Cable Hammer Curl')===0 && vals(row(a, BELT), 'weight').startsWith('55'), vals(row(a, BELT), 'weight'));
+
+  // ---- every set done: still there ----
+  row(a, BELT).querySelectorAll('.set-check-dot').forEach(d=> d.click()); await wait(20);
+  const th = strip(a).querySelector('[data-pic-open]');
+  check('With every set done it still shows', row(a, BELT).classList.contains('set-complete') && a.w.getComputedStyle(th).display!=='none' && a.w.getComputedStyle(strip(a)).display!=='none');
+  row(a, BELT).querySelectorAll('.set-check-dot').forEach(d=> d.click()); await wait(20);
 
   // ---- as big as the screen ----
   strip(a).querySelector('[data-pic-open]').click(); await wait(20);
@@ -200,6 +210,10 @@ const rows = b=> b.db.exercise_pictures;
     check('The plan\'s own exercises have a ⋯', !!plan, seen.join());
     if(plan){ const key = plan.closest('.exercise-log-row').dataset.exerciseKey; plan.click(); await wait(20);
       row(a, key).querySelector('[data-ex-act="pics"]').click(); await wait(20); await pick(a, ['setup.jpg']); a.$('closePics').click();
+      const how = !!a.doc.querySelector(`#logPerfExercisesList .ex-spot [data-demo]`);
+      strip(a, key).querySelector('[data-pic-open]').click(); await wait(20);
+      check('...in its demonstration\'s place, which the picture leads to', a.$('pvDemo').hidden===false && how); a.$('pvDemo').click(); await wait(20);
+      check('...a tap', a.$('picViewOverlay').hidden && !a.$('moveDemoOverlay').hidden); a.$('closeMoveDemo').click();
       check('...with Pictures: added to it', thumbs(a, key)===1 && rows(e)[0].exercises.join()===key.toLowerCase(), JSON.stringify(rows(e))); } }
 
   // ---- Spanish; and a database without them ----

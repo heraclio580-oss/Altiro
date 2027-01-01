@@ -215,6 +215,9 @@ Everything from here to "Small phones, Spanish and large text" goes in these two
 - **Fixed:** the Run, walk, hike and ride buttons stayed on the screen after a GPS run started (they did nothing by then), "Delete
   account" showed with nobody signed in, and "Open Altiro" showed on a computer.
 - **Fixed:** "This week" ran over the edge of the week's ring on Today. It's on two lines now.
+- **Exercise pictures beside the exercise's name,** where the app's demonstration goes, with how many there are. One tap opens
+  them, also with every set done and in a past workout (they were hidden there). The demonstration is a tap away in the
+  picture's view. An exercise with neither has a camera button there to add one.
 
 ## Tracked /get links (website only)
 - `getaltiro.app/get?instagram`, `?tiktok`, `?message`, `?flyer` (any word works): the visit is counted in HeyCatch before

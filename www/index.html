@@ -1258,15 +1258,17 @@ html{touch-action:manipulation;}
 #moveDemoOverlay{z-index:92;}
 #picsOverlay{z-index:93;}
 #picViewOverlay{z-index:94;background:#0b0b0c;flex-direction:column;align-items:stretch;color:#fff;touch-action:auto;}
-.ex-pics{display:flex;gap:8px;margin:4px 0 12px;}
-.ex-pics:empty,.exercise-log-row.set-complete:not(.open) .ex-pics{display:none;}
+.ex-spot{display:contents;}
 .pic-thumb{position:relative;display:flex;align-items:center;justify-content:center;flex:0 1 84px;min-width:0;width:84px;height:63px;padding:0;border:1px solid var(--hover-border);border-radius:10px;background:var(--well);overflow:hidden;cursor:pointer;color:var(--text-3);font-family:var(--font-body);font-size:calc(11px * var(--fs, 1));line-height:1.25;text-align:center;}
 .pic-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
 .pic-thumb img:not([src]){visibility:hidden;}
 .pic-thumb.add{flex-direction:column;gap:3px;border:1.5px dashed var(--hover-border);background:none;color:var(--text-2);padding:0 4px;}
 .pic-thumb.add svg{width:16px;height:16px;}
 .pic-thumb.failed{border-color:var(--accent);}
-.ex-demo-btn.pic-thumb{flex:none;width:60px;height:50px;}
+.ex-spot .pic-thumb{flex:none;width:60px;height:50px;align-self:flex-start;}
+.ex-spot .pic-thumb.add svg{width:20px;height:20px;}
+.ex-spot .pic-thumb b{position:absolute;right:3px;bottom:3px;min-width:16px;padding:0 4px;border-radius:8px;background:rgba(0,0,0,.72);color:#fff;font-family:var(--font-mono);font-size:calc(10px * min(var(--fs, 1), 1.2));font-weight:600;line-height:16px;text-align:center;}
+.exercise-log-name .ex-spot .pic-thumb{width:54px;height:45px;margin-right:10px;align-self:center;}
 .pic-row{display:flex;align-items:center;gap:12px;margin-top:14px;}
 .pic-row .pic-thumb{flex:none;width:104px;height:78px;border-radius:12px;}
 .pic-row-main{flex:1;min-width:0;}
@@ -1289,6 +1291,7 @@ html{touch-action:manipulation;}
 .pv-label{min-height:1.4em;padding:14px 24px 0;text-align:center;font-size:calc(18px * var(--fs, 1));font-weight:600;line-height:1.35;overflow-wrap:anywhere;}
 .pv-foot{display:flex;flex-direction:column;align-items:center;gap:12px;padding:14px 16px calc(18px + var(--sab));}
 .pv-thumbs{display:flex;gap:10px;}
+.pv-acts{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 24px;}
 .pv-thumbs .pic-thumb{border:2px solid #3a3a3e;background:#1c1c1e;}
 .pv-thumbs .pic-thumb[aria-current="true"]{border-color:var(--accent);}
 .pv-foot .btn-text{color:#d5d5d9;font-size:calc(14px * var(--fs, 1));padding:8px;}
@@ -3764,7 +3767,7 @@ a.install-nudge-add{text-decoration:none;}
     <div class="pv-top"><span id="pvCount"></span><button class="iconbtn" id="closePicView" type="button" data-i18n-aria="picDone"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M5 5l10 10M15 5L5 15"/></svg></button></div>
     <div class="pv-track" id="pvTrack"></div>
     <div class="pv-label" id="pvLabel" aria-live="polite"></div>
-    <div class="pv-foot"><div class="pv-thumbs" id="pvThumbs"></div><button class="btn-text" type="button" id="pvEdit" data-i18n="picEdit"></button></div>
+    <div class="pv-foot"><div class="pv-thumbs" id="pvThumbs"></div><div class="pv-acts"><button class="btn-text" type="button" id="pvDemo" data-i18n="picDemo"></button><button class="btn-text" type="button" id="pvEdit" data-i18n="picEdit"></button></div></div>
   </div>
 
   <div class="sheet-overlay" id="weatherOverlay" hidden>
@@ -5741,7 +5744,7 @@ const STR = {
     picAdd: "Add picture", picTake: "Take a photo", picChoose: "Choose a picture", picCount: "{n} of {max} pictures", picLabel: "Label", picLabelN: "Label of picture {n}",
     picPh1: "Setup", picPh2: "Finish", picPh3: "Anything else", picDone: "Done", picSaving: "Saving…", picFailed: "Not saved yet.", picRetry: "Try again",
     picBad: "That file couldn't be opened. Try another picture.", picFull: "Only the first ones fit: up to {max} pictures for each exercise.", picRemoved: "Picture removed", picRemove: "Remove picture {n}", picRemoveFailed: "Couldn't remove it. Check your connection and try again.",
-    picOpen: "{name}: see picture {n}", picOf: "{n} of {total}", picEdit: "Edit pictures", picMissing: "Couldn't load", picLabelFailed: "The label wasn't saved. Check your connection and try again.",
+    picOpen: "{name}: see picture {n}", picOf: "{n} of {total}", picEdit: "Edit pictures", picDemo: "See how it's done", picMissing: "Couldn't load", picLabelFailed: "The label wasn't saved. Check your connection and try again.",
     quickAddBtn: "Add set", quickReps: "reps", quickNone: "Not done yet today", quickSet1: "1 set", quickSetN: "{n} sets", quickTotal: "{sets} · {reps} reps today", quickFewer: "Fewer reps", quickMore: "More reps", quickHide: "Hide {name} from Today",
     quickAdded: "{name}: set {n} added, {what}", quickUndone: "Set taken off", quickHidden: "Hidden. It's back once you do it again.",
     workoutDeletedToast: "Workout deleted", workoutDeletedNamedToast: "{name} deleted",
@@ -6806,7 +6809,7 @@ const STR = {
     picAdd: "Añadir foto", picTake: "Tomar una foto", picChoose: "Elegir una foto", picCount: "{n} de {max} fotos", picLabel: "Etiqueta", picLabelN: "Etiqueta de la foto {n}",
     picPh1: "Posición inicial", picPh2: "Final", picPh3: "Algo más", picDone: "Listo", picSaving: "Guardando…", picFailed: "Aún no se guardó.", picRetry: "Reintentar",
     picBad: "No se pudo abrir ese archivo. Prueba con otra foto.", picFull: "Solo caben las primeras: hasta {max} fotos por ejercicio.", picRemoved: "Foto quitada", picRemove: "Quitar la foto {n}", picRemoveFailed: "No se pudo quitar. Revisa tu conexión e inténtalo de nuevo.",
-    picOpen: "{name}: ver la foto {n}", picOf: "{n} de {total}", picEdit: "Editar fotos", picMissing: "No cargó", picLabelFailed: "La etiqueta no se guardó. Revisa tu conexión e inténtalo de nuevo.",
+    picOpen: "{name}: ver la foto {n}", picOf: "{n} de {total}", picEdit: "Editar fotos", picDemo: "Ver cómo se hace", picMissing: "No cargó", picLabelFailed: "La etiqueta no se guardó. Revisa tu conexión e inténtalo de nuevo.",
     quickAddBtn: "Añadir serie", quickReps: "reps", quickNone: "Hoy todavía no", quickSet1: "1 serie", quickSetN: "{n} series", quickTotal: "{sets} · {reps} reps hoy", quickFewer: "Menos reps", quickMore: "Más reps", quickHide: "Ocultar {name} de Hoy",
     quickAdded: "{name}: serie {n} añadida, {what}", quickUndone: "Serie quitada", quickHidden: "Oculto. Vuelve cuando lo hagas otra vez.",
     workoutDeletedToast: "Entrenamiento eliminado", workoutDeletedNamedToast: "{name}: eliminado",
@@ -13632,7 +13635,7 @@ function openLogPerformanceFor(logTarget, mode){
         : canAdd && ex.fromPlan && logExMore && logExMore.key===ex.key ? exMorePanelHtml(ex) : '';
       // The header: the lift's name with its sets beside it (or under it when they don't fit), and Sets − + ⋯
       // on the right -- dropping to a line of their own when there's no room, so nothing runs off a phone.
-      const headHtml = `<div class="exercise-log-name"><div class="ex-head-l">${picking ? delBoxHtml(ex) : dragHtml + exerciseDemoBtn(ex.key, ex.name)}<div class="ex-head-t">${ssTagHtml(ssLab)}${escapeHtml(ex.name)} <span class="ex-rx">${fmtExercisePrescription(shownEx)}</span></div></div>${picking ? '' : `<div class="ex-head-r">${stepperHtml}${moreHtml}</div>`}</div>`;
+      const headHtml = `<div class="exercise-log-name"><div class="ex-head-l">${picking ? delBoxHtml(ex) : dragHtml + exSpotHtml(ex.key, ex.name, canAdd || fixing)}<div class="ex-head-t">${ssTagHtml(ssLab)}${escapeHtml(ex.name)} <span class="ex-rx">${fmtExercisePrescription(shownEx)}</span></div></div>${picking ? '' : `<div class="ex-head-r">${stepperHtml}${moreHtml}</div>`}</div>`;
       // (No weight box on a stretch or a breathing exercise -- unless it was done with one.)
       const noWeight = !takesWeight(ex) && !(draftEx && draftEx.sets.some(x=> Number(x.weight) > 0)) && !(loggedSets || lastSets || []).some(x=> Number(x.weight) > 0);
       // Each set gets its own weight/reps pair -- a real set is rarely identical to the last (a
@@ -13660,7 +13663,6 @@ function openLogPerformanceFor(logTarget, mode){
         ${headHtml}
         ${picking ? '' : morePanel}
         ${renameBox}
-        ${picking ? '' : exPicsBoxHtml(ex.key, ex.name)}
         <div class="set-log-head${ex.hold ? ' hold' : ''}" aria-hidden="true">${noWeight ? '' : `<span data-wu="${escapeHtml(weightHead(ex))}">${escapeHtml(weightHead(ex).replace('{u}', state.weightUnit))}</span>`}<span>${escapeHtml(STR[state.lang][ex.hold ? 'logHoldHead' : 'logRepsHead'])}</span>${ex.hold ? '<span class="hh-go"></span>' : ''}<span></span></div>
         <div class="set-rows">${setRows}</div>
       </div>`;
@@ -16808,7 +16810,7 @@ function renderWorkoutPreview(){
       // (A pyramid's steps go under the whole row, not squeezed in beside Change.)
       const extras = `${ex.pyramid ? pyramidLadderHtml(ex) : ''}${note}${keepLiftBtnHtml(ex, r)}`;
       const row = `${link}<div class="wp-ex${wpSs[i] ? ' ss-member' : ''}${ex.pyramid ? ' has-below' : ''}${dragHtml ? ' has-drag' : ''}" data-idx="${i}" data-key="${escapeHtml(ex.key)}">
-          ${dragHtml}${exerciseDemoBtn(ex.key, ex.name) || ownPicBtn(ex.key, ex.name)}
+          ${dragHtml}${exSpotHtml(ex.key, ex.name)}
           <div class="wp-ex-main">
             <div class="wp-ex-name">${ssTagHtml(wpSs[i])}${escapeHtml(ex.name)}${removeHtml}</div>
             ${rx}
@@ -27585,20 +27587,20 @@ function picThumbHtml(p, n, name, attr){
   const L = STR[state.lang];
   return `<button type="button" class="pic-thumb${p.state==='failed' ? ' failed' : ''}" ${attr || 'data-pic-open'}="${escapeHtml(p.id)}" aria-label="${escapeHtml(L.picOpen.replace('{n}', n).replace('{name}', ()=> name) + (p.label ? `, ${p.label}` : ''))}"><img data-pic="${escapeHtml(p.id)}" alt=""><span hidden>${escapeHtml(L.picMissing)}</span></button>`;
 }
-// Under the exercise's name while it's done: its pictures, and a place for one more. (None: nothing -- they're added from its ⋯.)
-function exPicsInner(key, name){
+// Beside the exercise's name, always there: the user's own first picture (with how many there are; a tap opens them),
+// else the app's demonstration -- or, for an exercise with neither, a place to add one.
+function exSpotInner(key, name, add){
   const pics = exPicsOn ? picsOf(key) : [];
-  return !pics.length ? '' : pics.map((p, i)=> picThumbHtml(p, i+1, name)).join('') + (pics.length<PICS_MAX ? `<button type="button" class="pic-thumb add" data-pics-edit>${ICONS.plus}<span>${escapeHtml(STR[state.lang].picAdd)}</span></button>` : '');
+  if(pics.length) return picThumbHtml(pics[0], 1, name).replace('</button>', pics.length>1 ? `<b aria-hidden="true">${pics.length}</b></button>` : '</button>');
+  return exerciseDemoBtn(key, name) || (exPicsOn && add ? `<button type="button" class="pic-thumb add" data-pics-edit aria-label="${escapeHtml(`${name}: ${STR[state.lang].picAdd}`)}">${ICONS.photo}</button>` : '');
 }
-function exPicsBoxHtml(key, name){ return `<div class="ex-pics" data-expics="${escapeHtml(key)}" data-name="${escapeHtml(name)}">${exPicsInner(key, name)}</div>`; }
-// On the workout's page, for an exercise with no demonstration of the app's: the first one, where that would be.
-function ownPicBtn(key, name){
-  const p = exPicsOn && picsOf(key)[0];
-  if(p) setTimeout(()=> loadPicImgs(document.getElementById('wpExerciseList')), 0);
-  return p ? picThumbHtml(p, 1, name).replace('class="pic-thumb', `data-expic-of="${escapeHtml(key)}" data-name="${escapeHtml(name)}" class="ex-demo-btn pic-thumb`) : '';
+function exSpotHtml(key, name, add){
+  if(exPicsOn && picsOf(key).length) setTimeout(()=> loadPicImgs(document), 0);
+  return `<span class="ex-spot" data-expics="${escapeHtml(key)}" data-name="${escapeHtml(name)}"${add ? ' data-add' : ''}>${exSpotInner(key, name, add)}</span>`;
 }
 function drawExPics(){
-  document.querySelectorAll('[data-expics]').forEach(box=>{ box.innerHTML = exPicsInner(box.getAttribute('data-expics'), box.getAttribute('data-name')); loadPicImgs(box); });
+  document.querySelectorAll('[data-expics]').forEach(box=>{ box.innerHTML = exSpotInner(box.getAttribute('data-expics'), box.getAttribute('data-name'), box.hasAttribute('data-add')); loadPicImgs(box); });
+  mvKick();
   if(picsFor && !document.getElementById('picsOverlay').hidden) renderPics();
 }
 
@@ -27781,6 +27783,7 @@ function openPicView(id, key, name){
   o.hidden = false;
   loadPicImgs(o);
   document.getElementById('pvEdit').hidden = !!picsFor;
+  document.getElementById('pvDemo').hidden = !!picsFor || !hasHowTo(key); // (the picture took the demonstration's place)
   pvShow(i);
   track.scrollLeft = i * track.clientWidth;
 }
@@ -27801,6 +27804,7 @@ document.getElementById('pvThumbs').addEventListener('click', e=>{
   const i = pvList.ids.indexOf(b.getAttribute('data-pv-go'));
   pvShow(i); t.scrollLeft = i * t.clientWidth;
 });
+document.getElementById('pvDemo').addEventListener('click', ()=>{ const v = pvList; closePicView(); if(v) openMoveDemo(v.key); });
 document.getElementById('pvEdit').addEventListener('click', ()=>{ const v = pvList; closePicView(); if(v) openPics(v.key, v.name); });
 document.addEventListener('keydown', e=>{
   if(!pvList) return;
@@ -27812,7 +27816,7 @@ document.addEventListener('click', e=>{
   const b = e.target.closest && e.target.closest('[data-pic-open],[data-pics-edit]');
   if(!b) return;
   e.stopPropagation();
-  const box = b.closest('[data-expics]') || b.closest('[data-expic-of]'), key = box ? box.getAttribute('data-expics') || box.getAttribute('data-expic-of') : picsFor && picsFor.key, name = box ? box.getAttribute('data-name') : picsFor && picsFor.name;
+  const box = b.closest('[data-expics]'), key = box ? box.getAttribute('data-expics') : picsFor && picsFor.key, name = box ? box.getAttribute('data-name') : picsFor && picsFor.name;
   if(key==null) return;
   if(b.hasAttribute('data-pics-edit')) openPics(key, name); else openPicView(b.getAttribute('data-pic-open'), key, name);
 }, true);

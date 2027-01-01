@@ -117,6 +117,7 @@ async function openApp(kept, lang, backend = makeBackend()){
   app = await openApp(kept, null, app.backend); doc = app.doc;
   check('Closed with the X: opening the app stays on Home', !app.sheetOpen() && !doc.getElementById('screen-home').hidden);
   check('...with Resume workout and its clock', /^Resume workout · \d+:\d\d$/.test(doc.getElementById('recordLabel').textContent.replace(/\s+/g, ' ').trim()) && JSON.parse(app.kept().altiro_workout_start).at===at, doc.getElementById('recordLabel').textContent);
+  check('...its card still shows the sets that were logged', /2 x 12 · 95 lb/.test(app.home('Arms').textContent), app.home('Arms').textContent);
   doc.getElementById('recordBtn').click();
   await wait(950);
   check('Resume opens it', app.sheetOpen() && !!app.box('Hammer Curl'));

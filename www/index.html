@@ -285,6 +285,8 @@ p.sub{font-family:var(--font-body);font-size:calc(13.5px * var(--fs, 1));line-he
 /* ---------- top bar ---------- */
 .topbar{display:flex;align-items:center;gap:10px;padding:18px 20px 0;min-height:34px;}
 .iconbtn{width:30px;height:30px;display:flex;align-items:center;justify-content:center;background:var(--well);border:1px solid var(--border);border-radius:50%;color:var(--text-2);cursor:pointer;flex-shrink:0;}
+/* (Each has a display of its own, which would show it while it's hidden: see tests/test_hidden_stays_hidden.js.) */
+#homeAvatar[hidden],#deleteAccountBtn[hidden],#appHandoffOpen[hidden],#appHandoffPlay[hidden],#gpsActRow[hidden]{display:none !important;}
 .iconbtn:hover{color:var(--text);border-color:var(--hover-border);}
 .iconbtn:disabled{opacity:0.35;cursor:default;}
 .iconbtn:disabled:hover{color:var(--text-2);border-color:var(--border);}
@@ -544,7 +546,7 @@ textarea.text-input{height:auto;min-height:64px;padding:10px 12px;resize:vertica
 .th-ring svg{width:100%;height:100%;transform:rotate(-90deg);}
 .th-ring-label{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;}
 .th-ring-label b{font-family:var(--font-mono);font-size:calc(17px * var(--fs, 1));font-weight:600;color:var(--text);}
-.th-ring-label span{font-family:var(--font-mono);font-size:calc(8.5px * min(var(--fs, 1), 1.1));letter-spacing:0.08em;text-transform:uppercase;color:var(--text-3);margin-top:2px;}
+.th-ring-label span{font-family:var(--font-mono);font-size:calc(8.5px * min(var(--fs, 1), 1.1));letter-spacing:0.04em;line-height:1;text-transform:uppercase;text-align:center;width:42px;color:var(--text-3);margin-top:1px;}
 .th-start{position:relative;display:flex;align-items:center;justify-content:center;gap:9px;width:100%;height:50px;margin-top:14px;border:none;border-radius:var(--r-pill);
   background:linear-gradient(135deg,var(--accent-hover),var(--accent));color:var(--on-accent);font-family:var(--font-display);font-weight:700;font-size:calc(14px * var(--fs, 1));letter-spacing:0.04em;text-transform:uppercase;cursor:pointer;box-shadow:0 6px 18px var(--accent-shadow);-webkit-tap-highlight-color:transparent;}
 .th-start:hover{background:linear-gradient(135deg,var(--accent-bright),var(--accent-hover));}
@@ -29677,7 +29679,7 @@ function openAppHandoff(user){
   const webFirst = ()=>{ web.className = 'btn btn-primary sheet-apply'; web.textContent = L.appHandoffWebMain; web.style.margin = '12px 0 0'; };
   const phone = isAndroid() || /iPhone|iPad|iPod/.test(navigator.userAgent || '') || (navigator.maxTouchPoints || 0) > 1;
   miss.hidden = true;
-  document.getElementById('appHandoffPlay').hidden = !isAndroid();
+  document.getElementById('appHandoffPlay').hidden = !phone; // (the App Store on an iPhone)
   if(!phone){
     open.hidden = true;
     document.getElementById('appHandoffBody').textContent = L.appHandoffBodyDesktop;

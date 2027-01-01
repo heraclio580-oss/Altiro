@@ -212,6 +212,9 @@ Everything from here to "Small phones, Spanish and large text" goes in these two
   in if it's started again. Badges already earned stay.
 - **The × on a workout means "not now":** opening the app again stays on Today, with Resume workout and its clock. It still
   opens by itself if the app closed in the middle of it.
+- **Fixed:** the Run, walk, hike and ride buttons stayed on the screen after a GPS run started (they did nothing by then), "Delete
+  account" showed with nobody signed in, and "Open Altiro" showed on a computer.
+- **Fixed:** "This week" ran over the edge of the week's ring on Today. It's on two lines now.
 
 ## Tracked /get links (website only)
 - `getaltiro.app/get?instagram`, `?tiktok`, `?message`, `?flyer` (any word works): the visit is counted in HeyCatch before

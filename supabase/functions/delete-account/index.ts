@@ -27,7 +27,7 @@ const CORS = {
 export type Db = {
   userIdFromJwt(jwt: string): Promise<string | null>;
   stravaAccessToken(userId: string): Promise<string | null>;
-  // Their own pictures of exercises: the files (their rows go with the account).
+  // Their own pictures, of exercises and of themselves: the files (their rows go with the account).
   deletePictures(userId: string): Promise<void>;
   deleteUser(userId: string): Promise<void>;
 };
@@ -80,18 +80,20 @@ function supabaseDb(): Db {
       return data?.access_token ?? null;
     },
     async deletePictures(userId) {
-      const files = admin.storage.from("exercise-pictures");
-      for (let round = 0; round < 20; round++) {
-        const { data, error } = await files.list(userId, { limit: 100 });
-        if (error) {
-          if (/not found/i.test(error.message || "")) return; // (no pictures on this project yet)
-          throw error;
+      for (const bucket of ["exercise-pictures", "profile-pictures"]) {
+        const files = admin.storage.from(bucket);
+        for (let round = 0; ; round++) {
+          if (round >= 20) throw new Error("pictures left");
+          const { data, error } = await files.list(userId, { limit: 100 });
+          if (error) {
+            if (/not found/i.test(error.message || "")) break; // (not on this project yet)
+            throw error;
+          }
+          if (!data || !data.length) break;
+          const gone = await files.remove(data.map((f) => `${userId}/${f.name}`));
+          if (gone.error) throw gone.error;
         }
-        if (!data || !data.length) return;
-        const gone = await files.remove(data.map((f) => `${userId}/${f.name}`));
-        if (gone.error) throw gone.error;
       }
-      throw new Error("pictures left");
     },
     async deleteUser(userId) {
       const { error } = await admin.auth.admin.deleteUser(userId);

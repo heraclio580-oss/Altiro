@@ -187,6 +187,10 @@ Everything from here to "Small phones, Spanish and large text" goes in these two
   - A strength workout planned by name alone can take exercises while it's done, each with its own sets.
   - Added weight and bands count toward volume and lift progress; an assisted machine's help never does.
 - **Fixed: a grey box behind the logo** on see-through share cards, on some phones.
+- **A profile picture:** in Settings (tap the circle): take or choose one, move and zoom it, change or remove it. Once there
+  is one, it's in the corner of Today too and opens Settings. Only the user sees it.
+  - **To turn it on:** deploy the `delete-account` function again, then run `supabase/profile-picture.sql`. Nothing about it
+    shows until the script has run. Same camera permission and store privacy answers as exercise pictures.
 - **Your own pictures of an exercise:** up to three each (the setup, the finish), with a label. They show under the exercise
   every time it's done, and as big as the screen with a tap. Added from the exercise's ⋯ -> Pictures. Only the user sees them.
   - **Before it's published:** deploy the `delete-account` function, then run `supabase/exercise-pictures.sql`. Nothing about

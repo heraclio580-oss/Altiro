@@ -2426,6 +2426,36 @@ a.install-nudge-add{text-decoration:none;}
 /* ---------- settings tab ---------- */
 .profile-card{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--border);border-radius:var(--r-lg);padding:14px;}
 .profile-avatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--accent-hover),var(--accent));display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-weight:700;font-size:calc(17px * var(--fs, 1));color:var(--on-accent);flex-shrink:0;}
+.profile-pic-btn{position:relative;flex:none;border:0;padding:0;background:none;cursor:pointer;border-radius:50%;}
+.profile-pic-btn:disabled{cursor:default;}
+.profile-pic-btn:disabled .pp-cam{display:none;}
+.profile-pic-btn .profile-avatar{width:56px;height:56px;font-size:calc(21px * var(--fs, 1));}
+.pp-cam{position:absolute;right:-7px;bottom:-6px;width:23px;height:23px;border-radius:50%;background:var(--card);border:1px solid var(--hover-border);color:var(--text);display:flex;align-items:center;justify-content:center;}
+.pp-cam svg{width:13px;height:13px;}
+.profile-avatar.has-pic,.home-avatar.has-pic{color:transparent;background-color:var(--well);background-size:cover;background-position:center;}
+.pp-big{width:112px;height:112px;margin:14px auto 4px;font-size:calc(42px * var(--fs, 1));}
+#profilePicOverlay{z-index:93;}
+#profilePicOverlay .btn{margin-top:12px;}
+#profilePicOverlay .btn svg{width:16px;height:16px;flex:none;}
+#ppRemove{display:block;margin:14px auto 0;padding:6px 10px;}
+#ppRemove[hidden],#ppTake[hidden]{display:none;}
+#profileCropOverlay{z-index:94;background:#0b0b0c;flex-direction:column;align-items:stretch;color:#fff;}
+.pp-head{padding:calc(18px + var(--sat)) 20px 14px;text-align:center;font-weight:600;font-size:calc(17px * var(--fs, 1));}
+.pp-stage{position:relative;flex:1;min-height:0;overflow:hidden;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;display:flex;align-items:center;justify-content:center;container-type:size;}
+.pp-stage img{position:absolute;left:50%;top:50%;max-width:none;transform-origin:0 0;pointer-events:none;}
+.pp-circle{position:relative;width:300px;width:min(80cqw,92cqh,320px);aspect-ratio:1;border-radius:50%;border:2px solid #fff;box-sizing:border-box;box-shadow:0 0 0 2000px rgba(8,8,10,.62);pointer-events:none;}
+.pp-foot{padding:16px 20px calc(20px + var(--sab));}
+.pp-hint{margin:0 0 12px;text-align:center;color:#b9b9be;font-size:calc(14px * var(--fs, 1));}
+.pp-hint.bad{color:#ff8a80;}
+.pp-zoom{display:flex;align-items:center;gap:12px;margin:0 4px 16px;color:#b9b9be;font-size:22px;line-height:1;}
+.pp-zoom input{flex:1;min-width:0;height:30px;margin:0;-webkit-appearance:none;appearance:none;background:linear-gradient(90deg,var(--accent) var(--at, 0%),#3a3a3e var(--at, 0%)) center/100% 4px no-repeat;cursor:pointer;}
+.pp-zoom input::-webkit-slider-runnable-track{height:30px;background:none;}
+.pp-zoom input::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:3px;border:0;border-radius:50%;background:#fff;}
+.pp-zoom input::-moz-range-track{background:none;}
+.pp-zoom input::-moz-range-thumb{width:24px;height:24px;border:0;border-radius:50%;background:#fff;}
+.pp-btns{display:flex;gap:12px;}
+.pp-btns .btn{flex:1;padding-left:8px;padding-right:8px;}
+.pp-btns .btn-ghost{color:#fff;border-color:#4a4a4e;background:none;}
 .profile-card-info{flex:1;min-width:0;}
 .profile-name{font-family:var(--font-body);font-weight:600;font-size:calc(14px * var(--fs, 1));color:var(--text);}
 .profile-email{font-size:calc(12px * var(--fs, 1));color:var(--text-3);margin-top:2px;}
@@ -2907,6 +2937,7 @@ a.install-nudge-add{text-decoration:none;}
         <div class="head-btns">
           <button class="iconbtn" id="homeTheme" type="button"></button>
           <button class="iconbtn" data-open-adjust title="Adjust plan"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M13.5 3a3.5 3.5 0 0 0-4.6 4.2L3 13.1V17h3.9l5.9-5.9A3.5 3.5 0 0 0 17 6.5l-2.6 2.6-2-2L15 4.4"/></svg></button>
+          <button class="iconbtn home-avatar" id="homeAvatar" type="button" data-go="settings" hidden></button>
         </div>
       </div>
       <div class="chip-strip">
@@ -3078,7 +3109,7 @@ a.install-nudge-add{text-decoration:none;}
     <div class="topbar"><span class="label" data-i18n="navSettings"></span></div>
     <div class="pad" style="padding-top:18px;">
       <div class="profile-card">
-        <div class="profile-avatar" id="profileAvatar"></div>
+        <button class="profile-pic-btn" id="profilePicBtn" type="button" disabled><span class="profile-avatar" id="profileAvatar"></span><span class="pp-cam"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6h3.6l1.2-2h5.4l1.2 2h3.6v10h-15z"/><circle cx="10" cy="10.8" r="2.9"/></svg></span></button>
         <div class="profile-card-info">
           <div class="profile-name" id="profileName"></div>
           <div class="profile-email" id="profileEmail"></div>
@@ -3694,6 +3725,33 @@ a.install-nudge-add{text-decoration:none;}
       <div id="picsBody"></div>
       <input type="file" id="picFile" accept="image/*" multiple hidden>
       <input type="file" id="picCamera" accept="image/*" capture="environment" hidden>
+    </div>
+  </div>
+  <!-- The profile picture: take or choose one, then cut it to the circle. -->
+  <div class="sheet-overlay" id="profilePicOverlay" hidden>
+    <div class="sheet-panel">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <span class="label" data-i18n="ppTitle"></span>
+        <button class="iconbtn" id="closeProfilePic" type="button" data-i18n-aria="picDone"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M5 5l10 10M15 5L5 15"/></svg></button>
+      </div>
+      <div class="profile-avatar pp-big" id="ppBig" aria-hidden="true"></div>
+      <p class="fb-sub" style="text-align:center;margin:8px 0;" data-i18n="ppSub"></p>
+      <p class="fb-sub" id="ppNote" role="status" style="text-align:center;margin:8px 0;color:var(--accent-hover);" hidden></p>
+      <button class="btn btn-ghost" id="ppTake" type="button"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6h3.6l1.2-2h5.4l1.2 2h3.6v10h-15z"/><circle cx="10" cy="10.8" r="2.9"/></svg><span data-i18n="picTake"></span></button>
+      <button class="btn btn-ghost" id="ppChoose" type="button"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg><span data-i18n="picChoose"></span></button>
+      <button class="btn-text" id="ppRemove" type="button" data-i18n="ppRemove" hidden></button>
+      <input type="file" id="ppFile" accept="image/*" hidden>
+      <input type="file" id="ppCamera" accept="image/*" capture="user" hidden>
+    </div>
+  </div>
+  <div class="sheet-overlay" id="profileCropOverlay" role="dialog" aria-modal="true" aria-labelledby="ppMoveTitle" hidden>
+    <div class="pp-head" id="ppMoveTitle" data-i18n="ppMove"></div>
+    <div class="pp-stage" id="ppStage" tabindex="0" role="group" aria-labelledby="ppMoveTitle" aria-describedby="ppHint"><img id="ppImg" alt="" draggable="false"><div class="pp-circle" id="ppCircle"></div></div>
+    <div class="pp-foot">
+      <p class="pp-hint" id="ppHint" role="status"></p>
+      <div class="pp-zoom"><span aria-hidden="true">−</span><input type="range" id="ppZoom" min="1" max="4" step="0.01" value="1" data-i18n-aria="ppZoom"><span aria-hidden="true">+</span></div>
+      <div class="pp-btns"><button class="btn btn-ghost" id="closeProfileCrop" type="button" data-i18n="ppCancel"></button><button class="btn btn-primary" id="ppSave" type="button" data-i18n="ppSave"></button></div>
     </div>
   </div>
   <div class="sheet-overlay" id="picViewOverlay" role="dialog" aria-modal="true" hidden>
@@ -5667,6 +5725,8 @@ const STR = {
     deleteWorkoutSub: "{name} will be removed from {day}.",
     deleteWorkoutSubDone: "{name} will be removed from {day}, along with what you logged for it. This can't be undone.",
     deleteWorkoutBtn: "Delete workout", deleteNamedBtn: "Delete {name}", deleteWhichBtn: "Delete a workout…", deleteWhichQ: "Which workout?",
+    ppTitle: "Profile picture", ppSub: "Only you can see it.", ppChange: "Change your profile picture", ppRemove: "Remove picture", ppRemoved: "Picture removed", ppRemoveFailed: "Couldn't remove it. Check your connection and try again.",
+    ppMove: "Move and zoom", ppHint: "Drag to move. Pinch to zoom.", ppHintMouse: "Drag to move. Use the slider to zoom.", ppZoom: "Zoom", ppCancel: "Cancel", ppSave: "Save", ppSaved: "Profile picture saved", ppSaveFailed: "Couldn't save it. Check your connection and try again.", ppHome: "Your profile and settings",
     picsTitle: "Your pictures", picsSub: "They show every time you do this exercise. Only you can see them.", picsMenu: "Pictures",
     picAdd: "Add picture", picTake: "Take a photo", picChoose: "Choose a picture", picCount: "{n} of {max} pictures", picLabel: "Label", picLabelN: "Label of picture {n}",
     picPh1: "Setup", picPh2: "Finish", picPh3: "Anything else", picDone: "Done", picSaving: "Saving…", picFailed: "Not saved yet.", picRetry: "Try again",
@@ -6120,7 +6180,7 @@ const STR = {
     signOutToast: "Signed out",
     deleteAccountBtn: "Delete account",
     deleteAccountTitle: "Delete Account",
-    deleteAccountWhat: "This deletes your Altiro account and everything in it: your plan, workouts and history, classes, lifts and records, exercise pictures, reminders, and your Strava connection.",
+    deleteAccountWhat: "This deletes your Altiro account and everything in it: your plan, workouts and history, classes, lifts and records, pictures, reminders, and your Strava connection.",
     deleteAccountForever: "It can't be undone. You can make a new account any time, but it starts from scratch.",
     deleteAccountWord: "DELETE",
     deleteAccountTypeLabel: "Type {word} to confirm",
@@ -6730,6 +6790,8 @@ const STR = {
     deleteWorkoutSub: "{name} se quitará del {day}.",
     deleteWorkoutSubDone: "{name} se quitará del {day}, junto con lo que registraste. No se puede deshacer.",
     deleteWorkoutBtn: "Eliminar entrenamiento", deleteNamedBtn: "Eliminar {name}", deleteWhichBtn: "Eliminar un entrenamiento…", deleteWhichQ: "¿Cuál?",
+    ppTitle: "Foto de perfil", ppSub: "Solo tú la ves.", ppChange: "Cambiar tu foto de perfil", ppRemove: "Quitar foto", ppRemoved: "Foto quitada", ppRemoveFailed: "No se pudo quitar. Revisa tu conexión e inténtalo de nuevo.",
+    ppMove: "Mueve y acerca", ppHint: "Arrastra para mover. Pellizca para acercar.", ppHintMouse: "Arrastra para mover. Usa la barra para acercar.", ppZoom: "Acercar", ppCancel: "Cancelar", ppSave: "Guardar", ppSaved: "Foto de perfil guardada", ppSaveFailed: "No se pudo guardar. Revisa tu conexión e inténtalo de nuevo.", ppHome: "Tu perfil y ajustes",
     picsTitle: "Tus fotos", picsSub: "Aparecen cada vez que hagas este ejercicio. Solo tú las ves.", picsMenu: "Fotos",
     picAdd: "Añadir foto", picTake: "Tomar una foto", picChoose: "Elegir una foto", picCount: "{n} de {max} fotos", picLabel: "Etiqueta", picLabelN: "Etiqueta de la foto {n}",
     picPh1: "Posición inicial", picPh2: "Final", picPh3: "Algo más", picDone: "Listo", picSaving: "Guardando…", picFailed: "Aún no se guardó.", picRetry: "Reintentar",
@@ -7183,7 +7245,7 @@ const STR = {
     signOutToast: "Sesión cerrada",
     deleteAccountBtn: "Eliminar cuenta",
     deleteAccountTitle: "Eliminar cuenta",
-    deleteAccountWhat: "Esto elimina tu cuenta de Altiro y todo lo que contiene: tu plan, entrenamientos e historial, clases, levantamientos y récords, fotos de ejercicios, recordatorios y tu conexión con Strava.",
+    deleteAccountWhat: "Esto elimina tu cuenta de Altiro y todo lo que contiene: tu plan, entrenamientos e historial, clases, levantamientos y récords, fotos, recordatorios y tu conexión con Strava.",
     deleteAccountForever: "No se puede deshacer. Puedes crear una cuenta nueva cuando quieras, pero empieza desde cero.",
     deleteAccountWord: "ELIMINAR",
     deleteAccountTypeLabel: "Escribe {word} para confirmar",
@@ -11725,6 +11787,8 @@ function closeAllOverlays(){
   if(!document.getElementById('moveDemoOverlay').hidden) closeMoveDemo();
   closePicView();
   closePics();
+  closeProfileCrop();
+  closeProfilePic();
   closeWelcomeSheet();
   closeColorSheet();
 }
@@ -11766,6 +11830,7 @@ function resetToWelcome(){
   state.lang = lang; state.theme = theme; state.accent = accent;
   forgetProStatus();
   forgetExPics();
+  forgetProfilePic();
   strava = {connected:false, athleteName:'', status:'idle', lastSyncAt:0, spotsOpen:true};
   signedInLoad = null;
   resetBadgeChecks();
@@ -19776,6 +19841,7 @@ function renderSettings(){
   document.getElementById('profileAvatar').textContent = shownName.charAt(0).toUpperCase();
   document.getElementById('profileName').textContent = shownName;
   document.getElementById('profileEmail').textContent = state.userEmail || STR[state.lang].profileNotSignedIn;
+  renderProfilePic();
   renderReminderSettings();
   renderInstallUI();
   renderClassBoxes();
@@ -24394,6 +24460,7 @@ async function refreshFromCloud(){
     takeProfile(data);
     takeWorkoutData(work);
     loadExPics(); // (on its own: nothing waits for pictures)
+    loadProfilePic();
     await Promise.all([loadPRsFromCloud(), loadBodyWeightsFromCloud()]);
     applyLang();
     refreshViews();
@@ -26278,6 +26345,7 @@ function enterSignedIn(user){
       && made > 0 && Date.now() - made < 7*86400000;
     if(needsSetup && pendingOAuth) Object.assign(state, pendingOAuth);
     loadExPics();
+    loadProfilePic();
     await Promise.all([loadWorkoutDataFromCloud(), loadPRsFromCloud(), loadBodyWeightsFromCloud()]);
     healWeightUnits();
     await loadReminderSettings();
@@ -27417,7 +27485,7 @@ async function picBlob(p){
   if(p.blob) return p.blob;
   const kept = await picStore('get', p.path);
   if(kept) return kept;
-  const { data, error } = await sb.storage.from(PICS_BUCKET).download(p.path);
+  const { data, error } = await sb.storage.from(p.bucket || PICS_BUCKET).download(p.path);
   if(error || !data) throw error || new Error('no file');
   picStore('put', p.path, data);
   return data;
@@ -27702,6 +27770,193 @@ document.addEventListener('click', e=>{
   if(key==null) return;
   if(b.hasAttribute('data-pics-edit')) openPics(key, name); else openPicView(b.getAttribute('data-pic-open'), key, name);
 }, true);
+
+/* ---------------- the profile picture ---------------- */
+// One each, in place of the letter in Settings, and in the corner of Today. Only the user sees it: a private folder in
+// the storage, and where it is in their profile (supabase/profile-picture.sql; until that's there, nothing shows).
+const PP_BUCKET = 'profile-pictures', PP_KEPT = 'altiro_profile_pic', PP_SIDE = 512, PP_ZOOM = 4;
+let profilePic = {on: false, path: null, url: null}, ppBusy = false;
+const ppItem = path=> ({path, bucket: PP_BUCKET});
+function renderProfilePic(){
+  const L = STR[state.lang], av = document.getElementById('profileAvatar'), btn = document.getElementById('profilePicBtn'), home = document.getElementById('homeAvatar'), url = profilePic.on && profilePic.url;
+  [av, home, document.getElementById('ppBig')].forEach(el=>{ el.classList.toggle('has-pic', !!url); el.style.backgroundImage = url ? `url("${url}")` : ''; });
+  btn.disabled = !profilePic.on;
+  btn.setAttribute('aria-label', L.ppChange);
+  home.hidden = !url;
+  home.setAttribute('aria-label', L.ppHome);
+  document.getElementById('ppBig').textContent = av.textContent;
+  document.getElementById('ppRemove').hidden = !(profilePic.on && profilePic.path);
+}
+async function setProfilePic(path){
+  const uid = state.userId;
+  profilePic = {on: true, path: path || null, url: path && path===profilePic.path ? profilePic.url : null};
+  try{ localStorage.setItem(PP_KEPT, JSON.stringify({user: uid, path: profilePic.path})); }catch(e){}
+  if(path && !profilePic.url){
+    const url = await picUrl(ppItem(path));
+    if(state.userId!==uid || profilePic.path!==path) return;
+    profilePic.url = url;
+  }
+  renderProfilePic();
+}
+function forgetProfilePic(){
+  profilePic = {on: false, path: null, url: null};
+  try{ localStorage.removeItem(PP_KEPT); }catch(e){}
+  renderProfilePic();
+}
+async function loadProfilePic(){
+  const uid = state.userId;
+  if(!uid || !sb.storage || ppBusy) return;
+  let kept = null;
+  try{ kept = JSON.parse(localStorage.getItem(PP_KEPT) || 'null'); }catch(e){}
+  if(kept && kept.user!==uid){ forgetProfilePic(); kept = null; }
+  if(kept && !profilePic.on) setProfilePic(kept.path);
+  try{
+    const res = await sb.from('profiles').select('picture').eq('id', uid).maybeSingle();
+    if(state.userId!==uid || ppBusy) return;
+    if(res.error ? saveUnreachable(res) : false) return; // (not reached: what was kept on this device)
+    if(res.error || (res.data && !('picture' in res.data))){ forgetProfilePic(); return; } // (not in the database yet)
+    await setProfilePic(res.data && res.data.picture);
+  }catch(e){ /* (not reached) */ }
+}
+async function putProfilePicture(uid, path){
+  const r = await sb.from('profiles').update({picture: path, updated_at: new Date().toISOString()}).eq('id', uid).select('id').maybeSingle();
+  if(r.error || !r.data) throw r.error || new Error('no profile');
+}
+// The new file, then the profile says so, then the old file goes: at any point that fails, the old picture is still there.
+async function saveProfilePic(blob){
+  const uid = state.userId, old = profilePic.path, path = `${uid}/${newRowId()}.jpg`, files = sb.storage.from(PP_BUCKET);
+  ppBusy = true;
+  try{
+    // (Ones left behind by a save that didn't finish.)
+    const there = await files.list(uid);
+    const left = ((there && there.data) || []).map(f=> `${uid}/${f.name}`).filter(p=> p!==old);
+    if(left.length) await files.remove(left);
+    const up = await files.upload(path, blob, {contentType: 'image/jpeg', upsert: false});
+    if(up.error) throw up.error;
+    await putProfilePicture(uid, path);
+    if(state.userId!==uid) return;
+    picStore('put', path, blob);
+    picLoads.set(path, Promise.resolve(URL.createObjectURL(blob)));
+    await setProfilePic(path);
+    if(old){ files.remove([old]).catch(()=>{}); picStore('delete', old); }
+  } finally { ppBusy = false; }
+}
+async function removeProfilePic(){
+  const L = STR[state.lang], uid = state.userId, old = profilePic.path;
+  if(!old || ppBusy) return;
+  ppBusy = true;
+  const blob = await picBlob(ppItem(old)).catch(()=> null); // (for Undo)
+  try{
+    await putProfilePicture(uid, null);
+    if(state.userId!==uid) return;
+    await setProfilePic(null);
+    closeProfilePic();
+    const gone = Promise.resolve(sb.storage.from(PP_BUCKET).remove([old])).catch(()=>{});
+    picStore('delete', old); picLoads.delete(old);
+    if(blob) showToastWithUndo(L.ppRemoved, ()=>{ if(state.userId===uid) gone.then(()=> saveProfilePic(blob)).catch(()=> showToast(L.ppSaveFailed)); });
+    else showToast(L.ppRemoved);
+  }catch(e){ showToast(L.ppRemoveFailed); }
+  finally{ ppBusy = false; }
+}
+function openProfilePic(note){
+  const phone = isNativeShell() || !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches), n = document.getElementById('ppNote');
+  document.getElementById('ppTake').hidden = !phone;
+  n.textContent = note || ''; n.hidden = !note;
+  renderProfilePic();
+  document.getElementById('profilePicOverlay').hidden = false;
+}
+function closeProfilePic(){ document.getElementById('profilePicOverlay').hidden = true; }
+document.getElementById('profilePicBtn').addEventListener('click', ()=> openProfilePic());
+document.getElementById('closeProfilePic').addEventListener('click', closeProfilePic);
+document.getElementById('profilePicOverlay').addEventListener('click', e=>{ if(e.target.id==='profilePicOverlay') closeProfilePic(); });
+document.getElementById('ppRemove').addEventListener('click', removeProfilePic);
+[['ppTake', 'ppCamera'], ['ppChoose', 'ppFile']].forEach(([b, f])=>{
+  const file = document.getElementById(f);
+  document.getElementById(b).addEventListener('click', ()=>{ file.value = ''; file.click(); });
+  file.addEventListener('change', ()=>{ if(file.files[0]) openProfileCrop(file.files[0]); });
+});
+
+// ---- cutting it to the circle: drag, pinch or the slider ----
+let crop = null; // {img, url, w, h, zoom (1: it just fills the circle), x, y: the picture's point in the middle of the circle}
+function openProfileCrop(file){
+  const url = URL.createObjectURL(file), img = new Image();
+  img.onerror = ()=>{ URL.revokeObjectURL(url); openProfilePic(STR[state.lang].picBad); };
+  img.onload = ()=>{
+    closeProfileCrop();
+    const w = img.naturalWidth, h = img.naturalHeight;
+    crop = {img, url, w, h, zoom: 1, x: w/2, y: h/2};
+    document.getElementById('ppImg').src = url;
+    document.getElementById('ppZoom').value = 1;
+    cropSay('');
+    document.getElementById('ppSave').disabled = false;
+    document.getElementById('profileCropOverlay').hidden = false;
+    drawCrop();
+  };
+  img.src = url;
+}
+function closeProfileCrop(){
+  document.getElementById('profileCropOverlay').hidden = true;
+  if(crop) URL.revokeObjectURL(crop.url);
+  crop = null;
+}
+function cropSay(note){
+  const L = STR[state.lang], el = document.getElementById('ppHint');
+  el.textContent = note || L[window.matchMedia && window.matchMedia('(pointer: fine)').matches ? 'ppHintMouse' : 'ppHint'];
+  el.classList.toggle('bad', note===L.ppSaveFailed);
+}
+const cropCircle = ()=> document.getElementById('ppCircle').offsetWidth || 300;
+const cropScale = ()=> cropCircle() / Math.min(crop.w, crop.h) * crop.zoom; // (screen px for each of the picture's)
+function drawCrop(){
+  if(!crop) return;
+  crop.zoom = Math.max(1, Math.min(PP_ZOOM, crop.zoom));
+  const half = Math.min(crop.w, crop.h) / crop.zoom / 2, k = cropScale(), im = document.getElementById('ppImg');
+  crop.x = Math.max(half, Math.min(crop.w-half, crop.x)); crop.y = Math.max(half, Math.min(crop.h-half, crop.y)); // (always full)
+  im.style.width = crop.w*k + 'px'; im.style.height = crop.h*k + 'px';
+  im.style.transform = `translate(${-crop.x*k}px, ${-crop.y*k}px)`;
+  const z = document.getElementById('ppZoom');
+  z.value = crop.zoom; z.style.setProperty('--at', (crop.zoom-1)/(PP_ZOOM-1)*100 + '%');
+}
+(function(){
+  const stage = document.getElementById('ppStage'), on = new Map();
+  const mid = ()=>{ const p = [...on.values()]; return {x: p.reduce((a, b)=> a+b.x, 0)/p.length, y: p.reduce((a, b)=> a+b.y, 0)/p.length, gap: p.length>1 ? Math.hypot(p[0].x-p[1].x, p[0].y-p[1].y) : 0}; };
+  stage.addEventListener('pointerdown', e=>{ if(!crop) return; on.set(e.pointerId, {x: e.clientX, y: e.clientY}); try{ stage.setPointerCapture(e.pointerId); }catch(err){} });
+  stage.addEventListener('pointermove', e=>{
+    if(!crop || !on.has(e.pointerId)) return;
+    const was = mid();
+    on.set(e.pointerId, {x: e.clientX, y: e.clientY});
+    const now = mid(), k = cropScale();
+    crop.x -= (now.x-was.x)/k; crop.y -= (now.y-was.y)/k;
+    if(was.gap && now.gap) crop.zoom *= now.gap/was.gap;
+    drawCrop();
+  });
+  ['pointerup', 'pointercancel'].forEach(t=> stage.addEventListener(t, e=> on.delete(e.pointerId)));
+  stage.addEventListener('wheel', e=>{ if(!crop) return; e.preventDefault(); crop.zoom *= Math.exp(-e.deltaY/400); drawCrop(); }, {passive: false});
+  stage.addEventListener('keydown', e=>{
+    const d = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]}[e.key];
+    if(!crop || !d) return;
+    e.preventDefault(); crop.x += d[0]*12/cropScale(); crop.y += d[1]*12/cropScale(); drawCrop();
+  });
+  document.getElementById('ppZoom').addEventListener('input', e=>{ if(crop){ crop.zoom = +e.target.value; drawCrop(); } });
+  window.addEventListener('resize', drawCrop);
+})();
+document.getElementById('closeProfileCrop').addEventListener('click', ()=>{ if(!ppBusy) closeProfileCrop(); });
+document.getElementById('ppSave').addEventListener('click', async ()=>{
+  if(!crop || ppBusy) return;
+  const L = STR[state.lang], btn = document.getElementById('ppSave'), mine = crop, side = Math.min(crop.w, crop.h) / crop.zoom;
+  btn.disabled = true; cropSay(L.picSaving);
+  try{
+    const c = document.createElement('canvas'); c.width = c.height = PP_SIDE;
+    const g = c.getContext('2d');
+    g.fillStyle = '#fff'; g.fillRect(0, 0, PP_SIDE, PP_SIDE);
+    g.drawImage(mine.img, mine.x-side/2, mine.y-side/2, side, side, 0, 0, PP_SIDE, PP_SIDE);
+    const blob = await new Promise((res, rej)=> c.toBlob(b=> b ? res(b) : rej(new Error('no picture')), 'image/jpeg', 0.86));
+    await saveProfilePic(blob);
+    if(crop!==mine) return;
+    closeProfileCrop(); closeProfilePic();
+    showToast(L.ppSaved);
+  }catch(e){ if(crop===mine) cropSay(L.ppSaveFailed); }
+  btn.disabled = false;
+});
 
 /* ---------------- how-it-works tutorial ---------------- */
 // A swipeable tour of the app: swipe or use Back/Next, or tap a dot to jump.

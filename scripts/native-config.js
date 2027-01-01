@@ -35,7 +35,7 @@ if(fs.existsSync(plist)){
   const TEXT_KEYS = {
     NSPhotoLibraryAddUsageDescription: 'Altiro saves your workout cards to Photos so you can share them.',
     NSPhotoLibraryUsageDescription: 'Altiro saves your workout cards to Photos so you can share them.',
-    NSCameraUsageDescription: 'Altiro uses the camera when you take a picture of an exercise, to remember how it is set up.',
+    NSCameraUsageDescription: 'Altiro uses the camera when you take a picture of an exercise, or your profile picture.',
     NSLocationWhenInUseUsageDescription: 'Altiro uses your location to map and measure your runs, and for your local weather.',
     NSLocationAlwaysAndWhenInUseUsageDescription: 'Altiro keeps tracking a run you started while your phone is locked, so the whole run is measured.',
     NSHealthShareUsageDescription: 'Altiro reads your workouts and steps from Apple Health, so runs from your watch count toward your plan.',

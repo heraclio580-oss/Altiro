@@ -187,6 +187,8 @@ Everything from here to "Small phones, Spanish and large text" goes in these two
   - A strength workout planned by name alone can take exercises while it's done, each with its own sets.
   - Added weight and bands count toward volume and lift progress; an assisted machine's help never does.
 - **Fixed: a grey box behind the logo** on see-through share cards, on some phones.
+- **Asking for a new confirmation link** no longer just says "Sent": an address that's already confirmed gets no email, so it says to
+  sign in if nothing comes.
 - **Add set:** push-ups, or any bodyweight move, done through the day: a box on Today adds a set in one tap, with the last
   set's reps (and added weight), into the day's one workout of it. It shows the day's sets and reps, and has Undo.
   - Shown for the moves of the day's short bodyweight workouts (one to three moves of the user's own), and the next days

@@ -87,7 +87,7 @@ const PENDING = {email:'new@example.com', at: Date.now()-5*60*1000, fields:{goal
   d1.getElementById('checkEmailDoneBtn').click(); await wait(50);
   check('"I confirmed it" before confirming: says to tap the link first', d1.getElementById('checkEmailMsg').textContent==='Not confirmed yet. Tap the link in the email first, then come back here.', d1.getElementById('checkEmailMsg').textContent);
   d1.getElementById('checkEmailResendBtn').click(); await wait(40);
-  check('...a new link is sent on request', b1.db.calls.some(c=> c[0]==='resend' && c[1].email.toLowerCase()==='runner@example.com') && d1.getElementById('checkEmailMsg').textContent==='Sent. Check your email for the new link.', JSON.stringify(b1.db.calls.filter(c=>c[0]==='resend')) + ' / ' + d1.getElementById('checkEmailMsg').textContent);
+  check('...a new link is sent on request', b1.db.calls.some(c=> c[0]==='resend' && c[1].email.toLowerCase()==='runner@example.com') && /a new link is on its way.*already be confirmed: tap “I confirmed it, continue”/.test(d1.getElementById('checkEmailMsg').textContent), JSON.stringify(b1.db.calls.filter(c=>c[0]==='resend')) + ' / ' + d1.getElementById('checkEmailMsg').textContent);
   d1.getElementById('checkEmailChangeBtn').click(); await wait(20);
   check('"Wrong email? Change it": back to the form, to create the account again', d1.getElementById('checkEmailPanel').hidden && !d1.getElementById('authForm').hidden && d1.getElementById('emailSignupBtn').textContent==='Create Account');
 
@@ -149,7 +149,8 @@ const PENDING = {email:'new@example.com', at: Date.now()-5*60*1000, fields:{goal
   d4.getElementById('resendConfirmBtn').click(); await wait(40);
   const resend = b4.db.calls.find(c=>c[0]==='resend');
   check('...which sends a fresh link back to this site', resend && resend[1].type==='signup' && resend[1].email==='new@example.com' && resend[1].options.emailRedirectTo==='https://example.com/Altiro/', resend && JSON.stringify(resend[1]));
-  check('...and says so', d4.getElementById('authError').textContent==='Sent. Check your email for the new link.', d4.getElementById('authError').textContent);
+  check('...with no empty button under it', dom4.window.getComputedStyle(d4.getElementById('authMsgFix')).display==='none');
+  check('...and says so', /a new link is on its way.*already be confirmed: sign in with your password/.test(d4.getElementById('authError').textContent), d4.getElementById('authError').textContent);
 
   // ---- signing in before confirming ----
   const b5 = makeBackend({unconfirmed:true});

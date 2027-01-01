@@ -557,7 +557,7 @@ textarea.text-input{height:auto;min-height:64px;padding:10px 12px;resize:vertica
 .th-start.done:hover{background:var(--ok-bg);}
 #resendConfirmBtn[hidden]{display:none;}
 .auth-msg{display:flex;gap:9px;margin-top:10px;padding:12px 13px;border-radius:var(--r-md);background:var(--well);border:1px solid var(--accent);font-size:calc(14px * var(--fs, 1));line-height:1.45;color:var(--text);}
-.auth-msg[hidden],.auth-msg [hidden]{display:none;}
+.auth-msg[hidden],.auth-msg [hidden],.auth-msg .am-fix[hidden]{display:none;}
 .auth-msg>svg{width:18px;height:18px;flex-shrink:0;margin-top:1px;color:var(--accent-hover);}
 .auth-msg.ok{border-color:var(--ok-border);}
 .auth-msg.ok>svg{color:var(--ok-icon);}
@@ -2292,7 +2292,7 @@ a.install-nudge-add{text-decoration:none;}
 .check-email[hidden],#authForm[hidden]{display:none;}
 .check-email .ce-title{font-weight:700;color:var(--text);font-size:calc(17px * var(--fs, 1));}
 .check-email .ce-text{margin:8px 0 6px;color:var(--text-2);line-height:1.5;}
-.check-email .ce-text b{color:var(--text);word-break:break-all;}
+.check-email .ce-text b{color:var(--text);overflow-wrap:anywhere;}
 .share-day-btn{display:block;width:calc(100% - 40px);margin:16px 20px 0;}
 .share-day-btn[hidden]{display:none;}
 .share-day-chips{margin-top:8px;}
@@ -2790,7 +2790,7 @@ a.install-nudge-add{text-decoration:none;}
         <button class="btn btn-primary" id="checkEmailDoneBtn" type="button" style="margin-top:16px;" data-i18n="checkEmailDoneBtn"></button>
         <button class="btn-text" id="checkEmailResendBtn" type="button" style="margin-top:12px;width:100%;text-align:center;" data-i18n="resendConfirmBtn"></button>
         <button class="btn-text" id="checkEmailChangeBtn" type="button" style="margin-top:4px;width:100%;text-align:center;" data-i18n="checkEmailChangeBtn"></button>
-        <div class="footer-note" id="checkEmailMsg" role="status" style="margin-top:10px;"></div>
+        <div class="footer-note" id="checkEmailMsg" role="status" style="margin-top:10px;font-size:calc(13px * var(--fs, 1));line-height:1.45;"></div>
       </div>
       <div id="authForm">
       <div id="authProviders" style="margin-top:28px;">
@@ -5452,7 +5452,8 @@ const STR = {
     checkEmailNotYet: "Not confirmed yet. Tap the link in the email first, then come back here.",
     checkEmailChangeBtn: "Wrong email? Change it",
     resendConfirmBtn: "Send a new confirmation link",
-    resendSentMsg: "Sent. Check your email for the new link.",
+    resendSentMsg: "If your email still needs confirming, a new link is on its way. Nothing after a few minutes? It may already be confirmed: sign in with your password.",
+    resendSentPanelMsg: "If your email still needs confirming, a new link is on its way. Nothing after a few minutes? It may already be confirmed: tap “I confirmed it, continue”.",
     eyebrowGoal: "Goal",
     goalHeadline: "What are you working toward?",
     goalSub: "This shapes your plan — nothing here is locked in.",
@@ -6509,7 +6510,8 @@ const STR = {
     checkEmailNotYet: "Aún no está confirmado. Toca primero el enlace del correo y vuelve aquí.",
     checkEmailChangeBtn: "¿Correo equivocado? Cámbialo",
     resendConfirmBtn: "Enviar un nuevo enlace de confirmación",
-    resendSentMsg: "Enviado. Revisa tu correo para ver el nuevo enlace.",
+    resendSentMsg: "Si tu correo aún no está confirmado, te llegará un enlace nuevo. ¿Nada en unos minutos? Puede que ya esté confirmado: inicia sesión con tu contraseña.",
+    resendSentPanelMsg: "Si tu correo aún no está confirmado, te llegará un enlace nuevo. ¿Nada en unos minutos? Puede que ya esté confirmado: toca “Ya lo confirmé, continuar”.",
     eyebrowGoal: "Objetivo",
     goalHeadline: "¿Cuál es tu objetivo?",
     goalSub: "Esto da forma a tu plan — nada aquí es definitivo.",
@@ -23666,7 +23668,8 @@ document.getElementById('checkEmailResendBtn').addEventListener('click', async f
   try{
     const { error } = await sb.auth.resend({ type: 'signup', email: p.email, options: { emailRedirectTo: authRedirectUrl() } });
     if(error) throw error;
-    msg.style.color = 'var(--ok-icon)'; msg.textContent = STR[state.lang].resendSentMsg;
+    // (Supabase sends nothing, and says nothing, for an address that's already confirmed.)
+    msg.style.color = 'var(--ok-icon)'; msg.textContent = STR[state.lang].resendSentPanelMsg;
   }catch(err){ msg.style.color = 'var(--accent)'; msg.textContent = authErrorText(err); }
   finally{ this.disabled = false; }
 });

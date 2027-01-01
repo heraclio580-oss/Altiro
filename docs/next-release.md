@@ -221,6 +221,8 @@ Everything from here to "Small phones, Spanish and large text" goes in these two
 - **Another workout done instead of the planned one:** the day is done on Today, Plan and Calendar, and counts in the week's ring, like it
   already did in the streak. The planned workout says "Not done" and can still be moved. "Missed" is only for a day with nothing
   done. Today's planned workout stays open until the day ends.
+- **Any set can be taken off or corrected:** the "Add set" box on Today lists today's sets, each with its number to change and an ×;
+  in the workout sheet every set has an × (before, − only took the last one). Both with Undo.
 
 ## Tracked /get links (website only)
 - `getaltiro.app/get?instagram`, `?tiktok`, `?message`, `?flyer` (any word works): the visit is counted in HeyCatch before

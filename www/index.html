@@ -816,6 +816,12 @@ textarea.text-input{height:auto;min-height:64px;padding:10px 12px;resize:vertica
 .set-log-row .set-log-num{display:none;}
 .set-log-row .text-input{flex:1;min-width:0;height:48px;font-size:calc(19px * var(--fs, 1));font-weight:600;}
 /* Which box is which: the weight unit, then reps. */
+.set-x{display:none;flex:0 0 32px;height:46px;margin-left:-8px;margin-right:-6px;padding:0;border:none;background:none;color:var(--text-3);align-items:center;justify-content:center;cursor:pointer;}
+.set-x svg{width:13px;height:13px;}
+.set-x:hover{color:var(--text);}
+.many-sets .set-x{display:flex;}
+.many-sets .set-log-head{padding-left:26px;}
+.del-picking .set-x{visibility:hidden;}
 .set-log-head{display:flex;gap:8px;margin:0 0 3px;font-family:var(--font-mono);font-size:calc(10px * var(--fs, 1));letter-spacing:0.08em;text-transform:uppercase;color:var(--text-3);}
 .set-log-head span{flex:1;min-width:0;padding-left:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .set-log-head span:last-child{flex:0 0 46px;padding:0;}
@@ -1836,6 +1842,14 @@ a.install-nudge-add{text-decoration:none;}
 .qa-num{display:flex;flex-direction:column;align-items:center;width:58px;font-family:var(--font-mono);font-size:calc(10px * var(--fs, 1));color:var(--text-3);text-align:center;}
 .qa-num input{width:100%;padding:3px 0;border:none;border-bottom:1px dashed var(--hover-border);border-radius:0;background:none;color:var(--text);font-family:var(--font-display);font-weight:700;font-size:calc(20px * var(--fs, 1));text-align:center;-moz-appearance:textfield;}
 .qa-num input::-webkit-inner-spin-button,.qa-num input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0;}
+.qa-sets-t{margin:12px 0 6px;font-size:calc(11.5px * var(--fs, 1));color:var(--text-3);}
+.qa-sets{display:flex;flex-wrap:wrap;gap:8px;}
+.qa-set{display:inline-flex;align-items:center;min-height:42px;border:1px solid var(--hover-border);border-radius:999px;background:var(--card);padding-left:8px;}
+.qa-set input{width:calc(40px * var(--fs, 1));height:40px;padding:0;border:none;background:none;color:var(--text);font-family:var(--font-mono);font-size:calc(16px * var(--fs, 1));font-weight:600;text-align:center;-moz-appearance:textfield;appearance:textfield;}
+.qa-set input::-webkit-inner-spin-button,.qa-set input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0;}
+.qa-set i{font-style:normal;font-family:var(--font-mono);font-size:calc(11px * var(--fs, 1));color:var(--text-3);white-space:nowrap;}
+.qa-set button{width:40px;height:42px;display:flex;align-items:center;justify-content:center;border:none;background:none;color:var(--text-3);cursor:pointer;padding:0;}
+.qa-set button svg{width:12px;height:12px;}
 .qa-go{flex:1 1 112px;min-height:44px;padding:8px 12px;white-space:nowrap;}
 .qa-go svg{width:15px;height:15px;flex-shrink:0;}
 .card-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
@@ -5067,6 +5081,7 @@ const HOLD_STOP = '<svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="tru
 function holdSetRowHtml(i, weight, hold, noWeight){
   const L = STR[state.lang];
   return `<div class="set-log-row hold-row" data-set-idx="${i}" data-stage="">
+    <button type="button" class="set-x" data-set-x aria-label="${escapeHtml(L.removeSetN.replace('{n}', i+1))}">${ICONS.close}</button>
     <span class="set-log-num">${i+1}</span>
     ${noWeight ? `<input type="hidden" data-field="weight" data-set-idx="${i}" value="">` : `<input autocomplete="off" type="number" inputmode="decimal" class="text-input" data-field="weight" data-set-idx="${i}" placeholder="${escapeHtml(state.weightUnit)}" value="${escapeHtml(String(weight ?? ''))}">`}
     <input type="text" inputmode="numeric" class="text-input" data-field="hold" data-clock data-set-idx="${i}" autocomplete="off" placeholder="0:30" aria-label="${escapeHtml(L.logHoldHead)}" value="${escapeHtml(String(hold ?? ''))}">
@@ -5745,7 +5760,7 @@ const STR = {
     picPh1: "Setup", picPh2: "Finish", picPh3: "Anything else", picDone: "Done", picSaving: "Saving…", picFailed: "Not saved yet.", picRetry: "Try again",
     picBad: "That file couldn't be opened. Try another picture.", picFull: "Only the first ones fit: up to {max} pictures for each exercise.", picRemoved: "Picture removed", picRemove: "Remove picture {n}", picRemoveFailed: "Couldn't remove it. Check your connection and try again.",
     picOpen: "{name}: see picture {n}", picOf: "{n} of {total}", picEdit: "Edit pictures", picDemo: "See how it's done", picMissing: "Couldn't load", picLabelFailed: "The label wasn't saved. Check your connection and try again.",
-    quickAddBtn: "Add set", quickReps: "reps", quickNone: "Not done yet today", quickSet1: "1 set", quickSetN: "{n} sets", quickTotal: "{sets} · {reps} reps today", quickFewer: "Fewer reps", quickMore: "More reps", quickHide: "Hide {name} from Today",
+    quickAddBtn: "Add set", quickReps: "reps", quickNone: "Not done yet today", quickSets: "Today's sets · tap a number to change it", quickSet1: "1 set", quickSetN: "{n} sets", quickTotal: "{sets} · {reps} reps today", quickFewer: "Fewer reps", quickMore: "More reps", quickHide: "Hide {name} from Today",
     quickAdded: "{name}: set {n} added, {what}", quickUndone: "Set taken off", quickHidden: "Hidden. It's back once you do it again.",
     workoutDeletedToast: "Workout deleted", workoutDeletedNamedToast: "{name} deleted",
     repeatClearLabel: "Clear the weeks ahead",
@@ -6350,7 +6365,7 @@ const STR = {
     exEveryWorkoutBtn: "Change it for every workout instead",
     exRemovedToast: "{name} removed from today's workout",
     exDelBtn: "Delete exercises",
-    setStepLabel: "Sets", addSetTitle: "Add a set", removeSetTitle: "Remove a set",
+    setStepLabel: "Sets", addSetTitle: "Add a set", removeSetTitle: "Remove a set", removeSetN: "Remove set {n}", setRemoved: "Set {n} removed", setChanged: "Set {n} is now {r} reps", setUndone: "Undone", setLastOne: "An exercise needs at least one set.",
     holdWord: "hold", logHoldHead: "Hold", holdShort: "{n} holds · best {t}", holdStart: "Start the hold", holdStop: "Stop the hold", holdNewBest: "New best", holdBestsLabel: "Longest holds",
     exModeLabel: "Reps or hold", exModeReps: "Reps", exModeHold: "Hold", exHoldTargetLabel: "Target hold (optional)",
     exDelHint: "Tap the exercises you want to delete.",
@@ -6810,7 +6825,7 @@ const STR = {
     picPh1: "Posición inicial", picPh2: "Final", picPh3: "Algo más", picDone: "Listo", picSaving: "Guardando…", picFailed: "Aún no se guardó.", picRetry: "Reintentar",
     picBad: "No se pudo abrir ese archivo. Prueba con otra foto.", picFull: "Solo caben las primeras: hasta {max} fotos por ejercicio.", picRemoved: "Foto quitada", picRemove: "Quitar la foto {n}", picRemoveFailed: "No se pudo quitar. Revisa tu conexión e inténtalo de nuevo.",
     picOpen: "{name}: ver la foto {n}", picOf: "{n} de {total}", picEdit: "Editar fotos", picDemo: "Ver cómo se hace", picMissing: "No cargó", picLabelFailed: "La etiqueta no se guardó. Revisa tu conexión e inténtalo de nuevo.",
-    quickAddBtn: "Añadir serie", quickReps: "reps", quickNone: "Hoy todavía no", quickSet1: "1 serie", quickSetN: "{n} series", quickTotal: "{sets} · {reps} reps hoy", quickFewer: "Menos reps", quickMore: "Más reps", quickHide: "Ocultar {name} de Hoy",
+    quickAddBtn: "Añadir serie", quickReps: "reps", quickNone: "Hoy todavía no", quickSets: "Series de hoy · toca para cambiar", quickSet1: "1 serie", quickSetN: "{n} series", quickTotal: "{sets} · {reps} reps hoy", quickFewer: "Menos reps", quickMore: "Más reps", quickHide: "Ocultar {name} de Hoy",
     quickAdded: "{name}: serie {n} añadida, {what}", quickUndone: "Serie quitada", quickHidden: "Oculto. Vuelve cuando lo hagas otra vez.",
     workoutDeletedToast: "Entrenamiento eliminado", workoutDeletedNamedToast: "{name}: eliminado",
     repeatClearLabel: "Borrar las semanas siguientes",
@@ -7415,7 +7430,7 @@ const STR = {
     exEveryWorkoutBtn: "Cambiarlo en todos los entrenamientos",
     exRemovedToast: "{name} quitado del entrenamiento de hoy",
     exDelBtn: "Eliminar ejercicios",
-    setStepLabel: "Series", addSetTitle: "Añadir una serie", removeSetTitle: "Quitar una serie",
+    setStepLabel: "Series", addSetTitle: "Añadir una serie", removeSetTitle: "Quitar una serie", removeSetN: "Quitar la serie {n}", setRemoved: "Serie {n} quitada", setChanged: "La serie {n} ahora tiene {r} reps", setUndone: "Deshecho", setLastOne: "Un ejercicio necesita al menos una serie.",
     holdWord: "isométrico", logHoldHead: "Tiempo", holdShort: "{n} isométricos · mejor {t}", holdStart: "Empezar el isométrico", holdStop: "Parar el isométrico", holdNewBest: "Nueva mejor marca", holdBestsLabel: "Isométricos más largos",
     exModeLabel: "Repeticiones o isométrico", exModeReps: "Reps", exModeHold: "Isométrico", exHoldTargetLabel: "Tiempo objetivo (opcional)",
     exDelHint: "Toca los ejercicios que quieres eliminar.",
@@ -12431,6 +12446,7 @@ function quickAdds(){
   const nameOf = e=> EXERCISES[e.key] ? exerciseDisplayName(e.key) : e.name || e.key;
   quickWorkoutsOn(today).forEach(w=> quickMovesOf(w.perf).forEach(e=>{
     const k = liftNameKey(e.key), q = by[k] || (by[k] = {key: e.key, name: nameOf(e), sets: 0, reps: 0}), sets = setsDone(e), x = sets[sets.length-1];
+    (q.list = q.list || []).push(...sets.map((y, i)=> ({t: w.t, title: w.title, i, weight: Number(y.weight) || 0, reps: Number(y.reps) || 0})));
     Object.assign(q, {title: w.title, into: w.t, last: {weight: Number(x.weight) || 0, reps: Number(x.reps) || 10}, sets: q.sets + sets.length, reps: q.reps + sets.reduce((n, y)=> n + (Number(y.reps) || 0), 0)});
   }));
   const now = Object.values(by), often = {};
@@ -12445,22 +12461,26 @@ function quickAdds(){
   }
   return now.concat(Object.keys(often).filter(k=> often[k].times>=2 && !(hidden[k] >= often[k].day)).map(k=> often[k])).slice(0, QUICK_MAX);
 }
+function quickTotalText(q){
+  const L = STR[state.lang], sets = q.sets===1 ? L.quickSet1 : L.quickSetN.replace('{n}', q.sets);
+  return q.sets ? L.quickTotal.replace('{sets}', sets).replace('{reps}', q.reps) : L.quickNone;
+}
 function quickAddHtml(q){
   const L = STR[state.lang], n = quickReps[liftNameKey(q.key)] || q.last.reps, wt = q.last.weight > 0 ? moveWeightText(q, `${q.last.weight} ${state.weightUnit}`) : '';
-  const sets = q.sets===1 ? L.quickSet1 : L.quickSetN.replace('{n}', q.sets);
   return `<div class="quick-add${q.sets ? '' : ' can-hide'}" data-quick="${escapeHtml(q.key)}">
-      <div class="qa-top"><b>${escapeHtml(q.name)}</b><span${q.sets ? ' class="on"' : ''}>${q.sets ? L.quickTotal.replace('{sets}', sets).replace('{reps}', q.reps) : L.quickNone}</span></div>
+      <div class="qa-top"><b>${escapeHtml(q.name)}</b><span${q.sets ? ' class="on"' : ''}>${quickTotalText(q)}</span></div>
       ${q.sets ? '' : `<button class="qa-hide" type="button" data-quick-hide aria-label="${escapeHtml(L.quickHide.replace('{name}', ()=> q.name))}">${ICONS.close}</button>`}
       <div class="qa-row"><div class="qa-step">
         <button class="set-stepper-btn" type="button" data-quick-step="-1" aria-label="${escapeHtml(L.quickFewer)}">−</button>
         <label class="qa-num"><input type="number" inputmode="numeric" min="1" max="999" autocomplete="off" value="${n}" aria-label="${escapeHtml(`${q.name}: ${L.logRepsHead}`)}"><span>${L.quickReps}${wt ? `<br>${escapeHtml(wt)}` : ''}</span></label>
         <button class="set-stepper-btn" type="button" data-quick-step="1" aria-label="${escapeHtml(L.quickMore)}">+</button></div>
         <button class="btn btn-primary qa-go" type="button" data-quick-go>${ICONS.plus}${L.quickAddBtn}</button></div>
+      ${q.sets ? `<div class="qa-sets-t">${escapeHtml(L.quickSets)}</div><div class="qa-sets">${q.list.map((x, i)=> `<span class="qa-set"><input type="number" inputmode="numeric" min="1" max="999" autocomplete="off" enterkeyhint="done" data-quick-set="${i}" value="${x.reps}" aria-label="${escapeHtml(`${q.name}, ${L.wpSetN.replace('{n}', i+1)}: ${L.logRepsHead}`)}">${x.weight > 0 ? `<i>${escapeHtml(moveWeightText(q, `${x.weight} ${state.weightUnit}`))}</i>` : ''}<button type="button" data-quick-del="${i}" aria-label="${escapeHtml(L.removeSetN.replace('{n}', i+1))}">${ICONS.close}</button></span>`).join('')}</div>` : ''}
     </div>`;
 }
 function wireQuickAdds(){
   document.querySelectorAll('#sessionCard .quick-add').forEach(box=>{
-    const key = box.getAttribute('data-quick'), k = liftNameKey(key), input = box.querySelector('input');
+    const key = box.getAttribute('data-quick'), k = liftNameKey(key), input = box.querySelector('.qa-num input');
     const read = ()=> Math.min(999, Math.max(0, Math.round(parseFloat(input.value) || 0)));
     // (In the card's own tap area: a tap here is only for the box.)
     box.addEventListener('click', e=> e.stopPropagation());
@@ -12469,12 +12489,71 @@ function wireQuickAdds(){
     input.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); input.blur(); } });
     box.querySelectorAll('[data-quick-step]').forEach(b=> b.addEventListener('click', ()=>{ input.value = quickReps[k] = Math.min(999, Math.max(1, read() + Number(b.getAttribute('data-quick-step')))); }));
     box.querySelector('[data-quick-go]').addEventListener('click', ()=> addQuickSet(key, read()));
+    box.querySelectorAll('[data-quick-set]').forEach(x=>{
+      x.addEventListener('focus', ()=> x.select());
+      x.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); x.blur(); } });
+      x.addEventListener('change', ()=>{
+        const n = Math.min(999, Math.max(0, Math.round(parseFloat(x.value) || 0)));
+        if(n) changeQuickSet(key, Number(x.getAttribute('data-quick-set')), n); else x.value = x.defaultValue;
+      });
+    });
+    box.querySelectorAll('[data-quick-del]').forEach(b=> b.addEventListener('click', ()=> changeQuickSet(key, Number(b.getAttribute('data-quick-del')), 0)));
     const hide = box.querySelector('[data-quick-hide]');
     if(hide) hide.addEventListener('click', ()=>{
       try{ localStorage.setItem(QUICK_HIDE_KEY, JSON.stringify({...quickHidden(), [k]: dateKey(new Date(TODAY_DATE.getFullYear(), TODAY_DATE.getMonth(), TODAY_DATE.getDate()-1))})); }catch(e){}
       refreshViews();
       showToast(STR[state.lang].quickHidden);
     });
+  });
+}
+// One of today's sets corrected: its reps, or taken off (reps 0). The last one left taken off: the workout isn't done
+// any more -- it goes if "Add set" made it, otherwise it's there to do again.
+function changeQuickSet(key, at, reps){
+  const q = quickAdds().find(x=> sameLift(x.key, key)), x = q && q.list && q.list[at], r = x && resolveLogTarget(x.t), L = STR[state.lang], today = dateKey(TODAY_DATE), copy = o=> JSON.parse(JSON.stringify(o));
+  if(!r || !r.performance || reps===x.reps) return;
+  const before = copy(r.performance), logged = copy(r.performance), e = logged.exercises.find(y=> !y.swappedFor && sameLift(y.key, key)), list = setsDone(e).map(y=> ({...y}));
+  if(reps) list[x.i].reps = reps; else list.splice(x.i, 1);
+  const own = ownLiftKey(x.title, e.key), target = state.progression[own];
+  const t = x.t;
+  let undo = ()=>{ const now = resolveLogTarget(t); if(now) storeLoggedPerformance(t, now, before); };
+  const settle = ()=>{ state.doneCount = computeDoneCount(); refreshStreak(); saveProfileToCloud(); };
+  if(!list.length) logged.exercises = logged.exercises.filter(y=> y!==e);
+  if(logged.exercises.length){
+    if(list.length){ delete e.weight; Object.assign(e, bodyMoveLogged(e.key, list)); }
+    if(!reps && logged.addedSets) logged.addedSets -= 1;
+    storeLoggedPerformance(t, r, logged);
+  } else if(t.kind==='entry' || logged.quick){
+    askDeleteWorkout(x.title, today, true, ()=>{ if(t.kind==='entry') deleteManualEntry(today, t.id); else deleteExtraWorkout(today, t.id); settle(); });
+    return;
+  } else {
+    const was = {override: ensureDayLog(today).completedOverride, total: state.totalWorkouts, counted: state.lastCountedDate};
+    const done = on=>{
+      if(t.kind==='extra'){ const w = resolveLogTarget(t).record; w.completed = on; if(w.supabaseId) cloudSetExtraWorkoutCompleted(w.supabaseId, on); return; }
+      const v = on ? was.override : null;
+      ensureDayLog(today).completedOverride = v; cloudSetCompletedOverride(today, v);
+      state.todayCompleted = on;
+      if(was.counted===today){ state.totalWorkouts = on ? was.total : Math.max(0, was.total-1); state.lastCountedDate = on ? was.counted : null; }
+    };
+    storeLoggedPerformance(t, r, null); done(false);
+    const back = undo; undo = ()=>{ back(); done(true); };
+  }
+  // (Where the next one starts: the sets as they are now, or the time before.)
+  const now = list.length ? list : lastLoggedSets(key, today, x.title), top = now && now[now.length-1];
+  if(now) saveExerciseTarget(e.key, {weight: Number(top.weight) || null, reps: Number(top.reps), sets: now.map(y=> ({...y}))}, x.title);
+  if(!reps) delete quickReps[liftNameKey(key)];
+  settle();
+  if(reps){
+    // (Drawn again a moment later, and not while another number is typed: the tap that ended this one may be on a button.)
+    const fresh = quickAdds().find(y=> sameLift(y.key, key)), box = [...document.querySelectorAll('#sessionCard .quick-add')].find(b=> b.getAttribute('data-quick')===q.key);
+    if(box && fresh){ box.querySelector('.qa-top span').textContent = quickTotalText(fresh); const i = box.querySelector(`[data-quick-set="${at}"]`); if(i) i.value = i.defaultValue = String(reps); }
+    setTimeout(()=>{ const a = document.activeElement; if(!(a && a.closest && a.closest('.quick-add') && a.tagName==='INPUT')) refreshViews(); }, 400);
+  } else refreshViews();
+  showToastWithUndo((reps ? L.setChanged : L.setRemoved).replace('{n}', at+1).replace('{r}', reps), ()=>{
+    undo();
+    saveExerciseTarget(e.key, target || {weight: null, reps: null, sets: null}, x.title);
+    if(!target) delete state.progression[own];
+    settle(); refreshViews();
+    showToast(STR[state.lang].setUndone);
   });
 }
 // Today's workout of just this move, still to do: the first set goes in it. (Not one being done in Log Performance.)
@@ -12500,7 +12579,7 @@ function addQuickSet(key, typed){
   } else {
     const made = !t;
     if(made) t = {dayKey: today, kind:'extra', id: addExtraWorkout(today, {...ses('strength', q.title, '', q.title, ''), exercises: [{key: q.key, name: EXERCISES[q.key] ? EXERCISES[q.key].en : q.name, sets: 1, reps: set.reps, bodyweight: true}]}).id};
-    const r = resolveLogTarget(t), logged = {exercises: [{key: q.key, name: q.name, ...bodyMoveLogged(q.key, [set]), own: true}], loggedAt: Date.now(), addedSets: 1};
+    const r = resolveLogTarget(t), logged = {exercises: [{key: q.key, name: q.name, ...bodyMoveLogged(q.key, [set]), own: true}], loggedAt: Date.now(), addedSets: 1, ...(made ? {quick: true} : {})};
     const was = {override: ensureDayLog(today).completedOverride, total: state.totalWorkouts, counted: state.lastCountedDate};
     q.title = r.session.en.title;
     storeLoggedPerformance(t, r, logged);
@@ -13121,6 +13200,7 @@ function refreshLogPerfRowState(rowEl, ex){
   const checks = logPerfSetChecks[ex.key];
   const allChecked = checks.every(Boolean);
   rowEl.classList.toggle('set-complete', allChecked);
+  rowEl.classList.toggle('many-sets', checks.length>1); // (each set has its ×: the last one left stays)
   // Each set has its own weight/reps inputs (so a pyramid/wave set -- 60x10, 70x10, 90x5 -- can
   // be logged as it actually happened) that must never get wiped by a re-render, so only the
   // check button's own state is touched here, not the row's markup.
@@ -13163,6 +13243,7 @@ document.getElementById('logPerfExercisesList').addEventListener('input', e=>{
 function setRowHtml(i, weight, reps, stage, noWeight){
   const L = STR[state.lang], n = L.wpSetN.replace('{n}', i+1);
   return `<div class="set-log-row" data-set-idx="${i}" data-stage="${escapeHtml(stage || '')}">
+    <button type="button" class="set-x" data-set-x aria-label="${escapeHtml(L.removeSetN.replace('{n}', i+1))}">${ICONS.close}</button>
     <span class="set-log-num">${i+1}</span>
     ${noWeight ? `<input type="hidden" data-field="weight" data-set-idx="${i}" value="">` : `<input autocomplete="off" type="number" inputmode="decimal" class="text-input" data-field="weight" data-set-idx="${i}" aria-label="${escapeHtml(`${n}: ${L.liftWeightLabel}`)}" placeholder="${escapeHtml(state.weightUnit)}" value="${escapeHtml(String(weight ?? ''))}">`}
     <input autocomplete="off" type="number" inputmode="numeric" class="text-input" data-field="reps" data-set-idx="${i}" aria-label="${escapeHtml(`${n}: ${L.logRepsHead}`)}" value="${escapeHtml(String(reps ?? ''))}">
@@ -13212,16 +13293,48 @@ function addLogPerfSet(rowEl, ex){
 //   fives  -- a set of 10 would get ugly: it and the rest of the climb become sets of 5.
 //   single -- 5 isn't there: this set becomes one clean single (the top for today), and the sets after
 //             it are replaced by the way back down from that weight.
-function removeLogPerfSet(rowEl, ex){
-  const checks = logPerfSetChecks[ex.key];
-  if(checks.length<=1) return;
-  checks.pop();
-  const rowsEls = rowEl.querySelectorAll('.set-rows .set-log-row');
-  rowsEls[rowsEls.length-1].remove();
+// Any set (its ×), or the last one (Sets −). One that was done, or taken off by its ×, can be put back.
+function removeLogPerfSet(rowEl, ex, at){
+  const checks = logPerfSetChecks[ex.key], L = STR[state.lang], i = at==null ? checks.length-1 : at;
+  if(checks.length<=1){ showToast(L.setLastOne); return; }
+  const row = rowEl.querySelectorAll('.set-rows .set-log-row')[i];
+  if(!row) return;
+  if(holdWatch && holdWatch.setRow===row) stopHoldWatch(false);
+  const v = f=> (row.querySelector(`[data-field="${f}"]`) || {}).value || '';
+  const was = {weight: v('weight'), reps: v('reps'), hold: v('hold'), stage: row.getAttribute('data-stage') || '', done: checks[i]}, target = logTargetKey(state._logTarget);
+  checks.splice(i, 1);
+  row.remove();
+  setsChanged(rowEl, ex);
+  if(at==null && !was.done) return;
+  showToastWithUndo(L.setRemoved.replace('{n}', i+1), ()=>{
+    // (The sheet may have been drawn again since; closed or saved, there's nothing to put it back in.)
+    const el = [...document.querySelectorAll('#logPerfExercisesList .exercise-log-row')].find(x=> x.getAttribute('data-exercise-key')===ex.key), now = logPerfSetChecks[ex.key];
+    if(!el || !now || document.getElementById('logPerfOverlay').hidden || !state._logTarget || logTargetKey(state._logTarget)!==target) return;
+    const k = Math.min(i, now.length);
+    appendLogPerfSetRow(el, ex, was.weight, ex.hold ? was.hold : was.reps, was.stage);
+    now.splice(k, 0, was.done); now.pop();
+    const rows = el.querySelectorAll('.set-rows .set-log-row');
+    if(k < rows.length-1) rows[k].before(rows[rows.length-1]);
+    setsChanged(el, ex);
+  });
+}
+function setsChanged(rowEl, ex){
+  rowEl.querySelectorAll('.set-rows .set-log-row').forEach((row, i)=>{
+    const L = STR[state.lang], n = L.wpSetN.replace('{n}', i+1), label = (f, t)=>{ const x = row.querySelector(`[data-field="${f}"]`); if(x) x.setAttribute('aria-label', t); };
+    [row, ...row.querySelectorAll('[data-set-idx]')].forEach(x=> x.setAttribute('data-set-idx', i));
+    row.querySelector('.set-log-num').textContent = i+1;
+    row.querySelector('[data-set-x]').setAttribute('aria-label', L.removeSetN.replace('{n}', i+1));
+    label('weight', `${n}: ${L.liftWeightLabel}`); label('reps', `${n}: ${L.logRepsHead}`);
+  });
   updateLogPerfPrescriptionLabel(rowEl, ex);
   refreshLogPerfRowState(rowEl, ex);
   refreshLogPerfCurrentHighlight();
+  saveLogPerfDraft();
 }
+document.getElementById('logPerfExercisesList').addEventListener('click', e=>{
+  const x = e.target.closest && e.target.closest('[data-set-x]'), rowEl = x && x.closest('.exercise-log-row'), ex = rowEl && logPerfRowEx[rowEl.getAttribute('data-exercise-key')];
+  if(ex && logPerfSetChecks[ex.key]) removeLogPerfSet(rowEl, ex, [...rowEl.querySelectorAll('.set-rows .set-log-row')].indexOf(x.closest('.set-log-row')));
+});
 // "Select the next workout and sets" -- once an exercise's sets are all checked off, highlight the
 // next not-yet-finished exercise as the current one automatically, unless the user has explicitly
 // picked a different (still-unfinished) one to work on instead.
@@ -13662,7 +13775,7 @@ function openLogPerformanceFor(logTarget, mode){
         return setRowHtml(i, w, r, step ? step.stage : '', noWeight);
       }).join('');
       // (Deleting one is done from "Delete exercises" under the list -- no × right beside the + any more.)
-      return `${ssHead}<div class="exercise-log-row${ex.bodyweight && !ex.hold ? ' bodyweight' : ''}${noWeight ? ' no-weight' : ''}${ssLab ? ' ss-member' : ''}${delRowClass(ex)}" data-exercise-key="${escapeHtml(ex.key)}">
+      return `${ssHead}<div class="exercise-log-row${ex.bodyweight && !ex.hold ? ' bodyweight' : ''}${noWeight ? ' no-weight' : ''}${setCount>1 ? ' many-sets' : ''}${ssLab ? ' ss-member' : ''}${delRowClass(ex)}" data-exercise-key="${escapeHtml(ex.key)}">
         ${headHtml}
         ${picking ? '' : morePanel}
         ${renameBox}
@@ -20501,6 +20614,9 @@ function showToast(msg){
   const t = document.getElementById('toast');
   document.getElementById('toastMsg').textContent = msg;
   document.getElementById('toastUndo').hidden = true;
+  // (Over a rest counting down in the workout sheet, not on it.)
+  const bar = document.getElementById('restBar'), up = !bar.hidden && bar.offsetParent;
+  t.style.bottom = up ? Math.round(document.getElementById('device').getBoundingClientRect().bottom - bar.getBoundingClientRect().top + 8)+'px' : '';
   t.hidden = false;
   clearTimeout(toastTimer);
   toastTimer = setTimeout(()=>{ t.hidden = true; }, 2200);

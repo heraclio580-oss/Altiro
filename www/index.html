@@ -1782,6 +1782,21 @@ a.install-nudge-add{text-decoration:none;}
 .watch-card .btn{width:auto;padding:0 16px;height:38px;flex-shrink:0;}
 .watch-card .tip-close{align-self:flex-start;background:none;border:none;color:var(--text-3);font-size:calc(18px * var(--fs, 1));line-height:1;padding:0 2px;cursor:pointer;}
 /* the Today card: one or two actions up front, the rest under More */
+.quick-add{position:relative;background:var(--well);border:1px solid var(--border);border-radius:var(--r-md);padding:11px 12px;margin-top:10px;cursor:default;}
+.qa-top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 10px;}
+.qa-top b{font-size:calc(14.5px * var(--fs, 1));font-weight:600;color:var(--text);min-width:0;overflow-wrap:anywhere;}
+.qa-top span{font-family:var(--font-mono);font-size:calc(11.5px * var(--fs, 1));color:var(--text-3);}
+.qa-top span.on{color:var(--ok-icon);}
+.quick-add.can-hide .qa-top{padding-right:30px;}
+.qa-hide{position:absolute;top:2px;right:2px;width:38px;height:38px;display:flex;align-items:center;justify-content:center;background:none;border:none;color:var(--text-3);cursor:pointer;}
+.qa-hide svg{width:13px;height:13px;}
+.qa-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:10px;}
+.qa-step{display:flex;align-items:center;gap:6px;flex-shrink:0;}
+.qa-num{display:flex;flex-direction:column;align-items:center;width:58px;font-family:var(--font-mono);font-size:calc(10px * var(--fs, 1));color:var(--text-3);text-align:center;}
+.qa-num input{width:100%;padding:3px 0;border:none;border-bottom:1px dashed var(--hover-border);border-radius:0;background:none;color:var(--text);font-family:var(--font-display);font-weight:700;font-size:calc(20px * var(--fs, 1));text-align:center;-moz-appearance:textfield;}
+.qa-num input::-webkit-inner-spin-button,.qa-num input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0;}
+.qa-go{flex:1 1 112px;min-height:44px;padding:8px 12px;white-space:nowrap;}
+.qa-go svg{width:15px;height:15px;flex-shrink:0;}
 .card-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
 .card-actions .watch-demo-btn{margin-top:0;padding:10px 14px;font-size:calc(11.5px * var(--fs, 1));}
 .card-more[hidden]{display:none;}
@@ -5594,6 +5609,8 @@ const STR = {
     deleteWorkoutSub: "{name} will be removed from {day}.",
     deleteWorkoutSubDone: "{name} will be removed from {day}, along with what you logged for it. This can't be undone.",
     deleteWorkoutBtn: "Delete workout", deleteNamedBtn: "Delete {name}", deleteWhichBtn: "Delete a workout…", deleteWhichQ: "Which workout?",
+    quickAddBtn: "Add set", quickReps: "reps", quickNone: "Not done yet today", quickSet1: "1 set", quickSetN: "{n} sets", quickTotal: "{sets} · {reps} reps today", quickFewer: "Fewer reps", quickMore: "More reps", quickHide: "Hide {name} from Today",
+    quickAdded: "{name}: set {n} added, {what}", quickUndone: "Set taken off", quickHidden: "Hidden. It's back once you do it again.",
     workoutDeletedToast: "Workout deleted", workoutDeletedNamedToast: "{name} deleted",
     repeatClearLabel: "Clear the weeks ahead",
     repeatClearSub: "Changed your mind? Take your planned and repeated workouts off the weeks after this one. Done and logged workouts stay.",
@@ -6649,6 +6666,8 @@ const STR = {
     deleteWorkoutSub: "{name} se quitará del {day}.",
     deleteWorkoutSubDone: "{name} se quitará del {day}, junto con lo que registraste. No se puede deshacer.",
     deleteWorkoutBtn: "Eliminar entrenamiento", deleteNamedBtn: "Eliminar {name}", deleteWhichBtn: "Eliminar un entrenamiento…", deleteWhichQ: "¿Cuál?",
+    quickAddBtn: "Añadir serie", quickReps: "reps", quickNone: "Hoy todavía no", quickSet1: "1 serie", quickSetN: "{n} series", quickTotal: "{sets} · {reps} reps hoy", quickFewer: "Menos reps", quickMore: "Más reps", quickHide: "Ocultar {name} de Hoy",
+    quickAdded: "{name}: serie {n} añadida, {what}", quickUndone: "Serie quitada", quickHidden: "Oculto. Vuelve cuando lo hagas otra vez.",
     workoutDeletedToast: "Entrenamiento eliminado", workoutDeletedNamedToast: "{name}: eliminado",
     repeatClearLabel: "Borrar las semanas siguientes",
     repeatClearSub: "¿Cambiaste de idea? Quita tus entrenamientos planeados y repetidos de las semanas después de esta. Los que hiciste o registraste se quedan.",
@@ -12192,6 +12211,135 @@ function runLoading(){
 /* ---------------- home ---------------- */
 let homeMoreOpen = false; // the Today card's More panel
 let homeGpsTarget = null; // what Today's "Track a run with GPS" records (set as Today is drawn)
+/* ---------------- add a set ---------------- */
+// Push-ups (or any bodyweight move) done through the day: a box on Today with "Add set" -- one tap, and the set
+// goes in the day's workout of them, with the reps (and added weight) of the last one. Shown for the moves of the
+// day's short bodyweight workouts, and for the ones done that way often lately, so the day's first is a tap too.
+const QUICK_MAX = 3, QUICK_DAYS = 14, QUICK_HIDE_KEY = 'altiro_quick_hidden';
+let quickReps = {}; // reps picked in a box, not added yet: {move: reps}
+// A workout of one to three bodyweight moves of the user's own, done set by set: those moves. (Not the plan's.)
+function quickMovesOf(perf){
+  const list = perf && Array.isArray(perf.exercises) ? perf.exercises.filter(e=> e && !e.swappedFor) : [];
+  return list.length && list.length<=3 && list.every(e=> e.key && e.own!==false && isBodyMove(e) && !NO_WEIGHT.has(e.key) && setsDone(e)) ? list : [];
+}
+// The day's finished ones, the first done first: [{t (its log target), title, perf}]
+function quickWorkoutsOn(key){
+  const log = state.dayLog[key], out = [];
+  if(!log) return out;
+  const add = (t, perf)=>{ if(!quickMovesOf(perf).length) return; const r = resolveLogTarget(t); if(r && r.completed && r.performance===perf && r.session.t==='strength') out.push({t, title: r.session.en.title, perf, at: Number(perf.loggedAt) || Number(perf.startedAt) || 0, i: out.length}); };
+  add({dayKey: key, kind:'primary', id: null}, log.performance);
+  (log.extraWorkouts || []).forEach(w=> add({dayKey: key, kind:'extra', id: w.id}, w.performance));
+  (log.manualEntries || []).forEach(e=> add({dayKey: key, kind:'entry', id: e.id}, e.performance));
+  return out.sort((a, b)=> a.at - b.at || a.i - b.i);
+}
+function quickHidden(){ try{ return JSON.parse(localStorage.getItem(QUICK_HIDE_KEY) || '{}') || {}; }catch(e){ return {}; } }
+// The boxes: [{key, name, title, last: {weight, reps}, sets, reps, into}] -- sets and reps: today's; into: today's workout they go in.
+function quickAdds(){
+  const today = dateKey(TODAY_DATE), by = {}, hidden = quickHidden();
+  const nameOf = e=> EXERCISES[e.key] ? exerciseDisplayName(e.key) : e.name || e.key;
+  quickWorkoutsOn(today).forEach(w=> quickMovesOf(w.perf).forEach(e=>{
+    const k = liftNameKey(e.key), q = by[k] || (by[k] = {key: e.key, name: nameOf(e), sets: 0, reps: 0}), sets = setsDone(e), x = sets[sets.length-1];
+    Object.assign(q, {title: w.title, into: w.t, last: {weight: Number(x.weight) || 0, reps: Number(x.reps) || 10}, sets: q.sets + sets.length, reps: q.reps + sets.reduce((n, y)=> n + (Number(y.reps) || 0), 0)});
+  }));
+  const now = Object.values(by), often = {};
+  for(let d=1; d<=QUICK_DAYS; d++){
+    const day = dateKey(new Date(TODAY_DATE.getFullYear(), TODAY_DATE.getMonth(), TODAY_DATE.getDate()-d));
+    quickWorkoutsOn(day).reverse().forEach(w=> quickMovesOf(w.perf).forEach(e=>{
+      const k = liftNameKey(e.key), sets = setsDone(e), x = sets[sets.length-1];
+      if(by[k]) return;
+      const q = often[k] || (often[k] = {key: e.key, name: nameOf(e), title: w.title, last: {weight: Number(x.weight) || 0, reps: Number(x.reps) || 10}, sets: 0, reps: 0, into: null, day, times: 0});
+      q.times += 1 + (Number(w.perf.addedSets) || 0);
+    }));
+  }
+  return now.concat(Object.keys(often).filter(k=> often[k].times>=2 && !(hidden[k] >= often[k].day)).map(k=> often[k])).slice(0, QUICK_MAX);
+}
+function quickAddHtml(q){
+  const L = STR[state.lang], n = quickReps[liftNameKey(q.key)] || q.last.reps, wt = q.last.weight > 0 ? moveWeightText(q, `${q.last.weight} ${state.weightUnit}`) : '';
+  const sets = q.sets===1 ? L.quickSet1 : L.quickSetN.replace('{n}', q.sets);
+  return `<div class="quick-add${q.sets ? '' : ' can-hide'}" data-quick="${escapeHtml(q.key)}">
+      <div class="qa-top"><b>${escapeHtml(q.name)}</b><span${q.sets ? ' class="on"' : ''}>${q.sets ? L.quickTotal.replace('{sets}', sets).replace('{reps}', q.reps) : L.quickNone}</span></div>
+      ${q.sets ? '' : `<button class="qa-hide" type="button" data-quick-hide aria-label="${escapeHtml(L.quickHide.replace('{name}', ()=> q.name))}">${ICONS.close}</button>`}
+      <div class="qa-row"><div class="qa-step">
+        <button class="set-stepper-btn" type="button" data-quick-step="-1" aria-label="${escapeHtml(L.quickFewer)}">−</button>
+        <label class="qa-num"><input type="number" inputmode="numeric" min="1" max="999" autocomplete="off" value="${n}" aria-label="${escapeHtml(`${q.name}: ${L.logRepsHead}`)}"><span>${L.quickReps}${wt ? `<br>${escapeHtml(wt)}` : ''}</span></label>
+        <button class="set-stepper-btn" type="button" data-quick-step="1" aria-label="${escapeHtml(L.quickMore)}">+</button></div>
+        <button class="btn btn-primary qa-go" type="button" data-quick-go>${ICONS.plus}${L.quickAddBtn}</button></div>
+    </div>`;
+}
+function wireQuickAdds(){
+  document.querySelectorAll('#sessionCard .quick-add').forEach(box=>{
+    const key = box.getAttribute('data-quick'), k = liftNameKey(key), input = box.querySelector('input');
+    const read = ()=> Math.min(999, Math.max(0, Math.round(parseFloat(input.value) || 0)));
+    // (In the card's own tap area: a tap here is only for the box.)
+    box.addEventListener('click', e=> e.stopPropagation());
+    input.addEventListener('focus', ()=> input.select());
+    input.addEventListener('input', ()=>{ if(read()) quickReps[k] = read(); else delete quickReps[k]; });
+    input.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); input.blur(); } });
+    box.querySelectorAll('[data-quick-step]').forEach(b=> b.addEventListener('click', ()=>{ input.value = quickReps[k] = Math.min(999, Math.max(1, read() + Number(b.getAttribute('data-quick-step')))); }));
+    box.querySelector('[data-quick-go]').addEventListener('click', ()=> addQuickSet(key, read()));
+    const hide = box.querySelector('[data-quick-hide]');
+    if(hide) hide.addEventListener('click', ()=>{
+      try{ localStorage.setItem(QUICK_HIDE_KEY, JSON.stringify({...quickHidden(), [k]: dateKey(new Date(TODAY_DATE.getFullYear(), TODAY_DATE.getMonth(), TODAY_DATE.getDate()-1))})); }catch(e){}
+      refreshViews();
+      showToast(STR[state.lang].quickHidden);
+    });
+  });
+}
+// Today's workout of just this move, still to do: the first set goes in it. (Not one being done in Log Performance.)
+function quickPending(key){
+  const today = dateKey(TODAY_DATE), dd = getDayData(TODAY_DATE), under = workoutUnderway();
+  const only = s=> s && s.t==='strength' && Array.isArray(s.exercises) && s.exercises.length===1 && !s.exercises[0].fromPlan && sameLift(s.exercises[0].key, key);
+  const open = [{dayKey: today, kind:'primary', id: null}].filter(()=> dd.primarySource==='plan' && dd.p.t!=='rest' && !isTodayDone() && only(dd.p))
+    .concat(((state.dayLog[today] || {}).extraWorkouts || []).filter(w=> !w.completed && only(w.session)).map(w=> ({dayKey: today, kind:'extra', id: w.id})));
+  return open.find(t=> !(under && sameLogTarget(under.target, t))) || null;
+}
+function addQuickSet(key, typed){
+  const q = quickAdds().find(x=> sameLift(x.key, key)), L = STR[state.lang], today = dateKey(TODAY_DATE);
+  if(!q) return;
+  const set = {weight: q.last.weight, reps: typed || q.last.reps}, copy = o=> JSON.parse(JSON.stringify(o));
+  let t = q.into || quickPending(key), undo;
+  if(q.into){
+    const r = resolveLogTarget(t), before = copy(r.performance), logged = copy(r.performance), e = logged.exercises.find(x=> !x.swappedFor && sameLift(x.key, key));
+    delete e.weight;
+    Object.assign(e, bodyMoveLogged(e.key, [...setsDone(e).map(x=> ({...x})), set]));
+    logged.loggedAt = Date.now(); logged.addedSets = (Number(logged.addedSets) || 0) + 1;
+    storeLoggedPerformance(t, r, logged);
+    undo = ()=>{ const now = resolveLogTarget(t); if(now) storeLoggedPerformance(t, now, before); };
+  } else {
+    const made = !t;
+    if(made) t = {dayKey: today, kind:'extra', id: addExtraWorkout(today, {...ses('strength', q.title, '', q.title, ''), exercises: [{key: q.key, name: EXERCISES[q.key] ? EXERCISES[q.key].en : q.name, sets: 1, reps: set.reps, bodyweight: true}]}).id};
+    const r = resolveLogTarget(t), logged = {exercises: [{key: q.key, name: q.name, ...bodyMoveLogged(q.key, [set]), own: true}], loggedAt: Date.now(), addedSets: 1};
+    const was = {override: ensureDayLog(today).completedOverride, total: state.totalWorkouts, counted: state.lastCountedDate};
+    q.title = r.session.en.title;
+    storeLoggedPerformance(t, r, logged);
+    if(t.kind==='primary') recordTodayPrimary(r.session, logged); else applyLoggedPerformance(t, r, logged);
+    undo = ()=>{
+      if(made){ deleteExtraWorkout(today, t.id); return; }
+      const now = resolveLogTarget(t);
+      if(!now) return;
+      storeLoggedPerformance(t, now, null);
+      if(t.kind==='extra'){ now.record.completed = false; if(now.record.supabaseId) cloudSetExtraWorkoutCompleted(now.record.supabaseId, false); }
+      else {
+        ensureDayLog(today).completedOverride = was.override; cloudSetCompletedOverride(today, was.override);
+        state.todayCompleted = false; state.totalWorkouts = was.total; state.lastCountedDate = was.counted;
+      }
+    };
+  }
+  // (Where the next one starts, as when it's saved in Log Performance.)
+  const own = ownLiftKey(q.title, q.key), target = state.progression[own], all = (resolveLogTarget(t).performance.exercises.find(x=> sameLift(x.key, key)) || {}).sets || [set];
+  saveExerciseTarget(q.key, {weight: set.weight || null, reps: set.reps, sets: all}, q.title);
+  delete quickReps[liftNameKey(key)];
+  const settle = ()=>{ state.doneCount = computeDoneCount(); refreshStreak(); saveProfileToCloud(); refreshViews(); };
+  settle();
+  const what = `${set.reps} ${L.quickReps}${set.weight > 0 ? ` · ${moveWeightText(q, `${set.weight} ${state.weightUnit}`)}` : ''}`;
+  showToastWithUndo(L.quickAdded.replace('{name}', ()=> q.name).replace('{n}', q.sets + 1).replace('{what}', ()=> what), ()=>{
+    undo();
+    saveExerciseTarget(q.key, target || {weight: null, reps: null, sets: null}, q.title);
+    if(!target) delete state.progression[own];
+    settle();
+    showToast(STR[state.lang].quickUndone);
+  });
+}
 function renderHome(){
   ensureWeek();
   const L = STR[state.lang];
@@ -12302,6 +12450,10 @@ function renderHome(){
     if(perf && perf.distance!=null) mainDetail = [`${+(+perf.distance).toFixed(2)} mi`, perf.time ? fmtDurationClock(perf.time) : ''].filter(Boolean).join(' · ');
   }
   const todayClasses = classRowsHtml(todayKey);
+  // Add a set: in place of the main workout's list when it's the one they go in, else under the card's buttons.
+  const quick = quickAdds(), quickMain = mainDone && !focusExtra && quick.length>0 && quick.every(q=> !q.sets || sameLogTarget(q.into, {dayKey: todayKey, ...mainTarget}))
+    && quickMovesOf((resolveLogTarget({dayKey: todayKey, ...mainTarget}) || {}).performance).every(e=> quick.some(q=> q.sets && sameLift(q.key, e.key)));
+  const quickHtml = on=> quick.filter(q=> on===(quickMain && !!q.sets)).map(quickAddHtml).join('');
   // Tracking a run from here records today's run, while it's still to do -- otherwise it's an added run.
   homeGpsTarget = isCardio(eff.t) && !mainDone ? {dayKey: todayKey, ...mainTarget} : null;
   document.getElementById('sessionCard').innerHTML = `
@@ -12311,7 +12463,7 @@ function renderHome(){
       </div>
       ${focusExtra && ownDone ? `<div class="home-done-line">${ICONS.checkSm}<span>${escapeHtml(L.homeDoneLine.replace('{name}', ST(ownEff).title))}</span></div>` : ''}
       <div class="title">${escapeHtml(effL.title)}${mainDetail?', '+escapeHtml(mainDetail):''}</div>
-      ${exerciseListHtml(eff, undefined, true, mainDone && !focusExtra ? (resolveLogTarget({dayKey: todayKey, ...mainTarget}) || {}).performance : null).replace('r-exercise-list', 'r-exercise-list card')}
+      ${quickMain ? quickHtml(true) : exerciseListHtml(eff, undefined, true, mainDone && !focusExtra ? (resolveLogTarget({dayKey: todayKey, ...mainTarget}) || {}).performance : null).replace('r-exercise-list', 'r-exercise-list card')}
       ${runBreakdownHtml(eff, 'card')}
       <div class="session-tip"><p>${tip}</p></div>
       ${aroundClass ? `<div class="paired">${ICONS.class}<span>${L.plannedAroundClass.replace('{name}', `<b>${escapeHtml(aroundClass)}</b>`)}</span></div>` : ''}
@@ -12338,6 +12490,7 @@ function renderHome(){
           <button class="watch-demo-btn" id="homeMoreBtn" type="button" aria-expanded="${homeMoreOpen}" aria-controls="homeMorePanel">${ICONS.dots}${L.moreBtn}</button></div>
         <div class="card-more" id="homeMorePanel"${homeMoreOpen ? '' : ' hidden'}>${more.map(k=> actions[k]).join('')}</div>`;
     })()}
+    ${quickHtml(false)}
     <div id="homeAlsoToday"${todayExtras.length || todayEntries.length ? '' : ' hidden'}>
     <div class="st-label" style="margin-top:16px;">${L.alsoTodayLabel}</div>
     ${todayExtras.length ? `<div id="homeExtraWorkoutsWrap">${todayExtras.map(w=>{
@@ -12390,6 +12543,7 @@ function renderHome(){
     document.getElementById('homeMorePanel').hidden = true;
     document.getElementById('homeMoreBtn').setAttribute('aria-expanded', false);
   }, true));
+  wireQuickAdds();
   const changeExercisesBtn = document.getElementById('changeExercisesBtn');
   if(changeExercisesBtn) changeExercisesBtn.addEventListener('click', ()=> focusExtra ? openWorkoutPreview(todayKey, {kind:'extra', id: focusExtra.id}, {change:true}) : openWorkoutPreview(todayKey, null, {change:true}));
   document.getElementById('addTodayWorkoutBtn').addEventListener('click', ()=>{

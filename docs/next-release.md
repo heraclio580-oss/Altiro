@@ -187,6 +187,12 @@ Everything from here to "Small phones, Spanish and large text" goes in these two
   - A strength workout planned by name alone can take exercises while it's done, each with its own sets.
   - Added weight and bands count toward volume and lift progress; an assisted machine's help never does.
 - **Fixed: a grey box behind the logo** on see-through share cards, on some phones.
+- **Your own pictures of an exercise:** up to three each (the setup, the finish), with a label. They show under the exercise
+  every time it's done, and as big as the screen with a tap. Added from the exercise's ⋯ -> Pictures. Only the user sees them.
+  - **Before it's published:** deploy the `delete-account` function, then run `supabase/exercise-pictures.sql`. Nothing about
+    pictures shows until the script has run.
+  - **With the app builds:** the camera permission text (iOS), and the new "Photos" answers in both stores' privacy forms
+    (docs/store/privacy-answers.md).
 - **Asking for a new confirmation link** no longer just says "Sent": an address that's already confirmed gets no email, so it says to
   sign in if nothing comes.
 - **Add set:** push-ups, or any bodyweight move, done through the day: a box on Today adds a set in one tap, with the last

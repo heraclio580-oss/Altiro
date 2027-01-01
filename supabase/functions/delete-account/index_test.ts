@@ -3,12 +3,13 @@
 import { assertEquals } from "jsr:@std/assert@1";
 import { makeHandler, type Deps } from "./index.ts";
 
-function setup(opts: { strava?: boolean; deleteFails?: boolean } = {}) {
-  const deleted: string[] = [], calls: string[] = [];
+function setup(opts: { strava?: boolean; deleteFails?: boolean; picturesFail?: boolean } = {}) {
+  const deleted: string[] = [], pictures: string[] = [], calls: string[] = [];
   const deps: Deps = {
     db: {
       userIdFromJwt: async (jwt) => (jwt === "good-token" ? "u1" : null),
       stravaAccessToken: async () => (opts.strava ? "strava-access" : null),
+      deletePictures: async (id) => { if (opts.picturesFail) throw new Error("storage"); assertEquals(deleted, []); pictures.push(id); },
       deleteUser: async (id) => { if (opts.deleteFails) throw new Error("boom"); deleted.push(id); },
     },
     fetch: async (input, init) => {
@@ -18,7 +19,7 @@ function setup(opts: { strava?: boolean; deleteFails?: boolean } = {}) {
   };
   const call = (headers: Record<string, string>, body?: unknown) =>
     makeHandler(deps)(new Request("https://x/functions/v1/delete-account", { method: "POST", headers, body: body === undefined ? undefined : JSON.stringify(body) }));
-  return { deleted, calls, call };
+  return { deleted, pictures, calls, call };
 }
 
 Deno.test("deletes the signed-in user, after revoking Strava", async () => {
@@ -28,6 +29,14 @@ Deno.test("deletes the signed-in user, after revoking Strava", async () => {
   assertEquals((await res.json()).deleted, true);
   assertEquals(t.deleted, ["u1"]);
   assertEquals(t.calls, ["POST https://www.strava.com/oauth/deauthorize Bearer strava-access"]);
+  assertEquals(t.pictures, ["u1"]); // (their pictures too, before the account)
+});
+
+Deno.test("pictures that can't be deleted: the account stays, to try again", async () => {
+  const t = setup({ picturesFail: true });
+  const res = await t.call({ "x-altiro-user": "good-token" }, { confirm: "DELETE" });
+  assertEquals(res.status, 500);
+  assertEquals(t.deleted, []);
 });
 
 Deno.test("no Strava connection: just deletes", async () => {

@@ -26,6 +26,7 @@ For every data type below: **Used for tracking? No.** **Linked to the user? Yes*
 | Contact Info → **Name** | name shown in the app; also sent to HeyCatch with usage analytics | App Functionality, Analytics |
 | Health & Fitness → **Fitness** | workouts, runs (including from Strava and from Apple Health), sets, weights, reps, times, records, plan settings | App Functionality |
 | Health & Fitness → **Health** | body weight, if the user enters it (optional) | App Functionality |
+| User Content → **Photos or Videos** | pictures the user adds to an exercise, to remember its setup (optional; from the version with exercise pictures on) | App Functionality |
 | User Content → **Customer Support** | feedback messages sent from the app | Customer Support |
 | User Content → **Other User Content** | workout notes, missed-workout notes, classes | App Functionality |
 | Identifiers → **User ID** | the account's internal ID (also with usage analytics) | App Functionality, Analytics |
@@ -36,7 +37,7 @@ For every data type below: **Used for tracking? No.** **Linked to the user? Yes*
 | Diagnostics → **Crash Data** | error reports: the error, where in the app, the app version, device and browser type | App Functionality, Analytics |
 | Diagnostics → **Other Diagnostic Data** | device type, included with feedback the user sends and with error reports | Customer Support, App Functionality |
 
-Don't select: Financial Info, Browsing History, Search History, Contacts, Photos or Videos, Audio,
+Don't select: Financial Info, Browsing History, Search History, Contacts, Audio,
 Gameplay, Sensitive Info, Performance Data, Advertising Data, Device ID.
 
 ## Google Play Console → App content → Data safety
@@ -55,6 +56,7 @@ Gameplay, Sensitive Info, Performance Data, Advertising Data, Device ID.
 | Health and fitness → **Fitness info** | Yes | No | No | Required | App functionality |
 | App activity → **App interactions** (screens opened, buttons tapped: HeyCatch) | Yes | No | No | Required | Analytics |
 | App activity → **Other user-generated content** (notes, classes, feedback) | Yes | No | No | Optional | App functionality |
+| Photos and videos → **Photos** (pictures the user adds to an exercise; from the version with exercise pictures on) | Yes | No | No | Optional | App functionality |
 | Location → **Precise location** (routes of runs tracked with GPS) | Yes | No | No | Optional | App functionality |
 | Location → **Approximate location** (weather, not stored; and country/city from the IP address for analytics) | Yes | No | No | Required | App functionality, Analytics |
 | Financial info → **Purchase history** (Altiro Pro subscription, through RevenueCat) | Yes | No | No | Optional | App functionality |

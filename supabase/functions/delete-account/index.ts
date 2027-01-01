@@ -27,6 +27,8 @@ const CORS = {
 export type Db = {
   userIdFromJwt(jwt: string): Promise<string | null>;
   stravaAccessToken(userId: string): Promise<string | null>;
+  // Their own pictures of exercises: the files (their rows go with the account).
+  deletePictures(userId: string): Promise<void>;
   deleteUser(userId: string): Promise<void>;
 };
 export type Deps = { db: Db; fetch: typeof fetch };
@@ -54,6 +56,7 @@ export function makeHandler(deps: Deps) {
           await deps.fetch("https://www.strava.com/oauth/deauthorize", { method: "POST", headers: { Authorization: `Bearer ${token}` } });
         } catch { /* the account still goes; Strava drops an app it can't reach on its own */ }
       }
+      await deps.db.deletePictures(userId); // (first: if it fails, the account is still there to try again)
       await deps.db.deleteUser(userId);
       return json({ deleted: true, user_id: userId });
     } catch (e) {
@@ -75,6 +78,20 @@ function supabaseDb(): Db {
     async stravaAccessToken(userId) {
       const { data } = await admin.from("strava_connections").select("access_token").eq("user_id", userId).maybeSingle();
       return data?.access_token ?? null;
+    },
+    async deletePictures(userId) {
+      const files = admin.storage.from("exercise-pictures");
+      for (let round = 0; round < 20; round++) {
+        const { data, error } = await files.list(userId, { limit: 100 });
+        if (error) {
+          if (/not found/i.test(error.message || "")) return; // (no pictures on this project yet)
+          throw error;
+        }
+        if (!data || !data.length) return;
+        const gone = await files.remove(data.map((f) => `${userId}/${f.name}`));
+        if (gone.error) throw gone.error;
+      }
+      throw new Error("pictures left");
     },
     async deleteUser(userId) {
       const { error } = await admin.auth.admin.deleteUser(userId);

@@ -4,7 +4,7 @@
 //
 //   altiro:// links open the app -- how Strava's sign-in, and the "Open Altiro" button shown after
 //   confirming an email, hand the user back to the store app (see handleAppLink in www/index.html).
-//   iOS permission text (Photos, for saving workout cards; location, for GPS runs) and background location.
+//   iOS permission text (Photos, for saving workout cards; the camera, for pictures of an exercise; location, for GPS runs) and background location.
 //   Apple Health (iOS) and Health Connect (Android), for runs and workouts from any watch and daily steps:
 //   the HealthKit entitlement and its permission text; on Android only the five health permissions Altiro
 //   reads (the plugin declares dozens), Android 8+ (Health Connect's minimum) and the privacy policy link
@@ -35,6 +35,7 @@ if(fs.existsSync(plist)){
   const TEXT_KEYS = {
     NSPhotoLibraryAddUsageDescription: 'Altiro saves your workout cards to Photos so you can share them.',
     NSPhotoLibraryUsageDescription: 'Altiro saves your workout cards to Photos so you can share them.',
+    NSCameraUsageDescription: 'Altiro uses the camera when you take a picture of an exercise, to remember how it is set up.',
     NSLocationWhenInUseUsageDescription: 'Altiro uses your location to map and measure your runs, and for your local weather.',
     NSLocationAlwaysAndWhenInUseUsageDescription: 'Altiro keeps tracking a run you started while your phone is locked, so the whole run is measured.',
     NSHealthShareUsageDescription: 'Altiro reads your workouts and steps from Apple Health, so runs from your watch count toward your plan.',
@@ -135,6 +136,15 @@ if(fs.existsSync(manifest)){
     fs.writeFileSync(manifest, s); changed++;
     console.log('Android: added the altiro:// intent filter to AndroidManifest.xml');
   } else console.log('Android: altiro:// intent filter already set');
+  // The phone's camera app, for a picture of an exercise: Android 11+ tells an app about it only when asked for here.
+  // (It's the camera app that takes it: no camera permission of Altiro's own.)
+  s = fs.readFileSync(manifest, 'utf8');
+  if(!s.includes('android.media.action.IMAGE_CAPTURE')){
+    const ask = '        <intent>\n            <action android:name="android.media.action.IMAGE_CAPTURE" />\n        </intent>\n';
+    s = /<queries>/.test(s) ? s.replace(/<queries>\n?/, m=> m.replace(/\n?$/, '\n') + ask) : s.replace(/<\/manifest>\s*$/, `    <queries>\n${ask}    </queries>\n</manifest>\n`);
+    fs.writeFileSync(manifest, s); changed++;
+    console.log('Android: can open the camera app');
+  } else console.log('Android: camera app already asked for');
   // Android App Links: Google's and Apple's sign-in come back to https://getaltiro.app/auth-callback.html, and
   // with this the phone opens the app straight from that address -- no "Continue to Altiro?" question from
   // Chrome -- once Android has checked getaltiro.app/.well-known/assetlinks.json (the app's signing keys).

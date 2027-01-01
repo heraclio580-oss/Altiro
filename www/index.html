@@ -1254,6 +1254,42 @@ html{touch-action:manipulation;}
 .exercise-log-name .ex-demo-btn.howto span{display:none;}
 .exercise-log-name .ex-demo-btn.howto svg{width:20px;height:20px;}
 #moveDemoOverlay{z-index:92;}
+#picsOverlay{z-index:93;}
+#picViewOverlay{z-index:94;background:#0b0b0c;flex-direction:column;align-items:stretch;color:#fff;touch-action:auto;}
+.ex-pics{display:flex;gap:8px;margin:4px 0 12px;}
+.ex-pics:empty,.exercise-log-row.set-complete:not(.open) .ex-pics{display:none;}
+.pic-thumb{position:relative;display:flex;align-items:center;justify-content:center;flex:0 1 84px;min-width:0;width:84px;height:63px;padding:0;border:1px solid var(--hover-border);border-radius:10px;background:var(--well);overflow:hidden;cursor:pointer;color:var(--text-3);font-family:var(--font-body);font-size:calc(11px * var(--fs, 1));line-height:1.25;text-align:center;}
+.pic-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+.pic-thumb img:not([src]){visibility:hidden;}
+.pic-thumb.add{flex-direction:column;gap:3px;border:1.5px dashed var(--hover-border);background:none;color:var(--text-2);padding:0 4px;}
+.pic-thumb.add svg{width:16px;height:16px;}
+.pic-thumb.failed{border-color:var(--accent);}
+.ex-demo-btn.pic-thumb{flex:none;width:60px;height:50px;}
+.pic-row{display:flex;align-items:center;gap:12px;margin-top:14px;}
+.pic-row .pic-thumb{flex:none;width:104px;height:78px;border-radius:12px;}
+.pic-row-main{flex:1;min-width:0;}
+.pic-row-main label{display:block;font-size:calc(12px * var(--fs, 1));color:var(--text-3);}
+.pic-row-main .text-input{width:100%;margin-top:5px;}
+.pic-state{margin-top:6px;font-size:calc(12px * var(--fs, 1));color:var(--text-2);}
+.pic-state .btn-text{padding:2px 4px;color:var(--accent-hover);}
+.pic-x{flex:none;width:40px;height:40px;margin-right:-8px;display:flex;align-items:center;justify-content:center;border:0;background:none;color:var(--text-3);cursor:pointer;}
+.pic-x svg{width:15px;height:15px;}
+.pics-add{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;}
+.pics-add .btn{flex:1 1 140px;white-space:nowrap;padding-left:10px;padding-right:10px;}
+.pics-add .btn svg{width:16px;height:16px;flex:none;}
+.pv-top{display:flex;align-items:center;justify-content:space-between;padding:calc(14px + var(--sat, 0px)) 16px 8px 20px;font-size:calc(14px * var(--fs, 1));color:#b9b9be;}
+.pv-top .iconbtn{background:none;border-color:#4a4a4e;color:#fff;}
+.pv-track{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;}
+.pv-track::-webkit-scrollbar{display:none;}
+.pv-slide{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;display:flex;align-items:center;justify-content:center;min-width:0;color:#b9b9be;font-size:calc(14px * var(--fs, 1));}
+.pv-slide img{max-width:100%;max-height:100%;display:block;object-fit:contain;}
+.pv-slide img:not([src]){display:none;}
+.pv-label{min-height:1.4em;padding:14px 24px 0;text-align:center;font-size:calc(18px * var(--fs, 1));font-weight:600;line-height:1.35;overflow-wrap:anywhere;}
+.pv-foot{display:flex;flex-direction:column;align-items:center;gap:12px;padding:14px 16px calc(18px + var(--sab));}
+.pv-thumbs{display:flex;gap:10px;}
+.pv-thumbs .pic-thumb{border:2px solid #3a3a3e;background:#1c1c1e;}
+.pv-thumbs .pic-thumb[aria-current="true"]{border-color:var(--accent);}
+.pv-foot .btn-text{color:#d5d5d9;font-size:calc(14px * var(--fs, 1));padding:8px;}
 .mv-photo{position:relative;display:block;width:100%;height:100%;background:#26272A;}
 .mv-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;}
 .mv-photo.mv-thumb img{object-fit:cover;object-position:var(--focus,50% 40%);}
@@ -3647,6 +3683,26 @@ a.install-nudge-add{text-decoration:none;}
     </div>
   </div>
 
+  <!-- The user's own pictures of an exercise: adding, naming and removing them; and one, as big as the screen. -->
+  <div class="sheet-overlay" id="picsOverlay" hidden>
+    <div class="sheet-panel">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <span class="label" data-i18n="picsTitle"></span>
+        <button class="iconbtn" id="closePics" type="button" data-i18n-aria="picDone"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M5 5l10 10M15 5L5 15"/></svg></button>
+      </div>
+      <div id="picsBody"></div>
+      <input type="file" id="picFile" accept="image/*" multiple hidden>
+      <input type="file" id="picCamera" accept="image/*" capture="environment" hidden>
+    </div>
+  </div>
+  <div class="sheet-overlay" id="picViewOverlay" role="dialog" aria-modal="true" hidden>
+    <div class="pv-top"><span id="pvCount"></span><button class="iconbtn" id="closePicView" type="button" data-i18n-aria="picDone"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M5 5l10 10M15 5L5 15"/></svg></button></div>
+    <div class="pv-track" id="pvTrack"></div>
+    <div class="pv-label" id="pvLabel" aria-live="polite"></div>
+    <div class="pv-foot"><div class="pv-thumbs" id="pvThumbs"></div><button class="btn-text" type="button" id="pvEdit" data-i18n="picEdit"></button></div>
+  </div>
+
   <div class="sheet-overlay" id="weatherOverlay" hidden>
     <div class="sheet-panel">
       <div class="sheet-handle"></div>
@@ -4830,6 +4886,7 @@ const ICONS = {
   muteOff: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M3 8v4h3l4 3V5L6 8H3z"/><path d="M13 7l4 6M17 7l-4 6"/></svg>',
   info: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="10" r="7.5"/><path d="M10 9v5" stroke-linecap="round"/><circle cx="10" cy="6.3" r="0.6" fill="currentColor"/></svg>',
   dots: '<svg viewBox="0 0 20 20" fill="currentColor"><circle cx="4.5" cy="10" r="1.7"/><circle cx="10" cy="10" r="1.7"/><circle cx="15.5" cy="10" r="1.7"/></svg>',
+  photo: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M2.5 6h3.6l1.2-2h5.4l1.2 2h3.6v10h-15z"/><circle cx="10" cy="10.8" r="2.9"/></svg>',
   plus: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M10 4v12M4 10h12"/></svg>',
   trash: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h12M8 6V4.5h4V6M6 6l.7 10h6.6L14 6"/></svg>',
   grip: '<svg viewBox="0 0 20 20" fill="currentColor"><circle cx="7" cy="5" r="1.3"/><circle cx="13" cy="5" r="1.3"/><circle cx="7" cy="10" r="1.3"/><circle cx="13" cy="10" r="1.3"/><circle cx="7" cy="15" r="1.3"/><circle cx="13" cy="15" r="1.3"/></svg>',
@@ -5610,6 +5667,11 @@ const STR = {
     deleteWorkoutSub: "{name} will be removed from {day}.",
     deleteWorkoutSubDone: "{name} will be removed from {day}, along with what you logged for it. This can't be undone.",
     deleteWorkoutBtn: "Delete workout", deleteNamedBtn: "Delete {name}", deleteWhichBtn: "Delete a workout…", deleteWhichQ: "Which workout?",
+    picsTitle: "Your pictures", picsSub: "They show every time you do this exercise. Only you can see them.", picsMenu: "Pictures",
+    picAdd: "Add picture", picTake: "Take a photo", picChoose: "Choose a picture", picCount: "{n} of {max} pictures", picLabel: "Label", picLabelN: "Label of picture {n}",
+    picPh1: "Setup", picPh2: "Finish", picPh3: "Anything else", picDone: "Done", picSaving: "Saving…", picFailed: "Not saved yet.", picRetry: "Try again",
+    picBad: "That file couldn't be opened. Try another picture.", picFull: "Only the first ones fit: up to {max} pictures for each exercise.", picRemoved: "Picture removed", picRemove: "Remove picture {n}", picRemoveFailed: "Couldn't remove it. Check your connection and try again.",
+    picOpen: "{name}: see picture {n}", picOf: "{n} of {total}", picEdit: "Edit pictures", picMissing: "Couldn't load", picLabelFailed: "The label wasn't saved. Check your connection and try again.",
     quickAddBtn: "Add set", quickReps: "reps", quickNone: "Not done yet today", quickSet1: "1 set", quickSetN: "{n} sets", quickTotal: "{sets} · {reps} reps today", quickFewer: "Fewer reps", quickMore: "More reps", quickHide: "Hide {name} from Today",
     quickAdded: "{name}: set {n} added, {what}", quickUndone: "Set taken off", quickHidden: "Hidden. It's back once you do it again.",
     workoutDeletedToast: "Workout deleted", workoutDeletedNamedToast: "{name} deleted",
@@ -6058,7 +6120,7 @@ const STR = {
     signOutToast: "Signed out",
     deleteAccountBtn: "Delete account",
     deleteAccountTitle: "Delete Account",
-    deleteAccountWhat: "This deletes your Altiro account and everything in it: your plan, workouts and history, classes, lifts and records, reminders, and your Strava connection.",
+    deleteAccountWhat: "This deletes your Altiro account and everything in it: your plan, workouts and history, classes, lifts and records, exercise pictures, reminders, and your Strava connection.",
     deleteAccountForever: "It can't be undone. You can make a new account any time, but it starts from scratch.",
     deleteAccountWord: "DELETE",
     deleteAccountTypeLabel: "Type {word} to confirm",
@@ -6668,6 +6730,11 @@ const STR = {
     deleteWorkoutSub: "{name} se quitará del {day}.",
     deleteWorkoutSubDone: "{name} se quitará del {day}, junto con lo que registraste. No se puede deshacer.",
     deleteWorkoutBtn: "Eliminar entrenamiento", deleteNamedBtn: "Eliminar {name}", deleteWhichBtn: "Eliminar un entrenamiento…", deleteWhichQ: "¿Cuál?",
+    picsTitle: "Tus fotos", picsSub: "Aparecen cada vez que hagas este ejercicio. Solo tú las ves.", picsMenu: "Fotos",
+    picAdd: "Añadir foto", picTake: "Tomar una foto", picChoose: "Elegir una foto", picCount: "{n} de {max} fotos", picLabel: "Etiqueta", picLabelN: "Etiqueta de la foto {n}",
+    picPh1: "Posición inicial", picPh2: "Final", picPh3: "Algo más", picDone: "Listo", picSaving: "Guardando…", picFailed: "Aún no se guardó.", picRetry: "Reintentar",
+    picBad: "No se pudo abrir ese archivo. Prueba con otra foto.", picFull: "Solo caben las primeras: hasta {max} fotos por ejercicio.", picRemoved: "Foto quitada", picRemove: "Quitar la foto {n}", picRemoveFailed: "No se pudo quitar. Revisa tu conexión e inténtalo de nuevo.",
+    picOpen: "{name}: ver la foto {n}", picOf: "{n} de {total}", picEdit: "Editar fotos", picMissing: "No cargó", picLabelFailed: "La etiqueta no se guardó. Revisa tu conexión e inténtalo de nuevo.",
     quickAddBtn: "Añadir serie", quickReps: "reps", quickNone: "Hoy todavía no", quickSet1: "1 serie", quickSetN: "{n} series", quickTotal: "{sets} · {reps} reps hoy", quickFewer: "Menos reps", quickMore: "Más reps", quickHide: "Ocultar {name} de Hoy",
     quickAdded: "{name}: serie {n} añadida, {what}", quickUndone: "Serie quitada", quickHidden: "Oculto. Vuelve cuando lo hagas otra vez.",
     workoutDeletedToast: "Entrenamiento eliminado", workoutDeletedNamedToast: "{name}: eliminado",
@@ -7116,7 +7183,7 @@ const STR = {
     signOutToast: "Sesión cerrada",
     deleteAccountBtn: "Eliminar cuenta",
     deleteAccountTitle: "Eliminar cuenta",
-    deleteAccountWhat: "Esto elimina tu cuenta de Altiro y todo lo que contiene: tu plan, entrenamientos e historial, clases, levantamientos y récords, recordatorios y tu conexión con Strava.",
+    deleteAccountWhat: "Esto elimina tu cuenta de Altiro y todo lo que contiene: tu plan, entrenamientos e historial, clases, levantamientos y récords, fotos de ejercicios, recordatorios y tu conexión con Strava.",
     deleteAccountForever: "No se puede deshacer. Puedes crear una cuenta nueva cuando quieras, pero empieza desde cero.",
     deleteAccountWord: "ELIMINAR",
     deleteAccountTypeLabel: "Escribe {word} para confirmar",
@@ -11656,6 +11723,8 @@ function closeAllOverlays(){
   if(!document.getElementById('recapOverlay').hidden) closeRecap();
   if(!document.getElementById('weatherOverlay').hidden) closeWeatherSheet();
   if(!document.getElementById('moveDemoOverlay').hidden) closeMoveDemo();
+  closePicView();
+  closePics();
   closeWelcomeSheet();
   closeColorSheet();
 }
@@ -11696,6 +11765,7 @@ function resetToWelcome(){
   state = defaultState();
   state.lang = lang; state.theme = theme; state.accent = accent;
   forgetProStatus();
+  forgetExPics();
   strava = {connected:false, athleteName:'', status:'idle', lastSyncAt:0, spotsOpen:true};
   signedInLoad = null;
   resetBadgeChecks();
@@ -13438,11 +13508,12 @@ function openLogPerformanceFor(logTarget, mode){
       // Editing a workout of the user's own: each exercise's name can change too.
       // (Being done, or being corrected: under its ⋯, with swapping and removing it.)
       const own = !ex.fromPlan && !ex.kept, ownMenu = !picking && (canAdd && own || fixing);
+      const picsMenu = exPicsOn && canAdd && !picking && !ownMenu && !ex.fromPlan; // (one kept in the plan: its ⋯ has only its pictures)
       const canName = own && (building || canRename);
       const renameBox = canName ? `<input type="text" class="text-input ex-rename-input" data-rename-input maxlength="60" autocomplete="off" enterkeyhint="done" value="${escapeHtml(ex.name)}" hidden>` : '';
       // The plan's exercises: ⋯ to swap one or take it out of today's workout, right here (see exMorePanelHtml).
-      const moreHtml = ownMenu ? exDotsHtml() : canAdd && ex.fromPlan ? `<button type="button" class="ex-more-btn" data-ex-more title="${escapeHtml(STR[state.lang].exMoreTitle)}" aria-label="${escapeHtml(STR[state.lang].exMoreTitle)}" aria-expanded="${!!(logExMore && logExMore.key===ex.key)}">⋯</button>` : '';
-      const morePanel = ownMenu ? exMenuHtml({rename: canName, remove: exercises.length>1}) + (logExMore && logExMore.key===ex.key && logExMore.swap ? exSwapHtml(ex.key) : '')
+      const moreHtml = ownMenu || picsMenu ? exDotsHtml() : canAdd && ex.fromPlan ? `<button type="button" class="ex-more-btn" data-ex-more title="${escapeHtml(STR[state.lang].exMoreTitle)}" aria-label="${escapeHtml(STR[state.lang].exMoreTitle)}" aria-expanded="${!!(logExMore && logExMore.key===ex.key)}">⋯</button>` : '';
+      const morePanel = picsMenu ? exMenuHtml({noSwap: true}) : ownMenu ? exMenuHtml({rename: canName, remove: exercises.length>1}) + (logExMore && logExMore.key===ex.key && logExMore.swap ? exSwapHtml(ex.key) : '')
         : canAdd && ex.fromPlan && logExMore && logExMore.key===ex.key ? exMorePanelHtml(ex) : '';
       // The header: the lift's name with its sets beside it (or under it when they don't fit), and Sets − + ⋯
       // on the right -- dropping to a line of their own when there's no room, so nothing runs off a phone.
@@ -13474,11 +13545,13 @@ function openLogPerformanceFor(logTarget, mode){
         ${headHtml}
         ${picking ? '' : morePanel}
         ${renameBox}
+        ${picking ? '' : exPicsBoxHtml(ex.key, ex.name)}
         <div class="set-log-head${ex.hold ? ' hold' : ''}" aria-hidden="true">${noWeight ? '' : `<span data-wu="${escapeHtml(weightHead(ex))}">${escapeHtml(weightHead(ex).replace('{u}', state.weightUnit))}</span>`}<span>${escapeHtml(STR[state.lang][ex.hold ? 'logHoldHead' : 'logRepsHead'])}</span>${ex.hold ? '<span class="hh-go"></span>' : ''}<span></span></div>
         <div class="set-rows">${setRows}</div>
       </div>`;
     }).map((h, i)=> (blockStarts[i] ? '<div class="ex-block">' : '') + h + (i===exercises.length-1 || blockStarts[i+1] ? '</div>' : '')).join('');
     renderDelBar(exercises, canAdd);
+    loadPicImgs(exercisesListEl);
     exercisesListEl.querySelectorAll('.ex-drag').forEach(h=> wireExerciseDrag(h, document.querySelector('#logPerfOverlay .sheet-panel'), exercisesReordered));
     document.getElementById('logPerfReorderTip').hidden = !(canReorder && !reorderTipSeen());
     exercisesListEl.querySelectorAll('[data-ss-live]').forEach(btn=> btn.addEventListener('click', ()=> toggleLiveSuperset(btn.getAttribute('data-ss-live'))));
@@ -14086,6 +14159,7 @@ function exMorePanelHtml(ex){
   if(!logExMore.swap) return `<div class="ex-more-panel">
       <button type="button" class="btn btn-ghost" data-ex-act="swap">${escapeHtml(L.exSwapBtn)}</button>
       <button type="button" class="btn btn-ghost" data-ex-act="remove">${escapeHtml(L.exRemoveTodayBtn)}</button>
+      ${exPicsOn ? `<button type="button" class="btn btn-ghost" data-ex-act="pics">${escapeHtml(L.picsMenu)}</button>` : ''}
     </div>`;
   const alts = exerciseAlternatives(ex.key);
   return `<div class="ex-more-panel">
@@ -14155,6 +14229,7 @@ function renameWhileDoing(ex, value){
 }
 // alt: a key of the app's lifts, or -- for one of the user's own -- the exercise picked or typed.
 function exMoreAction(ex, act, alt){
+  if(act==='pics'){ openPics(ex.key, ex.name); return; }
   if(state._logMode==='revisit'){ logEditAction(ex, act, alt); return; }
   const L = STR[state.lang], t = state._logTarget, resolved = t && resolveLogTarget(t);
   if(!resolved) return;
@@ -16613,7 +16688,7 @@ function renderWorkoutPreview(){
       // (A pyramid's steps go under the whole row, not squeezed in beside Change.)
       const extras = `${ex.pyramid ? pyramidLadderHtml(ex) : ''}${note}${keepLiftBtnHtml(ex, r)}`;
       const row = `${link}<div class="wp-ex${wpSs[i] ? ' ss-member' : ''}${ex.pyramid ? ' has-below' : ''}${dragHtml ? ' has-drag' : ''}" data-idx="${i}" data-key="${escapeHtml(ex.key)}">
-          ${dragHtml}${exerciseDemoBtn(ex.key, ex.name)}
+          ${dragHtml}${exerciseDemoBtn(ex.key, ex.name) || ownPicBtn(ex.key, ex.name)}
           <div class="wp-ex-main">
             <div class="wp-ex-name">${ssTagHtml(wpSs[i])}${escapeHtml(ex.name)}${removeHtml}</div>
             ${rx}
@@ -17521,7 +17596,8 @@ function exMenuHtml(can){
   const L = STR[state.lang];
   return `<div class="ex-menu" role="menu" hidden>
       ${can.rename ? `<button type="button" role="menuitem" data-ex-act="rename" data-rename-ex>${ICONS.pencil}<span>${escapeHtml(L.exMenuRename)}</span></button>` : ''}
-      <button type="button" role="menuitem" data-ex-act="swap">${ICONS.swap}<span>${escapeHtml(L.exMenuSwap)}</span></button>
+      ${exPicsOn ? `<button type="button" role="menuitem" data-ex-act="pics">${ICONS.photo}<span>${escapeHtml(L.picsMenu)}</span></button>` : ''}
+      ${can.noSwap ? '' : `<button type="button" role="menuitem" data-ex-act="swap">${ICONS.swap}<span>${escapeHtml(L.exMenuSwap)}</span></button>`}
       ${can.remove ? `<button type="button" role="menuitem" class="danger" data-ex-act="remove">${ICONS.trash}<span>${escapeHtml(L.exMenuRemove)}</span></button>` : ''}
     </div>`;
 }
@@ -17690,6 +17766,7 @@ document.getElementById('createExercisesList').addEventListener('click', e=>{
   const hit = sel=> e.target.closest(sel), d = cardEx.get(card);
   if(hit('.ex-dots')){ toggleExMenu(card); return; }
   const act = hit('[data-ex-act]');
+  if(act && act.getAttribute('data-ex-act')==='pics'){ closeExMenus(); openPics(cardKey(card), exName(d.ex)); return; }
   if(act){
     d.edited = true;
     closeExMenus();
@@ -18007,6 +18084,7 @@ function carryLiftNumbers(from, to, renames){
   Object.entries(renames).forEach(([key, ex])=>{
     const was = state.progression[ownLiftKey(from, key)];
     if(was && !state.progression[ownLiftKey(to, ex.key)]) saveExerciseTarget(ex.key, {...was}, to);
+    carryPictures(key, ex.key);
   });
 }
 function updateCreateCompletedUI(){
@@ -24315,6 +24393,7 @@ async function refreshFromCloud(){
     if(same && workDataKey(work)===workSeen) return;
     takeProfile(data);
     takeWorkoutData(work);
+    loadExPics(); // (on its own: nothing waits for pictures)
     await Promise.all([loadPRsFromCloud(), loadBodyWeightsFromCloud()]);
     applyLang();
     refreshViews();
@@ -26198,6 +26277,7 @@ function enterSignedIn(user){
     const needsSetup = !!profile && !pendingSignup && !profile.goal && !profile.own_since && !profile.plan_start
       && made > 0 && Date.now() - made < 7*86400000;
     if(needsSetup && pendingOAuth) Object.assign(state, pendingOAuth);
+    loadExPics();
     await Promise.all([loadWorkoutDataFromCloud(), loadPRsFromCloud(), loadBodyWeightsFromCloud()]);
     healWeightUnits();
     await loadReminderSettings();
@@ -27303,6 +27383,324 @@ document.getElementById('mdSlowBtn').addEventListener('click', ()=>{ mdSpeed = m
 document.addEventListener('click', e=>{
   const b = e.target.closest && e.target.closest('[data-demo]');
   if(b){ e.stopPropagation(); openMoveDemo(b.getAttribute('data-demo')); }
+}, true);
+
+/* ---------------- the user's own pictures of an exercise ---------------- */
+// Up to three for each exercise -- the setup, the finish -- kept with the exercise, not one workout: shown wherever
+// it's done (Log Performance, the workout's page). Only the user sees them: a private folder in the database's
+// storage, and a row for each (supabase/exercise-pictures.sql; until that's there, nothing about pictures shows).
+// Each is made small before it's sent, which also leaves out where it was taken.
+const PICS_MAX = 3, PICS_BUCKET = 'exercise-pictures', PICS_KEPT = 'altiro_ex_pics', PIC_SIDE = 1280;
+let exPics = [], exPicsOn = false; // [{id, names, label, path, at, row (it's in the database), state: ''|'saving'|'failed', blob, url}]
+const picLoads = new Map(); // {path: Promise(its address on this device, or null)}
+function picsOf(key){ const k = liftNameKey(key); return exPics.filter(p=> p.names.includes(k)); }
+const findPic = id=> exPics.find(p=> p.id===id);
+// The files seen on this device stay on it (a gym's connection is often weak), until signing out.
+function picStore(op, key, blob){
+  return new Promise(res=>{
+    try{
+      const o = indexedDB.open('altiro-pics', 1);
+      o.onupgradeneeded = ()=> o.result.createObjectStore('p');
+      o.onerror = o.onblocked = ()=> res(null);
+      o.onsuccess = ()=>{
+        const db = o.result, done = v=>{ res(v || null); db.close(); };
+        try{
+          const st = db.transaction('p', op==='get' ? 'readonly' : 'readwrite').objectStore('p');
+          const q = op==='get' ? st.get(key) : op==='put' ? st.put(blob, key) : op==='delete' ? st.delete(key) : st.clear();
+          q.onsuccess = ()=> done(op==='get' ? q.result : null); q.onerror = ()=> done(null);
+        }catch(e){ done(null); }
+      };
+    }catch(e){ res(null); }
+  });
+}
+async function picBlob(p){
+  if(p.blob) return p.blob;
+  const kept = await picStore('get', p.path);
+  if(kept) return kept;
+  const { data, error } = await sb.storage.from(PICS_BUCKET).download(p.path);
+  if(error || !data) throw error || new Error('no file');
+  picStore('put', p.path, data);
+  return data;
+}
+function picUrl(p){
+  if(!picLoads.has(p.path)) picLoads.set(p.path, picBlob(p).then(b=> URL.createObjectURL(b)).catch(()=>{ picLoads.delete(p.path); return null; }));
+  return picLoads.get(p.path);
+}
+function loadPicImgs(root){
+  root.querySelectorAll('img[data-pic]:not([src])').forEach(img=>{
+    const p = findPic(img.getAttribute('data-pic'));
+    if(p) picUrl(p).then(u=>{ if(u) img.src = u; else if(img.nextElementSibling) img.nextElementSibling.hidden = false; });
+  });
+}
+function keepExPics(){
+  try{ localStorage.setItem(PICS_KEPT, JSON.stringify({user: state.userId, rows: exPics.map(({id, names, label, path, at, row, state: st})=> ({id, names, label, path, at, row, unsaved: !!st}))})); }catch(e){}
+}
+function forgetExPics(){
+  picLoads.forEach(l=> l.then(u=>{ if(u) URL.revokeObjectURL(u); }));
+  picLoads.clear();
+  exPics = []; exPicsOn = false; picsFor = null;
+  try{ localStorage.removeItem(PICS_KEPT); }catch(e){}
+  picStore('clear');
+}
+async function loadExPics(){
+  const uid = state.userId;
+  if(!uid || !sb.storage) return;
+  let kept = null;
+  try{ kept = JSON.parse(localStorage.getItem(PICS_KEPT) || 'null'); }catch(e){}
+  if(kept && kept.user!==uid){ forgetExPics(); kept = null; }
+  if(kept && Array.isArray(kept.rows) && !exPicsOn){ exPics = kept.rows.map(p=> ({...p, state: p.unsaved ? 'failed' : ''})); exPicsOn = true; drawExPics(); }
+  try{
+    const res = await sb.from('exercise_pictures').select('id, exercises, label, path, created_at').eq('user_id', uid).order('created_at', {ascending: true});
+    if(state.userId!==uid) return;
+    if(res.error){
+      if(!saveUnreachable(res)){ exPics = []; exPicsOn = false; drawExPics(); } // (no such table: no pictures here yet)
+      return;
+    }
+    // (Ones still being saved, or a label just typed, stay as they are here.)
+    const mine = exPics.filter(p=> !p.row || p.state);
+    exPics = (res.data || []).filter(r=> !mine.some(p=> p.id===r.id)).map(r=> ({id: r.id, names: r.exercises || [], label: r.label || '', path: r.path, at: Date.parse(r.created_at) || 0, row: true, state: ''})).concat(mine);
+    sortPics();
+    exPicsOn = true;
+    keepExPics();
+    drawExPics();
+    savePicsLeft();
+  }catch(e){ /* (not reached: what was kept on this device) */ }
+}
+function sortPics(){ exPics.sort((a, b)=> a.at - b.at); }
+function picThumbHtml(p, n, name, attr){
+  const L = STR[state.lang];
+  return `<button type="button" class="pic-thumb${p.state==='failed' ? ' failed' : ''}" ${attr || 'data-pic-open'}="${escapeHtml(p.id)}" aria-label="${escapeHtml(L.picOpen.replace('{n}', n).replace('{name}', ()=> name) + (p.label ? `, ${p.label}` : ''))}"><img data-pic="${escapeHtml(p.id)}" alt=""><span hidden>${escapeHtml(L.picMissing)}</span></button>`;
+}
+// Under the exercise's name while it's done: its pictures, and a place for one more. (None: nothing -- they're added from its ⋯.)
+function exPicsInner(key, name){
+  const pics = exPicsOn ? picsOf(key) : [];
+  return !pics.length ? '' : pics.map((p, i)=> picThumbHtml(p, i+1, name)).join('') + (pics.length<PICS_MAX ? `<button type="button" class="pic-thumb add" data-pics-edit>${ICONS.plus}<span>${escapeHtml(STR[state.lang].picAdd)}</span></button>` : '');
+}
+function exPicsBoxHtml(key, name){ return `<div class="ex-pics" data-expics="${escapeHtml(key)}" data-name="${escapeHtml(name)}">${exPicsInner(key, name)}</div>`; }
+// On the workout's page, for an exercise with no demonstration of the app's: the first one, where that would be.
+function ownPicBtn(key, name){
+  const p = exPicsOn && picsOf(key)[0];
+  if(p) setTimeout(()=> loadPicImgs(document.getElementById('wpExerciseList')), 0);
+  return p ? picThumbHtml(p, 1, name).replace('class="pic-thumb', `data-expic-of="${escapeHtml(key)}" data-name="${escapeHtml(name)}" class="ex-demo-btn pic-thumb`) : '';
+}
+function drawExPics(){
+  document.querySelectorAll('[data-expics]').forEach(box=>{ box.innerHTML = exPicsInner(box.getAttribute('data-expics'), box.getAttribute('data-name')); loadPicImgs(box); });
+  if(picsFor && !document.getElementById('picsOverlay').hidden) renderPics();
+}
+
+// ---- the sheet: add, name, remove ----
+let picsFor = null; // {key, name, note: something to say about the last ones picked}
+function openPics(key, name){
+  picsFor = {key, name};
+  renderPics();
+  document.getElementById('picsOverlay').hidden = false;
+}
+function closePics(){
+  const o = document.getElementById('picsOverlay');
+  if(o.hidden) return;
+  if(o.contains(document.activeElement)) document.activeElement.blur(); // (a label being typed is saved)
+  o.hidden = true; picsFor = null;
+}
+function renderPics(){
+  const note = picsFor.note, L = STR[state.lang], pics = picsOf(picsFor.key), body = document.getElementById('picsBody'), full = pics.length>=PICS_MAX;
+  // (What's being typed in a label stays.)
+  const at = document.activeElement && body.contains(document.activeElement) && document.activeElement.getAttribute('data-pic-label'), typed = {};
+  body.querySelectorAll('[data-pic-label]').forEach(i=>{ typed[i.getAttribute('data-pic-label')] = i.value; });
+  const phone = isNativeShell() || !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  body.innerHTML = `<p class="fb-sub" style="margin:8px 0 0;"><b>${escapeHtml(picsFor.name)}</b><br>${escapeHtml(L.picsSub)}</p>
+    ${pics.map((p, i)=> `<div class="pic-row">${picThumbHtml(p, i+1, picsFor.name)}<div class="pic-row-main"><label>${escapeHtml(L.picLabel)}<input type="text" class="text-input" data-pic-label="${escapeHtml(p.id)}" maxlength="60" autocomplete="off" enterkeyhint="done" aria-label="${escapeHtml(L.picLabelN.replace('{n}', i+1))}" placeholder="${escapeHtml(L['picPh'+(i+1)] || '')}" value="${escapeHtml(p.id in typed ? typed[p.id] : p.label)}"></label>
+      ${p.state ? `<div class="pic-state" role="status">${escapeHtml(L[p.state==='saving' ? 'picSaving' : 'picFailed'])}${p.state==='failed' ? ` <button type="button" class="btn-text" data-pic-retry="${escapeHtml(p.id)}">${escapeHtml(L.picRetry)}</button>` : ''}</div>` : ''}</div>
+      <button type="button" class="pic-x" data-pic-remove="${escapeHtml(p.id)}" aria-label="${escapeHtml(L.picRemove.replace('{n}', i+1))}">${ICONS.close}</button></div>`).join('')}
+    ${full ? '' : `<div class="pics-add">${phone ? `<button type="button" class="btn btn-ghost" data-pic-from="picCamera">${ICONS.photo}${escapeHtml(L.picTake)}</button>` : ''}<button type="button" class="btn btn-ghost" data-pic-from="picFile">${ICONS.plus}${escapeHtml(L[phone ? 'picChoose' : 'picAdd'])}</button></div>`}
+    <p class="footer-note" role="status" style="margin-top:10px;${note ? 'color:var(--accent-hover);' : ''}">${escapeHtml(note || L.picCount.replace('{n}', pics.length).replace('{max}', PICS_MAX))}</p>
+    <button type="button" class="btn btn-primary" style="margin-top:12px;" data-pics-done>${escapeHtml(L.picDone)}</button>`;
+  loadPicImgs(body);
+  const again = at && body.querySelector(`[data-pic-label="${at}"]`);
+  if(again) again.focus({preventScroll: true});
+}
+document.getElementById('closePics').addEventListener('click', closePics);
+document.getElementById('picsOverlay').addEventListener('click', e=>{
+  const hit = a=>{ const b = e.target.closest(`[${a}]`); return b && b.getAttribute(a); };
+  if(e.target.id==='picsOverlay' || e.target.closest('[data-pics-done]')){ closePics(); return; }
+  const from = hit('data-pic-from'), gone = hit('data-pic-remove'), again = hit('data-pic-retry');
+  if(from || gone || again) picsFor.note = '';
+  if(from){ const f = document.getElementById(from); f.value = ''; f.click(); }
+  else if(gone && findPic(gone)) removePicture(findPic(gone));
+  else if(again && findPic(again)) savePicture(findPic(again));
+});
+document.getElementById('picsBody').addEventListener('keydown', e=>{ if(e.key==='Enter' && e.target.matches('[data-pic-label]')){ e.preventDefault(); e.target.blur(); } });
+document.getElementById('picsBody').addEventListener('change', e=>{
+  const p = e.target.matches('[data-pic-label]') && findPic(e.target.getAttribute('data-pic-label'));
+  if(p) labelPicture(p, e.target.value);
+});
+['picFile', 'picCamera'].forEach(id=> document.getElementById(id).addEventListener('change', e=> addPictures([...e.target.files])));
+
+// Made small (its longest side 1280), as a JPEG: nothing of the original file goes with it, like where it was taken.
+async function shrinkPicture(file){
+  const url = URL.createObjectURL(file);
+  try{
+    const img = await new Promise((res, rej)=>{ const i = new Image(); i.onload = ()=> res(i); i.onerror = ()=> rej(new Error('not a picture')); i.src = url; });
+    const k = Math.min(1, PIC_SIDE / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(img.naturalWidth*k)); c.height = Math.max(1, Math.round(img.naturalHeight*k));
+    const g = c.getContext('2d');
+    g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+    g.drawImage(img, 0, 0, c.width, c.height);
+    const make = q=> new Promise((res, rej)=> c.toBlob(b=> b ? res(b) : rej(new Error('no picture')), 'image/jpeg', q));
+    const b = await make(0.82);
+    return b.size > 700000 ? await make(0.6) : b;
+  } finally { URL.revokeObjectURL(url); }
+}
+async function addPictures(files){
+  if(!picsFor || !files.length || !state.userId) return;
+  const {key} = picsFor, uid = state.userId, L = STR[state.lang], room = PICS_MAX - picsOf(key).length;
+  const to = picsFor;
+  to.note = files.length>room ? L.picFull.replace('{max}', PICS_MAX) : '';
+  for(const file of files.slice(0, room)){
+    let blob;
+    try{ blob = await shrinkPicture(file); }catch(e){ to.note = L.picBad; continue; }
+    if(state.userId!==uid || picsOf(key).length>=PICS_MAX) return;
+    const id = newRowId();
+    exPics.push({id, names: [liftNameKey(key)], label: '', path: `${uid}/${id}.jpg`, at: Date.now(), row: false, state: 'saving', blob});
+    picStore('put', `${uid}/${id}.jpg`, blob); // (kept on this device until it's saved, even if the app is closed)
+    savePicture(findPic(id));
+  }
+  keepExPics();
+  drawExPics();
+}
+// Its row first, then the file (the storage takes only a file that has its row).
+async function savePicture(p){
+  const uid = state.userId;
+  if(p.saving) return;
+  p.saving = true;
+  p.state = 'saving';
+  drawExPics();
+  try{
+    const sent = p.label, blob = await picBlob(p);
+    if(!p.row){
+      const r = await sb.from('exercise_pictures').insert({id: p.id, user_id: uid, exercises: p.names, label: p.label, path: p.path, created_at: new Date(p.at).toISOString()});
+      if(r.error && r.error.code!=='23505') throw r.error; // (23505: it got there the last time)
+      p.row = true;
+    }
+    const up = await sb.storage.from(PICS_BUCKET).upload(p.path, blob, {contentType: 'image/jpeg', upsert: false});
+    if(up.error && !/exists|duplicate/i.test(up.error.message || '')) throw up.error;
+    if(state.userId!==uid) return;
+    p.state = '';
+    picStore('put', p.path, blob);
+    if(p.label!==sent) await updatePicture(p, {label: p.label});
+  }catch(e){ if(!p.state && p.row) showToast(STR[state.lang].picLabelFailed); else p.state = 'failed'; }
+  finally{ p.saving = false; }
+  if(state.userId!==uid) return;
+  if(p.gone){ deletePicture(p); return; } // (removed while it was being saved)
+  keepExPics();
+  drawExPics();
+}
+function savePicsLeft(){ exPics.filter(p=> p.state==='failed').forEach(savePicture); }
+window.addEventListener('online', savePicsLeft);
+async function updatePicture(p, what){
+  const r = await sb.from('exercise_pictures').update(what).eq('id', p.id);
+  if(r.error) throw r.error;
+}
+async function labelPicture(p, value){
+  const label = String(value || '').trim().replace(/\s+/g, ' ').slice(0, 60), was = p.label;
+  if(label===was) return;
+  p.label = label;
+  if(!p.row || p.state){ keepExPics(); return; } // (it goes with the picture)
+  try{ await updatePicture(p, {label}); keepExPics(); }
+  catch(e){ if(p.label===label) p.label = was; showToast(STR[state.lang].picLabelFailed); }
+  drawExPics();
+}
+// The file, then its row. false: it couldn't be reached.
+async function deletePicture(p){
+  try{
+    if(!p.row) return true;
+    const f = await sb.storage.from(PICS_BUCKET).remove([p.path]);
+    if(f.error) throw f.error;
+    const r = await sb.from('exercise_pictures').delete().eq('id', p.id);
+    if(r.error) throw r.error;
+    return true;
+  }catch(e){ return false; }
+  finally{ picStore('delete', p.path); }
+}
+async function removePicture(p){
+  const L = STR[state.lang], uid = state.userId, busy = p.state==='saving';
+  const file = picBlob(p).catch(()=> null); // (for Undo)
+  exPics = exPics.filter(x=> x!==p);
+  p.gone = true;
+  keepExPics();
+  drawExPics();
+  const blob = await file, gone = busy ? Promise.resolve(true) : deletePicture(p);
+  const back = ()=>{
+    if(state.userId!==uid) return;
+    const id = newRowId(), again = {id, names: p.names, label: p.label, path: `${uid}/${id}.jpg`, at: p.at, row: false, state: 'saving', blob};
+    exPics.push(again); sortPics();
+    gone.then(()=> savePicture(again));
+    drawExPics();
+  };
+  if(blob) showToastWithUndo(L.picRemoved, back); else showToast(L.picRemoved);
+  if(!(await gone) && state.userId===uid && !exPics.some(x=> x.at===p.at)){
+    p.gone = false; if(blob) p.blob = blob; picLoads.delete(p.path);
+    exPics.push(p); sortPics(); drawExPics();
+    showToast(L.picRemoveFailed);
+  }
+  keepExPics();
+}
+// An exercise renamed: its pictures show under the new name too (past workouts, and others, keep the old one).
+function carryPictures(from, to){
+  const a = liftNameKey(from), b = liftNameKey(to);
+  if(!exPicsOn || a===b || picsOf(to).length) return;
+  picsOf(from).forEach(p=>{
+    p.names = [...p.names, b].slice(-20);
+    if(p.row) updatePicture(p, {exercises: p.names}).then(keepExPics).catch(()=>{});
+  });
+}
+
+// ---- one, as big as the screen: swipe, or tap the small ones ----
+let pvList = null; // {key, name, ids}
+function openPicView(id, key, name){
+  const pics = key!=null ? picsOf(key) : [], i = pics.findIndex(p=> p.id===id);
+  if(i<0) return;
+  pvList = {key, name, ids: pics.map(p=> p.id)};
+  const track = document.getElementById('pvTrack');
+  track.innerHTML = pics.map(p=> `<div class="pv-slide"><img data-pic="${escapeHtml(p.id)}" alt="${escapeHtml(p.label || name)}"><span hidden>${escapeHtml(STR[state.lang].picMissing)}</span></div>`).join('');
+  document.getElementById('pvThumbs').innerHTML = pics.length>1 ? pics.map((p, n)=> picThumbHtml(p, n+1, name, 'data-pv-go')).join('') : '';
+  const o = document.getElementById('picViewOverlay');
+  o.hidden = false;
+  loadPicImgs(o);
+  document.getElementById('pvEdit').hidden = !!picsFor;
+  pvShow(i);
+  track.scrollLeft = i * track.clientWidth;
+}
+function pvShow(i){
+  const p = pvList && findPic(pvList.ids[i]);
+  if(!p) return;
+  pvList.at = i;
+  document.getElementById('pvCount').textContent = STR[state.lang].picOf.replace('{n}', i+1).replace('{total}', pvList.ids.length);
+  document.getElementById('pvLabel').textContent = p.label;
+  document.querySelectorAll('#pvThumbs .pic-thumb').forEach((b, n)=> b.setAttribute('aria-current', String(n===i)));
+}
+function closePicView(){ document.getElementById('picViewOverlay').hidden = true; pvList = null; }
+document.getElementById('closePicView').addEventListener('click', closePicView);
+document.getElementById('pvTrack').addEventListener('scroll', e=>{ const t = e.currentTarget; if(pvList && t.clientWidth) pvShow(Math.max(0, Math.min(pvList.ids.length-1, Math.round(t.scrollLeft / t.clientWidth)))); }, {passive: true});
+document.getElementById('pvThumbs').addEventListener('click', e=>{
+  const b = e.target.closest('[data-pv-go]'), t = document.getElementById('pvTrack');
+  if(!b || !pvList) return;
+  const i = pvList.ids.indexOf(b.getAttribute('data-pv-go'));
+  pvShow(i); t.scrollLeft = i * t.clientWidth;
+});
+document.getElementById('pvEdit').addEventListener('click', ()=>{ const v = pvList; closePicView(); if(v) openPics(v.key, v.name); });
+document.addEventListener('keydown', e=>{
+  if(!pvList) return;
+  if(e.key==='Escape'){ closePicView(); return; }
+  const to = pvList.at + (e.key==='ArrowRight' ? 1 : e.key==='ArrowLeft' ? -1 : 0), t = document.getElementById('pvTrack');
+  if(to!==pvList.at && pvList.ids[to]){ pvShow(to); t.scrollLeft = to * t.clientWidth; }
+});
+document.addEventListener('click', e=>{
+  const b = e.target.closest && e.target.closest('[data-pic-open],[data-pics-edit]');
+  if(!b) return;
+  e.stopPropagation();
+  const box = b.closest('[data-expics]') || b.closest('[data-expic-of]'), key = box ? box.getAttribute('data-expics') || box.getAttribute('data-expic-of') : picsFor && picsFor.key, name = box ? box.getAttribute('data-name') : picsFor && picsFor.name;
+  if(key==null) return;
+  if(b.hasAttribute('data-pics-edit')) openPics(key, name); else openPicView(b.getAttribute('data-pic-open'), key, name);
 }, true);
 
 /* ---------------- how-it-works tutorial ---------------- */

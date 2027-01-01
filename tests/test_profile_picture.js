@@ -112,7 +112,7 @@ const save = async a=>{ a.$('ppSave').click(); await wait(100); };
   check('Saved as it was: the middle of it, 512 square, a JPEG in the user\'s own folder', file(b).length===1 && /^u1\/[0-9a-f-]{36}\.jpg$/.test(pic(b)) && file(b)[0]===pic(b) && b.files[pic(b)].type==='image/jpeg' && b.files[pic(b)].blob.w===512 && b.files[pic(b)].blob.drawn==='500,0,3000,3000,0,0,512,512', JSON.stringify(b.files));
   check('...and shown in Settings', a.$('profileCropOverlay').hidden && a.$('profilePicOverlay').hidden && shown(a.$('profileAvatar')) && /saved/.test(a.text('toastMsg')));
   await a.go('home');
-  check('...and in the corner of Today, which opens Settings', !a.$('homeAvatar').hidden && shown(a.$('homeAvatar')));
+  check('...and in the corner of Today, which opens Settings', !a.$('homeAvatar').hidden && shown(a.$('homeAvatar')) && a.$('homeAvatar').previousElementSibling.hasAttribute('data-open-adjust'));
   a.$('homeAvatar').click(); await wait(40);
   check('...(it does)', !a.$('screen-settings').hidden);
 

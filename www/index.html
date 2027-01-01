@@ -2443,11 +2443,12 @@ a.install-nudge-add{text-decoration:none;}
 .pp-head{padding:calc(18px + var(--sat)) 20px 14px;text-align:center;font-weight:600;font-size:calc(17px * var(--fs, 1));}
 .pp-stage{position:relative;flex:1;min-height:0;overflow:hidden;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;display:flex;align-items:center;justify-content:center;container-type:size;}
 .pp-stage img{position:absolute;left:50%;top:50%;max-width:none;transform-origin:0 0;pointer-events:none;}
+.pp-stage img:not([src]){display:none;}
 .pp-circle{position:relative;width:300px;width:min(80cqw,92cqh,320px);aspect-ratio:1;border-radius:50%;border:2px solid #fff;box-sizing:border-box;box-shadow:0 0 0 2000px rgba(8,8,10,.62);pointer-events:none;}
 .pp-foot{padding:16px 20px calc(20px + var(--sab));}
 .pp-hint{margin:0 0 12px;text-align:center;color:#b9b9be;font-size:calc(14px * var(--fs, 1));}
 .pp-hint.bad{color:#ff8a80;}
-.pp-zoom{display:flex;align-items:center;gap:12px;margin:0 4px 16px;color:#b9b9be;font-size:22px;line-height:1;}
+.pp-zoom{display:flex;align-items:center;gap:12px;margin:0 4px 16px;color:#b9b9be;font-size:calc(22px * var(--fs, 1));line-height:1;}
 .pp-zoom input{flex:1;min-width:0;height:30px;margin:0;-webkit-appearance:none;appearance:none;background:linear-gradient(90deg,var(--accent) var(--at, 0%),#3a3a3e var(--at, 0%)) center/100% 4px no-repeat;cursor:pointer;}
 .pp-zoom input::-webkit-slider-runnable-track{height:30px;background:none;}
 .pp-zoom input::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:3px;border:0;border-radius:50%;background:#fff;}
@@ -3747,7 +3748,7 @@ a.install-nudge-add{text-decoration:none;}
   </div>
   <div class="sheet-overlay" id="profileCropOverlay" role="dialog" aria-modal="true" aria-labelledby="ppMoveTitle" hidden>
     <div class="pp-head" id="ppMoveTitle" data-i18n="ppMove"></div>
-    <div class="pp-stage" id="ppStage" tabindex="0" role="group" aria-labelledby="ppMoveTitle" aria-describedby="ppHint"><img id="ppImg" alt="" draggable="false"><div class="pp-circle" id="ppCircle"></div></div>
+    <div class="pp-stage" id="ppStage" tabindex="0" role="group" aria-labelledby="ppMoveTitle" aria-describedby="ppHint"><img id="ppImg" alt="" width="300" height="300" draggable="false"><div class="pp-circle" id="ppCircle"></div></div>
     <div class="pp-foot">
       <p class="pp-hint" id="ppHint" role="status"></p>
       <div class="pp-zoom"><span aria-hidden="true">−</span><input type="range" id="ppZoom" min="1" max="4" step="0.01" value="1" data-i18n-aria="ppZoom"><span aria-hidden="true">+</span></div>
@@ -27896,6 +27897,7 @@ function openProfileCrop(file){
 }
 function closeProfileCrop(){
   document.getElementById('profileCropOverlay').hidden = true;
+  document.getElementById('ppImg').removeAttribute('src');
   if(crop) URL.revokeObjectURL(crop.url);
   crop = null;
 }

@@ -26,7 +26,8 @@ function check(label, ok, detail){
     check(`${name}: a wrench button`, !!btn);
     if(!btn) continue;
     const bar = btn.parentElement;
-    check(`...in the top-right corner`, bar.lastElementChild===btn && (id==='home' || /space-between/.test(bar.getAttribute('style')||'')));
+    const shown = [...bar.children].filter(x=> !x.hidden); // (on Today the profile picture goes after it, once there is one)
+    check(`...in the top-right corner`, shown[shown.length-1]===btn && (id==='home' || /space-between/.test(bar.getAttribute('style')||'')));
     btn.click(); await wait(10);
     check(`...that opens Adjust`, overlay.hidden===false);
     doc.getElementById('closeAdjust').click(); await wait(10);

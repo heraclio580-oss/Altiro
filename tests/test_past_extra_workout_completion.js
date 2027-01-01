@@ -74,7 +74,7 @@ function wait(ms){ return new Promise(r=>setTimeout(r,ms)); }
   await wait(20);
   doc.querySelector('#weekStrip .day-cell[data-date="2026-09-25"]').click();
   await wait(20);
-  doc.querySelector('[data-mark-extra-done]').click();
+  doc.querySelector('#dayDetailExtraWorkouts [data-undone-extra]').click();
   await wait(20);
   console.log('Clicking the completed extra\'s toggle again flips it back to "Mark Done":', doc.getElementById('dayDetailExtraWorkouts').textContent.includes('Mark Done') ? 'OK' : `FAIL (${doc.getElementById('dayDetailExtraWorkouts').textContent})`);
 

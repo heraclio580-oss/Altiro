@@ -207,6 +207,11 @@ Everything from here to "Small phones, Spanish and large text" goes in these two
   too. Before, it went back to an older day's weight and reps each time.
   - 0 lb means no weight, and is remembered. One logged as done from the form is remembered too.
   - A finished workout's card shows the sets that were done, not the ones planned.
+- **Marking a workout not done:** the green "Completed" of an added workout can be tapped the same day, on Today and in the
+  day's page, with Undo. It stops counting (week, streak, records, last time); what was logged stays with it and is filled
+  in if it's started again. Badges already earned stay.
+- **The × on a workout means "not now":** opening the app again stays on Today, with Resume workout and its clock. It still
+  opens by itself if the app closed in the middle of it.
 
 ## Tracked /get links (website only)
 - `getaltiro.app/get?instagram`, `?tiktok`, `?message`, `?flyer` (any word works): the visit is counted in HeyCatch before

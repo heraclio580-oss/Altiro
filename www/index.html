@@ -2426,6 +2426,9 @@ a.install-nudge-add{text-decoration:none;}
 /* ---------- settings tab ---------- */
 .profile-card{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--border);border-radius:var(--r-lg);padding:14px;}
 .profile-avatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--accent-hover),var(--accent));display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-weight:700;font-size:calc(17px * var(--fs, 1));color:var(--on-accent);flex-shrink:0;}
+.extra-done{display:inline-flex;align-items:center;gap:4px;padding:8px 4px;margin:-8px 0;text-decoration:none;white-space:nowrap;color:var(--ok-icon);font-size:calc(11px * var(--fs, 1));}
+.extra-done svg{width:14px;height:14px;flex-shrink:0;}
+.extra-done span{text-decoration:underline;text-underline-offset:3px;}
 .profile-pic-btn{position:relative;flex:none;border:0;padding:0;background:none;cursor:pointer;border-radius:50%;}
 .profile-pic-btn:disabled{cursor:default;}
 .profile-pic-btn:disabled .pp-cam{display:none;}
@@ -5109,12 +5112,16 @@ function stopHoldWatch(tick){
   if(tick){ const dot = h.setRow.querySelector('.set-check-dot'); if(dot && !dot.classList.contains('checked') && document.body.contains(dot)) dot.click(); }
   try{ saveLogPerfDraft(); }catch(e){}
 }
+// What was logged on a day, of the workouts done: one marked not done since keeps its numbers (they're filled in if
+// it's started again), but they aren't anybody's last time.
+const mainPerf = log=> log.completedOverride===false ? null : log.performance;
+const doneExtras = log=> (log.extraWorkouts||[]).filter(w=> w.completed);
 // Every hold logged: {key, name, sec, weight, day, id (its workout)}.
 function allHolds(){
   const out = [], todayKey = dateKey(TODAY_DATE);
   Object.keys(state.dayLog).filter(k=> k<=todayKey).forEach(k=>{
     const log = state.dayLog[k];
-    const perfs = [log.performance, ...(log.extraWorkouts||[]).map(w=> w.performance), ...(log.manualEntries||[]).map(e=> e.performance)];
+    const perfs = [mainPerf(log), ...doneExtras(log).map(w=> w.performance), ...(log.manualEntries||[]).map(e=> e.performance)];
     perfs.forEach(perf=>{
       if(!perf || !Array.isArray(perf.exercises)) return;
       perf.exercises.forEach(e=>{
@@ -5994,7 +6001,7 @@ const STR = {
     timerCompleteLabel: "All rounds complete!",
     recordRestLabel: "Rest Day",
     recordDoneLabel: "Completed",
-    markDoneLabel: "Mark Done",
+    markDoneLabel: "Mark Done", markedNotDoneToast: "Marked as not done", undoneAria: "Completed. Tap to mark it as not done",
     recordingLabel: "Starting…",
     resumeWorkoutLabel: "Resume workout",
     discardWorkoutBtn: "Discard this workout",
@@ -7059,7 +7066,7 @@ const STR = {
     timerCompleteLabel: "¡Todas las rondas completadas!",
     recordRestLabel: "Día de descanso",
     recordDoneLabel: "Completado",
-    markDoneLabel: "Marcar hecho",
+    markDoneLabel: "Marcar hecho", markedNotDoneToast: "Marcado como no hecho", undoneAria: "Completado. Toca para marcarlo como no hecho",
     recordingLabel: "Empezando…",
     resumeWorkoutLabel: "Continuar entrenamiento",
     discardWorkoutBtn: "Descartar este entrenamiento",
@@ -10550,14 +10557,53 @@ document.getElementById('csSave').addEventListener('click', ()=>{
   else showToast(old ? L.csSavedToast : reshapes ? L.classPlanAroundToast : L.classAddedToast);
 });
 
-// The "Mark Done" button a past day's incomplete extra workout gets instead of today's live
-// Start-Workout/Log-Performance flow -- there's no timer or set-checkoff to run for a day that's
-// already over, just a plain on/off flip of whether it actually happened.
-function toggleExtraWorkoutCompleted(key, id){
+// Whether an Additional Workout was done: "Mark Done" on a past day, and "Completed" tapped on any day (saved by
+// mistake, or not done after all). Not done, it stops counting, and what was logged stays with it.
+function setExtraDone(key, id, done){
   const w = findExtraWorkout(key, id);
-  if(!w) return;
-  w.completed = !w.completed;
-  if(w.supabaseId) cloudSetExtraWorkoutCompleted(w.supabaseId, w.completed);
+  if(!w || w.completed===done) return;
+  w.completed = done;
+  // (A run's miles go and come back with it.)
+  const mi = done ? w.undoneMiles ?? (w.performance && w.performance.distance) : w.actualDistance, run = w.session.t==='run' && Number(mi) > 0;
+  if(run){ w.actualDistance = done ? mi : null; w.undoneMiles = done ? null : mi; if(key===dateKey(TODAY_DATE)) state.totalDistance = Math.max(0, +(state.totalDistance + (done ? mi : -mi)).toFixed(1)); }
+  const list = w.session.exercises;
+  if(!done) setsStayWith(w); else if(w.undoneList){ w.session = {...w.session, exercises: w.undoneList}; w.undoneList = null; }
+  const changed = w.session.exercises!==list;
+  Promise.resolve(w.saved).then(()=>{ if(!w.supabaseId) return; cloudSetExtraWorkoutCompleted(w.supabaseId, w.completed); if(changed) cloudSetExtraWorkoutExercises(w.supabaseId, w.session.exercises); if(run) cloudSetExtraWorkoutDistance(w.supabaseId, w.actualDistance); });
+  lastTimeAgain(w, key);
+  state.doneCount = computeDoneCount(); refreshStreak(); saveProfileToCloud();
+  refreshViews();
+}
+// Marked not done: what was logged becomes the workout's own sets for the day, so its card and Start have them (and
+// they can still be changed). The plan's lifts keep going by the plan.
+function setsStayWith(w){
+  const list = w.session.exercises, did = w.performance && w.performance.exercises;
+  if(!Array.isArray(list) || !Array.isArray(did)) return;
+  const next = list.map(ex=>{
+    const e = !ex.fromPlan && !ex.pyramid && did.find(x=> x && x.key===ex.key && !x.swappedFor && Array.isArray(x.sets) && x.sets.length);
+    if(!e) return ex;
+    const {planSoft, ...rest} = ex;
+    return {...rest, sets: e.sets.length, planUnit: state.weightUnit, plan: e.sets.map(x=> e.hold ? {weight: Number(x.weight) || 0, sec: Number(x.sec) || 0} : {weight: Number(x.weight) || 0, reps: Number(x.reps) || 0})};
+  });
+  if(next.every((x, i)=> x===list[i])) return;
+  w.undoneList = list;
+  w.session = {...w.session, exercises: next};
+}
+function markExtraNotDone(key, id){
+  setExtraDone(key, id, false);
+  showToastWithUndo(STR[state.lang].markedNotDoneToast, ()=> setExtraDone(key, id, true));
+}
+// Its lifts start from the last time this workout was done -- without this one, or with it again.
+function lastTimeAgain(w, key){
+  const title = w.session && w.session.en && w.session.en.title;
+  if(!title || !w.performance || !Array.isArray(w.performance.exercises)) return;
+  w.performance.exercises.forEach(e=>{
+    if(!e || !e.key || e.swappedFor || !state.progression[ownLiftKey(title, e.key)] || liftDoneAfter(e.key, key, title)) return;
+    const sets = lastLoggedSets(e.key, key, title);
+    if(!sets) return;
+    const top = sets.reduce((b, x)=> Number(x.weight) > Number(b.weight) ? x : b, sets[0]);
+    saveExerciseTarget(e.key, {...state.progression[ownLiftKey(title, e.key)], weight: Number(top.weight) || null, reps: top.reps, sets: sets.map(x=> ({...x}))}, title);
+  });
 }
 function findExtraWorkout(key, id){
   return getExtraWorkouts(key).find(w=>w.id===id) || null;
@@ -12640,7 +12686,7 @@ function renderHome(){
           <div class="v">${escapeHtml(wL.detail||'')}</div>
         </div>
         ${w.completed
-          ? `<span class="r-inline-btn" style="display:flex;align-items:center;gap:4px;color:var(--ok-icon);font-size:11px;white-space:nowrap;">${ICONS.checkSm}${L.recordDoneLabel}</span>`
+          ? `<button class="btn-text extra-done" data-undone-extra="${w.id}" type="button" aria-label="${escapeHtml(L.undoneAria)}">${ICONS.checkSm}<span>${L.recordDoneLabel}</span></button>`
           : `<button class="btn-text" data-start-extra="${w.id}" type="button" style="white-space:nowrap;">${L.startWorkoutBtn}</button>`}
         <button class="del" data-del-extra="${w.id}" type="button">${ICONS.trash}</button>
         ${exerciseListHtml(w.session, undefined, false, w.completed ? w.performance : null)}
@@ -12713,12 +12759,13 @@ function renderHome(){
   const homeExtraWrap = document.getElementById('homeExtraWorkoutsWrap');
   if(homeExtraWrap){
     homeExtraWrap.querySelectorAll('[data-extra-id]').forEach(el=> el.addEventListener('click', e=>{
-      if(e.target.closest('[data-del-extra], [data-start-extra]')) return;
+      if(e.target.closest('[data-del-extra], [data-start-extra], [data-undone-extra]')) return;
       openWorkoutSummary({dayKey: todayKey, kind:'extra', id: realizePlanLift(todayKey, el.getAttribute('data-extra-id'))});
     }));
     homeExtraWrap.querySelectorAll('[data-start-extra]').forEach(btn=>{
       btn.addEventListener('click', ()=> openLogPerformance(realizePlanLift(todayKey, btn.getAttribute('data-start-extra'))));
     });
+    homeExtraWrap.querySelectorAll('[data-undone-extra]').forEach(btn=> btn.addEventListener('click', ()=> markExtraNotDone(todayKey, btn.getAttribute('data-undone-extra'))));
     homeExtraWrap.querySelectorAll('[data-del-extra]').forEach(btn=>{
       btn.addEventListener('click', ()=>{
         const id = btn.getAttribute('data-del-extra'), w = id===PLAN_LIFT_ID ? todayLift : findExtraWorkout(todayKey, id);
@@ -12990,8 +13037,8 @@ function lastLoggedSets(exKey, onOrBeforeKey, inWorkout){
   const keys = Object.keys(state.dayLog).filter(k=> !onOrBeforeKey || k<=onOrBeforeKey).sort().reverse();
   for(const k of keys){
     const log = state.dayLog[k];
-    const slot = log.performance ? getRawDaySlot(parseDateKey(k)) : null;
-    const perfs = [[log.performance, slot && slot.p && slot.p.en && slot.p.en.title], ...(log.extraWorkouts||[]).map(w=>[w.performance, w.session && w.session.en && w.session.en.title]),
+    const slot = mainPerf(log) ? getRawDaySlot(parseDateKey(k)) : null;
+    const perfs = [[mainPerf(log), slot && slot.p && slot.p.en && slot.p.en.title], ...doneExtras(log).map(w=>[w.performance, w.session && w.session.en && w.session.en.title]),
       ...(log.manualEntries||[]).map(e=>[e.performance, e.name])].filter(([perf])=> perf && Array.isArray(perf.exercises));
     const when = perf=> Number(perf.loggedAt) || Number(perf.startedAt) || 0;
     for(const [perf, title] of perfs.map((x, i)=> [...x, i]).sort((a, b)=> when(b[0]) - when(a[0]) || b[2] - a[2])){
@@ -13007,8 +13054,8 @@ function lastLoggedSets(exKey, onOrBeforeKey, inWorkout){
 function liftDoneAfter(exKey, dayKey, inWorkout){
   return Object.keys(state.dayLog).some(k=>{
     if(k<=dayKey) return false;
-    const log = state.dayLog[k], own = log.performance ? getDayData(parseDateKey(k)).p : null;
-    return [[log.performance, own && own.en.title], ...(log.extraWorkouts||[]).map(w=>[w.performance, w.session && w.session.en.title]), ...(log.manualEntries||[]).map(e=>[e.performance, e.name])]
+    const log = state.dayLog[k], own = mainPerf(log) ? getDayData(parseDateKey(k)).p : null;
+    return [[mainPerf(log), own && own.en.title], ...doneExtras(log).map(w=>[w.performance, w.session && w.session.en.title]), ...(log.manualEntries||[]).map(e=>[e.performance, e.name])]
       .some(([perf, title])=> perf && (inWorkout==null || title===inWorkout) && Array.isArray(perf.exercises) && perf.exercises.some(e=> !e.swappedFor && sameLift(e.key, exKey) && Array.isArray(e.sets) && e.sets.length));
   });
 }
@@ -13714,7 +13761,7 @@ function openLogPerformanceFor(logTarget, mode){
       if(!workoutStart || workoutStart.key!==startKey || Date.now()-workoutStart.at > WORKOUT_CLOCK_MAX_MIN*60000){
         workoutStart = {key:startKey, at:Date.now()};
         saveWorkoutStart();
-      }
+      } else if(workoutStart.closed){ delete workoutStart.closed; saveWorkoutStart(); }
       startWorkoutClock();
       noteWorkoutSid();
     } else {
@@ -14554,7 +14601,11 @@ function closeLogPerformance(){
   document.getElementById('recordBtn').classList.remove('recording');
   renderHome();
 }
-document.getElementById('closeLogPerf').addEventListener('click', closeLogPerformance);
+// (Closed by the user: it's still under way -- Today says Resume -- but opening the app doesn't open it by itself.)
+document.getElementById('closeLogPerf').addEventListener('click', ()=>{
+  if(state._logMode==='record' && workoutStart && state._logTarget && workoutStart.key===logTargetKey(state._logTarget)){ workoutStart = {...workoutStart, closed: true}; saveWorkoutStart(); }
+  closeLogPerformance();
+});
 // Discarding the workout being done: asked first, then what was typed and its clock are cleared.
 document.getElementById('discardWorkoutBtn').addEventListener('click', ()=>{
   document.getElementById('discardWorkoutBtn').hidden = true;
@@ -14586,7 +14637,8 @@ try{ const saved = JSON.parse(localStorage.getItem('altiro_workout_start')||'nul
 // The workout under way: one started today (its clock running -- see openLogPerformanceFor) that hasn't
 // been saved or discarded, within the clock's limit: {target, at}, or null. Closing its sheet (the X, the
 // back gesture, the app closing or being closed by the phone) doesn't end it: Today's button says Resume
-// with its clock, and opening the app again opens it straight away (see resumeWorkoutIfAny).
+// with its clock. The app closed with the sheet open opens it again straight away; closed by the user (the X or
+// the back gesture), it waits for Resume (see resumeWorkoutIfAny).
 function workoutUnderway(){
   if(!workoutStart || !workoutStart.key || !(Date.now()-workoutStart.at <= WORKOUT_CLOCK_MAX_MIN*60000)) return null;
   const [dayKey, kind, id] = workoutStart.key.split('|');
@@ -14602,7 +14654,7 @@ function workoutUnderway(){
   }
   const r = resolveLogTarget(target);
   if(!r || r.completed || ['rest', 'interval', 'run'].includes(r.session.t)) return null;
-  return {target, at: workoutStart.at};
+  return {target, at: workoutStart.at, closed: !!workoutStart.closed};
 }
 function saveWorkoutStart(){
   try{ if(workoutStart) localStorage.setItem('altiro_workout_start', JSON.stringify(workoutStart)); else localStorage.removeItem('altiro_workout_start'); }catch(e){}
@@ -14629,10 +14681,10 @@ function endWorkoutStart(t){
   saveWorkoutStart();
   stopHomeWorkoutClock();
 }
-// Opening the app with a workout under way: it opens straight away, as it was left.
+// Opening the app with a workout open when it closed: it opens straight away, as it was left.
 function resumeWorkoutIfAny(){
   const u = workoutUnderway();
-  if(!u || ['logPerfOverlay', 'gpsOverlay', 'tourOverlay', 'intervalTimerOverlay'].some(id=> !document.getElementById(id).hidden)) return false;
+  if(!u || u.closed || ['logPerfOverlay', 'gpsOverlay', 'tourOverlay', 'intervalTimerOverlay'].some(id=> !document.getElementById(id).hidden)) return false;
   openLogPerformanceFor(u.target, 'record');
   return true;
 }
@@ -17340,20 +17392,10 @@ function renderDayDetail(){
   extraWrap.innerHTML = ddExtras.map((w, wi)=>{
     const effL = ST(w.session);
     const doneLabel = wi===firstDoneIdx && wi>0 ? `<div class="st-label" style="margin:14px 0 8px;">${STR[state.lang].doneSectionLabel}</div>` : '';
-    // Today's extras go through the live Record flow (Start Workout -> Log Performance), same as
-    // the primary session, and its own "Completed" badge is just a static label once done (the live
-    // flow is the only intended way to un-record it). A past day has no live flow to run, but still
-    // needs SOME way to mark an extra done -- otherwise one added any way other than
-    // already-completed (see addExtraWorkout) is stuck forever with no path to counting toward
-    // Calendar/Progress at all -- and, symmetrically, a way to undo a mistaken tap, since an extra
-    // has no "Mark as Completed" toggle of its own at creation time the way the primary slot does
-    // (see planCustomWorkout). A future day genuinely can't be completed yet either way.
-    const startOrDone = dd.isToday
-      ? (w.completed
-          ? `<span class="r-inline-btn" style="display:flex;align-items:center;gap:4px;color:var(--ok-icon);font-size:11px;white-space:nowrap;">${ICONS.checkSm}${L.recordDoneLabel}</span>`
-          : `<button class="btn-text" data-start-extra="${w.id}" type="button" style="white-space:nowrap;">${L.startWorkoutBtn}</button>`)
-      : dd.isFuture ? ''
-      : `<button class="btn-text" data-mark-extra-done="${w.id}" type="button" style="white-space:nowrap;${w.completed?'color:var(--ok-icon);':''}">${w.completed?ICONS.checkSm:''}${w.completed?L.recordDoneLabel:L.markDoneLabel}</button>`;
+    // (Today's are started, a past day's just marked done, and a coming one can't be yet. Done: a tap takes it back.)
+    const startOrDone = w.completed ? `<button class="btn-text extra-done" data-undone-extra="${w.id}" type="button" aria-label="${escapeHtml(L.undoneAria)}">${ICONS.checkSm}<span>${L.recordDoneLabel}</span></button>`
+      : dd.isToday ? `<button class="btn-text" data-start-extra="${w.id}" type="button" style="white-space:nowrap;">${L.startWorkoutBtn}</button>`
+      : dd.isFuture ? '' : `<button class="btn-text" data-mark-extra-done="${w.id}" type="button" style="white-space:nowrap;">${L.markDoneLabel}</button>`;
     return `${doneLabel}<div class="manual-entry editable" data-extra-id="${w.id}">
       <span class="ic">${TYPE_ICON[w.session.t]}</span>
       <div class="body">
@@ -17390,7 +17432,7 @@ function renderDayDetail(){
   // yet) a preview of it -- the Start/Mark Done/trash buttons inside it stay their own dedicated actions.
   extraWrap.querySelectorAll('[data-extra-id]').forEach(el=>{
     el.addEventListener('click', (e)=>{
-      if(e.target.closest('[data-del-extra], [data-start-extra], [data-mark-extra-done]')) return;
+      if(e.target.closest('[data-del-extra], [data-start-extra], [data-mark-extra-done], [data-undone-extra]')) return;
       const id = el.getAttribute('data-extra-id');
       // (A future run + lift day's lifting workout is previewed as the plan has it, and only made real if changed.)
       if(dd.isFuture) openWorkoutPreview(state.openDayKey, id===PLAN_LIFT_ID ? {kind:'planlift'} : {kind:'extra', id});
@@ -17406,11 +17448,11 @@ function renderDayDetail(){
   });
   extraWrap.querySelectorAll('[data-mark-extra-done]').forEach(btn=>{
     btn.addEventListener('click', ()=>{
-      toggleExtraWorkoutCompleted(state.openDayKey, btn.getAttribute('data-mark-extra-done'));
-      refreshViews();
+      setExtraDone(state.openDayKey, btn.getAttribute('data-mark-extra-done'), true);
       showToast(STR[state.lang].toastUpdated);
     });
   });
+  extraWrap.querySelectorAll('[data-undone-extra]').forEach(btn=> btn.addEventListener('click', ()=> markExtraNotDone(state.openDayKey, btn.getAttribute('data-undone-extra'))));
   extraWrap.querySelectorAll('[data-del-extra]').forEach(btn=>{
     btn.addEventListener('click', ()=>{
       const key = state.openDayKey, id = btn.getAttribute('data-del-extra'), w = id===PLAN_LIFT_ID ? ddLift : findExtraWorkout(key, id);
@@ -17456,6 +17498,7 @@ document.getElementById('dayCompleteToggle').addEventListener('click', ()=>{
     if(w){
       w.completed = next;
       if(w.supabaseId) cloudSetExtraWorkoutCompleted(w.supabaseId, next);
+      lastTimeAgain(w, state.openDayKey);
       const log = ensureDayLog(state.openDayKey);
       if(log.completedOverride!=null){ log.completedOverride = null; cloudSetCompletedOverride(state.openDayKey, null); }
       state.doneCount = computeDoneCount();
@@ -17972,7 +18015,7 @@ function pastWorkouts(){
   days.forEach(day=>{
     const log = state.dayLog[day] || {}, dd = getDayData(parseDateKey(day));
     if(dd.primarySource==='plan' && dd.p.t==='strength') add(ST(dd.p).title, day, log.performance, dd.p);
-    (log.extraWorkouts || []).forEach(w=>{ if(w.session && w.session.t==='strength') add(ST(w.session).title, day, w.performance, w.session); });
+    (log.extraWorkouts || []).forEach(w=>{ if(w.session && w.session.t==='strength') add(ST(w.session).title, day, w.completed ? w.performance : null, w.session); });
     (log.manualEntries || []).forEach(e=>{ if(e.type==='strength') add(e.name, day, e.performance, null); });
   });
   return Object.values(by).map(w=>{
@@ -19337,7 +19380,7 @@ function liftHistory(){
   const byKey = {};
   Object.keys(state.dayLog).sort().forEach(k=>{
     const log = state.dayLog[k];
-    const perfs = [log.performance, ...(log.extraWorkouts||[]).map(w=>w.performance), ...(log.manualEntries||[]).map(e=>e.performance)];
+    const perfs = [mainPerf(log), ...doneExtras(log).map(w=>w.performance), ...(log.manualEntries||[]).map(e=>e.performance)];
     perfs.forEach(perf=>{
       if(!perf || !Array.isArray(perf.exercises)) return;
       perf.exercises.forEach(e=>{
@@ -20620,8 +20663,8 @@ function liftsLoggedBefore(dayKey){
   const out = [];
   Object.keys(state.dayLog).filter(k=> k < dayKey).sort().reverse().forEach(k=>{
     const log = state.dayLog[k], titleOf = s=> s && s.en && s.en.title;
-    const own = log.performance && (log.performance.session || getRawDaySlot(parseDateKey(k)).p);
-    [[log.performance, titleOf(own)], ...(log.extraWorkouts||[]).map(w=> [w.performance, titleOf(w.session)]), ...(log.manualEntries||[]).map(e=> [e.performance, e.name])]
+    const own = mainPerf(log) && (log.performance.session || getRawDaySlot(parseDateKey(k)).p);
+    [[mainPerf(log), titleOf(own)], ...doneExtras(log).map(w=> [w.performance, titleOf(w.session)]), ...(log.manualEntries||[]).map(e=> [e.performance, e.name])]
       .forEach(([perf, title])=>{ if(perf && Array.isArray(perf.exercises) && perf.exercises.length) out.push({key: k, title, perf}); });
   });
   return out;

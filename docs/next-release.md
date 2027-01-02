@@ -230,6 +230,9 @@ Everything from here to "Small phones, Spanish and large text" goes in these two
   back each time it was cleared. Left empty, it now stays empty.
 - **A circuit, a round at a time:** linked exercises (superset or circuit) have "Round done" over them: one tap ticks a set of each.
   After the last planned round, "Another round" adds one. With Undo.
+- **Finished exercises fold again:** to the name line (tap it to open it), a superset's all together after the last round. Broken
+  since Dec 18. Editing a finished workout keeps every exercise open.
+- **Planned weights stay as typed:** 57.5 lb planned ahead opened as 60.
 
 ## Tracked /get links (website only)
 - `getaltiro.app/get?instagram`, `?tiktok`, `?message`, `?flyer` (any word works): the visit is counted in HeyCatch before

@@ -936,9 +936,9 @@ textarea.text-input{height:auto;min-height:64px;padding:10px 12px;resize:vertica
 .wp-actions .btn[hidden]{display:none;}
 .wp-actions .btn svg{width:17px;height:17px;flex:none;}
 /* A finished exercise folds to its name line (tap it to open it again). */
-.exercise-log-row.set-complete:not(.open) .set-rows,
-.exercise-log-row.set-complete:not(.open) .set-log-head,
-.exercise-log-row.set-complete:not(.open) .exercise-log-name{margin-bottom:0;}
+.exercise-log-row.set-complete:not(.open,.keep-open) :is(.set-rows,.set-log-head,.ex-head-r){display:none;}
+.exercise-log-row.set-complete:not(.open,.keep-open) .exercise-log-name{margin-bottom:0;flex-wrap:nowrap;}
+.exercise-log-row.set-complete:not(.open,.keep-open) .exercise-log-name::after{content:"";flex:none;width:9px;height:9px;margin:0 8px 4px auto;border:solid var(--text-2);border-width:0 2px 2px 0;transform:rotate(45deg);}
 .set-log-row .set-check-dot{flex-shrink:0;}
 .exercise-log-row{padding:8px;border-radius:var(--r-md);border:1px solid transparent;transition:border-color .15s;cursor:pointer;}
 .exercise-log-row.current-exercise{border-color:var(--accent);background:var(--well);}
@@ -13291,6 +13291,7 @@ function refreshLogPerfRowState(rowEl, ex){
   const checks = logPerfSetChecks[ex.key];
   const allChecked = checks.every(Boolean);
   rowEl.classList.toggle('set-complete', allChecked);
+  if(!allChecked) rowEl.classList.remove('open'); // (finished again: folded again)
   rowEl.classList.toggle('many-sets', checks.length>1); // (each set has its ×: the last one left stays)
   // Each set has its own weight/reps inputs (so a pyramid/wave set -- 60x10, 70x10, 90x5 -- can
   // be logged as it actually happened) that must never get wiped by a re-render, so only the
@@ -13872,7 +13873,7 @@ function openLogPerformanceFor(logTarget, mode){
         return setRowHtml(i, w, r, step ? step.stage : '', noWeight);
       }).join('');
       // (Deleting one is done from "Delete exercises" under the list -- no × right beside the + any more.)
-      return `${ssHead}<div class="exercise-log-row${ex.bodyweight && !ex.hold ? ' bodyweight' : ''}${noWeight ? ' no-weight' : ''}${setCount>1 ? ' many-sets' : ''}${ssLab ? ' ss-member' : ''}${delRowClass(ex)}" data-exercise-key="${escapeHtml(ex.key)}">
+      return `${ssHead}<div class="exercise-log-row${ex.bodyweight && !ex.hold ? ' bodyweight' : ''}${noWeight ? ' no-weight' : ''}${setCount>1 ? ' many-sets' : ''}${ssLab ? ' ss-member' : ''}${fixing || picking ? ' keep-open' : ''}${delRowClass(ex)}" data-exercise-key="${escapeHtml(ex.key)}">
         ${headHtml}
         ${picking ? '' : morePanel}
         ${renameBox}
@@ -19848,6 +19849,7 @@ function lbKg(w, from, to){ const n = Number(w); return from===to ? n : to==='kg
 function plateIn(w, from, to){
   const v = lbKg(w, from, to);
   if(!(v > 0)) return 0;
+  if(from===to) return v; // (nothing to convert: 57.5 stays 57.5)
   const step = to==='kg' ? (v < 20 ? 1 : 2.5) : (v < 40 ? 2.5 : 5);
   return Math.max(step, Math.round(v/step)*step);
 }
